@@ -36,6 +36,16 @@
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}}
 
+
+  /* ---- Narrator voice setting ---- */
+  .voices{text-align:center}
+  .voices p{margin-bottom:.9rem}
+  .v-row{display:flex;gap:.55rem;flex-wrap:wrap}
+  .v-btn{flex:1 1 30%;min-width:150px;min-height:56px;border-radius:12px;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-family:inherit;font-size:1rem;font-weight:bold;cursor:pointer;padding:.55rem .4rem;line-height:1.25}
+  .v-btn[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:var(--ink)}
+  .v-btn:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .v-btn:active{transform:scale(.98)}
+
   /* ---- Book of Life Kids custom player controls (Serg's spec) ---- */
   .p-audio{display:none}
   .player{margin-top:.65rem}
@@ -60,11 +70,21 @@
   <div class="hebrew-date">Tishrei 5787 · תשרי תשפ״ז</div>
 
   <p class="intro">You scanned the song! 🎵 This is <strong>Moshe's Song</strong> — the song at the heart of your Ha'azinu book — read aloud in nine parts. Press play, listen together, and follow along in the scroll. One part at a time, or the whole song from beginning to end.</p>
+  <div class="card voices" role="group" aria-labelledby="voice-h">
+    <h2 id="voice-h">🎙️ Narrator Voice</h2>
+    <p>Choose who reads aloud — every player on this page will use the voice you pick.</p>
+    <div class="v-row">
+      <button type="button" class="v-btn" data-voice="moses" aria-pressed="true">Moses — the wise elder</button>
+      <button type="button" class="v-btn" data-voice="warm" aria-pressed="false">The warm storyteller</button>
+      <button type="button" class="v-btn" data-voice="aria" aria-pressed="false">The gentle reader</button>
+    </div>
+  </div>
+
 
   <div class="card whole">
     <h2>▶ PLAY THE WHOLE SONG</h2>
     <p>All nine parts, back to back — about two minutes.</p>
-    <audio preload="metadata" src="audio/haazinu-full-song.mp3"></audio>
+    <audio preload="metadata" data-set="audio" data-file="haazinu-full-song.mp3" src="audio-moses/haazinu-full-song.mp3"></audio>
   </div>
 
   <div class="card">
@@ -73,7 +93,7 @@
       <div class="track-body">
         <div class="track-title">Moshe Calls Heaven and Earth</div>
         <div class="track-open">&ldquo;At the end of his life, Moshe gathered all of Bnei Yisrael&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-1.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-1.mp3" src="audio-moses/haazinu-scroll-1.mp3"></audio>
       </div>
     </div>
   </div>
@@ -84,7 +104,7 @@
       <div class="track-body">
         <div class="track-title">Teaching Like Rain and Dew</div>
         <div class="track-open">&ldquo;May my teaching fall like rain, and my words settle like dew&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-2.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-2.mp3" src="audio-moses/haazinu-scroll-2.mp3"></audio>
       </div>
     </div>
   </div>
@@ -95,7 +115,7 @@
       <div class="track-body">
         <div class="track-title">Remember the Days of Old</div>
         <div class="track-open">&ldquo;Remember the days of old, and ask your fathers and grandmothers to tell you&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-3.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-3.mp3" src="audio-moses/haazinu-scroll-3.mp3"></audio>
       </div>
     </div>
   </div>
@@ -106,7 +126,7 @@
       <div class="track-body">
         <div class="track-title">Guarded in the Desert</div>
         <div class="track-open">&ldquo;Hashem found His people wandering in a dry desert, and surrounded them with care&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-4.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-4.mp3" src="audio-moses/haazinu-scroll-4.mp3"></audio>
       </div>
     </div>
   </div>
@@ -117,7 +137,7 @@
       <div class="track-body">
         <div class="track-title">On an Eagle's Wings</div>
         <div class="track-open">&ldquo;Like a nesher, an eagle, that wakes its nest and hovers over its young&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-5.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-5.mp3" src="audio-moses/haazinu-scroll-5.mp3"></audio>
       </div>
     </div>
   </div>
@@ -128,7 +148,7 @@
       <div class="track-body">
         <div class="track-title">Sweet Gifts of the Land</div>
         <div class="track-open">&ldquo;Hashem brought His people to a good, high land, and fed them with its finest gifts&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-6.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-6.mp3" src="audio-moses/haazinu-scroll-6.mp3"></audio>
       </div>
     </div>
   </div>
@@ -139,7 +159,7 @@
       <div class="track-body">
         <div class="track-title">When the People Forgot</div>
         <div class="track-open">&ldquo;But when life became easy, the people grew comfortable and forgot Hashem&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-7.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-7.mp3" src="audio-moses/haazinu-scroll-7.mp3"></audio>
       </div>
     </div>
   </div>
@@ -150,7 +170,7 @@
       <div class="track-body">
         <div class="track-title">Hashem Will Never Forget Us</div>
         <div class="track-open">&ldquo;Hashem promised He would never forget His children&hellip;&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-8.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-8.mp3" src="audio-moses/haazinu-scroll-8.mp3"></audio>
       </div>
     </div>
   </div>
@@ -161,7 +181,7 @@
       <div class="track-body">
         <div class="track-title">The Song Is Your Life</div>
         <div class="track-open">&ldquo;Torah is not an empty thing — it is your life.&rdquo;</div>
-        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-9.mp3"></audio>
+        <audio data-seq="scroll" preload="none" data-set="audio" data-file="haazinu-scroll-9.mp3" src="audio-moses/haazinu-scroll-9.mp3"></audio>
       </div>
     </div>
   </div>
@@ -169,7 +189,7 @@
   <div class="card">
     <h2>🚗 FOR THE CAR — THE FULL EPISODE</h2>
     <p>The whole song plus the story pages, back to back — made for listening on a drive.</p>
-    <audio preload="metadata" src="audio/haazinu-full-episode.mp3"></audio>
+    <audio preload="metadata" data-set="audio" data-file="haazinu-full-episode.mp3" src="audio-moses/haazinu-full-episode.mp3"></audio>
   </div>
 
   <div class="card upsell">
@@ -190,6 +210,23 @@
     var DBL_MS = 400;   // double-press window
 
     var audios = Array.prototype.slice.call(document.querySelectorAll('audio'));
+
+    // ---- Narrator voice setting -------------------------------------
+    // Folders: <set> (aria, the gentle reader) · <set>-moses (default)
+    // · <set>-warm (the warm storyteller). Choice is remembered.
+    var VOICE_KEY = 'bolk-narrator';
+    var voice = 'moses';
+    try {
+      var savedVoice = window.localStorage.getItem(VOICE_KEY);
+      if (savedVoice === 'warm' || savedVoice === 'aria' || savedVoice === 'moses') voice = savedVoice;
+    } catch (e) {}
+    function srcFor(a, v) {
+      var set = a.getAttribute('data-set'), file = a.getAttribute('data-file');
+      if (!set || !file) return a.getAttribute('src');
+      return (v === 'aria' ? set : set + '-' + v) + '/' + file;
+    }
+    audios.forEach(function (a) { a.setAttribute('src', srcFor(a, voice)); });
+
 
     function playSafe(a) {
       var p = a.play();
@@ -241,19 +278,23 @@
     // double-press jumps a whole page inside the single recording.
     var masterStarts = null; // [startOfPage1, startOfPage2, ..., totalDuration]
     var masterAudio = document.querySelector('audio[data-master]');
-    if (masterAudio) {
+    var probeRun = 0;
+    function probeMaster() {
+      if (!masterAudio) return;
+      masterStarts = null;
       var parts = seqs[masterAudio.getAttribute('data-master')] || [];
-      if (parts.length) {
-        var durs = new Array(parts.length), done = 0;
-        parts.forEach(function (a, i) {
-          var probe = new Audio();
-          probe.preload = 'metadata';
-          probe.addEventListener('loadedmetadata', function () { durs[i] = probe.duration; finish(); });
-          probe.addEventListener('error', function () { durs[i] = NaN; finish(); });
-          probe.src = a.getAttribute('src');
-        });
-      }
+      if (!parts.length) return;
+      var run = ++probeRun;
+      var durs = new Array(parts.length), done = 0;
+      parts.forEach(function (a, i) {
+        var probe = new Audio();
+        probe.preload = 'metadata';
+        probe.addEventListener('loadedmetadata', function () { durs[i] = probe.duration; finish(); });
+        probe.addEventListener('error', function () { durs[i] = NaN; finish(); });
+        probe.src = a.getAttribute('src');
+      });
       function finish() {
+        if (run !== probeRun) return; // a newer probe superseded this one
         if (++done !== parts.length) return;
         if (durs.some(function (d) { return !isFinite(d); })) return; // stay standalone
         masterStarts = [0];
@@ -261,6 +302,7 @@
         masterAudio.dispatchEvent(new Event('timeupdate'));
       }
     }
+    probeMaster();
     function masterPage() { // 0-based index of the page at the master's playhead
       if (!masterStarts) return -1;
       var t = masterAudio.currentTime, p = 0;
@@ -385,6 +427,45 @@
       if (isFinite(a.duration) && a.duration > 0) { seek.max = a.duration; setTimeUI(); }
       setPlayUI();
     }
+
+
+    // ---- Narrator voice buttons --------------------------------------
+    var vBtns = Array.prototype.slice.call(document.querySelectorAll('.v-btn'));
+    function markVoiceButtons() {
+      vBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-voice') === voice ? 'true' : 'false');
+      });
+    }
+    function setVoice(v) {
+      if (v === voice) { markVoiceButtons(); return; }
+      voice = v;
+      try { window.localStorage.setItem(VOICE_KEY, v); } catch (e) {}
+      audios.forEach(function (a) {
+        var wasPlaying = !a.paused && !a.ended;
+        var t = a.currentTime || 0;
+        if (wasPlaying) a.pause();
+        a.setAttribute('src', srcFor(a, v));
+        a.load();
+        if (t > 0) {
+          a.addEventListener('loadedmetadata', function once() {
+            a.removeEventListener('loadedmetadata', once);
+            try { a.currentTime = Math.min(t, Math.max(0, (a.duration || t) - 0.25)); } catch (e) {}
+            if (wasPlaying) playSafe(a);
+          });
+        } else if (wasPlaying) {
+          a.addEventListener('canplay', function once2() {
+            a.removeEventListener('canplay', once2);
+            playSafe(a);
+          });
+        }
+      });
+      probeMaster(); // page boundaries differ per voice: rebuild the map
+      markVoiceButtons();
+    }
+    vBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setVoice(b.getAttribute('data-voice')); });
+    });
+    markVoiceButtons();
 
     audios.forEach(buildPlayer);
   })();
