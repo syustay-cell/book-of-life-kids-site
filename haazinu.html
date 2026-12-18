@@ -35,6 +35,22 @@
   footer{margin-top:1.6rem;font-size:.85rem;color:#8a6d3b}
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}}
+
+  /* ---- Book of Life Kids custom player controls (Serg's spec) ---- */
+  .p-audio{display:none}
+  .player{margin-top:.65rem}
+  .p-row{display:flex;gap:.55rem;flex-wrap:wrap}
+  .p-btn{flex:1 1 0;min-width:64px;min-height:56px;height:56px;border-radius:12px;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-family:inherit;font-size:.98rem;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;line-height:1.1;padding:.3rem .2rem}
+  .p-btn .p-ic{font-size:1.3rem;line-height:1}
+  .p-btn:active{transform:scale(.97)}
+  .p-btn:focus-visible,.p-seek:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .whole .p-btn{background:#57401f;color:var(--parchment);border-color:#e8c96a}
+  .p-prog{display:flex;align-items:center;gap:.7rem;margin-top:.55rem}
+  .p-seek{flex:1;min-width:0;height:32px;accent-color:var(--gold);cursor:pointer;background:transparent}
+  .p-time{font-size:.95rem;font-weight:bold;white-space:nowrap}
+  .whole .p-time{color:#f3e7c8}
+  .p-where{margin-top:.3rem;font-size:.95rem;font-weight:bold;color:var(--gold);text-align:center}
+  .whole .p-where{color:#e8c96a}
 </style>
 </head>
 <body>
@@ -48,7 +64,7 @@
   <div class="card whole">
     <h2>▶ PLAY THE WHOLE SONG</h2>
     <p>All nine parts, back to back — about two minutes.</p>
-    <audio controls preload="metadata" src="audio/haazinu-full-song.mp3"></audio>
+    <audio preload="metadata" src="audio/haazinu-full-song.mp3"></audio>
   </div>
 
   <div class="card">
@@ -57,7 +73,7 @@
       <div class="track-body">
         <div class="track-title">Moshe Calls Heaven and Earth</div>
         <div class="track-open">&ldquo;At the end of his life, Moshe gathered all of Bnei Yisrael&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-1.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-1.mp3"></audio>
       </div>
     </div>
   </div>
@@ -68,7 +84,7 @@
       <div class="track-body">
         <div class="track-title">Teaching Like Rain and Dew</div>
         <div class="track-open">&ldquo;May my teaching fall like rain, and my words settle like dew&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-2.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-2.mp3"></audio>
       </div>
     </div>
   </div>
@@ -79,7 +95,7 @@
       <div class="track-body">
         <div class="track-title">Remember the Days of Old</div>
         <div class="track-open">&ldquo;Remember the days of old, and ask your fathers and grandmothers to tell you&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-3.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-3.mp3"></audio>
       </div>
     </div>
   </div>
@@ -90,7 +106,7 @@
       <div class="track-body">
         <div class="track-title">Guarded in the Desert</div>
         <div class="track-open">&ldquo;Hashem found His people wandering in a dry desert, and surrounded them with care&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-4.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-4.mp3"></audio>
       </div>
     </div>
   </div>
@@ -101,7 +117,7 @@
       <div class="track-body">
         <div class="track-title">On an Eagle's Wings</div>
         <div class="track-open">&ldquo;Like a nesher, an eagle, that wakes its nest and hovers over its young&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-5.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-5.mp3"></audio>
       </div>
     </div>
   </div>
@@ -112,7 +128,7 @@
       <div class="track-body">
         <div class="track-title">Sweet Gifts of the Land</div>
         <div class="track-open">&ldquo;Hashem brought His people to a good, high land, and fed them with its finest gifts&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-6.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-6.mp3"></audio>
       </div>
     </div>
   </div>
@@ -123,7 +139,7 @@
       <div class="track-body">
         <div class="track-title">When the People Forgot</div>
         <div class="track-open">&ldquo;But when life became easy, the people grew comfortable and forgot Hashem&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-7.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-7.mp3"></audio>
       </div>
     </div>
   </div>
@@ -134,7 +150,7 @@
       <div class="track-body">
         <div class="track-title">Hashem Will Never Forget Us</div>
         <div class="track-open">&ldquo;Hashem promised He would never forget His children&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-8.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-8.mp3"></audio>
       </div>
     </div>
   </div>
@@ -145,7 +161,7 @@
       <div class="track-body">
         <div class="track-title">The Song Is Your Life</div>
         <div class="track-open">&ldquo;Torah is not an empty thing — it is your life.&rdquo;</div>
-        <audio controls preload="none" src="audio/haazinu-scroll-9.mp3"></audio>
+        <audio data-seq="scroll" preload="none" src="audio/haazinu-scroll-9.mp3"></audio>
       </div>
     </div>
   </div>
@@ -153,7 +169,7 @@
   <div class="card">
     <h2>🚗 FOR THE CAR — THE FULL EPISODE</h2>
     <p>The whole song plus the story pages, back to back — made for listening on a drive.</p>
-    <audio controls preload="metadata" src="audio/haazinu-full-episode.mp3"></audio>
+    <audio preload="metadata" src="audio/haazinu-full-episode.mp3"></audio>
   </div>
 
   <div class="card upsell">
@@ -165,12 +181,213 @@
   <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a></footer>
 
 <script>
-  // Only one track plays at a time.
-  document.querySelectorAll('audio').forEach(function (a) {
-    a.addEventListener('play', function () {
-      document.querySelectorAll('audio').forEach(function (b) { if (b !== a) b.pause(); });
+  // Book of Life Kids custom player — Serg's control spec:
+  // Play/Pause toggle · Replay · Rewind (1 press = -15s, 2 presses = previous track/page)
+  // Fast-Forward (1 press = +15s, 2 presses = next track/page) · progress bar + time.
+  (function () {
+    "use strict";
+    var SKIP = 15;      // seconds for a single rewind / fast-forward press
+    var DBL_MS = 400;   // double-press window
+
+    var audios = Array.prototype.slice.call(document.querySelectorAll('audio'));
+
+    function playSafe(a) {
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    function fmt(t) {
+      if (!isFinite(t) || t < 0) t = 0;
+      t = Math.round(t);
+      var m = Math.floor(t / 60), s = t % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    // Only one track plays at a time.
+    audios.forEach(function (a) {
+      a.addEventListener('play', function () {
+        audios.forEach(function (b) { if (b !== a && !b.paused) b.pause(); });
+      });
     });
-  });
+
+    // Ordered sequences declared in the markup with data-seq="name".
+    var seqs = {};
+    audios.forEach(function (a) {
+      var s = a.getAttribute('data-seq');
+      if (s) (seqs[s] = seqs[s] || []).push(a);
+    });
+    function seqPrev(a) {
+      var list = seqs[a.getAttribute('data-seq')] || [];
+      var i = list.indexOf(a);
+      if (i > 0) { var t = list[i - 1]; t.currentTime = 0; playSafe(t); }
+      else { a.currentTime = 0; } // first in sequence: restart gracefully
+    }
+    function seqNext(a) {
+      var list = seqs[a.getAttribute('data-seq')] || [];
+      var i = list.indexOf(a);
+      if (i >= 0 && i < list.length - 1) { var t = list[i + 1]; t.currentTime = 0; playSafe(t); }
+      else if (isFinite(a.duration)) { a.currentTime = a.duration; } // last/standalone: end gracefully
+    }
+    // When a sequence track ends, the next one begins.
+    audios.forEach(function (a) {
+      a.addEventListener('ended', function () {
+        var list = seqs[a.getAttribute('data-seq')] || [];
+        var i = list.indexOf(a);
+        if (i >= 0 && i < list.length - 1) { var t = list[i + 1]; t.currentTime = 0; playSafe(t); }
+      });
+    });
+
+    // Master continuous player (data-master="book"): one long file whose
+    // page boundaries are the durations of the sequence's tracks, so a
+    // double-press jumps a whole page inside the single recording.
+    var masterStarts = null; // [startOfPage1, startOfPage2, ..., totalDuration]
+    var masterAudio = document.querySelector('audio[data-master]');
+    if (masterAudio) {
+      var parts = seqs[masterAudio.getAttribute('data-master')] || [];
+      if (parts.length) {
+        var durs = new Array(parts.length), done = 0;
+        parts.forEach(function (a, i) {
+          var probe = new Audio();
+          probe.preload = 'metadata';
+          probe.addEventListener('loadedmetadata', function () { durs[i] = probe.duration; finish(); });
+          probe.addEventListener('error', function () { durs[i] = NaN; finish(); });
+          probe.src = a.getAttribute('src');
+        });
+      }
+      function finish() {
+        if (++done !== parts.length) return;
+        if (durs.some(function (d) { return !isFinite(d); })) return; // stay standalone
+        masterStarts = [0];
+        for (var i = 0; i < durs.length; i++) masterStarts.push(masterStarts[i] + durs[i]);
+        masterAudio.dispatchEvent(new Event('timeupdate'));
+      }
+    }
+    function masterPage() { // 0-based index of the page at the master's playhead
+      if (!masterStarts) return -1;
+      var t = masterAudio.currentTime, p = 0;
+      for (var i = 0; i < masterStarts.length - 1; i++) if (t >= masterStarts[i]) p = i;
+      return p;
+    }
+    function masterPrev() {
+      if (!masterStarts) { masterAudio.currentTime = 0; return; }
+      var p = masterPage();
+      masterAudio.currentTime = p > 0 ? masterStarts[p - 1] + 0.01 : 0;
+    }
+    function masterNext() {
+      if (!masterStarts) { if (isFinite(masterAudio.duration)) masterAudio.currentTime = masterAudio.duration; return; }
+      var p = masterPage();
+      if (p < masterStarts.length - 2) masterAudio.currentTime = masterStarts[p + 1] + 0.01;
+      else if (isFinite(masterAudio.duration)) masterAudio.currentTime = masterAudio.duration;
+    }
+
+    function labelFor(a) {
+      var l = a.getAttribute('aria-label');
+      if (l) return l;
+      var card = a.closest ? a.closest('.card') : null;
+      if (card) {
+        var t = card.querySelector('.track-title') || card.querySelector('h2');
+        if (t) return t.textContent.replace(/^[^\w]+/, '').trim();
+      }
+      return 'Audio track';
+    }
+    function unitFor(a) {
+      return (a.getAttribute('data-seq') === 'book' || a.hasAttribute('data-master')) ? 'page' : 'track';
+    }
+
+    // Wire a button so a single press and a double press do different things.
+    function pressLogic(btn, single, dbl) {
+      var n = 0, timer = null;
+      btn.addEventListener('click', function () {
+        n++;
+        if (n === 1) {
+          timer = setTimeout(function () { n = 0; single(); }, DBL_MS);
+        } else {
+          clearTimeout(timer); n = 0; dbl();
+        }
+      });
+    }
+
+    function buildPlayer(a) {
+      var unit = unitFor(a);
+      var isMaster = a.hasAttribute('data-master');
+      a.classList.add('p-audio');
+      a.removeAttribute('controls');
+
+      var wrap = document.createElement('div');
+      wrap.className = 'player';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', labelFor(a));
+      wrap.innerHTML =
+        '<div class="p-row">' +
+          '<button type="button" class="p-btn p-rew" aria-label="Back ' + SKIP + ' seconds. Press twice to go back one ' + unit + '."><span class="p-ic" aria-hidden="true">⏪</span><span>Back</span></button>' +
+          '<button type="button" class="p-btn p-play" aria-label="Play"><span class="p-ic" aria-hidden="true">▶</span><span>Play</span></button>' +
+          '<button type="button" class="p-btn p-fwd" aria-label="Forward ' + SKIP + ' seconds. Press twice to go forward one ' + unit + '."><span class="p-ic" aria-hidden="true">⏩</span><span>Forward</span></button>' +
+          '<button type="button" class="p-btn p-rep" aria-label="Replay this ' + unit + ' from the beginning"><span class="p-ic" aria-hidden="true">↺</span><span>Replay</span></button>' +
+        '</div>' +
+        '<div class="p-prog">' +
+          '<input type="range" class="p-seek" min="0" max="100" step="0.1" value="0" aria-label="Seek through this ' + unit + '">' +
+          '<span class="p-time" aria-hidden="true">0:00 / 0:00</span>' +
+        '</div>' +
+        (isMaster ? '<div class="p-where" aria-live="polite"></div>' : '');
+      a.parentNode.insertBefore(wrap, a.nextSibling);
+
+      var btnPlay = wrap.querySelector('.p-play'),
+          btnRew = wrap.querySelector('.p-rew'),
+          btnFwd = wrap.querySelector('.p-fwd'),
+          btnRep = wrap.querySelector('.p-rep'),
+          seek = wrap.querySelector('.p-seek'),
+          time = wrap.querySelector('.p-time'),
+          where = wrap.querySelector('.p-where'),
+          scrubbing = false;
+
+      function setPlayUI() {
+        var playing = !a.paused && !a.ended;
+        btnPlay.innerHTML = playing
+          ? '<span class="p-ic" aria-hidden="true">⏸</span><span>Pause</span>'
+          : '<span class="p-ic" aria-hidden="true">▶</span><span>Play</span>';
+        btnPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      }
+      function setTimeUI() {
+        time.textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration);
+        if (where && masterStarts) {
+          var p = masterPage();
+          if (p >= 0) where.textContent = 'Page ' + (p + 1) + ' of ' + (masterStarts.length - 1);
+        }
+      }
+      btnPlay.addEventListener('click', function () {
+        if (a.paused || a.ended) { if (a.ended) a.currentTime = 0; playSafe(a); }
+        else a.pause();
+      });
+      btnRep.addEventListener('click', function () { a.currentTime = 0; playSafe(a); });
+      pressLogic(btnRew,
+        function () { a.currentTime = Math.max(0, a.currentTime - SKIP); },
+        function () { isMaster ? masterPrev() : seqPrev(a); });
+      pressLogic(btnFwd,
+        function () { if (isFinite(a.duration)) a.currentTime = Math.min(a.duration, a.currentTime + SKIP); },
+        function () { isMaster ? masterNext() : seqNext(a); });
+
+      seek.addEventListener('input', function () {
+        scrubbing = true;
+        time.textContent = fmt(parseFloat(seek.value)) + ' / ' + fmt(a.duration);
+      });
+      seek.addEventListener('change', function () {
+        a.currentTime = parseFloat(seek.value);
+        scrubbing = false;
+      });
+      a.addEventListener('loadedmetadata', function () { seek.max = a.duration || 100; setTimeUI(); });
+      a.addEventListener('durationchange', function () { seek.max = a.duration || 100; setTimeUI(); });
+      a.addEventListener('timeupdate', function () {
+        if (!scrubbing) seek.value = a.currentTime || 0;
+        setTimeUI();
+      });
+      a.addEventListener('play', setPlayUI);
+      a.addEventListener('pause', setPlayUI);
+      a.addEventListener('ended', setPlayUI);
+      if (isFinite(a.duration) && a.duration > 0) { seek.max = a.duration; setTimeUI(); }
+      setPlayUI();
+    }
+
+    audios.forEach(buildPlayer);
+  })();
 </script>
 </body>
 </html>
