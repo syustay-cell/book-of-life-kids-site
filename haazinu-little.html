@@ -42,6 +42,22 @@
   footer{margin-top:1.6rem;font-size:.9rem;color:#6b4f26}
   footer a{color:#6b4f26}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}}
+
+  /* ---- Book of Life Kids custom player controls (Serg's spec) ---- */
+  .p-audio{display:none}
+  .player{margin-top:.65rem}
+  .p-row{display:flex;gap:.55rem;flex-wrap:wrap}
+  .p-btn{flex:1 1 0;min-width:64px;min-height:56px;height:56px;border-radius:12px;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-family:inherit;font-size:.98rem;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;line-height:1.1;padding:.3rem .2rem}
+  .p-btn .p-ic{font-size:1.3rem;line-height:1}
+  .p-btn:active{transform:scale(.97)}
+  .p-btn:focus-visible,.p-seek:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .whole .p-btn{background:#57401f;color:var(--parchment);border-color:#e8c96a}
+  .p-prog{display:flex;align-items:center;gap:.7rem;margin-top:.55rem}
+  .p-seek{flex:1;min-width:0;height:32px;accent-color:var(--gold);cursor:pointer;background:transparent}
+  .p-time{font-size:.95rem;font-weight:bold;white-space:nowrap}
+  .whole .p-time{color:#f3e7c8}
+  .p-where{margin-top:.3rem;font-size:.95rem;font-weight:bold;color:var(--gold);text-align:center}
+  .whole .p-where{color:#e8c96a}
 </style>
 </head>
 <body>
@@ -59,7 +75,7 @@
   <div class="card whole">
     <h2>▶ PLAY THE WHOLE SONG</h2>
     <p>All nine parts, back to back — about a minute and a half.</p>
-    <audio controls preload="metadata" src="audio-little/haazinu-little-full-song.mp3" aria-label="Play the whole song: all nine parts of Moshe’s Song"></audio>
+    <audio preload="metadata" src="audio-little/haazinu-little-full-song.mp3" aria-label="Play the whole song: all nine parts of Moshe’s Song"></audio>
   </div>
 
   <div class="card">
@@ -68,7 +84,7 @@
       <div class="track-body">
         <div class="track-title">Listen, Heaven and Earth!</div>
         <div class="track-open">&ldquo;Old and kind, Moshe stands before all the people and sings&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-1.mp3" aria-label="Listen to part 1 of the song: Listen, Heaven and Earth!"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-1.mp3" aria-label="Listen to part 1 of the song: Listen, Heaven and Earth!"></audio>
       </div>
     </div>
   </div>
@@ -79,7 +95,7 @@
       <div class="track-body">
         <div class="track-title">Torah Like Gentle Rain</div>
         <div class="track-open">&ldquo;Moshe teaches that Hashem's Torah is like gentle rain and dew&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-2.mp3" aria-label="Listen to part 2 of the song: Torah Like Gentle Rain"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-2.mp3" aria-label="Listen to part 2 of the song: Torah Like Gentle Rain"></audio>
       </div>
     </div>
   </div>
@@ -90,7 +106,7 @@
       <div class="track-body">
         <div class="track-title">Hashem Is Our Rock</div>
         <div class="track-open">&ldquo;Moshe sings, &lsquo;Hashem is our Rock — strong, fair, and true.&rsquo;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-3.mp3" aria-label="Listen to part 3 of the song: Hashem Is Our Rock"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-3.mp3" aria-label="Listen to part 3 of the song: Hashem Is Our Rock"></audio>
       </div>
     </div>
   </div>
@@ -101,7 +117,7 @@
       <div class="track-body">
         <div class="track-title">Hashem Cared for Us in the Desert</div>
         <div class="track-open">&ldquo;Moshe remembers the desert, where Hashem found His people and kept them safe&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-4.mp3" aria-label="Listen to part 4 of the song: Hashem Cared for Us in the Desert"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-4.mp3" aria-label="Listen to part 4 of the song: Hashem Cared for Us in the Desert"></audio>
       </div>
     </div>
   </div>
@@ -112,7 +128,7 @@
       <div class="track-body">
         <div class="track-title">Like an Eagle Carrying Its Babies</div>
         <div class="track-open">&ldquo;Like an eagle that wakes its babies and carries them on its wings&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-5.mp3" aria-label="Listen to part 5 of the song: Like an Eagle Carrying Its Babies"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-5.mp3" aria-label="Listen to part 5 of the song: Like an Eagle Carrying Its Babies"></audio>
       </div>
     </div>
   </div>
@@ -123,7 +139,7 @@
       <div class="track-body">
         <div class="track-title">Sweet Gifts in the Good Land</div>
         <div class="track-open">&ldquo;Hashem gave His people a good land with grapes, fruit, and honey&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-6.mp3" aria-label="Listen to part 6 of the song: Sweet Gifts in the Good Land"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-6.mp3" aria-label="Listen to part 6 of the song: Sweet Gifts in the Good Land"></audio>
       </div>
     </div>
   </div>
@@ -134,7 +150,7 @@
       <div class="track-body">
         <div class="track-title">Do Not Forget Hashem</div>
         <div class="track-open">&ldquo;Moshe warns the people, &lsquo;When you eat and feel full, do not forget Hashem.&rsquo;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-7.mp3" aria-label="Listen to part 7 of the song: Do Not Forget Hashem"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-7.mp3" aria-label="Listen to part 7 of the song: Do Not Forget Hashem"></audio>
       </div>
     </div>
   </div>
@@ -145,7 +161,7 @@
       <div class="track-body">
         <div class="track-title">Hashem Will Always Love His People</div>
         <div class="track-open">&ldquo;Moshe sings that Hashem will never leave His people alone&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-8.mp3" aria-label="Listen to part 8 of the song: Hashem Will Always Love His People"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-8.mp3" aria-label="Listen to part 8 of the song: Hashem Will Always Love His People"></audio>
       </div>
     </div>
   </div>
@@ -156,7 +172,7 @@
       <div class="track-body">
         <div class="track-title">Moshe Sees the Land and Teaches Yehoshua</div>
         <div class="track-open">&ldquo;Moshe finishes his song and tells the people to take it to heart&hellip;&rdquo;</div>
-        <audio controls preload="none" src="audio-little/haazinu-little-scroll-9.mp3" aria-label="Listen to part 9 of the song: Moshe Sees the Land and Teaches Yehoshua"></audio>
+        <audio data-seq="song" preload="none" src="audio-little/haazinu-little-scroll-9.mp3" aria-label="Listen to part 9 of the song: Moshe Sees the Land and Teaches Yehoshua"></audio>
       </div>
     </div>
   </div>
@@ -169,7 +185,7 @@
   <div class="card whole">
     <h2>▶ PLAY THE WHOLE BOOK</h2>
     <p>Every page, from the cover to the very last page — about 8 minutes.</p>
-    <audio controls preload="metadata" src="audio-little-book/haazinu-little-whole-book.mp3" aria-label="Play the whole book: all 38 pages read aloud in order"></audio>
+    <audio data-master="book" preload="metadata" src="audio-little-book/haazinu-little-whole-book.mp3" aria-label="Play the whole book: all 38 pages read aloud in order"></audio>
   </div>
 
   <div class="card">
@@ -178,7 +194,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 1 — Cover — Moshe Sings to Heaven and Earth</h3>
         <div class="track-open">&ldquo;Book of Life Kids. Tishrei 5787. Moshe Sings to Heaven and Earth…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-01.mp3" aria-label="Listen to page 1: Cover — Moshe Sings to Heaven and Earth"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-01.mp3" aria-label="Listen to page 1: Cover — Moshe Sings to Heaven and Earth"></audio>
       </div>
     </div>
   </div>
@@ -189,7 +205,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 2 — Title Page — Moshe Sings to Heaven and Earth</h3>
         <div class="track-open">&ldquo;Book of Life Kids. Tishrei 5787. Moshe Sings to Heaven and Earth…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-02.mp3" aria-label="Listen to page 2: Title Page — Moshe Sings to Heaven and Earth"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-02.mp3" aria-label="Listen to page 2: Title Page — Moshe Sings to Heaven and Earth"></audio>
       </div>
     </div>
   </div>
@@ -200,7 +216,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 3 — This Book Belongs To</h3>
         <div class="track-open">&ldquo;This Book Belongs To. Week of Parshas Ha'azinu…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-03.mp3" aria-label="Listen to page 3: This Book Belongs To"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-03.mp3" aria-label="Listen to page 3: This Book Belongs To"></audio>
       </div>
     </div>
   </div>
@@ -211,7 +227,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 4 — The Scroll of Ha'azinu — the Whole Song</h3>
         <div class="track-open">&ldquo;The Scroll of Ha'azinu — Moshe's Song, and all nine parts of the song…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-04.mp3" aria-label="Listen to page 4: The Scroll of Ha'azinu — the Whole Song"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-04.mp3" aria-label="Listen to page 4: The Scroll of Ha'azinu — the Whole Song"></audio>
       </div>
     </div>
   </div>
@@ -222,7 +238,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 5 — Moshe · <span lang="he" dir="rtl">מֹשֶׁה</span></h3>
         <div class="track-open">&ldquo;Moshe sings a special song! Moshe.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-05.mp3" aria-label="Listen to page 5: Moshe"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-05.mp3" aria-label="Listen to page 5: Moshe"></audio>
       </div>
     </div>
   </div>
@@ -233,7 +249,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 6 — Shamayim — Heaven · <span lang="he" dir="rtl">שָׁמַיִם</span></h3>
         <div class="track-open">&ldquo;Listen, Shamayim! Shamayim — Heaven.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-06.mp3" aria-label="Listen to page 6: Shamayim — Heaven"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-06.mp3" aria-label="Listen to page 6: Shamayim — Heaven"></audio>
       </div>
     </div>
   </div>
@@ -244,7 +260,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 7 — Giant Shin — Shamayim · <span lang="he" dir="rtl">שָׁמַיִם</span></h3>
         <div class="track-open">&ldquo;Shamayim — Heaven. Trace the giant Shin with your finger…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-07.mp3" aria-label="Listen to page 7: Giant Shin — Shamayim"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-07.mp3" aria-label="Listen to page 7: Giant Shin — Shamayim"></audio>
       </div>
     </div>
   </div>
@@ -255,7 +271,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 8 — Aretz — Earth · <span lang="he" dir="rtl">אֶרֶץ</span></h3>
         <div class="track-open">&ldquo;Listen, Eretz! Aretz — Earth.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-08.mp3" aria-label="Listen to page 8: Aretz — Earth"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-08.mp3" aria-label="Listen to page 8: Aretz — Earth"></audio>
       </div>
     </div>
   </div>
@@ -266,7 +282,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 9 — Giant Alef — Aretz · <span lang="he" dir="rtl">אֶרֶץ</span></h3>
         <div class="track-open">&ldquo;Aretz — Earth. Trace the giant Alef with your finger…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-09.mp3" aria-label="Listen to page 9: Giant Alef — Aretz"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-09.mp3" aria-label="Listen to page 9: Giant Alef — Aretz"></audio>
       </div>
     </div>
   </div>
@@ -277,7 +293,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 10 — Geshem — Rain · <span lang="he" dir="rtl">גֶּשֶׁם</span></h3>
         <div class="track-open">&ldquo;Torah is like rain — it helps us grow! Geshem — Rain.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-10.mp3" aria-label="Listen to page 10: Geshem — Rain"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-10.mp3" aria-label="Listen to page 10: Geshem — Rain"></audio>
       </div>
     </div>
   </div>
@@ -288,7 +304,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 11 — Tal — Dew · <span lang="he" dir="rtl">טַל</span></h3>
         <div class="track-open">&ldquo;Soft dew helps the grass grow! Tal — Dew.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-11.mp3" aria-label="Listen to page 11: Tal — Dew"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-11.mp3" aria-label="Listen to page 11: Tal — Dew"></audio>
       </div>
     </div>
   </div>
@@ -299,7 +315,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 12 — Perachim — Flowers · <span lang="he" dir="rtl">פְּרָחִים</span></h3>
         <div class="track-open">&ldquo;Rain helps flowers grow! Perachim — Flowers.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-12.mp3" aria-label="Listen to page 12: Perachim — Flowers"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-12.mp3" aria-label="Listen to page 12: Perachim — Flowers"></audio>
       </div>
     </div>
   </div>
@@ -310,7 +326,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 13 — Tzur — Rock · <span lang="he" dir="rtl">צוּר</span></h3>
         <div class="track-open">&ldquo;Hashem is strong like a rock! Tzur — Rock.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-13.mp3" aria-label="Listen to page 13: Tzur — Rock"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-13.mp3" aria-label="Listen to page 13: Tzur — Rock"></audio>
       </div>
     </div>
   </div>
@@ -321,7 +337,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 14 — Devash — Honey · <span lang="he" dir="rtl">דְּבַשׁ</span></h3>
         <div class="track-open">&ldquo;Sweet gifts from Hashem's loving hand! Devash — Honey.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-14.mp3" aria-label="Listen to page 14: Devash — Honey"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-14.mp3" aria-label="Listen to page 14: Devash — Honey"></audio>
       </div>
     </div>
   </div>
@@ -332,7 +348,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 15 — Nesher — Eagle · <span lang="he" dir="rtl">נֶשֶׁר</span></h3>
         <div class="track-open">&ldquo;Hashem carries us close! Nesher — Eagle.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-15.mp3" aria-label="Listen to page 15: Nesher — Eagle"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-15.mp3" aria-label="Listen to page 15: Nesher — Eagle"></audio>
       </div>
     </div>
   </div>
@@ -343,7 +359,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 16 — Ken — Nest · <span lang="he" dir="rtl">קֵן</span></h3>
         <div class="track-open">&ldquo;The eagle keeps its babies safe! Ken — Nest.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-16.mp3" aria-label="Listen to page 16: Ken — Nest"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-16.mp3" aria-label="Listen to page 16: Ken — Nest"></audio>
       </div>
     </div>
   </div>
@@ -354,7 +370,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 17 — Anavim — Grapes · <span lang="he" dir="rtl">עֲנָבִים</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for sweet gifts! Anavim — Grapes.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-17.mp3" aria-label="Listen to page 17: Anavim — Grapes"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-17.mp3" aria-label="Listen to page 17: Anavim — Grapes"></audio>
       </div>
     </div>
   </div>
@@ -365,7 +381,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 18 — Chitah — Wheat · <span lang="he" dir="rtl">חִטָּה</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for golden wheat! Chitah — Wheat.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-18.mp3" aria-label="Listen to page 18: Chitah — Wheat"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-18.mp3" aria-label="Listen to page 18: Chitah — Wheat"></audio>
       </div>
     </div>
   </div>
@@ -376,7 +392,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 19 — Se'orah — Barley · <span lang="he" dir="rtl">שְׂעֹרָה</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for good barley! Se'orah — Barley.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-19.mp3" aria-label="Listen to page 19: Se'orah — Barley"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-19.mp3" aria-label="Listen to page 19: Se'orah — Barley"></audio>
       </div>
     </div>
   </div>
@@ -387,7 +403,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 20 — Te'enah — Fig · <span lang="he" dir="rtl">תְּאֵנָה</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for sweet figs! Te'enah — Fig.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-20.mp3" aria-label="Listen to page 20: Te'enah — Fig"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-20.mp3" aria-label="Listen to page 20: Te'enah — Fig"></audio>
       </div>
     </div>
   </div>
@@ -398,7 +414,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 21 — Rimon — Pomegranate · <span lang="he" dir="rtl">רִמּוֹן</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for juicy pomegranates! Rimon — Pomegranate.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-21.mp3" aria-label="Listen to page 21: Rimon — Pomegranate"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-21.mp3" aria-label="Listen to page 21: Rimon — Pomegranate"></audio>
       </div>
     </div>
   </div>
@@ -409,7 +425,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 22 — Zayit — Olive · <span lang="he" dir="rtl">זַיִת</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for shiny olives! Zayit — Olive.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-22.mp3" aria-label="Listen to page 22: Zayit — Olive"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-22.mp3" aria-label="Listen to page 22: Zayit — Olive"></audio>
       </div>
     </div>
   </div>
@@ -420,7 +436,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 23 — Tamar — Dates · <span lang="he" dir="rtl">תָּמָר</span></h3>
         <div class="track-open">&ldquo;Thank You, Hashem, for sweet dates! Tamar — Dates.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-23.mp3" aria-label="Listen to page 23: Tamar — Dates"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-23.mp3" aria-label="Listen to page 23: Tamar — Dates"></audio>
       </div>
     </div>
   </div>
@@ -431,7 +447,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 24 — Etz — Tree · <span lang="he" dir="rtl">עֵץ</span></h3>
         <div class="track-open">&ldquo;A good land with fruit trees! Etz — Tree.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-24.mp3" aria-label="Listen to page 24: Etz — Tree"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-24.mp3" aria-label="Listen to page 24: Etz — Tree"></audio>
       </div>
     </div>
   </div>
@@ -442,7 +458,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 25 — Torah · <span lang="he" dir="rtl">תּוֹרָה</span></h3>
         <div class="track-open">&ldquo;Moshe's song lives in the Torah! Torah.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-25.mp3" aria-label="Listen to page 25: Torah"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-25.mp3" aria-label="Listen to page 25: Torah"></audio>
       </div>
     </div>
   </div>
@@ -453,7 +469,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 26 — Shemesh — Sun · <span lang="he" dir="rtl">שֶׁמֶשׁ</span></h3>
         <div class="track-open">&ldquo;Hashem watched over us day and night! Shemesh — Sun.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-26.mp3" aria-label="Listen to page 26: Shemesh — Sun"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-26.mp3" aria-label="Listen to page 26: Shemesh — Sun"></audio>
       </div>
     </div>
   </div>
@@ -464,7 +480,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 27 — Yareach — Moon · <span lang="he" dir="rtl">יָרֵחַ</span></h3>
         <div class="track-open">&ldquo;Hashem watches over us all night too! Yareach — Moon.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-27.mp3" aria-label="Listen to page 27: Yareach — Moon"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-27.mp3" aria-label="Listen to page 27: Yareach — Moon"></audio>
       </div>
     </div>
   </div>
@@ -475,7 +491,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 28 — Har — Mountain · <span lang="he" dir="rtl">הַר</span></h3>
         <div class="track-open">&ldquo;Moshe saw the beautiful Land! Har — Mountain.&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-28.mp3" aria-label="Listen to page 28: Har — Mountain"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-28.mp3" aria-label="Listen to page 28: Har — Mountain"></audio>
       </div>
     </div>
   </div>
@@ -486,7 +502,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 29 — Draw Your Own Picture of Moshe's Song</h3>
         <div class="track-open">&ldquo;Draw Your Own Picture of Moshe's Song!&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-29.mp3" aria-label="Listen to page 29: Draw Your Own Picture of Moshe's Song"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-29.mp3" aria-label="Listen to page 29: Draw Your Own Picture of Moshe's Song"></audio>
       </div>
     </div>
   </div>
@@ -497,7 +513,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 30 — Maze — Help the Baby Eagle Fly Home!</h3>
         <div class="track-open">&ldquo;Help the Baby Eagle Fly Home! Follow the path through the maze…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-30.mp3" aria-label="Listen to page 30: Maze — Help the Baby Eagle Fly Home!"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-30.mp3" aria-label="Listen to page 30: Maze — Help the Baby Eagle Fly Home!"></audio>
       </div>
     </div>
   </div>
@@ -508,7 +524,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 31 — Maze — Help the Raindrop Reach the Flower!</h3>
         <div class="track-open">&ldquo;Help the Raindrop Reach the Flower! Follow the path through the maze…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-31.mp3" aria-label="Listen to page 31: Maze — Help the Raindrop Reach the Flower!"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-31.mp3" aria-label="Listen to page 31: Maze — Help the Raindrop Reach the Flower!"></audio>
       </div>
     </div>
   </div>
@@ -519,7 +535,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 32 — Circle the Eagle!</h3>
         <div class="track-open">&ldquo;Circle the Eagle! One nesher is hiding among the things of the song…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-32.mp3" aria-label="Listen to page 32: Circle the Eagle!"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-32.mp3" aria-label="Listen to page 32: Circle the Eagle!"></audio>
       </div>
     </div>
   </div>
@@ -530,7 +546,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 33 — Dot-to-Dot Rain Cloud</h3>
         <div class="track-open">&ldquo;Dot-to-Dot Rain Cloud. Draw a line from 1 to 2, 2 to 3…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-33.mp3" aria-label="Listen to page 33: Dot-to-Dot Rain Cloud"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-33.mp3" aria-label="Listen to page 33: Dot-to-Dot Rain Cloud"></audio>
       </div>
     </div>
   </div>
@@ -541,7 +557,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 34 — Match the Picture to Its Word!</h3>
         <div class="track-open">&ldquo;Match the Picture to Its Word! Draw a line from each picture to its name…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-34.mp3" aria-label="Listen to page 34: Match the Picture to Its Word!"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-34.mp3" aria-label="Listen to page 34: Match the Picture to Its Word!"></audio>
       </div>
     </div>
   </div>
@@ -552,7 +568,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 35 — Count the Raindrops!</h3>
         <div class="track-open">&ldquo;Count the Raindrops! Geshem is falling! Count each raindrop…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-35.mp3" aria-label="Listen to page 35: Count the Raindrops!"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-35.mp3" aria-label="Listen to page 35: Count the Raindrops!"></audio>
       </div>
     </div>
   </div>
@@ -563,7 +579,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 36 — My Parsha Collection</h3>
         <div class="track-open">&ldquo;My Parsha Collection. Color a page, date it, sign it…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-36.mp3" aria-label="Listen to page 36: My Parsha Collection"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-36.mp3" aria-label="Listen to page 36: My Parsha Collection"></audio>
       </div>
     </div>
   </div>
@@ -574,7 +590,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 37 — Point and Answer! — Quiz</h3>
         <div class="track-open">&ldquo;Point and Answer! Who sang the special song in Ha'azinu?…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-37.mp3" aria-label="Listen to page 37: Point and Answer! — Quiz"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-37.mp3" aria-label="Listen to page 37: Point and Answer! — Quiz"></audio>
       </div>
     </div>
   </div>
@@ -585,7 +601,7 @@
       <div class="track-body">
         <h3 class="track-title">Page 38 — Thank You! — Back Cover</h3>
         <div class="track-open">&ldquo;Thank You! Thank you for learning Ha'azinu with Book of Life Kids!…&rdquo;</div>
-        <audio controls preload="none" src="audio-little-book/page-38.mp3" aria-label="Listen to page 38: Thank You! — Back Cover"></audio>
+        <audio data-seq="book" preload="none" src="audio-little-book/page-38.mp3" aria-label="Listen to page 38: Thank You! — Back Cover"></audio>
       </div>
     </div>
   </div>
@@ -601,12 +617,213 @@
   <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a></footer>
 
 <script>
-  // Only one track plays at a time.
-  document.querySelectorAll('audio').forEach(function (a) {
-    a.addEventListener('play', function () {
-      document.querySelectorAll('audio').forEach(function (b) { if (b !== a) b.pause(); });
+  // Book of Life Kids custom player — Serg's control spec:
+  // Play/Pause toggle · Replay · Rewind (1 press = -15s, 2 presses = previous track/page)
+  // Fast-Forward (1 press = +15s, 2 presses = next track/page) · progress bar + time.
+  (function () {
+    "use strict";
+    var SKIP = 15;      // seconds for a single rewind / fast-forward press
+    var DBL_MS = 400;   // double-press window
+
+    var audios = Array.prototype.slice.call(document.querySelectorAll('audio'));
+
+    function playSafe(a) {
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    function fmt(t) {
+      if (!isFinite(t) || t < 0) t = 0;
+      t = Math.round(t);
+      var m = Math.floor(t / 60), s = t % 60;
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    // Only one track plays at a time.
+    audios.forEach(function (a) {
+      a.addEventListener('play', function () {
+        audios.forEach(function (b) { if (b !== a && !b.paused) b.pause(); });
+      });
     });
-  });
+
+    // Ordered sequences declared in the markup with data-seq="name".
+    var seqs = {};
+    audios.forEach(function (a) {
+      var s = a.getAttribute('data-seq');
+      if (s) (seqs[s] = seqs[s] || []).push(a);
+    });
+    function seqPrev(a) {
+      var list = seqs[a.getAttribute('data-seq')] || [];
+      var i = list.indexOf(a);
+      if (i > 0) { var t = list[i - 1]; t.currentTime = 0; playSafe(t); }
+      else { a.currentTime = 0; } // first in sequence: restart gracefully
+    }
+    function seqNext(a) {
+      var list = seqs[a.getAttribute('data-seq')] || [];
+      var i = list.indexOf(a);
+      if (i >= 0 && i < list.length - 1) { var t = list[i + 1]; t.currentTime = 0; playSafe(t); }
+      else if (isFinite(a.duration)) { a.currentTime = a.duration; } // last/standalone: end gracefully
+    }
+    // When a sequence track ends, the next one begins.
+    audios.forEach(function (a) {
+      a.addEventListener('ended', function () {
+        var list = seqs[a.getAttribute('data-seq')] || [];
+        var i = list.indexOf(a);
+        if (i >= 0 && i < list.length - 1) { var t = list[i + 1]; t.currentTime = 0; playSafe(t); }
+      });
+    });
+
+    // Master continuous player (data-master="book"): one long file whose
+    // page boundaries are the durations of the sequence's tracks, so a
+    // double-press jumps a whole page inside the single recording.
+    var masterStarts = null; // [startOfPage1, startOfPage2, ..., totalDuration]
+    var masterAudio = document.querySelector('audio[data-master]');
+    if (masterAudio) {
+      var parts = seqs[masterAudio.getAttribute('data-master')] || [];
+      if (parts.length) {
+        var durs = new Array(parts.length), done = 0;
+        parts.forEach(function (a, i) {
+          var probe = new Audio();
+          probe.preload = 'metadata';
+          probe.addEventListener('loadedmetadata', function () { durs[i] = probe.duration; finish(); });
+          probe.addEventListener('error', function () { durs[i] = NaN; finish(); });
+          probe.src = a.getAttribute('src');
+        });
+      }
+      function finish() {
+        if (++done !== parts.length) return;
+        if (durs.some(function (d) { return !isFinite(d); })) return; // stay standalone
+        masterStarts = [0];
+        for (var i = 0; i < durs.length; i++) masterStarts.push(masterStarts[i] + durs[i]);
+        masterAudio.dispatchEvent(new Event('timeupdate'));
+      }
+    }
+    function masterPage() { // 0-based index of the page at the master's playhead
+      if (!masterStarts) return -1;
+      var t = masterAudio.currentTime, p = 0;
+      for (var i = 0; i < masterStarts.length - 1; i++) if (t >= masterStarts[i]) p = i;
+      return p;
+    }
+    function masterPrev() {
+      if (!masterStarts) { masterAudio.currentTime = 0; return; }
+      var p = masterPage();
+      masterAudio.currentTime = p > 0 ? masterStarts[p - 1] + 0.01 : 0;
+    }
+    function masterNext() {
+      if (!masterStarts) { if (isFinite(masterAudio.duration)) masterAudio.currentTime = masterAudio.duration; return; }
+      var p = masterPage();
+      if (p < masterStarts.length - 2) masterAudio.currentTime = masterStarts[p + 1] + 0.01;
+      else if (isFinite(masterAudio.duration)) masterAudio.currentTime = masterAudio.duration;
+    }
+
+    function labelFor(a) {
+      var l = a.getAttribute('aria-label');
+      if (l) return l;
+      var card = a.closest ? a.closest('.card') : null;
+      if (card) {
+        var t = card.querySelector('.track-title') || card.querySelector('h2');
+        if (t) return t.textContent.replace(/^[^\w]+/, '').trim();
+      }
+      return 'Audio track';
+    }
+    function unitFor(a) {
+      return (a.getAttribute('data-seq') === 'book' || a.hasAttribute('data-master')) ? 'page' : 'track';
+    }
+
+    // Wire a button so a single press and a double press do different things.
+    function pressLogic(btn, single, dbl) {
+      var n = 0, timer = null;
+      btn.addEventListener('click', function () {
+        n++;
+        if (n === 1) {
+          timer = setTimeout(function () { n = 0; single(); }, DBL_MS);
+        } else {
+          clearTimeout(timer); n = 0; dbl();
+        }
+      });
+    }
+
+    function buildPlayer(a) {
+      var unit = unitFor(a);
+      var isMaster = a.hasAttribute('data-master');
+      a.classList.add('p-audio');
+      a.removeAttribute('controls');
+
+      var wrap = document.createElement('div');
+      wrap.className = 'player';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', labelFor(a));
+      wrap.innerHTML =
+        '<div class="p-row">' +
+          '<button type="button" class="p-btn p-rew" aria-label="Back ' + SKIP + ' seconds. Press twice to go back one ' + unit + '."><span class="p-ic" aria-hidden="true">⏪</span><span>Back</span></button>' +
+          '<button type="button" class="p-btn p-play" aria-label="Play"><span class="p-ic" aria-hidden="true">▶</span><span>Play</span></button>' +
+          '<button type="button" class="p-btn p-fwd" aria-label="Forward ' + SKIP + ' seconds. Press twice to go forward one ' + unit + '."><span class="p-ic" aria-hidden="true">⏩</span><span>Forward</span></button>' +
+          '<button type="button" class="p-btn p-rep" aria-label="Replay this ' + unit + ' from the beginning"><span class="p-ic" aria-hidden="true">↺</span><span>Replay</span></button>' +
+        '</div>' +
+        '<div class="p-prog">' +
+          '<input type="range" class="p-seek" min="0" max="100" step="0.1" value="0" aria-label="Seek through this ' + unit + '">' +
+          '<span class="p-time" aria-hidden="true">0:00 / 0:00</span>' +
+        '</div>' +
+        (isMaster ? '<div class="p-where" aria-live="polite"></div>' : '');
+      a.parentNode.insertBefore(wrap, a.nextSibling);
+
+      var btnPlay = wrap.querySelector('.p-play'),
+          btnRew = wrap.querySelector('.p-rew'),
+          btnFwd = wrap.querySelector('.p-fwd'),
+          btnRep = wrap.querySelector('.p-rep'),
+          seek = wrap.querySelector('.p-seek'),
+          time = wrap.querySelector('.p-time'),
+          where = wrap.querySelector('.p-where'),
+          scrubbing = false;
+
+      function setPlayUI() {
+        var playing = !a.paused && !a.ended;
+        btnPlay.innerHTML = playing
+          ? '<span class="p-ic" aria-hidden="true">⏸</span><span>Pause</span>'
+          : '<span class="p-ic" aria-hidden="true">▶</span><span>Play</span>';
+        btnPlay.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      }
+      function setTimeUI() {
+        time.textContent = fmt(a.currentTime) + ' / ' + fmt(a.duration);
+        if (where && masterStarts) {
+          var p = masterPage();
+          if (p >= 0) where.textContent = 'Page ' + (p + 1) + ' of ' + (masterStarts.length - 1);
+        }
+      }
+      btnPlay.addEventListener('click', function () {
+        if (a.paused || a.ended) { if (a.ended) a.currentTime = 0; playSafe(a); }
+        else a.pause();
+      });
+      btnRep.addEventListener('click', function () { a.currentTime = 0; playSafe(a); });
+      pressLogic(btnRew,
+        function () { a.currentTime = Math.max(0, a.currentTime - SKIP); },
+        function () { isMaster ? masterPrev() : seqPrev(a); });
+      pressLogic(btnFwd,
+        function () { if (isFinite(a.duration)) a.currentTime = Math.min(a.duration, a.currentTime + SKIP); },
+        function () { isMaster ? masterNext() : seqNext(a); });
+
+      seek.addEventListener('input', function () {
+        scrubbing = true;
+        time.textContent = fmt(parseFloat(seek.value)) + ' / ' + fmt(a.duration);
+      });
+      seek.addEventListener('change', function () {
+        a.currentTime = parseFloat(seek.value);
+        scrubbing = false;
+      });
+      a.addEventListener('loadedmetadata', function () { seek.max = a.duration || 100; setTimeUI(); });
+      a.addEventListener('durationchange', function () { seek.max = a.duration || 100; setTimeUI(); });
+      a.addEventListener('timeupdate', function () {
+        if (!scrubbing) seek.value = a.currentTime || 0;
+        setTimeUI();
+      });
+      a.addEventListener('play', setPlayUI);
+      a.addEventListener('pause', setPlayUI);
+      a.addEventListener('ended', setPlayUI);
+      if (isFinite(a.duration) && a.duration > 0) { seek.max = a.duration; setTimeUI(); }
+      setPlayUI();
+    }
+
+    audios.forEach(buildPlayer);
+  })();
 </script>
 </body>
 </html>
