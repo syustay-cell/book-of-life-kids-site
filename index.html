@@ -4,37 +4,173 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book of Life Kids — Torah Coloring Books for Every Child</title>
-<meta name="description" content="Book of Life Kids: a Torah coloring book for every week's Parsha, at every age — newborn to Bar Mitzvah. Listen, learn, grow, remember.">
+<meta name="description" content="Book of Life Kids: a Torah coloring book for every week's Parsha, at every age. Peek inside the first book, hear it read aloud, and join the launch list. Listen • Learn • Grow • Remember.">
 <style>
-  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a}
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.8);--line:#d9be7f}
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:radial-gradient(ellipse at 50% 30%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.25rem}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.4rem 1.25rem 1rem}
   .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
   @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
-  h1{font-size:clamp(2.2rem,7vw,3.8rem);letter-spacing:.02em;margin:.4rem 0 .2rem}
-  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em;margin-bottom:1rem}
-  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.3rem);color:#6b4f26;margin-bottom:1.4rem}
-  .mission{max-width:620px;font-size:clamp(1rem,3.2vw,1.15rem);line-height:1.65;margin-bottom:1.6rem}
-  .card{background:rgba(255,252,240,.75);border:1px solid #d9be7f;border-radius:14px;padding:1.2rem 1.4rem;max-width:620px;box-shadow:0 6px 24px rgba(120,85,20,.12);margin-bottom:1.6rem}
-  .card h2{font-size:1.15rem;color:var(--gold);margin-bottom:.5rem;letter-spacing:.04em}
-  .card p{line-height:1.6;font-size:1rem}
-  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.8rem 1.6rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;transition:transform .15s ease,background .15s ease}
-  .cta:hover{background:#57401f;transform:translateY(-1px)}
-  footer{margin-top:2.2rem;font-size:.85rem;color:#8a6d3b}
-  @media (prefers-reduced-motion: reduce){.flame{animation:none}}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
+  section{padding:2rem 0 .6rem}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem}
+  .lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .badge{display:inline-block;background:var(--ink);color:var(--parchment);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;vertical-align:middle}
+  .badge.soon{background:#8a6d3b}
+  .hero{display:grid;grid-template-columns:1fr;gap:1.4rem;align-items:center}
+  @media(min-width:760px){.hero{grid-template-columns:340px 1fr}}
+  .hero img.cover{width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,85,20,.25)}
+  .hero p{margin-bottom:.8rem}
+  .previews{display:grid;grid-template-columns:1fr;gap:1.2rem;margin-top:1.2rem}
+  @media(min-width:760px){.previews{grid-template-columns:1fr 1fr}.previews .wide{grid-column:1/-1}}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem;box-shadow:0 6px 24px rgba(120,85,20,.1)}
+  figure img{width:100%;border-radius:8px;display:block}
+  figcaption{text-align:center;font-size:.95rem;color:#6b4f26;margin-top:.6rem}
+  .grid{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .grid .card h3{font-size:1.15rem;margin-bottom:.4rem}
+  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.85rem 1.7rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;margin-top:.6rem}
+  .cta:hover{background:#57401f}
+  .center{text-align:center}
+  ul.points{margin:.4rem 0 .2rem 1.2rem}
+  ul.points li{margin-bottom:.35rem}
+  footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+  footer a{color:#8a6d3b}
+  @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header>
   <div class="flame" aria-hidden="true">🕯️</div>
   <h1>Book of Life Kids</h1>
   <div class="hebrew-date">ז׳ טבת תשפ״ז · 7 Tevet 5787</div>
   <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
-  <p class="mission">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong> — from a baby's first Hebrew letters to a Bar Mitzvah book with his name on the cover. Every book opens with the Parsha Scroll, and every page connects a child to the Torah, to family, and to friends learning the same Parsha the same week.</p>
-  <div class="card">
-    <h2>COMING SOON</h2>
-    <p>Our first book — <strong>Parshas Ha'azinu</strong> — is being prepared now: story, scroll, coloring pages, workbook, and a QR code on the page that reads the Parsha aloud and shows the week's video.</p>
-  </div>
-  <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list">Join the launch list</a>
-  <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#books">📚 Books</a>
+  <a href="#listen">🎧 Listen &amp; Watch</a>
+  <a href="#play">🧩 Play</a>
+  <a href="#shop">🛍️ Shop</a>
+  <a href="#events">🎉 Events</a>
+  <a href="#membership">⭐ Membership</a>
+</nav>
+
+<div class="wrap">
+
+  <section id="books">
+    <div class="kicker">Books</div>
+    <h2>Our First Book Is Ready</h2>
+    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong> — from a baby's first Hebrew letters to a Bar Mitzvah book with his name on the cover. Take a peek inside. The previews on this page are free for everyone — no subscription needed.</p>
+    <div class="hero">
+      <img class="cover" src="images/haazinu-cover.jpg" alt="Cover of Parshas Ha'azinu — Moshe Sings to Heaven and Earth, a coloring and activity book for little ones, ages newborn–5">
+      <div class="card">
+        <h3>Parshas Ha'azinu — Moshe Sings to Heaven and Earth</h3>
+        <p>Our first book is the little-ones edition, ages newborn–5: <strong>38 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Moshe's song, with one code in the corner that reads the whole book aloud.</p>
+        <p>Then the doing begins: one big item to color on every page — the eagle, the rock, the honey, the grapes of the good Land — each with its Hebrew name, how to say it, and room to date and sign your work. Plus mazes, puzzles, counting, and games that grow with the child.</p>
+        <p>Editions for ages 5–12 and 12+, a grown-up edition, and a Master edition for serious learners are on the way — the same Parsha, deeper every year.</p>
+      </div>
+    </div>
+    <div class="previews">
+      <figure class="wide">
+        <img src="images/haazinu-scroll.jpg" alt="The Scroll of Ha'azinu spread — nine painted moments of Moshe's song with a Scan to Listen code in the corner">
+        <figcaption>The Parsha Scroll — turn the book and follow the song from the first seal to the last. Scan the corner code and hear it read aloud.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/haazinu-eagle-page.jpg" alt="The Nesher — Eagle coloring page from the book, with its Hebrew name and Date and Signed lines">
+        <figcaption>One big item per page: נֶשֶׁר — Nesher — the Eagle. Color it, date it, sign it, keep it.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/haazinu-cover.jpg" alt="Back of the story: Moshe teaching the children under the eagle's wings">
+        <figcaption>Every book connects a child to the Torah, to family, and to friends learning the same Parsha the same week.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="listen">
+    <div class="kicker">Listen &amp; Watch</div>
+    <h2>Hear the Book Read Aloud — Free</h2>
+    <p class="lede">If you own the book, you own the listening. Choose your narrator — <strong>Moshe, the wise elder</strong>, is the default voice — and hear the whole book page by page, or the song on its own for the car.</p>
+    <div class="grid">
+      <div class="card center">
+        <h3>🎧 For Little Ones</h3>
+        <p>Parshas Ha'azinu read aloud, page by page — all 38 pages, plus the full song.</p>
+        <a class="cta" href="haazinu-little">Listen now</a>
+      </div>
+      <div class="card center">
+        <h3>🎧 For Older Kids</h3>
+        <p>The song and the stories of Ha'azinu, with the whole driving episode.</p>
+        <a class="cta" href="haazinu">Listen now</a>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:1.2rem">🎬 <strong>The week's video is coming</strong> — every Parsha will have its own short video, teased here for everyone.</p>
+  </section>
+
+  <section id="play">
+    <div class="kicker">Play</div>
+    <h2>A Whole Room to Play In <span class="badge soon">Coming with membership</span></h2>
+    <div class="card">
+      <p>Inside the membership, every child gets their own play room:</p>
+      <ul class="points">
+        <li><strong>Kosher games</strong> that open full-screen, tied to the week's Parsha.</li>
+        <li><strong>Drawing</strong> — color the book's own pages on screen and save your work.</li>
+        <li><strong>Picture puzzles</strong> — drag the pieces and build the book's artwork; more, smaller pieces as you grow.</li>
+        <li><strong>Points, achievements, and ranks</strong> — earn stars, unlock achievements, rank up.</li>
+        <li><strong>Play with friends</strong> — challenge a friend to the same puzzle, inside a parent-approved, verified network.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="kicker">Shop</div>
+    <h2>The Shop <span class="badge soon">Coming soon</span></h2>
+    <div class="card">
+      <p>The shop opens with <strong>our own Book of Life Kids items</strong> first. Later, makers who want to sell with us come through us personally — every item is seen and approved by our family before it appears. Nothing goes up on its own, and the customer always belongs to Book of Life Kids.</p>
+      <p style="margin-top:.6rem">Have something beautiful to sell with us? <a href="mailto:hello@bookoflifekids.com?subject=Work%20With%20Us%20—%20Shop">Write to us</a> — collaborations start with a conversation.</p>
+    </div>
+  </section>
+
+  <section id="events">
+    <div class="kicker">Events</div>
+    <h2>Events <span class="badge soon">Coming soon</span></h2>
+    <div class="card">
+      <p>Bar Mitzvahs, Bat Mitzvahs, weddings — whatever your family needs, we will help you find it: flowers, a DJ, a gaming truck, a bounce house, tents, and more, through collaborators we know and approve, with the best deals and the best ideas we can find.</p>
+    </div>
+  </section>
+
+  <section id="membership">
+    <div class="kicker">Membership</div>
+    <h2>Membership Is Coming Soon</h2>
+    <div class="card">
+      <p>One membership opens the whole house:</p>
+      <ul class="points">
+        <li>A <strong>personalized monthly box for each child</strong> — that month's Parshas, your child's name on the cover, at their level, leveling up automatically as they grow.</li>
+        <li>The <strong>full digital side</strong>: every listen page, the play room, saved work, stars and ranks.</li>
+        <li><strong>Updates and notifications</strong> — when you're subscribed, you're involved: new books, new videos, and what's happening in the network reach you first.</li>
+        <li>And the heart of it: members can <strong>sponsor a family's membership</strong>, so a child whose family can't afford it learns the same Torah the same week — and each side knows the family name that helped.</li>
+      </ul>
+      <div class="center">
+        <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list">Join the launch list</a>
+        <p style="margin-top:.6rem;font-size:.95rem;color:#6b4f26">Be first to know when membership opens.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a><br>
+  “It is not just everything for yourself. You have to help the others as well.”
+</footer>
 </body>
 </html>
