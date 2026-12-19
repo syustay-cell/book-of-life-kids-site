@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Jewish Birthday · Book of Life Kids</title>
+<meta name="description" content="Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parsha of your week. Find yours, free, in one warm reveal.">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.8);--line:#d9be7f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.4rem 1.25rem 1rem}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
+  section{padding:2rem 0 .6rem}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem}
+  .lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .badge{display:inline-block;background:var(--ink);color:var(--parchment);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;vertical-align:middle}
+  .badge.soon{background:#8a6d3b}
+  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.85rem 1.7rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;margin-top:.6rem;border:none;cursor:pointer;font-family:inherit}
+  .cta:hover{background:#57401f}
+  .center{text-align:center}
+  footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+  footer a{color:#8a6d3b}
+  @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+</style>
+<style>
+  .bday-form{max-width:640px;margin:0 auto}
+  .bday-form label{display:block;font-weight:bold;margin:1.1rem 0 .45rem;font-size:1.05rem}
+  .bday-form input[type="date"],.bday-form input[type="time"],.bday-form input[type="email"]{width:100%;font-size:1.15rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px}
+  .sunmoon{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .sunmoon button{font-family:inherit;font-size:1.05rem;padding:.9rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-height:60px}
+  .sunmoon button[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:var(--ink)}
+  .exact-toggle{margin-top:.8rem}
+  .exact-toggle button{background:none;border:none;color:var(--gold);font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:underline;padding:.3rem 0}
+  .fineprint{font-size:.9rem;color:#6b4f26;margin-top:.6rem}
+  .big-btn{width:100%;font-size:1.2rem;padding:1rem;margin-top:1.4rem}
+  .reveal{display:none}
+  .reveal.show{display:block;animation:rise .7s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .heb-big{font-size:clamp(2rem,8vw,3.4rem);text-align:center;line-height:1.35;margin:.4rem 0 .1rem}
+  .heb-eng{text-align:center;font-size:1.25rem;color:#6b4f26}
+  .fact{text-align:center;font-size:1.1rem;margin-top:1rem}
+  .fact strong{color:var(--gold)}
+  .teaching{max-width:680px;margin:1.2rem auto 0;font-size:1.05rem}
+  .teaching p{margin-bottom:.8rem}
+  .hook{max-width:640px;margin:1.4rem auto 0}
+  .small-note{text-align:center;font-size:.85rem;color:#8a6d3b;margin-top:.5rem}
+  .err{display:none;background:#fbe9e4;border:1px solid #d98a76;border-radius:12px;padding:.9rem 1.1rem;margin-top:1rem}
+  @media (prefers-reduced-motion: reduce){.reveal.show{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="flame" aria-hidden="true">🕯️</div>
+  <h1>Book of Life Kids</h1>
+  <div class="hebrew-date">ז׳ טבת תשפ״ז · 7 Tevet 5787</div>
+  <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
+</header>
+
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+</nav>
+
+<div class="wrap">
+
+  <section id="birthday">
+    <div class="kicker">Your Jewish Birthday</div>
+    <h2>🎂 You Have Two Birthdays</h2>
+    <p class="lede">Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parsha that was read in shul the week you arrived. It is free to find, and it is yours to keep. Tell us the day you were born, and watch.</p>
+
+    <form class="card bday-form" id="bday-form" novalidate>
+      <label for="birth-date">When were you born? (regular calendar)</label>
+      <input type="date" id="birth-date" name="birth-date" required>
+
+      <label>What time of day?</label>
+      <div class="sunmoon" role="group" aria-label="Time of birth">
+        <button type="button" data-when="day" aria-pressed="true">☀️ Daytime</button>
+        <button type="button" data-when="before-sunset" aria-pressed="false">🌅 Before sunset</button>
+        <button type="button" data-when="after-sunset" aria-pressed="false">🌇 After sunset</button>
+        <button type="button" data-when="night" aria-pressed="false">🌙 Nighttime</button>
+      </div>
+      <p class="fineprint">In the Jewish calendar, the new day begins at sunset. Born after sunset? Your Jewish birthday is already the next Hebrew day — we count it that way for you.</p>
+
+      <div class="exact-toggle">
+        <button type="button" id="exact-toggle-btn">I know the exact time ▾</button>
+        <div id="exact-wrap" hidden>
+          <label for="birth-time">Exact time of birth (optional)</label>
+          <input type="time" id="birth-time" name="birth-time">
+          <p class="fineprint">We use sunset as the turning point — if you know the exact time, we'll count it carefully. Without a birthplace we keep it simple: before 6 PM counts as the daytime side, 6 PM or later as the after-sunset side.</p>
+        </div>
+      </div>
+
+      <button class="cta big-btn" type="submit" id="reveal-btn">🎁 Reveal my Jewish birthday</button>
+      <div class="err" id="bday-err" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="reveal" id="reveal" aria-live="polite">
+    <div class="kicker">Your Jewish Birthday Is</div>
+    <div class="heb-big" id="heb-big" dir="rtl" lang="he"></div>
+    <div class="heb-eng" id="heb-eng"></div>
+
+    <p class="fact" id="this-year"></p>
+    <p class="fact" id="birth-parsha"></p>
+    <p class="small-note">Birth Parsha by the Diaspora schedule.</p>
+
+    <div class="teaching" id="teaching"></div>
+
+    <div class="card hook center">
+      <h3>📖 Your Parsha, your book</h3>
+      <p>Imagine a Book of Life Kids book made for this very Parsha — with your name on the cover, at your level, telling the story of the week you were born. That is what our personalized books are.</p>
+      <a class="cta" href="books.html">See the books</a>
+    </div>
+
+    <div class="card hook" id="reminder">
+      <h3 class="center">🎂 Never miss your Jewish birthday</h3>
+      <p class="center">This part is completely optional — your birthday above is yours either way. If you'd like, join our <strong>birthday-reminder service</strong>: get a reminder before your Jewish birthday every year — with a birthday card showing your date and your Parsha.</p>
+      <label for="reminder-email" style="display:block;font-weight:bold;margin:1rem 0 .45rem">Your email (optional)</label>
+      <input type="email" id="reminder-email" placeholder="you@example.com" style="width:100%;font-size:1.1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px">
+      <div class="center"><a class="cta" id="remind-btn" href="#">✉️ Remind me</a></div>
+      <p class="fineprint center">Tapping “Remind me” opens an email to us with your Jewish birthday details in it — just press send in your mail app, and we'll write you back before your day, every year.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a><br>
+  “It is not just everything for yourself. You have to help the others as well.”
+</footer>
+
+<script src="content/birthday-teachings.js"></script>
+<script>
+  // Time-of-day choice + exact-time toggle (plain script, no dependencies)
+  var chosenWhen = 'day';
+  document.querySelectorAll('.sunmoon button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.sunmoon button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      chosenWhen = btn.getAttribute('data-when');
+    });
+  });
+  document.getElementById('exact-toggle-btn').addEventListener('click', function(){
+    var w = document.getElementById('exact-wrap');
+    w.hidden = !w.hidden;
+    this.textContent = w.hidden ? 'I know the exact time ▾' : 'I know the exact time ▴';
+  });
+  function afterSunsetSelected(){
+    var t = document.getElementById('birth-time').value;
+    if (t) { return t >= '18:00'; }
+    return chosenWhen === 'after-sunset' || chosenWhen === 'night';
+  }
+</script>
+
+<script type="module">
+  const errBox = document.getElementById('bday-err');
+  const form = document.getElementById('bday-form');
+  let hebcal = null, apiMode = false;
+  try {
+    hebcal = await import('https://cdn.jsdelivr.net/npm/@hebcal/core@5/+esm');
+  } catch (e) {
+    apiMode = true; // fall back to Hebcal's free JSON API (no key)
+  }
+
+  function teachingHTML(names){
+    const T = window.BIRTHDAY_TEACHINGS || {};
+    return names.map(function(n){
+      const t = T[n];
+      if (!t) return '';
+      const paras = t.split('\n\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
+      return (names.length > 1 ? '<h3 class="center" style="margin-top:1rem">Parashat ' + n + '</h3>' : '') + paras;
+    }).join('');
+  }
+
+  function showResult(r){
+    document.getElementById('heb-big').textContent = r.hebrewGematriya;
+    document.getElementById('heb-eng').textContent = r.hebrewEnglish;
+    const nice = r.thisYearGreg.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+    document.getElementById('this-year').innerHTML = 'This year, your Jewish birthday falls on <strong>' + nice + '</strong>' +
+      (r.daysUntil === 0 ? ' — <strong>that\'s today! 🎉</strong>' : ' — in <strong>' + r.daysUntil + ' day' + (r.daysUntil === 1 ? '' : 's') + '</strong>');
+    document.getElementById('birth-parsha').innerHTML = 'Your Birth Parsha: <strong>Parashat ' + r.parshaNames.join(' &amp; ') + '</strong>';
+    document.getElementById('teaching').innerHTML = teachingHTML(r.parshaNames);
+    // Reminder mailto: opens the visitor's own mail app, prefilled — works with no server.
+    const subject = 'My Jewish birthday reminder — ' + r.hebrewEnglish;
+    const body = [
+      'Hi Book of Life Kids!',
+      '',
+      'Please remind me before my Jewish birthday every year, with my birthday card.',
+      '',
+      'My Jewish birthday: ' + r.hebrewEnglish + ' (' + r.hebrewGematriya + ')',
+      'This year it falls on: ' + nice,
+      'My Birth Parsha: Parashat ' + r.parshaNames.join(' & '),
+      '',
+      'My email: ' + (document.getElementById('reminder-email').value || '(the one I am sending from)'),
+      '',
+      'Thank you!'
+    ].join('\n');
+    document.getElementById('remind-btn').addEventListener('click', function(){
+      const email = document.getElementById('reminder-email').value;
+      const b = body.replace('(the one I am sending from)', email || '(the one I am sending from)');
+      this.href = 'mailto:hello@bookoflifekids.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(b);
+    });
+    const rev = document.getElementById('reveal');
+    rev.classList.add('show');
+    rev.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+
+  function computeWithLibrary(birthDate, flip){
+    const {HDate, HebrewCalendar, getSedra} = hebcal;
+    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
+    const hd = new HDate(adj);
+    const hebrewGematriya = hd.renderGematriya(true);
+    const hebrewEnglish = hd.getDate() + ' ' + hd.getMonthName() + ' ' + hd.getFullYear();
+    const lookup = getSedra(hd.getFullYear(), false).lookup(hd); // false = Diaspora
+    const parshaNames = lookup.parsha.slice();
+    const today = startOfDay(new Date());
+    const curYear = new HDate(today).getFullYear();
+    let anniv = HebrewCalendar.getBirthdayOrAnniversary(curYear, adj);
+    let annivGreg = anniv ? startOfDay(anniv.greg()) : null;
+    if (!anniv || annivGreg < today) {
+      anniv = HebrewCalendar.getBirthdayOrAnniversary(curYear + 1, adj);
+      annivGreg = startOfDay(anniv.greg());
+    }
+    const daysUntil = Math.round((annivGreg - today) / 86400000);
+    return {hebrewGematriya, hebrewEnglish, parshaNames, thisYearGreg: annivGreg, daysUntil};
+  }
+
+  // ---- Fallback: Hebcal's free JSON API (no key) ----
+  async function apiJSON(url){ const res = await fetch(url); if (!res.ok) throw new Error('Hebcal API'); return res.json(); }
+  function isLeapAPI(y){ return ((7 * y + 1) % 19) < 7; }
+  function annivMonthAPI(birthMonth, birthYearIsLeap, targetYear){
+    const leap = isLeapAPI(targetYear);
+    if (birthMonth === 'Adar I' || birthMonth === 'Adar II') {
+      if (!leap) return 'Adar';
+      return birthMonth === 'Adar I' ? 'Adar I' : 'Adar II';
+    }
+    if (birthMonth === 'Adar') return leap ? 'Adar II' : 'Adar';
+    return birthMonth;
+  }
+  async function computeWithAPI(birthDate, flip){
+    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
+    const g = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + adj.getFullYear() + '&gm=' + (adj.getMonth()+1) + '&gd=' + adj.getDate() + '&g2h=1');
+    const hebrewGematriya = (g.heDateParts.d + ' ' + g.heDateParts.m + ' ' + g.heDateParts.y);
+    const hebrewEnglish = g.hd + ' ' + g.hm + ' ' + g.hy;
+    // Birth Parsha: first parashat item on the Shabbat of the birth week
+    const end = new Date(adj); end.setDate(end.getDate() + 7);
+    const fmt = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+    const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&start=' + fmt(adj) + '&end=' + fmt(end));
+    let parshaNames = [];
+    const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
+    if (item) parshaNames = item.title.replace(/^Parashat\s+/, '').split('-').map(function(s){ return s.trim(); });
+    // This year's date
+    const now = new Date();
+    const todayConv = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + now.getFullYear() + '&gm=' + (now.getMonth()+1) + '&gd=' + now.getDate() + '&g2h=1');
+    const birthLeap = isLeapAPI(g.hy);
+    let targetYear = todayConv.hy;
+    let thisYearGreg = null;
+    for (let tries = 0; tries < 2; tries++) {
+      const hmName = annivMonthAPI(g.hm, birthLeap, targetYear);
+      const h2g = await apiJSON('https://www.hebcal.com/converter?cfg=json&hy=' + targetYear + '&hm=' + encodeURIComponent(hmName) + '&hd=' + g.hd + '&h2g=1');
+      const cand = startOfDay(new Date(h2g.gy, h2g.gm - 1, h2g.gd));
+      if (cand >= startOfDay(now) || tries === 1) { thisYearGreg = cand; break; }
+      targetYear++;
+    }
+    const daysUntil = Math.round((startOfDay(thisYearGreg) - startOfDay(now)) / 86400000);
+    return {hebrewGematriya, hebrewEnglish, parshaNames, thisYearGreg, daysUntil};
+  }
+
+  form.addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    errBox.style.display = 'none';
+    const val = document.getElementById('birth-date').value;
+    if (!val) { errBox.textContent = 'Please choose the birth date first.'; errBox.style.display = 'block'; return; }
+    const parts = val.split('-').map(Number);
+    const birthDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const flip = afterSunsetSelected();
+    const btn = document.getElementById('reveal-btn');
+    btn.textContent = '✨ Opening your birthday…';
+    try {
+      const r = apiMode ? await computeWithAPI(birthDate, flip) : computeWithLibrary(birthDate, flip);
+      showResult(r);
+    } catch (e) {
+      errBox.textContent = 'Something went wrong finding your Jewish birthday. Please check your connection and try again.';
+      errBox.style.display = 'block';
+    }
+    btn.textContent = '🎁 Reveal my Jewish birthday';
+  });
+</script>
+</body>
+</html>
