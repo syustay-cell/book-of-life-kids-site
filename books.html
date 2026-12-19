@@ -59,14 +59,14 @@
   .scroll-head{text-align:center;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:1rem;position:relative}
   .scroll-head h3{font-size:1.7rem}
   .scroll-head .range{color:#6b4f26}
-  .back-arrow{position:absolute;left:0;top:0;background:var(--ink);color:var(--parchment);border:none;border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.25rem;cursor:pointer}
-  .back-arrow:disabled{opacity:.3;cursor:default}
-  .next-arrow{position:absolute;right:3rem;top:0;background:var(--ink);color:var(--parchment);border:none;border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.25rem;cursor:pointer}
-  .next-arrow:disabled{opacity:.3;cursor:default}
-  .nav-label{position:absolute;top:0;line-height:2.6rem;font-size:.78rem;color:#6b4f26;white-space:nowrap}
-  .nav-label-prev{left:3rem}
-  .nav-label-next{right:5.9rem}
-  @media(max-width:560px){.nav-label{font-size:.64rem}.nav-label-prev{left:2.85rem}.nav-label-next{right:5.65rem}}
+  .back-arrow,.next-arrow{background:var(--ink);color:var(--parchment);border:none;border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.25rem;cursor:pointer}
+  .back-arrow:disabled,.next-arrow:disabled{opacity:.3;cursor:default}
+  .scroll-navrow{display:flex;justify-content:space-between;align-items:flex-start;margin-top:.7rem}
+  .nav-unit{display:flex;flex-direction:column;gap:.3rem}
+  .nav-unit-prev{align-items:flex-start;text-align:left}
+  .nav-unit-next{align-items:flex-end;text-align:right}
+  .nav-label{font-size:.78rem;color:#6b4f26;white-space:nowrap}
+  @media(max-width:560px){.nav-label{font-size:.7rem}}
   .scroll-close{position:absolute;right:0;top:0;background:none;border:1px solid var(--line);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
   .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
   .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
@@ -83,7 +83,7 @@
   @media(min-width:760px){.shelf{grid-template-columns:1fr 1fr}}
   .shelf .card h3{font-size:1.2rem;margin-bottom:.35rem}
   .pages-line{color:#6b4f26;font-size:.95rem}
-  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.back-arrow,.next-arrow,.nav-label,.scroll-close{display:none!important}}
+  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close{display:none!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
 <style>
@@ -251,14 +251,20 @@
 <div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read this week's Parsha">
   <div class="scroll-sheet">
     <div class="scroll-head">
-      <button class="back-arrow" id="scrollBack" type="button" title="Last week's Parsha" aria-label="Last week's Parsha">←</button>
-      <span class="nav-label nav-label-prev" aria-hidden="true">Last week's Parsha</span>
-      <span class="nav-label nav-label-next" aria-hidden="true">Next week's Parsha</span>
-      <button class="next-arrow" id="scrollNext" type="button" title="Next week's Parsha" aria-label="Next week's Parsha">→</button>
       <button class="scroll-close" id="scrollClose" type="button" aria-label="Close">✕</button>
       <h3 id="scrollTitle">This Week's Parsha</h3>
       <div class="range" id="scrollRange"></div>
       <div class="range" id="scrollDate"></div>
+      <div class="scroll-navrow">
+        <div class="nav-unit nav-unit-prev">
+          <button class="back-arrow" id="scrollBack" type="button" title="Last week's Parsha" aria-label="Last week's Parsha">←</button>
+          <span class="nav-label" aria-hidden="true">Last week's Parsha</span>
+        </div>
+        <div class="nav-unit nav-unit-next">
+          <button class="next-arrow" id="scrollNext" type="button" title="Next week's Parsha" aria-label="Next week's Parsha">→</button>
+          <span class="nav-label" aria-hidden="true">Next week's Parsha</span>
+        </div>
+      </div>
     </div>
     <div class="scroll-tools">
       <button type="button" data-mode="both" class="on">Hebrew + English</button>
