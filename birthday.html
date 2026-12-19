@@ -62,9 +62,9 @@
 </head>
 <body>
 <header>
-  <div class="flame" aria-hidden="true">🕯️</div>
+  <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
-  <div class="hebrew-date">ט׳ טבת תשפ״ז · 9 Tevet 5787</div>
+  <div class="hebrew-date"></div>
   <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
 </header>
 
@@ -305,5 +305,5 @@
     btn.textContent = '🎁 Reveal my Jewish birthday';
   });
 </script>
-</body>
+<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script></body>
 </html>
