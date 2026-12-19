@@ -44,6 +44,9 @@
   .center{text-align:center}
   ul.points{margin:.4rem 0 .2rem 1.2rem}
   ul.points li{margin-bottom:.35rem}
+  .pages-line{color:#6b4f26;font-size:.95rem}
+  button.cta{border:none;cursor:pointer;font-family:inherit}
+  @media(min-width:760px){#compareGrid{grid-template-columns:1fr 1fr 1fr!important}}
   footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
@@ -54,7 +57,7 @@
 <header>
   <div class="flame" aria-hidden="true">🕯️</div>
   <h1>Book of Life Kids</h1>
-  <div class="hebrew-date" data-hebrew-date>7 Tevet 5787</div><script>(function(){try{document.querySelector('[data-hebrew-date]').textContent=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(new Date());}catch(e){}})();</script>
+  <div class="hebrew-date">ט׳ טבת תשפ״ז · 9 Tevet 5787</div>
   <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
 </header>
 
@@ -72,17 +75,135 @@
 
   <section id="shop">
     <div class="kicker">Shop</div>
-    <h2>The Shop <span class="badge soon">Coming soon</span></h2>
-    <div class="card">
-      <p>The shop opens with <strong>our own Book of Life Kids items</strong> first. Later, makers who want to sell with us come through us personally — every item is seen and approved by our family before it appears. Nothing goes up on its own, and the customer always belongs to Book of Life Kids.</p>
-      <p style="margin-top:.6rem">Have something beautiful to sell with us? <a href="mailto:hello@bookoflifekids.com?subject=Work%20With%20Us%20—%20Shop&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%27d%20love%20to%20work%20with%20you.%20Here%20is%20a%20little%20about%20my%20shop%20and%20what%20I%20have%20in%20mind%3A%0A%0A%5BWrite%20a%20few%20lines%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">Write to us</a> — collaborations start with a conversation.</p>
+    <h2>The Shop <span class="badge soon">Opening at launch</span></h2>
+    <p class="lede">Our own Book of Life Kids books first. Prices are announced at launch — until then, the Buy button sends us an order request that is already written for you. A grown-up's PIN always comes first: no child can buy by accident.</p>
+    <div class="grid">
+      <div class="card" id="buy-haazinu-little">
+        <h3>📖 Parshas Ha'azinu — Little Ones</h3>
+        <p class="pages-line">Newborn–5 · <strong>38 pages</strong></p>
+        <p>Our first book: Moshe's song for little ones — one big item to color per page, Hebrew big on every page, and the whole book read aloud from its corner code.</p>
+        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
+        <p class="center"><button class="cta buy-btn" type="button" data-product="haazinu-little">🛍️ Buy this book</button></p>
+      </div>
+      <div class="card" id="buy-month-package">
+        <h3>🎁 The Month Package — Four Books</h3>
+        <p class="pages-line">One book for each week of the month · giftable</p>
+        <p>The month's four Parsha books together, at your child's level. Buy it for your family — or gift a month to a friend's child, personalized with their name.</p>
+        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
+        <p class="center"><button class="cta buy-btn" type="button" data-product="month-package">🛍️ Buy the month package</button></p>
+      </div>
+      <div class="card" id="buy-birthday-month">
+        <h3>🎂 Gift a Birthday Month</h3>
+        <p class="pages-line">Four books · personalized for the birthday child</p>
+        <p>The whole month of books for a child you love — the month of their Jewish birthday, made personal with their name and their level. Grandparents, this one is yours.</p>
+        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
+        <p class="center"><button class="cta buy-btn" type="button" data-product="birthday-month">🛍️ Gift a birthday month</button></p>
+      </div>
+      <div class="card">
+        <h3>🤝 Sell With Us</h3>
+        <p>Makers who want to sell with us come through us personally — every item is seen and approved by our family before it appears. Nothing goes up on its own, and the customer always belongs to Book of Life Kids.</p>
+        <p style="margin-top:.6rem">Have something beautiful to sell with us? <a href="mailto:hello@bookoflifekids.com?subject=Work%20With%20Us%20—%20Shop">Write to us</a> — collaborations start with a conversation.</p>
+      </div>
+    </div>
+
+    <div class="card" id="parentGate" style="display:none;margin-top:1.2rem">
+      <h3>🔒 Grown-Ups First</h3>
+      <p id="gateText">Buying is a grown-up's job here. Enter your parent PIN to continue.</p>
+      <p style="margin-top:.6rem">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
+        <button class="cta" id="pinGo" type="button" style="margin-top:0">Continue →</button>
+      </p>
+      <p id="gateMsg" style="color:#6b4f26;margin-top:.5rem"></p>
+      <p id="gateAction" class="center" style="display:none">
+        <a class="cta" id="orderMailto" href="#">✉️ Send the order request</a>
+      </p>
+      <p style="margin-top:.6rem;font-size:.92rem;color:#6b4f26">How buying works: real checkout opens at launch, together with membership. Until then, your order request arrives already written — just press send — and we write right back. Your PIN never leaves this device.</p>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="kicker">Side by Side</div>
+    <h2>Which Deal Fits Your Family?</h2>
+    <p class="lede">One book, the month's four books, or the membership that carries everything — side by side, so the better deal is easy to see.</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr;gap:1rem" id="compareGrid">
+          <div>
+            <h3>📖 One Book</h3>
+            <ul class="points">
+              <li>This week's Parsha, at your child's level</li>
+              <li>Ha'azinu Little Ones: 38 pages</li>
+              <li>Listen free from the book's own code</li>
+            </ul>
+            <p class="pages-line">Price: <strong>announced at launch</strong></p>
+          </div>
+          <div>
+            <h3>🎁 The Month's Four Books</h3>
+            <ul class="points">
+              <li>Every week of the month — four books, no gaps</li>
+              <li>Personalized with your child's name</li>
+              <li>Giftable — a birthday month for a child you love</li>
+            </ul>
+            <p class="pages-line">Price: <strong>announced at launch</strong></p>
+          </div>
+          <div>
+            <h3>⭐ Membership</h3>
+            <ul class="points">
+              <li>The month's books for <em>each</em> child, at their own level</li>
+              <li>Full listens, the movie library, and the full play room</li>
+              <li>Automatic level-up as each child grows</li>
+            </ul>
+            <p class="pages-line">Price: <strong>announced at launch</strong> · <a href="membership.html">See membership</a></p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
 </div>
 
+<script>
+(function(){
+  var PRODUCTS={
+    'haazinu-little':{name:"Parshas Ha'azinu — Little Ones edition (38 pages)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Parshas%20Ha'azinu%2C%20Little%20Ones&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20Parshas%20Ha'azinu%20—%20the%20Little%20Ones%20edition%20(38%20pages)%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+    'month-package':{name:"The Month Package — four books",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20The%20Month%20Package%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Month%20Package%20—%20four%20books%2C%20one%20for%20each%20week%20of%20the%20month%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+    'birthday-month':{name:"Gift a Birthday Month — four books, personalized",
+      href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"}
+  };
+  var gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
+      gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
+      orderMailto=document.getElementById('orderMailto'),gateText=document.getElementById('gateText'),
+      current=null;
+  function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
+  document.querySelectorAll('.buy-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      current=PRODUCTS[b.getAttribute('data-product')];
+      gate.style.display='block'; gateAction.style.display='none'; gateMsg.textContent='';
+      pinInput.value='';
+      gateText.textContent=hasPin()
+        ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
+        : 'First time here? Choose a 4-digit parent PIN — buying always asks for it, so no child can buy by accident.';
+      gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
+    });
+  });
+  document.getElementById('pinGo').addEventListener('click',function(){
+    var v=pinInput.value.trim();
+    if(!/^\d{4}$/.test(v)){gateMsg.textContent='Please use exactly 4 digits.';return;}
+    try{
+      var saved=localStorage.getItem('bolk_parent_pin');
+      if(!saved){localStorage.setItem('bolk_parent_pin',v);gateMsg.textContent='PIN set on this device. You can send your order request now:';}
+      else if(saved!==v){gateMsg.textContent='That PIN does not match the one set on this device.';gateAction.style.display='none';return;}
+      else{gateMsg.textContent='Welcome back. You can send your order request now:';}
+    }catch(e){gateMsg.textContent='You can send your order request now:';}
+    orderMailto.href=current.href; gateAction.style.display='block';
+  });
+})();
+</script>
+
 <footer>
-  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a><br>
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
 </body>
