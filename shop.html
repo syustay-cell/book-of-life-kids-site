@@ -108,9 +108,9 @@
 
     <div class="card" id="parentGate" style="display:none;margin-top:1.2rem">
       <h3>🔒 Grown-Ups First</h3>
-      <p id="gateText">Buying is a grown-up's job here. Enter your parent PIN to continue.</p>
+      <p id="gateText">First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.</p>
       <p style="margin-top:.6rem">
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Pick any 4 numbers" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
         <button class="cta" id="pinGo" type="button" style="margin-top:0">Continue →</button>
       </p>
       <p id="gateMsg" style="color:#6b4f26;margin-top:.5rem"></p>
@@ -184,7 +184,7 @@
       pinInput.value='';
       gateText.textContent=hasPin()
         ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
-        : 'First time here? Choose a 4-digit parent PIN — buying always asks for it, so no child can buy by accident.';
+        : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.';
       gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
     });
   });
@@ -203,7 +203,7 @@
 </script>
 
 <footer>
-  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a><br>
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
 </body>
