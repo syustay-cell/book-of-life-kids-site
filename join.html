@@ -95,37 +95,30 @@
 
   <section id="join">
     <div class="kicker">Join</div>
-    <h2>Add Your Children, One at a Time</h2>
-    <p class="lede">Tell us about each child — one at a time, no rush — and we'll prepare their level: the right book, at the right depth, with their name on the cover. Membership isn't open yet and payments aren't turned on, so this page prepares everything and puts your family on the launch list with your summary ready. The day membership opens, joining takes one click.</p>
+    <h2>Join Book of Life Kids</h2>
+    <p class="lede">Membership opens soon. When it does, you will create one account for your family — and everything about your children will live inside your own private account, in your settings, after you log in. Never on a public page, and never in an email.</p>
 
-    <div id="children"></div>
+    <div class="card">
+      <h3 style="font-size:1.2rem;margin-bottom:.4rem">How joining will work</h3>
+      <p><strong>1.</strong> Create your account with your email, and verify it — one login for the whole family.</p>
+      <p><strong>2.</strong> Inside your settings, add your children one at a time: their level, their Hebrew birthday, the Parsha of their week. Private to your family, always.</p>
+      <p><strong>3.</strong> Choose how to start — buy a book when you like, or subscribe and save — and every child levels up automatically as they grow.</p>
+    </div>
 
-    <p>
-      <button type="button" class="ghostbtn" id="addChildBtn">➕ Add another child</button>
-    </p>
+    <div class="card">
+      <h3 style="font-size:1.2rem;margin-bottom:.4rem">Buy today's book</h3>
+      <p>One book for each child — this week's Parsha, at each child's level.</p>
+    </div>
 
-    <fieldset class="plan">
-      <legend>How would you like to start?</legend>
-      <label class="choice">
-        <input type="radio" name="plan" value="buy">
-        <span><strong>Buy today's book</strong><span class="small">One book for each child — this week's Parsha, at each child's level.</span></span>
-      </label>
-      <label class="choice">
-        <input type="radio" name="plan" value="subscribe" checked>
-        <span><strong>Subscribe and save</strong><span class="small">A new personalized box every month for each child — and every child levels up automatically as they grow.</span></span>
-      </label>
-    </fieldset>
+    <div class="card">
+      <h3 style="font-size:1.2rem;margin-bottom:.4rem">Subscribe and save</h3>
+      <p>A new personalized box every month for each child — and every child levels up automatically as they grow.</p>
+    </div>
 
-    <div class="card" id="summaryCard">
-      <h3 style="font-size:1.2rem;margin-bottom:.4rem">Your family, prepared</h3>
-      <div id="summary" aria-live="polite">
-        <p>Add a child above and their level will appear here.</p>
-      </div>
-      <p class="planline" id="planLine"></p>
-      <div class="center">
-        <a class="bigbtn" id="joinBtn" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0APlease%20add%20me%20to%20the%20launch%20list%20%E2%80%94%20I%27d%20love%20to%20hear%20when%20new%20books%20are%20ready.%0A%0AMy%20name%20is%3A%20%0A%0AMy%20email%20address%20is%3A%20%0A%0AThank%20you!">Membership opens soon — join the launch list</a>
-        <p style="margin-top:.6rem;font-size:.95rem;color:#6b4f26">This opens your email with your family's summary already written in — just press send, and you're on the list.</p>
-      </div>
+    <div class="card center">
+      <h3 style="font-size:1.2rem;margin-bottom:.4rem">Membership opens soon — join the launch list</h3>
+      <p>This opens your email addressed to us. It asks only for your name and your email address — nothing about your children. That waits for your private account.</p>
+      <p><a class="bigbtn" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0APlease%20add%20me%20to%20the%20launch%20list%20%E2%80%94%20I%27d%20love%20to%20hear%20when%20new%20books%20are%20ready.%0A%0AMy%20name%20is%3A%20%0A%0AMy%20email%20address%20is%3A%20%0A%0AThank%20you!">Join the launch list</a></p>
     </div>
   </section>
 
@@ -136,182 +129,6 @@
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
 
-<script>
-(function(){
-  "use strict";
-  var children = [];   // {name, gender, age (string), dob (string)}
-  var nextId = 1;
-  var childrenEl = document.getElementById('children');
-  var summaryEl  = document.getElementById('summary');
-  var planLineEl = document.getElementById('planLine');
-  var joinBtn    = document.getElementById('joinBtn');
 
-  function levelFor(age){
-    if(age === null || age === undefined || isNaN(age)) return null;
-    if(age < 5)  return 'newborn–5';
-    if(age <= 12) return '5–12';
-    return '12+';
-  }
-  function ageFromDob(dobStr){
-    if(!dobStr) return null;
-    var d = new Date(dobStr + 'T00:00:00');
-    if(isNaN(d.getTime())) return null;
-    var now = new Date();
-    var age = now.getFullYear() - d.getFullYear();
-    var m = now.getMonth() - d.getMonth();
-    if(m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
-    return (age >= 0 && age < 30) ? age : null;
-  }
-  function childAge(c){
-    if(c.age !== '' && c.age !== null && !isNaN(parseInt(c.age, 10))) return parseInt(c.age, 10);
-    return ageFromDob(c.dob);
-  }
-  function planValue(){
-    var r = document.querySelector('input[name="plan"]:checked');
-    return r ? r.value : 'subscribe';
-  }
-  function planText(){
-    return planValue() === 'buy'
-      ? 'Buy today\u2019s book \u2014 one book for each child, at their level.'
-      : 'Subscribe and save \u2014 a new personalized box every month for each child.';
-  }
-
-  function refreshNumbering(){
-    var cards = childrenEl.querySelectorAll('fieldset.child');
-    for(var i = 0; i < cards.length; i++){
-      cards[i].querySelector('legend').textContent = 'Child ' + (i + 1);
-      cards[i].querySelector('.removebtn').setAttribute('aria-label', 'Remove child ' + (i + 1));
-    }
-  }
-
-  function createChildCard(c){
-    var id = nextId++;
-    var fs = document.createElement('fieldset');
-    fs.className = 'child';
-
-    var legend = document.createElement('legend');
-    legend.textContent = 'Child';
-    fs.appendChild(legend);
-
-    // Name
-    var f1 = document.createElement('div'); f1.className = 'field';
-    var l1 = document.createElement('label'); l1.className = 'lab'; l1.htmlFor = 'name-' + id; l1.textContent = 'Child\u2019s name';
-    var i1 = document.createElement('input'); i1.type = 'text'; i1.id = 'name-' + id; i1.autocomplete = 'off';
-    i1.setAttribute('aria-label', 'Child\u2019s name');
-    i1.addEventListener('input', function(){ c.name = i1.value; updateSummary(); });
-    f1.appendChild(l1); f1.appendChild(i1); fs.appendChild(f1);
-
-    // Boy / girl
-    var f2 = document.createElement('div'); f2.className = 'field';
-    var l2 = document.createElement('span'); l2.className = 'lab'; l2.id = 'bg-' + id; l2.textContent = 'Boy or girl';
-    l2.style.display = 'block'; l2.style.fontWeight = 'bold'; l2.style.marginBottom = '.35rem';
-    var row = document.createElement('div'); row.className = 'radio-row'; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-labelledby', 'bg-' + id);
-    ['boy','girl'].forEach(function(g){
-      var lab = document.createElement('label'); lab.className = 'choice';
-      var r = document.createElement('input'); r.type = 'radio'; r.name = 'gender-' + id; r.value = g;
-      r.setAttribute('aria-label', g === 'boy' ? 'Boy' : 'Girl');
-      r.addEventListener('change', function(){ if(r.checked){ c.gender = g; updateSummary(); } });
-      var s = document.createElement('span'); s.textContent = g === 'boy' ? 'Boy' : 'Girl';
-      lab.appendChild(r); lab.appendChild(s); row.appendChild(lab);
-    });
-    f2.appendChild(l2); f2.appendChild(row); fs.appendChild(f2);
-
-    // Age
-    var f3 = document.createElement('div'); f3.className = 'field';
-    var l3 = document.createElement('label'); l3.className = 'lab'; l3.htmlFor = 'age-' + id; l3.textContent = 'Age';
-    var i3 = document.createElement('input'); i3.type = 'number'; i3.id = 'age-' + id; i3.min = '0'; i3.max = '18'; i3.inputMode = 'numeric';
-    i3.setAttribute('aria-label', 'Child\u2019s age in years');
-    i3.addEventListener('input', function(){ c.age = i3.value; updateSummary(); });
-    f3.appendChild(l3); f3.appendChild(i3); fs.appendChild(f3);
-
-    // Date of birth (optional)
-    var f4 = document.createElement('div'); f4.className = 'field';
-    var l4 = document.createElement('label'); l4.className = 'lab'; l4.htmlFor = 'dob-' + id; l4.textContent = 'Date of birth (optional)';
-    var i4 = document.createElement('input'); i4.type = 'date'; i4.id = 'dob-' + id;
-    i4.setAttribute('aria-label', 'Child\u2019s date of birth (optional)');
-    i4.addEventListener('input', function(){ c.dob = i4.value; updateSummary(); });
-    var hint = document.createElement('p'); hint.className = 'hint';
-    hint.textContent = 'If you give the birth date, we can find the Hebrew birthday and the Parsha of the week your child was born.';
-    f4.appendChild(l4); f4.appendChild(i4); f4.appendChild(hint); fs.appendChild(f4);
-
-    // Remove
-    var rm = document.createElement('button');
-    rm.type = 'button'; rm.className = 'removebtn'; rm.textContent = 'Remove this child';
-    rm.addEventListener('click', function(){
-      var idx = children.indexOf(c);
-      if(idx >= 0) children.splice(idx, 1);
-      fs.remove();
-      refreshNumbering();
-      updateSummary();
-    });
-    fs.appendChild(rm);
-
-    return fs;
-  }
-
-  function addChild(){
-    var c = {name:'', gender:'', age:'', dob:''};
-    children.push(c);
-    childrenEl.appendChild(createChildCard(c));
-    refreshNumbering();
-    updateSummary();
-  }
-
-  function updateSummary(){
-    summaryEl.innerHTML = '';
-    var lines = [];
-    if(children.length === 0){
-      var p = document.createElement('p');
-      p.textContent = 'Add a child above and their level will appear here.';
-      summaryEl.appendChild(p);
-    } else {
-      var ul = document.createElement('ul'); ul.className = 'summary';
-      children.forEach(function(c, i){
-        var age = childAge(c);
-        var level = levelFor(age);
-        var name = c.name.trim() || ('Child ' + (i + 1));
-        var bits = [];
-        if(c.gender) bits.push(c.gender);
-        if(age !== null) bits.push('age ' + age);
-        var li = document.createElement('li');
-        var strong = document.createElement('strong'); strong.textContent = name;
-        li.appendChild(strong);
-        var rest = (bits.length ? ' \u2014 ' + bits.join(', ') : '') +
-                   (level ? ' \u00B7 Level: ' + level : ' \u00B7 tell us the age and we\u2019ll set the level');
-        li.appendChild(document.createTextNode(rest));
-        ul.appendChild(li);
-        lines.push((i + 1) + '. ' + name + (bits.length ? ' \u2014 ' + bits.join(', ') : '') +
-                   (level ? ' \u2014 level ' + level : ' \u2014 age not given yet'));
-      });
-      summaryEl.appendChild(ul);
-    }
-    planLineEl.textContent = children.length ? ('Your choice: ' + planText()) : '';
-    var subject = 'Book of Life Kids \u2014 launch list (our family)';
-    var bodyLines = [
-      'Hello Book of Life Kids,',
-      '',
-      'Please add our family to the launch list. Here is what we prepared:',
-      ''
-    ];
-    if(lines.length){
-      bodyLines.push('Our children:');
-      lines.forEach(function(l){ bodyLines.push(l); });
-      bodyLines.push('');
-    }
-    bodyLines.push('We are interested in: ' + planText());
-    bodyLines.push('');
-    bodyLines.push('Thank you!');
-    joinBtn.href = 'mailto:hello@bookoflifekids.com?subject=' + encodeURIComponent(subject) +
-                   '&body=' + encodeURIComponent(bodyLines.join('\n'));
-  }
-
-  document.getElementById('addChildBtn').addEventListener('click', addChild);
-  document.querySelectorAll('input[name="plan"]').forEach(function(r){
-    r.addEventListener('change', updateSummary);
-  });
-
-  addChild(); // start with one child, added one at a time from there
-})();
-</script>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script></body>
 </html>

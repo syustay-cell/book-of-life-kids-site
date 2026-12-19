@@ -72,6 +72,33 @@
   .hook{max-width:640px;margin:1.4rem auto 0}
   @media (prefers-reduced-motion: reduce){.reveal.show{animation:none}}
 </style>
+<style>
+  .see-parsha-wrap{text-align:center;margin:1.6rem auto 0;max-width:640px}
+  .see-parsha-wrap[hidden]{display:none}
+  .parsha-doorway{display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:18px;padding:1.3rem 1.2rem;text-align:center;font-family:Georgia,'Times New Roman',serif;color:var(--ink);font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:bold;box-shadow:0 10px 30px rgba(120,85,20,.22);animation:doorpulse 2.4s ease-in-out infinite}
+  @keyframes doorpulse{0%,100%{box-shadow:0 8px 28px rgba(120,85,20,.18);transform:scale(1)}50%{box-shadow:0 8px 38px rgba(224,123,42,.45);transform:scale(1.012)}}
+  .scroll-overlay{position:fixed;inset:0;background:rgba(58,42,24,.55);display:none;z-index:60;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
+  .scroll-overlay.open{display:flex}
+  .scroll-sheet{background:linear-gradient(180deg,#fdf6dd,#f7ecd2 12%,#f7ecd2 88%,#eeddb4);border:2px solid var(--gold);border-radius:6px 6px 18px 18px;max-width:760px;width:100%;margin:auto;padding:1.6rem 1.5rem 2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);transform-origin:top center;animation:unroll .55s ease-out}
+  @keyframes unroll{from{transform:scaleY(.12);opacity:.4}to{transform:scaleY(1);opacity:1}}
+  .scroll-head{text-align:center;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:1rem;position:relative}
+  .scroll-head h3{font-size:1.7rem}
+  .scroll-head .range{color:#6b4f26}
+  .scroll-close{position:absolute;right:0;top:0;background:none;border:1px solid var(--line);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+  .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
+  .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+  .scroll-tools button.on{background:var(--ink);color:var(--parchment)}
+  .aliyah-mark{text-align:center;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:1.4rem 0 .6rem}
+  .verse{margin-bottom:.95rem}
+  .verse .ref{color:#8a6d3b;font-size:.8rem;letter-spacing:.05em}
+  .verse .he{direction:rtl;text-align:right;font-size:1.45rem;line-height:1.9;display:block}
+  .verse .tr{direction:ltr;text-align:left;font-size:.85rem;color:#6b4f26;font-style:italic;display:block;margin-top:.1rem}
+  .verse .en{display:block;margin-top:.15rem;font-size:1.02rem}
+  body.bigletters .verse .he{font-size:1.8rem}
+  body.bigletters .verse .en{font-size:1.2rem}
+  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-close{display:none!important}}
+  @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
+</style>
 </head>
 <body>
 <header>
@@ -105,7 +132,7 @@
 
   <section id="finder">
     <div class="kicker">The Finder</div>
-    <h2>🔎 Find His Parsha</h2>
+    <h2>🔎 Find Your Parsha</h2>
     <p class="lede">Tell us the day he was born, and we will find his Hebrew birthday, his Bar Mitzvah day, the Parsha he will read, and the seven aliyot that are his to climb.</p>
 
     <form class="card bm-form" id="bm-form" novalidate>
@@ -136,7 +163,7 @@
         </div>
       </div>
 
-      <button class="cta big-btn" type="submit" id="find-btn">🔎 Find his Parsha</button>
+      <button class="cta big-btn" type="submit" id="find-btn">🔎 Find your Parsha</button>
       <div class="err" id="bm-err" role="alert"></div>
     </form>
   </section>
@@ -156,6 +183,10 @@
     <p class="lede">Seven aliyot, four steps each. One small climb at a time — that is how a big day gets ready.</p>
     <div class="ladder" id="ladder"></div>
   </section>
+
+  <div class="see-parsha-wrap" id="see-parsha-wrap" hidden>
+    <button class="parsha-doorway" id="seeParshaBtn" type="button">See your Parsha</button>
+  </div>
 
   <section id="how">
     <div class="kicker">The Practice Ladder</div>
@@ -227,7 +258,7 @@
       document.querySelectorAll('[data-who]').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
       btn.setAttribute('aria-pressed','true');
       chosenWho = btn.getAttribute('data-who');
-      document.getElementById('find-btn').textContent = chosenWho === 'girl' ? '🔎 Find her Parsha' : '🔎 Find his Parsha';
+      document.getElementById('find-btn').textContent = '🔎 Find your Parsha';
     });
   });
   var chosenWhen = 'day';
@@ -469,6 +500,262 @@
     }
     btn.textContent = girl ? '🔎 Find her Parsha' : '🔎 Find his Parsha';
   });
+</script>
+<div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read your Parsha">
+  <div class="scroll-sheet">
+    <div class="scroll-head">
+      <button class="scroll-close" id="scrollClose" type="button" aria-label="Close">✕</button>
+      <h3 id="scrollTitle">Your Parsha</h3>
+      <div class="range" id="scrollRange"></div>
+      <div class="range" id="scrollDate"></div>
+    </div>
+    <div class="scroll-tools">
+      <button type="button" data-mode="both" class="on">Hebrew + English</button>
+      <button type="button" data-mode="he">Hebrew only</button>
+      <button type="button" data-mode="en">English only</button>
+      <button type="button" id="scrollLetters">🔠 Bigger letters</button>
+      <button type="button" id="scrollPrint">🖨️ Print</button>
+    </div>
+    <div id="scrollBody"></div>
+    <p class="center" id="scrollNote" style="margin-top:1.4rem;color:#6b4f26"></p>
+  </div>
+</div>
+
+<script src="content/portion-data.js"></script>
+<script>
+(function(){
+  'use strict';
+  var wrap = document.getElementById('see-parsha-wrap');
+  var btn = document.getElementById('seeParshaBtn');
+  var overlay = document.getElementById('scrollOverlay'), sBody = document.getElementById('scrollBody'),
+      sTitle = document.getElementById('scrollTitle'), sRange = document.getElementById('scrollRange'),
+      sDate = document.getElementById('scrollDate'), sNote = document.getElementById('scrollNote');
+  var mode = 'both', current = null, lastPortion = null, lastSource = '';
+
+  // ---- Text cleaning (exact rules) ----
+  function decodeEntities(s){ var ta = document.createElement('textarea'); ta.innerHTML = s; return ta.value; }
+  function cleanHe(s){
+    if (s == null) return '';
+    s = String(s).replace(/&thinsp;/g, ' ');          // thin space entity -> normal space
+    s = s.replace(/<[^>]*>/g, '');                    // strips tags; <b>...</b> unwraps, keeping its contents
+    s = decodeEntities(s);
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function cleanEn(s){
+    if (s == null) return '';
+    s = String(s).replace(/G<small>OD<\/small>/g, 'God');  // FIRST: the divine-name markup
+    s = s.replace(/<br\s*\/?>/gi, ' ');                    // then <br> -> space
+    s = s.replace(/<[^>]*>/g, '');                          // strip all other tags
+    s = decodeEntities(s);
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  // ---- Reference-range parsing: "Numbers 19:1-20:6", "Numbers 19:1-22",
+  // ---- "Numbers 19:1 – Numbers 25:9" all parse to one shape. ----
+  function parseRefRange(str){
+    if (!str) return null;
+    var s = String(str).replace(/\s+/g, ' ').trim();
+    var m = s.match(/^(.+?)\s+(\d+):(\d+)\s*[–—-]\s*(?:(.+?)\s+)?(?:(\d+):)?(\d+)$/);
+    if (!m) return null;
+    var sc = parseInt(m[2], 10), sv = parseInt(m[3], 10);
+    var ec = m[5] ? parseInt(m[5], 10) : sc, ev = parseInt(m[6], 10);
+    return {book: m[1], sc: sc, sv: sv, ec: ec, ev: ev};
+  }
+  function vkey(ch, v){ return ch * 10000 + v; }
+
+  // Sefaria returns one array per chapter (a single flat array when the range
+  // sits inside one chapter), and each chapter array holds the FULL chapter:
+  // the verse at index i of a chapter is verse i+1. The range's own start and
+  // end (d.sections / d.toSections) trim the extra verses at both ends.
+  function flattenSefaria(d){
+    var heChapters = (typeof d.he[0] === 'string') ? [d.he] : d.he;
+    var enChapters = (typeof d.text[0] === 'string') ? [d.text] : d.text;
+    var startCh = d.sections[0], startV = d.sections[1];
+    var endCh = d.toSections[0], endV = d.toSections[1];
+    var out = [];
+    for (var ci = 0; ci < heChapters.length; ci++){
+      var ch = startCh + ci, hArr = heChapters[ci] || [], eArr = enChapters[ci] || [];
+      for (var vi = 0; vi < hArr.length; vi++){
+        var v = vi + 1;
+        if (ch === startCh && v < startV) continue;
+        if (ch === endCh && v > endV) continue;
+        out.push({ch: ch, v: v, ref: ch + ':' + v, he: cleanHe(hArr[vi]), en: cleanEn(eArr[vi])});
+      }
+    }
+    return out;
+  }
+
+  function groupIntoAliyot(verses, aliyahRanges){
+    var groups = aliyahRanges.map(function(r, i){ return {n: i + 1, ref: r.label, verses: []}; });
+    verses.forEach(function(vs){
+      var k = vkey(vs.ch, vs.v), placed = -1;
+      for (var i = 0; i < aliyahRanges.length; i++){
+        var r = aliyahRanges[i];
+        if (k >= vkey(r.sc, r.sv) && k <= vkey(r.ec, r.ev)) { placed = i; break; }
+      }
+      if (placed < 0) throw new Error('verse outside aliyot: ' + vs.ref);
+      groups[placed].verses.push({ref: vs.ref, he: vs.he, en: vs.en, tr: ''});
+    });
+    return groups;
+  }
+
+  function sefariaVersionName(d){
+    var v = (d.versions && d.versions[0]) || {};
+    var name = v.versionTitle || d.versionTitle || '';
+    var short = v.shortVersionTitle || d.shortVersionTitle || '';
+    if (name) name = name.replace(/^THE /, 'The ');
+    if (name && short && name.indexOf(short) < 0) name = name + ' (' + short + ')';
+    return name || short || '';
+  }
+
+  function shapeSefaria(d, meta){
+    if (!d || !d.he || !d.text || !d.sections || !d.toSections) throw new Error('unusable sefaria data');
+    var verses = flattenSefaria(d);
+    if (!verses.length) throw new Error('no verses');
+    var groups;
+    if (meta.aliyahRanges && meta.aliyahRanges.length){
+      groups = groupIntoAliyot(verses, meta.aliyahRanges);
+    } else {
+      // No aliyah breakdown reached us: keep the whole reading as one group
+      // under its full range rather than dropping real text.
+      groups = [{n: 1, ref: meta.rangeText, verses: verses.map(function(vs){
+        return {ref: vs.ref, he: vs.he, en: vs.en, tr: ''};
+      })}];
+    }
+    return {nameEn: meta.displayName, nameHe: '', range: meta.rangeText,
+            aliyot: groups, enVersion: sefariaVersionName(d), verseCount: verses.length};
+  }
+
+  // Local first: our own sourced portion data (JPS 1917 tradition).
+  function findLocal(names){
+    if (!window.PORTIONS || !window.PORTIONS.length) return null;
+    var cands = [];
+    if (names.length === 1) cands.push(names[0]);
+    else { cands.push(names.join('-')); cands.push(names.join(' & ')); }
+    for (var i = 0; i < cands.length; i++)
+      for (var j = 0; j < window.PORTIONS.length; j++)
+        if (window.PORTIONS[j].nameEn === cands[i]) return window.PORTIONS[j];
+    return null;
+  }
+
+  // Read the finder's own computed result back out of the reveal section:
+  // his Parsha name, the reading Shabbat date, the full range (#bm-range),
+  // and the seven aliyah ranges exactly as the ladder shows them.
+  function readResult(){
+    var rev = document.getElementById('reveal');
+    if (!rev || !rev.classList.contains('show')) return null;
+    var ptxt = document.getElementById('bm-parsha').textContent || '';
+    var m = ptxt.match(/Parashat\s+(.+?)\s+—\s/);
+    if (!m) return null;
+    var displayName = m[1].trim();
+    var names = displayName.split(/\s+&\s+/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var dm = ptxt.match(/Shabbat,\s*(.+?)\.?\s*$/);
+    var shabbatDate = dm ? dm[1].trim() : '';
+    var rangeText = (document.getElementById('bm-range').textContent || '').replace(/^The whole reading:\s*/, '').trim();
+    var labels = [], ranges = [];
+    document.querySelectorAll('#ladder .aliyah .range').forEach(function(el){
+      var t = el.textContent.trim(), r = parseRefRange(t);
+      if (r) { labels.push(t); ranges.push(r); }
+    });
+    var full = parseRefRange(rangeText);
+    if (!full && ranges.length){
+      var f = ranges[0], l = ranges[ranges.length - 1];
+      full = {book: f.book, sc: f.sc, sv: f.sv, ec: l.ec, ev: l.ev};
+    }
+    if (!full) return null;
+    if (!rangeText) rangeText = full.book + ' ' + full.sc + ':' + full.sv + '–' + full.ec + ':' + full.ev;
+    var aliyahRanges = ranges.map(function(r, i){
+      return {sc: r.sc, sv: r.sv, ec: r.ec, ev: r.ev, label: labels[i]};
+    });
+    return {displayName: displayName, names: names, shabbatDate: shabbatDate,
+            rangeText: rangeText, full: full, aliyahRanges: aliyahRanges};
+  }
+
+  function refresh(){
+    var r = readResult();
+    if (r) { current = r; wrap.hidden = false; }
+  }
+  var revEl = document.getElementById('reveal');
+  if (window.MutationObserver && revEl){
+    new MutationObserver(refresh).observe(revEl, {attributes: true, childList: true, subtree: true, characterData: true});
+  }
+  refresh();
+
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function render(){
+    if (!lastPortion) return;
+    var html = '';
+    lastPortion.aliyot.forEach(function(al){
+      html += '<div class="aliyah-mark">Aliyah ' + al.n + ' · ' + esc(al.ref) + '</div>';
+      al.verses.forEach(function(v){
+        html += '<div class="verse"><span class="ref">' + esc(v.ref) + '</span>';
+        if (mode !== 'en') html += '<span class="he">' + esc(v.he) + '</span>';
+        if (mode !== 'en' && v.tr) html += '<span class="tr">' + esc(v.tr) + '</span>';
+        if (mode !== 'he') html += '<span class="en">' + esc(v.en) + '</span>';
+        html += '</div>';
+      });
+    });
+    sBody.innerHTML = html;
+    if (lastSource === 'sefaria'){
+      sNote.textContent = lastPortion.enVersion
+        ? 'Torah text via Sefaria · English: ' + lastPortion.enVersion + '.'
+        : 'Torah text via Sefaria.';
+    } else {
+      sNote.textContent = 'The portion text is the real Torah text, exactly as sourced — never typed from memory.';
+    }
+  }
+  function setHeader(titleText){
+    sTitle.textContent = titleText;
+    sRange.textContent = current.rangeText;
+    sDate.textContent = current.shabbatDate ? ('Read on Shabbat, ' + current.shabbatDate) : '';
+  }
+
+  btn.addEventListener('click', function(){
+    if (!current) return;
+    lastPortion = null; lastSource = '';
+    var local = findLocal(current.names);
+    if (local){
+      lastPortion = local; lastSource = 'local';
+      setHeader(local.nameEn + (local.nameHe ? ' · ' + local.nameHe : ''));
+      render();
+      overlay.classList.add('open');
+      return;
+    }
+    setHeader(current.displayName);
+    sBody.innerHTML = '<p class="center">Opening the scroll…</p>';
+    sNote.textContent = '';
+    overlay.classList.add('open');
+    var f = current.full;
+    var url = 'https://www.sefaria.org/api/texts/' + encodeURIComponent(f.book) + '%20' +
+              f.sc + ':' + f.sv + '-' + f.ec + ':' + f.ev;
+    fetch(url).then(function(res){
+      if (!res.ok) throw new Error('sefaria ' + res.status);
+      return res.json();
+    }).then(function(d){
+      lastPortion = shapeSefaria(d, current); lastSource = 'sefaria'; render();
+    }).catch(function(){
+      lastPortion = null;
+      sBody.innerHTML = '<p class="center">The full text of your Parsha couldn\'t be loaded just now. Your seven aliyot are listed below on this page — and the text will be here when you come back.</p>';
+      sNote.textContent = '';
+    });
+  });
+
+  document.getElementById('scrollClose').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.querySelectorAll('.scroll-tools [data-mode]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.scroll-tools [data-mode]').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); mode = b.getAttribute('data-mode'); render();
+    });
+  });
+  document.getElementById('scrollLetters').addEventListener('click', function(){ document.body.classList.toggle('bigletters'); });
+  document.getElementById('scrollPrint').addEventListener('click', function(){ window.print(); });
+
+  // Exposed for the test harness.
+  window.BMScroll = {cleanHe: cleanHe, cleanEn: cleanEn, parseRefRange: parseRefRange,
+    flattenSefaria: flattenSefaria, groupIntoAliyot: groupIntoAliyot,
+    shapeSefaria: shapeSefaria, findLocal: findLocal, readResult: readResult};
+})();
 </script>
 </body>
 </html>
