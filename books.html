@@ -48,7 +48,7 @@
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
 <style>
-  .portion-doorway{display:block;width:100%;cursor:pointer;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:16px;padding:1.4rem 1.2rem;text-align:center;font-family:inherit;color:var(--ink);box-shadow:0 8px 28px rgba(120,85,20,.18);animation:doorpulse 2.4s ease-in-out infinite}
+  .portion-doorway{display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:18px;padding:1.5rem 1.2rem;text-align:center;font-family:Georgia,'Times New Roman',serif;color:var(--ink);box-shadow:0 10px 30px rgba(120,85,20,.22);animation:doorpulse 2.4s ease-in-out infinite}
   @keyframes doorpulse{0%,100%{box-shadow:0 8px 28px rgba(120,85,20,.18);transform:scale(1)}50%{box-shadow:0 8px 38px rgba(224,123,42,.45);transform:scale(1.012)}}
   .portion-doorway .pd-title{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:bold;display:block}
   .portion-doorway .pd-sub{display:block;margin-top:.3rem;color:#6b4f26;font-size:1rem}
@@ -109,6 +109,14 @@
 </nav>
 
 <div class="wrap">
+
+  <div id="this-weeks-parsha"></div>
+  <section id="read-the-portion" style="margin:0 0 1.6rem">
+    <button class="portion-doorway" id="portionDoorway" type="button" aria-haspopup="dialog" style="display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid #b8860b;border-radius:18px;padding:1.5rem 1.2rem;text-align:center;color:#3a2a18;box-shadow:0 10px 30px rgba(120,85,20,.22);font-family:Georgia,'Times New Roman',serif">
+      <span class="pd-title" style="display:block;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:bold;color:#3a2a18;letter-spacing:.01em">📜 This Week's Parsha</span>
+      <span class="pd-sub" style="display:block;margin-top:.35rem;color:#6b4f26;font-size:1.02rem;line-height:1.45">Open the scroll and read the whole portion — Hebrew with its vowel points, the sound-out line beneath, and English. One tap, no hunting.</span>
+    </button>
+  </section>
 
   <section id="featured">
     <div class="kicker">Books</div>
@@ -233,7 +241,7 @@
       <div class="card">
         <h3>📖 Parashat Vayigash — This Week's Parsha <span class="badge soon">In preparation</span></h3>
         <p class="pages-line">All ages · being made now</p>
-        <p>This week's book is in the workshop. Read the portion itself right now — the doorway is just below, under Membership.</p>
+        <p>This week's book is in the workshop. Read the portion itself right now — the doorway waits at the top of this page, right under Membership.</p>
       </div>
       <div class="card">
         <h3>📖 Parashat Vayechi — Next Week <span class="badge soon">Not in yet</span></h3>
@@ -257,12 +265,7 @@
     </div>
   </section>
 
-  <div id="this-weeks-parsha"></div><section id="read-the-portion">
-    <button class="portion-doorway" id="portionDoorway" type="button" aria-haspopup="dialog">
-      <span class="pd-title">📜 This Week's Parsha</span>
-      <span class="pd-sub">Open the scroll and read the whole portion — Hebrew with its vowel points, the sound-out line beneath, and English. One tap, no hunting.</span>
-    </button>
-  </section>
+  
 
 </div>
 
