@@ -134,5 +134,191 @@
   Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
-<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script></body>
+<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
+<!-- ============================================================================
+  Book of Life Kids — corner login panel (HTML + CSS snippet)
+  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
+
+  Paste this whole block ONCE per page, just before </body>, followed by:
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="bolk-auth.js"></script>
+  (If bolk-auth.js is in a subfolder, adjust the src path.)
+
+  Look: the site's own palette (parchment / ink / gold), Georgia serif,
+  sun motif ☀️ — the same sun the site header uses. No candle imagery.
+  ========================================================================== -->
+<style>
+  #bolk-auth-root{position:fixed;top:.7rem;right:.7rem;z-index:1000;font-family:Georgia,'Times New Roman',serif;color:#3a2a18}
+  #bolk-auth-root *{box-sizing:border-box}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;background:rgba(255,252,240,.92);border:1.5px solid #d9be7f;color:#3a2a18;padding:.55rem 1.1rem;border-radius:999px;font-size:1rem;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(120,85,20,.18)}
+  .bolk-corner-btn:hover{border-color:#b8860b}
+  .bolk-panel{position:absolute;top:calc(100% + .5rem);right:0;width:min(92vw,380px);max-height:82vh;overflow:auto;background:#fdf6dd;border:1.5px solid #d9be7f;border-radius:14px;box-shadow:0 14px 44px rgba(120,85,20,.3);padding:1.1rem 1.2rem}
+  .bolk-panel[hidden]{display:none}
+  .bolk-panel h3{font-size:1.2rem;margin:.1rem 0 .6rem;text-align:center}
+  .bolk-panel .sun{text-align:center;font-size:1.7rem}
+  .bolk-panel label{display:block;font-weight:bold;margin:.7rem 0 .3rem;font-size:.98rem}
+  .bolk-panel input[type="email"],.bolk-panel input[type="password"],.bolk-panel input[type="text"],.bolk-panel input[type="date"],.bolk-panel select{width:100%;min-height:52px;font-size:1.05rem;font-family:inherit;padding:.55rem .8rem;border:1.5px solid #d9be7f;border-radius:10px;background:#fffdf4;color:#3a2a18}
+  .bolk-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;background:#3a2a18;color:#f7ecd2;border:none;padding:.7rem 1.2rem;border-radius:999px;font-size:1.02rem;font-family:inherit;letter-spacing:.02em;cursor:pointer;margin-top:.9rem}
+  .bolk-btn:hover{background:#57401f}
+  .bolk-btn.ghost{background:rgba(255,252,240,.8);color:#3a2a18;border:2px solid #3a2a18}
+  .bolk-btn.small{min-height:44px;font-size:.95rem;margin-top:.5rem}
+  .bolk-link{display:block;text-align:center;margin-top:.8rem;color:#b8860b;font-weight:bold;cursor:pointer;text-decoration:underline;font-size:.98rem;background:none;border:none;width:100%;font-family:inherit}
+  .bolk-msg{font-size:.95rem;margin-top:.7rem;text-align:center;min-height:1.2em}
+  .bolk-msg.err{color:#8a3b12}
+  .bolk-msg.ok{color:#4a6b1f}
+  .bolk-note{font-size:.93rem;color:#6b4f26;text-align:center;margin-top:.5rem}
+  .bolk-row{display:flex;justify-content:space-between;gap:.6rem;padding:.35rem 0;border-bottom:1px dashed #d9be7f;font-size:.98rem}
+  .bolk-row:last-child{border-bottom:none}
+  .bolk-child{border:1px solid #d9be7f;border-radius:10px;background:rgba(255,252,240,.8);padding:.6rem .8rem;margin-top:.6rem}
+  .bolk-child .nm{font-weight:bold}
+  .bolk-check{display:flex;gap:.6rem;align-items:center;margin-top:.6rem;font-size:.98rem}
+  .bolk-check input{width:1.4rem;height:1.4rem;accent-color:#3a2a18}
+  #bolk-auth-root a:focus-visible,#bolk-auth-root button:focus-visible,#bolk-auth-root input:focus-visible,#bolk-auth-root select:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .bolk-view[hidden]{display:none}
+</style>
+
+<div id="bolk-auth-root">
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">☀️ Log in</button>
+
+  <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
+
+    <!-- LOG IN -->
+    <div class="bolk-view" data-view="login">
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Welcome back</h3>
+      <form id="bolk-login-form">
+        <label for="bolk-login-email">Email</label>
+        <input type="email" id="bolk-login-email" autocomplete="email" required>
+        <label for="bolk-login-password">Password</label>
+        <input type="password" id="bolk-login-password" autocomplete="current-password" required>
+        <button class="bolk-btn" type="submit">Log in</button>
+      </form>
+      <button class="bolk-link" id="bolk-forgot-link" type="button">Forgot password?</button>
+      <button class="bolk-link" id="bolk-to-signup" type="button">Don't have one? Click here, create it now</button>
+      <p class="bolk-msg" id="bolk-login-msg" role="status"></p>
+    </div>
+
+    <!-- CREATE ACCOUNT -->
+    <div class="bolk-view" data-view="signup" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Create your account</h3>
+      <p class="bolk-note">One login for your whole family. Your account can grow with you — from a baby's first book to the grown-ups' side.</p>
+      <form id="bolk-signup-form">
+        <label for="bolk-signup-email">Email</label>
+        <input type="email" id="bolk-signup-email" autocomplete="email" required>
+        <label for="bolk-signup-password">Choose a password</label>
+        <input type="password" id="bolk-signup-password" autocomplete="new-password" required minlength="6">
+        <button class="bolk-btn" type="submit">Create my account</button>
+      </form>
+      <button class="bolk-link" id="bolk-to-login" type="button">I already have one — log in</button>
+      <p class="bolk-msg" id="bolk-signup-msg" role="status"></p>
+    </div>
+
+    <!-- VERIFY GATE — nobody passes before the email is verified -->
+    <div class="bolk-view" data-view="verify" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>One more step — check your email</h3>
+      <p class="bolk-note">We sent a verification link to <strong id="bolk-verify-email"></strong>. Tap it, then come back and log in. Your homepage opens only after your email is verified — for every account, no exceptions.</p>
+      <button class="bolk-btn ghost" id="bolk-resend" type="button">Send the email again</button>
+      <button class="bolk-link" id="bolk-verify-tologin" type="button">Back to log in</button>
+      <p class="bolk-msg" id="bolk-verify-msg" role="status"></p>
+    </div>
+
+    <!-- FORGOT / RESET -->
+    <div class="bolk-view" data-view="forgot" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Reset your password</h3>
+      <form id="bolk-forgot-form">
+        <label for="bolk-forgot-email">Email</label>
+        <input type="email" id="bolk-forgot-email" autocomplete="email" required>
+        <button class="bolk-btn" type="submit">Email me a reset link</button>
+      </form>
+      <button class="bolk-link" id="bolk-forgot-tologin" type="button">Back to log in</button>
+      <p class="bolk-msg" id="bolk-forgot-msg" role="status"></p>
+    </div>
+
+    <div class="bolk-view" data-view="reset" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Set a new password</h3>
+      <form id="bolk-reset-form">
+        <label for="bolk-reset-password">New password</label>
+        <input type="password" id="bolk-reset-password" autocomplete="new-password" required minlength="6">
+        <button class="bolk-btn" type="submit">Save my new password</button>
+      </form>
+      <p class="bolk-msg" id="bolk-reset-msg" role="status"></p>
+    </div>
+
+    <!-- WELCOME SURVEY (inside the account) -->
+    <div class="bolk-view" data-view="survey" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Tell us a little — it makes everything yours</h3>
+      <form id="bolk-survey-form">
+        <label for="bolk-survey-name">Your name</label>
+        <input type="text" id="bolk-survey-name" autocomplete="name">
+        <label for="bolk-survey-for">Who is Book of Life Kids for?</label>
+        <select id="bolk-survey-for">
+          <option value="my_kids">My kids</option>
+          <option value="myself">Myself</option>
+          <option value="both">Both of us</option>
+        </select>
+        <label for="bolk-survey-birth">Your birthday <span style="font-weight:normal">(optional — it finds your Hebrew birthday and your birth Parsha)</span></label>
+        <input type="date" id="bolk-survey-birth">
+        <label class="bolk-check"><input type="checkbox" id="bolk-survey-sunset"> I was born after sunset</label>
+        <label for="bolk-survey-city">Your city <span style="font-weight:normal">(optional — for candle-lighting times)</span></label>
+        <input type="text" id="bolk-survey-city" autocomplete="address-level2">
+        <button class="bolk-btn" type="submit">Save and continue</button>
+      </form>
+      <p class="bolk-msg" id="bolk-survey-msg" role="status"></p>
+    </div>
+
+    <!-- CARD STEP — an invite, never a gate -->
+    <div class="bolk-view" data-view="card" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>One tap later, if you like</h3>
+      <p class="bolk-note">You can connect a payment card now, so a membership or a gift book later is one tap. Your card is held by Stripe, our payment partner — never by us. Or skip it: your account works fully either way, and we'll simply ask at the first moment money is involved.</p>
+      <button class="bolk-btn" id="bolk-card-connect" type="button">Connect a card</button>
+      <button class="bolk-btn ghost" id="bolk-card-later" type="button">I'll do it later</button>
+      <p class="bolk-msg" id="bolk-card-msg" role="status"></p>
+    </div>
+
+    <!-- LIMITED-ACCOUNT NOTICE (shown once to card-less accounts) -->
+    <div class="bolk-view" data-view="notice" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3>Your account is private — and a little limited</h3>
+      <p class="bolk-note">Without a card on file, a few things wait: a membership, and AI features that run on tokens. Everything else is yours. You can connect a card any time from your account.</p>
+      <button class="bolk-btn" id="bolk-notice-ok" type="button">OK</button>
+    </div>
+
+    <!-- MEMBER STATE -->
+    <div class="bolk-view" data-view="account" hidden>
+      <div class="sun" aria-hidden="true">☀️</div>
+      <h3 id="bolk-account-title">Your account</h3>
+      <div id="bolk-account-summary"></div>
+      <div id="bolk-role-extra"></div>
+      <h3 style="margin-top:1rem">My children</h3>
+      <p class="bolk-note" style="text-align:left">Your children live here, in your private account — and nowhere else.</p>
+      <div id="bolk-children-list"></div>
+      <form id="bolk-child-form">
+        <label for="bolk-child-name">Child's name</label>
+        <input type="text" id="bolk-child-name" required>
+        <label for="bolk-child-birth">Birth date</label>
+        <input type="date" id="bolk-child-birth">
+        <label class="bolk-check"><input type="checkbox" id="bolk-child-sunset"> Born after sunset</label>
+        <label for="bolk-child-lane">Level</label>
+        <select id="bolk-child-lane">
+          <option value="0-5">Little ones (0–5)</option>
+          <option value="5-12">Ages 5–12</option>
+          <option value="12+">Ages 12+</option>
+        </select>
+        <button class="bolk-btn small" type="submit">Add my child</button>
+      </form>
+      <p class="bolk-msg" id="bolk-account-msg" role="status"></p>
+      <button class="bolk-btn ghost" id="bolk-logout" type="button">Log out</button>
+    </div>
+
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="bolk-auth.js"></script>
+</body>
 </html>
