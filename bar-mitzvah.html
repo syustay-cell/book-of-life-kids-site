@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice for Your Bar Mitzvah · Book of Life Kids</title>
+<meta name="description" content="Find his Parsha — the portion he will read at his Bar Mitzvah (or hers, at her Bat Mitzvah) — see the day and the countdown, and practice it aliyah by aliyah, together with his teacher.">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.8);--line:#d9be7f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.4rem 1.25rem 1rem}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
+  section{padding:2rem 0 .6rem}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem}
+  .lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .badge{display:inline-block;background:var(--ink);color:var(--parchment);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;vertical-align:middle}
+  .badge.soon{background:#8a6d3b}
+  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.85rem 1.7rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;margin-top:.6rem;border:none;cursor:pointer;font-family:inherit}
+  .cta:hover{background:#57401f}
+  .center{text-align:center}
+  footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+  footer a{color:#8a6d3b}
+  @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+</style>
+<style>
+  .bm-form{max-width:640px;margin:0 auto}
+  .bm-form label{display:block;font-weight:bold;margin:1.1rem 0 .45rem;font-size:1.05rem}
+  .bm-form input[type="date"],.bm-form input[type="time"]{width:100%;font-size:1.15rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px}
+  .sunmoon{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  .sunmoon button{font-family:inherit;font-size:1.05rem;padding:.9rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-height:60px}
+  .sunmoon button[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:var(--ink)}
+  .exact-toggle{margin-top:.8rem}
+  .exact-toggle button{background:none;border:none;color:var(--gold);font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:underline;padding:.3rem 0}
+  .fineprint{font-size:.9rem;color:#6b4f26;margin-top:.6rem}
+  .big-btn{width:100%;font-size:1.2rem;padding:1rem;margin-top:1.4rem}
+  .reveal{display:none}
+  .reveal.show{display:block;animation:rise .7s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .heb-big{font-size:clamp(2rem,8vw,3.4rem);text-align:center;line-height:1.35;margin:.4rem 0 .1rem}
+  .heb-eng{text-align:center;font-size:1.25rem;color:#6b4f26}
+  .fact{text-align:center;font-size:1.1rem;margin-top:1rem}
+  .fact strong{color:var(--gold)}
+  .small-note{text-align:center;font-size:.85rem;color:#8a6d3b;margin-top:.5rem}
+  .err{display:none;background:#fbe9e4;border:1px solid #d98a76;border-radius:12px;padding:.9rem 1.1rem;margin-top:1rem}
+  .intro-copy{max-width:680px;margin:0 auto 1rem;font-size:1.05rem}
+  .intro-copy p{margin-bottom:.8rem}
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;max-width:900px;margin:0 auto}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:0 6px 24px rgba(120,85,20,.10)}
+  .stage h3{font-size:1.05rem;margin-bottom:.3rem}
+  .stage p{font-size:.95rem}
+  .stepnum{display:inline-block;background:var(--gold);color:#fff;font-size:.75rem;font-weight:bold;letter-spacing:.08em;padding:.15rem .55rem;border-radius:999px;margin-bottom:.45rem}
+  .ladder{max-width:760px;margin:0 auto}
+  .aliyah{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 6px 24px rgba(120,85,20,.12);margin-bottom:.9rem}
+  .aliyah h3{font-size:1.15rem}
+  .aliyah .range{color:var(--gold);font-size:1.05rem;margin:.15rem 0 .6rem}
+  .aliyah ol{list-style:none;counter-reset:stg}
+  .aliyah li{padding:.28rem 0 .28rem 0;font-size:.98rem;border-top:1px dashed var(--line)}
+  .aliyah li:first-child{border-top:none}
+  .aliyah li strong{color:var(--ink)}
+  .hook{max-width:640px;margin:1.4rem auto 0}
+  @media (prefers-reduced-motion: reduce){.reveal.show{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="flame" aria-hidden="true">☀️</div>
+  <h1>Book of Life Kids</h1>
+  <div class="hebrew-date"></div>
+  <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
+</header>
+
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+</nav>
+
+<div class="wrap">
+
+  <section id="intro">
+    <div class="kicker">Practice for Your Bar Mitzvah</div>
+    <h2>📖 His Parsha Is Waiting for Him</h2>
+    <div class="intro-copy">
+      <p>Somewhere on the calendar is a Shabbat with his name on it — the week he stands up, opens the sefer Torah, and reads his Parsha out loud, in front of everyone he loves. This is where he finds that Parsha, and practices it piece by piece, the way you climb stairs: one aliyah at a time. For a daughter, everything here works the same way — her Bat Mitzvah, at twelve, with her Parsha.</p>
+      <p>And let's be clear about what this is: <strong>a practice companion that works with his rabbi and teacher — never instead of them.</strong> They guide him. We simply help him practice between lessons, a little at a time, until the words and the tune feel like his own.</p>
+      <p>The words he practices here are the very words in the weekly scroll on our Books page. It is one portion engine with two faces: a reading face for the whole family, and this practice face for the boy or girl getting ready.</p>
+    </div>
+  </section>
+
+  <section id="finder">
+    <div class="kicker">The Finder</div>
+    <h2>🔎 Find His Parsha</h2>
+    <p class="lede">Tell us the day he was born, and we will find his Hebrew birthday, his Bar Mitzvah day, the Parsha he will read, and the seven aliyot that are his to climb.</p>
+
+    <form class="card bm-form" id="bm-form" novalidate>
+      <label>Who is getting ready?</label>
+      <div class="sunmoon" role="group" aria-label="Son or daughter">
+        <button type="button" data-who="boy" aria-pressed="true">👦 A son — Bar Mitzvah at 13</button>
+        <button type="button" data-who="girl" aria-pressed="false">👧 A daughter — Bat Mitzvah at 12</button>
+      </div>
+
+      <label for="birth-date">When was he born? (regular calendar)</label>
+      <input type="date" id="birth-date" name="birth-date" required>
+
+      <label>What time of day?</label>
+      <div class="sunmoon" role="group" aria-label="Time of birth">
+        <button type="button" data-when="day" aria-pressed="true">☀️ Daytime</button>
+        <button type="button" data-when="before-sunset" aria-pressed="false">🌅 Before sunset</button>
+        <button type="button" data-when="after-sunset" aria-pressed="false">🌇 After sunset</button>
+        <button type="button" data-when="night" aria-pressed="false">🌙 Nighttime</button>
+      </div>
+      <p class="fineprint">In the Jewish calendar, the new day begins at sunset. Born after sunset? His Jewish birthday is already the next Hebrew day — we count it that way for you.</p>
+
+      <div class="exact-toggle">
+        <button type="button" id="exact-toggle-btn">I know the exact time ▾</button>
+        <div id="exact-wrap" hidden>
+          <label for="birth-time">Exact time of birth (optional)</label>
+          <input type="time" id="birth-time" name="birth-time">
+          <p class="fineprint">We use sunset as the turning point — if you know the exact time, we'll count it carefully. Without a birthplace we keep it simple: before 6 PM counts as the daytime side, 6 PM or later as the after-sunset side.</p>
+        </div>
+      </div>
+
+      <button class="cta big-btn" type="submit" id="find-btn">🔎 Find his Parsha</button>
+      <div class="err" id="bm-err" role="alert"></div>
+    </form>
+  </section>
+
+  <section class="reveal" id="reveal" aria-live="polite">
+    <div class="kicker" id="reveal-kicker">He Was Born On</div>
+    <div class="heb-big" id="heb-big" dir="rtl" lang="he"></div>
+    <div class="heb-eng" id="heb-eng"></div>
+
+    <p class="fact" id="bm-day"></p>
+    <p class="fact" id="bm-countdown"></p>
+    <p class="fact" id="bm-parsha"></p>
+    <p class="fact" id="bm-range"></p>
+    <p class="small-note">Bar / Bat Mitzvah Parsha by the Diaspora schedule.</p>
+
+    <h2 style="margin-top:2rem">🪜 <span id="ladder-title">His Practice Ladder</span></h2>
+    <p class="lede">Seven aliyot, four steps each. One small climb at a time — that is how a big day gets ready.</p>
+    <div class="ladder" id="ladder"></div>
+  </section>
+
+  <section id="how">
+    <div class="kicker">The Practice Ladder</div>
+    <h2>🪜 Four Steps Up, Seven Times</h2>
+    <p class="lede">Every aliyah — each of the seven parts of his Parsha — climbs the same four steps. Finish one step, and the next one opens.</p>
+    <div class="stages">
+      <div class="stage">
+        <span class="stepnum">STEP 1</span>
+        <h3>Learn the words</h3>
+        <p>The Hebrew with its nikkud — the little dots and lines that tell you how every word sounds — the sound-out line beneath it, and the English beside it, so he knows what he is saying.</p>
+      </div>
+      <div class="stage">
+        <span class="stepnum">STEP 2</span>
+        <h3>Learn the tune</h3>
+        <p>The melody of the trop, the singing marks of the Parsha — first slow, so every note has room, then at full speed, the way it will sound on the day.</p>
+      </div>
+      <div class="stage">
+        <span class="stepnum">STEP 3</span>
+        <h3>Sing it through</h3>
+        <p>His turn. He sings the piece himself, start to finish, and checks how it went — then sings it again, a little stronger.</p>
+      </div>
+      <div class="stage">
+        <span class="stepnum">STEP 4</span>
+        <h3>Bimah-ready</h3>
+        <p>Reading it plain, the way the sefer Torah shows it — no nikkud, no marks, just the letters. When he can do that, he is ready to stand at the bimah.</p>
+      </div>
+    </div>
+    <div class="card hook">
+      <h3 class="center">What is live, and what is coming</h3>
+      <p class="center">The finder above and the ladder are live right now — his Parsha, his day, his seven aliyot. The sung practice — hearing the melody sung for his exact verses, slow and full speed, and the sing-back check that listens as he practices — opens with membership, and there his rabbi or teacher can see his progress, aliyah by aliyah. We would rather tell you that plainly than hand you buttons that do nothing.</p>
+    </div>
+  </section>
+
+  <section id="parents">
+    <div class="card hook">
+      <h3 class="center">💛 For Parents</h3>
+      <p>Here is what this gives your family: his Parsha, found in a minute. His day on the calendar, with the countdown running. One big reading, broken into seven small pieces he can actually climb. And his teacher kept in the loop, the way it should be — because the day is his, and the journey to it belongs to all of you.</p>
+      <p>Questions about getting ready? Write to us — the email is already written for you. Just add your name, and press send.</p>
+      <div class="center"><a class="cta" href="mailto:hello@bookoflifekids.com?subject=A%20question%20about%20Bar%20Mitzvah%20practice&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AWe%20are%20getting%20ready%20for%20our%20child's%20Bar%20or%20Bat%20Mitzvah%2C%20and%20I%20have%20a%20question%3A%0A%0A%5BWrite%20your%20question%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">✉️ Write to us</a></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  “It is not just everything for yourself. You have to help the others as well.”
+</footer>
+
+<script>
+  // Header Hebrew date — filled live by the Intl Hebrew calendar.
+  (function(){
+    try {
+      var now = new Date();
+      var parts = new Intl.DateTimeFormat('he-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}).formatToParts(now);
+      var he = parts.filter(function(p){ return p.type !== 'literal' || p.value.trim() !== ''; })
+        .map(function(p){ return p.type === 'literal' ? ' ' : p.value; }).join('').replace(/\s+/g, ' ').trim();
+      var en = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}).format(now);
+      document.querySelector('.hebrew-date').textContent = he + ' · ' + en;
+    } catch (e) { /* the module script below sets it from Hebcal instead */ }
+  })();
+</script>
+
+<script>
+  // Son/daughter choice + time-of-day choice + exact-time toggle (plain script, no dependencies)
+  var chosenWho = 'boy';
+  document.querySelectorAll('[data-who]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-who]').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      chosenWho = btn.getAttribute('data-who');
+      document.getElementById('find-btn').textContent = chosenWho === 'girl' ? '🔎 Find her Parsha' : '🔎 Find his Parsha';
+    });
+  });
+  var chosenWhen = 'day';
+  document.querySelectorAll('[data-when]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-when]').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
+      btn.setAttribute('aria-pressed','true');
+      chosenWhen = btn.getAttribute('data-when');
+    });
+  });
+  document.getElementById('exact-toggle-btn').addEventListener('click', function(){
+    var w = document.getElementById('exact-wrap');
+    w.hidden = !w.hidden;
+    this.textContent = w.hidden ? 'I know the exact time ▾' : 'I know the exact time ▴';
+  });
+  function afterSunsetSelected(){
+    var t = document.getElementById('birth-time').value;
+    if (t) { return t >= '18:00'; }
+    return chosenWhen === 'after-sunset' || chosenWhen === 'night';
+  }
+</script>
+
+<script type="module">
+  const errBox = document.getElementById('bm-err');
+  const form = document.getElementById('bm-form');
+  let hebcal = null, leyningLib = null, apiMode = false;
+  try {
+    hebcal = await import('https://cdn.jsdelivr.net/npm/@hebcal/core@6/+esm');
+  } catch (e) {
+    apiMode = true; // fall back to Hebcal's free JSON API (no key)
+  }
+  if (!apiMode) {
+    try { leyningLib = await import('https://cdn.jsdelivr.net/npm/@hebcal/leyning@10/+esm'); }
+    catch (e) { leyningLib = null; } // aliyot then come from the API leyning feed instead
+    // Upgrade the header date to the gematriya style used across the site.
+    try {
+      const hdNow = new hebcal.HDate(new Date());
+      const enNow = hdNow.getDate() + ' ' + hdNow.getMonthName() + ' ' + hdNow.getFullYear();
+      document.querySelector('.hebrew-date').textContent = hdNow.renderGematriya(true) + ' · ' + enNow;
+    } catch (e) {}
+  }
+
+  // The 54 traditional weekly Parsha names — identifiers only, used by the API
+  // fallback to tell a doubled reading ("Matot-Masei") from the single
+  // hyphenated name "Lech-Lecha". Every verse range below comes from Hebcal
+  // leyning data, never from this list.
+  const PARSHA_NAMES_54 = ["Achrei Mot","Balak","Bamidbar","Bechukotai","Beha'alotcha","Behar","Bereshit","Beshalach","Bo","Chayei Sara","Chukat","Devarim","Eikev","Emor","Ha'azinu","Kedoshim","Ki Tavo","Ki Teitzei","Ki Tisa","Korach","Lech-Lecha","Masei","Matot","Metzora","Miketz","Mishpatim","Nasso","Nitzavim","Noach","Pekudei","Pinchas","Re'eh","Sh'lach","Shemot","Shmini","Shoftim","Tazria","Terumah","Tetzaveh","Toldot","Tzav","Vaera","Vaetchanan","Vayakhel","Vayechi","Vayeilech","Vayera","Vayeshev","Vayetzei","Vayigash","Vayikra","Vayishlach","Vezot HaBerachah","Yitro"];
+  const ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh'];
+  const STAGES = [
+    ['Learn the words', 'the Hebrew with nikkud, the sound-out line, and the English'],
+    ['Learn the tune', 'the melody, slow first, then full speed'],
+    ['Sing it through', 'sing the whole piece and check how it went'],
+    ['Bimah-ready', 'read it plain, the way the sefer Torah shows it — no nikkud, no marks']
+  ];
+
+  function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+  function fmtDate(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  function niceDate(d){ return d.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'}); }
+
+  function finish(bmGreg, extra){
+    const today = startOfDay(new Date());
+    const daysUntil = Math.round((startOfDay(bmGreg) - today) / 86400000);
+    return Object.assign({}, extra, {bmGreg: startOfDay(bmGreg), daysUntil, celebrated: daysUntil < 0});
+  }
+
+  function computeWithLibrary(birthDate, flip, girl){
+    const {HDate, HebrewCalendar, getSedra} = hebcal;
+    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
+    const hd = new HDate(adj);
+    const hebrewGematriya = hd.renderGematriya(true);
+    const hebrewEnglish = hd.getDate() + ' ' + hd.getMonthName() + ' ' + hd.getFullYear();
+    const years = girl ? 12 : 13;
+    const bmHd = HebrewCalendar.getBirthdayOrAnniversary(hd.getFullYear() + years, adj);
+    const bmGreg = bmHd.greg();
+    // The Shabbat on or after the Bar / Bat Mitzvah day …
+    const add = (6 - bmHd.getDay() + 7) % 7;
+    let shabbat = new HDate(bmHd.abs() + add);
+    // … stepping past festival weeks to the first REGULAR weekly Parsha.
+    let parshaNames = null, shabbatGreg = null;
+    for (let step = 0; step < 6 && !parshaNames; step++) {
+      const lk = getSedra(shabbat.getFullYear(), false).lookup(shabbat); // false = Diaspora
+      if (lk && !lk.chag && lk.parsha && lk.parsha.length) { parshaNames = lk.parsha.slice(); shabbatGreg = shabbat.greg(); }
+      else shabbat = new HDate(shabbat.abs() + 7);
+    }
+    // His seven aliyot, from Hebcal leyning data.
+    let aliyot = null, fullRange = null;
+    if (parshaNames && leyningLib) {
+      try {
+        const lk2 = leyningLib.getLeyningForParsha(parshaNames.length === 1 ? parshaNames[0] : parshaNames, false);
+        const fk = lk2.fullkriyah || {};
+        aliyot = [];
+        for (let n = 1; n <= 7; n++) {
+          const a = fk[String(n)];
+          aliyot.push(a ? (a.k + ' ' + a.b + '–' + a.e) : null);
+        }
+        if (fk['1'] && fk['7']) fullRange = fk['1'].k + ' ' + fk['1'].b + ' – ' + fk['7'].k + ' ' + fk['7'].e;
+      } catch (e) { aliyot = null; }
+    }
+    return finish(bmGreg, {hebrewGematriya, hebrewEnglish,
+      bmHebrew: bmHd.getDate() + ' ' + bmHd.getMonthName() + ' ' + bmHd.getFullYear(),
+      parshaNames, shabbatGreg, aliyot, fullRange});
+  }
+
+  // ---- Fallback: Hebcal's free JSON API (no key) ----
+  async function apiJSON(url){ const res = await fetch(url); if (!res.ok) throw new Error('Hebcal API'); return res.json(); }
+  function isLeapAPI(y){ return ((7 * y + 1) % 19) < 7; }
+  function annivMonthAPI(birthMonth, birthYearIsLeap, targetYear){
+    const leap = isLeapAPI(targetYear);
+    if (birthMonth === 'Adar I' || birthMonth === 'Adar II') {
+      if (!leap) return 'Adar';
+      return birthMonth === 'Adar I' ? 'Adar I' : 'Adar II';
+    }
+    if (birthMonth === 'Adar') return leap ? 'Adar II' : 'Adar';
+    return birthMonth;
+  }
+  function splitParshaTitle(title){
+    const raw = title.replace(/^Parashat\s+/, '').replace(/’/g, "'");
+    if (PARSHA_NAMES_54.includes(raw)) return [raw];
+    return raw.split('-').map(function(s){ return s.trim(); }).filter(function(s){ return PARSHA_NAMES_54.includes(s); });
+  }
+  function aliyotFromAPIItem(item){
+    if (!item || !item.leyning) return null;
+    const out = [];
+    for (let n = 1; n <= 7; n++) out.push(item.leyning[String(n)] || null);
+    return out;
+  }
+  async function fillAliyotFromAPI(r){
+    // Used when the leyning library could not load: the API's leyning feed
+    // for his Shabbat carries the same Hebcal aliyot.
+    try {
+      const s = fmtDate(r.shabbatGreg);
+      const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&leyning=on&start=' + s + '&end=' + s);
+      const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
+      const a = aliyotFromAPIItem(item);
+      if (a) { r.aliyot = a; if (item.leyning.torah) r.fullRange = item.leyning.torah; }
+    } catch (e) { /* leave aliyot empty; the full reading still shows */ }
+  }
+  async function computeWithAPI(birthDate, flip, girl){
+    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
+    const g = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + adj.getFullYear() + '&gm=' + (adj.getMonth()+1) + '&gd=' + adj.getDate() + '&g2h=1');
+    const hebrewGematriya = (g.heDateParts.d + ' ' + g.heDateParts.m + ' ' + g.heDateParts.y);
+    const hebrewEnglish = g.hd + ' ' + g.hm + ' ' + g.hy;
+    const years = girl ? 12 : 13;
+    const targetYear = g.hy + years;
+    const hmName = annivMonthAPI(g.hm, isLeapAPI(g.hy), targetYear);
+    const h2g = await apiJSON('https://www.hebcal.com/converter?cfg=json&hy=' + targetYear + '&hm=' + encodeURIComponent(hmName) + '&hd=' + g.hd + '&h2g=1');
+    const bmGreg = new Date(h2g.gy, h2g.gm - 1, h2g.gd);
+    const bmHebrew = g.hd + ' ' + hmName + ' ' + targetYear;
+    // First parashat item on or after the Bar / Bat Mitzvah day. Festival
+    // weeks simply have no parashat item, so the first one found IS the
+    // first regular Parsha after them. Its leyning block carries the aliyot.
+    const end = new Date(bmGreg); end.setDate(end.getDate() + 28);
+    const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&leyning=on&start=' + fmtDate(bmGreg) + '&end=' + fmtDate(end));
+    const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
+    let parshaNames = null, shabbatGreg = null, aliyot = null, fullRange = null;
+    if (item) {
+      parshaNames = splitParshaTitle(item.title);
+      const dp = item.date.split('-').map(Number);
+      shabbatGreg = new Date(dp[0], dp[1] - 1, dp[2]);
+      aliyot = aliyotFromAPIItem(item);
+      if (item.leyning && item.leyning.torah) fullRange = item.leyning.torah;
+    }
+    return finish(bmGreg, {hebrewGematriya, hebrewEnglish, bmHebrew, parshaNames, shabbatGreg, aliyot, fullRange});
+  }
+
+  function showResult(r, girl){
+    const his = girl ? 'Her' : 'His', he = girl ? 'she' : 'he', him = girl ? 'her' : 'him';
+    const dayName = girl ? 'Bat Mitzvah' : 'Bar Mitzvah';
+    document.getElementById('reveal-kicker').textContent = girl ? 'She Was Born On' : 'He Was Born On';
+    document.getElementById('heb-big').textContent = r.hebrewGematriya;
+    document.getElementById('heb-eng').textContent = r.hebrewEnglish;
+    document.getElementById('bm-day').innerHTML = his + ' ' + dayName + ' day: <strong>' + niceDate(r.bmGreg) + '</strong> (' + r.bmHebrew + ')';
+    const cd = document.getElementById('bm-countdown');
+    if (r.celebrated) {
+      cd.innerHTML = '🎉 <strong>Mazal tov!</strong> That day has already been celebrated — what a day it must have been. The ladder below is still ' + his.toLowerCase() + ' to keep.';
+    } else if (r.daysUntil === 0) {
+      cd.innerHTML = '🎉 <strong>That\'s today!</strong> Mazal tov — the big day is here!';
+    } else {
+      cd.innerHTML = 'The countdown: <strong>' + r.daysUntil + ' day' + (r.daysUntil === 1 ? '' : 's') + '</strong> to go — one aliyah at a time.';
+    }
+    document.getElementById('bm-parsha').innerHTML = his + ' Parsha: <strong>Parashat ' + r.parshaNames.join(' &amp; ') + '</strong> — ' + he + ' reads it in shul on <strong>Shabbat, ' + niceDate(r.shabbatGreg) + '</strong>.';
+    document.getElementById('bm-range').innerHTML = r.fullRange ? 'The whole reading: <strong>' + r.fullRange + '</strong>' : '';
+    document.getElementById('ladder-title').textContent = his + ' Practice Ladder';
+    // Build his seven steps.
+    const ladder = document.getElementById('ladder');
+    ladder.textContent = '';
+    if (r.aliyot) {
+      r.aliyot.forEach(function(range, i){
+        if (!range) return;
+        const div = document.createElement('div');
+        div.className = 'aliyah';
+        const h = document.createElement('h3');
+        h.textContent = 'Aliyah ' + (i + 1) + ' · ' + ORDINALS[i] + ' Aliyah';
+        const rg = document.createElement('div');
+        rg.className = 'range';
+        rg.textContent = range;
+        const ol = document.createElement('ol');
+        STAGES.forEach(function(st){
+          const li = document.createElement('li');
+          const b = document.createElement('strong');
+          b.textContent = st[0] + ' — ';
+          li.appendChild(b);
+          li.appendChild(document.createTextNode(st[1] + '.'));
+          ol.appendChild(li);
+        });
+        div.appendChild(h); div.appendChild(rg); div.appendChild(ol);
+        ladder.appendChild(div);
+      });
+    } else {
+      const p = document.createElement('p');
+      p.className = 'center';
+      p.textContent = 'The seven aliyot of ' + his.toLowerCase() + ' Parsha' + (r.fullRange ? ' — ' + r.fullRange + ' — ' : ' ') + 'each climb the same four steps: learn the words, learn the tune, sing it through, and stand bimah-ready.';
+      ladder.appendChild(p);
+    }
+    const rev = document.getElementById('reveal');
+    rev.classList.add('show');
+    rev.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  form.addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    errBox.style.display = 'none';
+    const val = document.getElementById('birth-date').value;
+    if (!val) { errBox.textContent = 'Please choose the birth date first.'; errBox.style.display = 'block'; return; }
+    const parts = val.split('-').map(Number);
+    const birthDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    const flip = afterSunsetSelected();
+    const girl = chosenWho === 'girl';
+    const btn = document.getElementById('find-btn');
+    btn.textContent = '✨ Finding his Parsha…';
+    try {
+      const r = apiMode ? await computeWithAPI(birthDate, flip, girl) : computeWithLibrary(birthDate, flip, girl);
+      if (!r.parshaNames || !r.parshaNames.length) throw new Error('no parsha');
+      if (!r.aliyot && r.shabbatGreg) await fillAliyotFromAPI(r);
+      showResult(r, girl);
+    } catch (e) {
+      errBox.textContent = 'Something went wrong finding the Parsha. Please check your connection and try again.';
+      errBox.style.display = 'block';
+    }
+    btn.textContent = girl ? '🔎 Find her Parsha' : '🔎 Find his Parsha';
+  });
+</script>
+</body>
+</html>
