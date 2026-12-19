@@ -1,0 +1,396 @@
+/* ============================================================================
+   Book of Life Kids — bolk-auth.js  (DRAFT — built 2026-12-19, NOT live)
+   The one login for everyone, wired to Supabase Auth with the PUBLISHABLE
+   key only. All data rules live in the database (RLS + RPC functions in
+   rls-policies.sql) — this file only drives the panel. If this file is
+   bypassed, the database still refuses everything it should.
+
+   Requires, before this script:
+     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+   and the markup from login-panel.html (once per page, before </body>).
+
+   Flow (owner spec, 2026-12-19):
+     Log in → dropdown panel → "Don't have one? Click here, create it now"
+     → create account → VERIFY GATE (no member state before the email is
+     verified — owner included) → welcome survey → card invite with
+     "I'll do it later" → one-time limited-account notice → member state
+     (Home button + name in the corner; the member roams the whole site).
+   Roles are recognized AFTER sign-in from profiles.role. The owner is
+   invisible: same panel, same door, no label.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  var SITE = 'https://bookoflifekids.com';
+
+  if (!window.supabase || !window.supabase.createClient) {
+    return; // supabase-js failed to load; the corner button stays a plain label.
+  }
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  var root = document.getElementById('bolk-auth-root');
+  if (!root) return;
+  var cornerBtn = document.getElementById('bolk-corner-btn');
+  var panel = document.getElementById('bolk-panel');
+  var state = { user: null, profile: null };
+
+  function $(id) { return document.getElementById(id); }
+  function show(view) {
+    var views = panel.querySelectorAll('.bolk-view');
+    for (var i = 0; i < views.length; i++) {
+      views[i].hidden = views[i].getAttribute('data-view') !== view;
+    }
+    panel.hidden = false;
+    cornerBtn.setAttribute('aria-expanded', 'true');
+  }
+  function closePanel() {
+    panel.hidden = true;
+    cornerBtn.setAttribute('aria-expanded', 'false');
+  }
+  function msg(id, text, kind) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'bolk-msg' + (kind ? ' ' + kind : '');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  cornerBtn.addEventListener('click', function () {
+    if (panel.hidden) { route(); } else { closePanel(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!panel.hidden && !root.contains(e.target)) closePanel();
+  });
+
+  /* ---------- routing after any auth change ---------- */
+  function route() {
+    if (!state.user) { show('login'); return; }
+    // The verification gate: a session without a confirmed email never
+    // reaches a member view. (With Confirm email ON, Supabase normally
+    // refuses the sign-in itself; this is the belt to that suspender.)
+    if (!state.user.email_confirmed_at) {
+      $('bolk-verify-email').textContent = state.user.email || '';
+      show('verify');
+      return;
+    }
+    if (!state.profile) { loadProfile().then(route); return; }
+    var p = state.profile;
+    if (p.role !== 'owner' && !p.survey_completed_at) { show('survey'); return; }
+    if (p.role !== 'owner' && p.card_state !== 'exempt' && !p.card_step_completed_at) { show('card'); return; }
+    if (p.card_state === 'skipped' && !p.limited_notice_dismissed) { show('notice'); return; }
+    renderAccount();
+    show('account');
+  }
+
+  function loadProfile() {
+    return sb.from('profiles').select('*').eq('id', state.user.id).single()
+      .then(function (r) { state.profile = r.data || null; return state.profile; });
+  }
+
+  function setCorner() {
+    if (state.user && state.user.email_confirmed_at) {
+      var name = (state.profile && state.profile.display_name) || state.user.email;
+      cornerBtn.innerHTML = '☀️ ' + esc(name);
+    } else {
+      cornerBtn.innerHTML = '☀️ Log in';
+    }
+  }
+
+  /* ---------- log in ---------- */
+  $('bolk-login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg('bolk-login-msg', 'Logging in…');
+    sb.auth.signInWithPassword({
+      email: $('bolk-login-email').value.trim(),
+      password: $('bolk-login-password').value
+    }).then(function (r) {
+      if (r.error) {
+        if (/not confirmed/i.test(r.error.message)) {
+          $('bolk-verify-email').textContent = $('bolk-login-email').value.trim();
+          show('verify');
+          msg('bolk-verify-msg', 'This email is not verified yet — tap the link we sent, then log in.', 'err');
+        } else {
+          msg('bolk-login-msg', 'That email and password do not match. Please try again.', 'err');
+        }
+        return;
+      }
+      state.user = r.data.user;
+      loadProfile().then(function () { setCorner(); route(); });
+    });
+  });
+  $('bolk-to-signup').addEventListener('click', function () { show('signup'); });
+  $('bolk-to-login').addEventListener('click', function () { show('login'); });
+  $('bolk-verify-tologin').addEventListener('click', function () { show('login'); });
+  $('bolk-forgot-link').addEventListener('click', function () { show('forgot'); });
+  $('bolk-forgot-tologin').addEventListener('click', function () { show('login'); });
+
+  /* ---------- create account ---------- */
+  $('bolk-signup-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = $('bolk-signup-email').value.trim();
+    msg('bolk-signup-msg', 'Creating your account…');
+    sb.auth.signUp({
+      email: email,
+      password: $('bolk-signup-password').value,
+      options: { emailRedirectTo: SITE + '/' }
+    }).then(function (r) {
+      if (r.error) { msg('bolk-signup-msg', r.error.message, 'err'); return; }
+      // With Confirm email ON there is no usable session yet — the gate.
+      $('bolk-verify-email').textContent = email;
+      show('verify');
+      msg('bolk-verify-msg', 'Your account is created. Now tap the link in your email.', 'ok');
+    });
+  });
+  $('bolk-resend').addEventListener('click', function () {
+    var email = $('bolk-verify-email').textContent;
+    sb.auth.resend({ type: 'signup', email: email }).then(function (r) {
+      msg('bolk-verify-msg', r.error ? r.error.message : 'Sent again — check your inbox (and spam folder).', r.error ? 'err' : 'ok');
+    });
+  });
+
+  /* ---------- password reset ---------- */
+  $('bolk-forgot-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    sb.auth.resetPasswordForEmail($('bolk-forgot-email').value.trim(), {
+      redirectTo: SITE + '/#reset-password'
+    }).then(function (r) {
+      msg('bolk-forgot-msg', r.error ? r.error.message : 'Reset link sent — check your email.', r.error ? 'err' : 'ok');
+    });
+  });
+  $('bolk-reset-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    sb.auth.updateUser({ password: $('bolk-reset-password').value }).then(function (r) {
+      if (r.error) { msg('bolk-reset-msg', r.error.message, 'err'); return; }
+      msg('bolk-reset-msg', 'Password saved. You are logged in.', 'ok');
+      sb.auth.getUser().then(function (u) {
+        state.user = u.data.user; loadProfile().then(function () { setCorner(); route(); });
+      });
+    });
+  });
+
+  /* ---------- welcome survey (inside the account) ---------- */
+  $('bolk-survey-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var survey = {
+      for_whom: $('bolk-survey-for').value,
+      my_birth_date: $('bolk-survey-birth').value || null,
+      my_birth_after_sunset: $('bolk-survey-sunset').checked,
+      city: $('bolk-survey-city').value.trim() || null
+    };
+    sb.from('profiles').update({
+      display_name: $('bolk-survey-name').value.trim() || null,
+      survey: survey,
+      survey_completed_at: new Date().toISOString()
+    }).eq('id', state.user.id).then(function (r) {
+      if (r.error) { msg('bolk-survey-msg', r.error.message, 'err'); return; }
+      loadProfile().then(route);
+    });
+  });
+
+  /* ---------- card step (invite, never a gate) ---------- */
+  $('bolk-card-connect').addEventListener('click', function () {
+    // Card capture itself is Stripe's step and plugs in here when checkout
+    // is wired; until then this records the family's intent honestly and
+    // moves on — no card data ever touches this site.
+    msg('bolk-card-msg', 'Card connection opens with membership checkout — for now, we will ask at the first money moment.', 'ok');
+    finishCardStep('skipped');
+  });
+  $('bolk-card-later').addEventListener('click', function () { finishCardStep('skipped'); });
+  function finishCardStep(cardState) {
+    sb.from('profiles').update({
+      card_state: cardState,
+      card_step_completed_at: new Date().toISOString()
+    }).eq('id', state.user.id).then(function () { loadProfile().then(route); });
+  }
+
+  /* ---------- one-time limited-account notice ---------- */
+  $('bolk-notice-ok').addEventListener('click', function () {
+    sb.from('profiles').update({ limited_notice_dismissed: true })
+      .eq('id', state.user.id).then(function () { loadProfile().then(route); });
+  });
+
+  /* ---------- member state ---------- */
+  function mondayOf(d) {
+    var x = new Date(d); var day = (x.getDay() + 6) % 7; // Monday = 0
+    x.setDate(x.getDate() - day);
+    return x.toISOString().slice(0, 10);
+  }
+  function monthStart() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+  }
+  function hebrewText(dateStr, afterSunset) {
+    try {
+      var d = new Date(dateStr + 'T12:00:00');
+      if (afterSunset) d.setDate(d.getDate() + 1);
+      var f = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' });
+      return f.format(d);
+    } catch (e) { return null; }
+  }
+  function laneFor(birthStr) {
+    if (!birthStr) return '0-5';
+    var age = (Date.now() - new Date(birthStr + 'T12:00:00').getTime()) / 31557600000;
+    if (age < 5) return '0-5'; if (age < 12) return '5-12'; return '12+';
+  }
+  var laneTouched = false;
+  $('bolk-child-lane').addEventListener('change', function () { laneTouched = true; });
+  $('bolk-child-birth').addEventListener('change', function () {
+    if (!laneTouched) $('bolk-child-lane').value = laneFor($('bolk-child-birth').value);
+  });
+
+  function renderAccount() {
+    var p = state.profile;
+    $('bolk-account-title').textContent = '☀️ Shalom, ' + ((p && p.display_name) || 'friend');
+    var jobs = [];
+    var summary = { membership: 'Free account', listens: null, tokens: null };
+
+    jobs.push(sb.from('memberships').select('status').eq('profile_id', state.user.id).maybeSingle()
+      .then(function (r) {
+        if (r.data && r.data.status === 'active') summary.membership = 'Member — everything is open';
+      }));
+    jobs.push(sb.from('listens').select('count').eq('profile_id', state.user.id)
+      .eq('week_start', mondayOf(new Date())).maybeSingle()
+      .then(function (r) { summary.listens = r.data ? r.data.count : 0; }));
+    jobs.push(sb.rpc('grant_monthly_tokens').then(function () {
+      return sb.from('token_balances').select('balance').eq('profile_id', state.user.id)
+        .eq('period_start', monthStart()).maybeSingle();
+    }).then(function (r) { summary.tokens = r.data ? r.data.balance : 0; }));
+
+    Promise.all(jobs).then(function () {
+      var rows = '<div class="bolk-row"><span>Membership</span><strong>' + esc(summary.membership) + '</strong></div>';
+      rows += '<div class="bolk-row"><span>Listens used this week</span><strong>' + esc(summary.listens == null ? '—' : summary.listens) + '</strong></div>';
+      rows += '<div class="bolk-row"><span>AI tokens this month</span><strong>' + esc(summary.tokens == null ? '—' : summary.tokens) + '</strong></div>';
+      rows += '<p style="margin-top:.7rem"><a class="bolk-btn" href="index.html" style="text-decoration:none">🏠 Home — roam the whole site</a></p>';
+      $('bolk-account-summary').innerHTML = rows;
+    });
+
+    renderRoleExtra(p);
+    renderChildren();
+  }
+
+  function renderRoleExtra(p) {
+    var box = $('bolk-role-extra');
+    box.innerHTML = '';
+    if (!p) return;
+    if (p.role === 'sponsor') {
+      sb.rpc('sponsor_overview').then(function (r) {
+        if (r.error || !r.data) return;
+        var rows = '<h3 style="margin-top:1rem">Sponsoring</h3>';
+        r.data.forEach(function (row) {
+          rows += '<div class="bolk-row"><span>' + esc(row.metric.replace(/_/g, ' ')) + '</span><strong>' +
+            (row.suppressed ? 'growing' : esc(row.value)) + '</strong></div>';
+        });
+        rows += '<p class="bolk-note" style="text-align:left">Totals only — sponsoring is pooled and private, both ways.</p>';
+        box.innerHTML = rows;
+      });
+    } else if (p.role === 'rabbi') {
+      sb.from('rabbi_links').select('child_id, status').eq('rabbi_profile_id', state.user.id).eq('status', 'accepted')
+        .then(function (r) {
+          if (r.error || !r.data) return;
+          var ids = r.data.map(function (x) { return x.child_id; });
+          if (!ids.length) { box.innerHTML = '<h3 style="margin-top:1rem">My students</h3><p class="bolk-note" style="text-align:left">No students linked yet.</p>'; return; }
+          sb.from('children').select('name, birth_parsha').in('id', ids).then(function (c) {
+            var rows = '<h3 style="margin-top:1rem">My students</h3>';
+            (c.data || []).forEach(function (k) {
+              rows += '<div class="bolk-row"><span>' + esc(k.name) + '</span><strong>' + esc(k.birth_parsha || '') + '</strong></div>';
+            });
+            box.innerHTML = rows;
+          });
+        });
+    } else if (p.role === 'owner') {
+      // No label, no special door — the owner simply sees more in the same
+      // panel. Counts only in this first build.
+      Promise.all([
+        sb.from('profiles').select('id', { count: 'exact', head: true }),
+        sb.from('memberships').select('id', { count: 'exact', head: true }).eq('status', 'active')
+      ]).then(function (rs) {
+        box.innerHTML = '<h3 style="margin-top:1rem">The whole house</h3>' +
+          '<div class="bolk-row"><span>Accounts</span><strong>' + (rs[0].count || 0) + '</strong></div>' +
+          '<div class="bolk-row"><span>Active memberships</span><strong>' + (rs[1].count || 0) + '</strong></div>';
+      });
+    }
+  }
+
+  function renderChildren() {
+    sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at')
+      .then(function (r) {
+        var list = $('bolk-children-list');
+        if (r.error) { list.innerHTML = ''; return; }
+        if (!r.data.length) { list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>'; return; }
+        list.innerHTML = r.data.map(function (k) {
+          var line = esc(k.name) + ' · level ' + esc(k.lane);
+          if (k.hebrew_date_text) line += '<br>Hebrew birthday: ' + esc(k.hebrew_date_text);
+          if (k.birth_parsha) line += '<br>Birth Parsha: ' + esc(k.birth_parsha);
+          line += '<br>⭐ ' + (k.stars || 0) + ' stars';
+          return '<div class="bolk-child"><span class="nm">' + line + '</span></div>';
+        }).join('');
+      });
+  }
+
+  $('bolk-child-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var birth = $('bolk-child-birth').value || null;
+    var sunset = $('bolk-child-sunset').checked;
+    var row = {
+      parent_id: state.user.id,
+      name: $('bolk-child-name').value.trim(),
+      lane: $('bolk-child-lane').value,
+      birth_date: birth,
+      born_after_sunset: sunset,
+      hebrew_date_text: birth ? hebrewText(birth, sunset) : null
+    };
+    if (!row.name) return;
+    sb.from('children').insert(row).then(function (r) {
+      if (r.error) { msg('bolk-account-msg', r.error.message, 'err'); return; }
+      $('bolk-child-name').value = ''; $('bolk-child-birth').value = '';
+      $('bolk-child-sunset').checked = false; laneTouched = false;
+      msg('bolk-account-msg', 'Added — private to your family, always.', 'ok');
+      renderChildren();
+    });
+  });
+
+  $('bolk-logout').addEventListener('click', function () {
+    sb.auth.signOut().then(function () {
+      state.user = null; state.profile = null; setCorner(); closePanel();
+    });
+  });
+
+  /* ---------- session bootstrap + auth events ---------- */
+  sb.auth.getSession().then(function (r) {
+    state.user = r.data.session ? r.data.session.user : null;
+    if (state.user) loadProfile().then(setCorner); else setCorner();
+    if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
+  });
+  sb.auth.onAuthStateChange(function (event, session) {
+    state.user = session ? session.user : null;
+    if (event === 'PASSWORD_RECOVERY') { show('reset'); return; }
+    if (state.user) { loadProfile().then(setCorner); } else { state.profile = null; setCorner(); }
+  });
+
+  /* ---------- public hooks for the listen/play pages (later wiring) ------
+     BOLK.recordListen()  -> Promise<{allowed, member, used, limit}>
+     BOLK.spendTokens(n)  -> Promise<{spent, balance}>
+     BOLK.getProfile()    -> current profile or null                        */
+  window.BOLK = {
+    client: sb,
+    getProfile: function () { return state.profile; },
+    recordListen: function () {
+      return sb.rpc('record_listen').then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    },
+    spendTokens: function (n) {
+      return sb.rpc('spend_tokens', { n: n }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    }
+  };
+})();
