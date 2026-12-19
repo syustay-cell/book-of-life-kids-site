@@ -69,10 +69,10 @@
 </style>
 </head>
 <body>
-  <div class="flame" aria-hidden="true">🕯️</div>
+  <div class="flame" aria-hidden="true">☀️</div>
   <div class="brand">Book of Life Kids</div>
   <h1>Parshas Ha'azinu — Listen</h1>
-  <div class="hebrew-date">Tishrei 5787 · תשרי תשפ״ז</div>
+  <div class="hebrew-date"></div>
 
 <nav aria-label="Sections">
   <a href="index.html">🏠 Home</a>
@@ -485,5 +485,5 @@
     audios.forEach(buildPlayer);
   })();
 </script>
-</body>
+<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script></body>
 </html>
