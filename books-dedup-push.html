@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Books · Book of Life Kids</title>
+<meta name="description" content="The Book of Life Kids Torah Collection: Parshas Ha'azinu for little ones is ready — peek inside, listen free, watch the movie. Editions for every age are on the way.">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.8);--line:#d9be7f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.4rem 1.25rem 1rem}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
+  section{padding:2rem 0 .6rem}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem}
+  .lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .badge{display:inline-block;background:var(--ink);color:var(--parchment);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;vertical-align:middle}
+  .badge.soon{background:#8a6d3b}
+  .hero{display:grid;grid-template-columns:1fr;gap:1.4rem;align-items:center}
+  @media(min-width:760px){.hero{grid-template-columns:340px 1fr}}
+  .hero img.cover{width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,85,20,.25)}
+  .hero p{margin-bottom:.8rem}
+  .previews{display:grid;grid-template-columns:1fr;gap:1.2rem;margin-top:1.2rem}
+  @media(min-width:760px){.previews{grid-template-columns:1fr 1fr}.previews .wide{grid-column:1/-1}}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem;box-shadow:0 6px 24px rgba(120,85,20,.1)}
+  figure img{width:100%;border-radius:8px;display:block}
+  figcaption{text-align:center;font-size:.95rem;color:#6b4f26;margin-top:.6rem}
+  .grid{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .grid .card h3{font-size:1.15rem;margin-bottom:.4rem}
+  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.85rem 1.7rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;margin-top:.6rem}
+  .cta:hover{background:#57401f}
+  .center{text-align:center}
+  ul.points{margin:.4rem 0 .2rem 1.2rem}
+  ul.points li{margin-bottom:.35rem}
+  footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+  footer a{color:#8a6d3b}
+  @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+<style>
+  .portion-doorway{display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:18px;padding:1.5rem 1.2rem;text-align:center;font-family:Georgia,'Times New Roman',serif;color:var(--ink);box-shadow:0 10px 30px rgba(120,85,20,.22);animation:doorpulse 2.4s ease-in-out infinite}
+  @keyframes doorpulse{0%,100%{box-shadow:0 8px 28px rgba(120,85,20,.18);transform:scale(1)}50%{box-shadow:0 8px 38px rgba(224,123,42,.45);transform:scale(1.012)}}
+  .portion-doorway .pd-title{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:bold;display:block}
+  .portion-doorway .pd-sub{display:block;margin-top:.3rem;color:#6b4f26;font-size:1rem}
+  .scroll-overlay{position:fixed;inset:0;background:rgba(58,42,24,.55);display:none;z-index:60;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
+  .scroll-overlay.open{display:flex}
+  .scroll-sheet{background:linear-gradient(180deg,#fdf6dd,#f7ecd2 12%,#f7ecd2 88%,#eeddb4);border:2px solid var(--gold);border-radius:6px 6px 18px 18px;max-width:760px;width:100%;margin:auto;padding:1.6rem 1.5rem 2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);transform-origin:top center;animation:unroll .55s ease-out}
+  @keyframes unroll{from{transform:scaleY(.12);opacity:.4}to{transform:scaleY(1);opacity:1}}
+  .scroll-head{text-align:center;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:1rem;position:relative}
+  .scroll-head h3{font-size:1.7rem}
+  .scroll-head .range{color:#6b4f26}
+  .back-arrow{position:absolute;left:0;top:0;background:var(--ink);color:var(--parchment);border:none;border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.25rem;cursor:pointer}
+  .back-arrow:disabled{opacity:.3;cursor:default}
+  .scroll-close{position:absolute;right:0;top:0;background:none;border:1px solid var(--line);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+  .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
+  .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+  .scroll-tools button.on{background:var(--ink);color:var(--parchment)}
+  .aliyah-mark{text-align:center;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:1.4rem 0 .6rem}
+  .verse{margin-bottom:.95rem}
+  .verse .ref{color:#8a6d3b;font-size:.8rem;letter-spacing:.05em}
+  .verse .he{direction:rtl;text-align:right;font-size:1.45rem;line-height:1.9;display:block}
+  .verse .tr{direction:ltr;text-align:left;font-size:.85rem;color:#6b4f26;font-style:italic;display:block;margin-top:.1rem}
+  .verse .en{display:block;margin-top:.15rem;font-size:1.02rem}
+  body.bigletters .verse .he{font-size:1.8rem}
+  body.bigletters .verse .en{font-size:1.2rem}
+  .shelf{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.shelf{grid-template-columns:1fr 1fr}}
+  .shelf .card h3{font-size:1.2rem;margin-bottom:.35rem}
+  .pages-line{color:#6b4f26;font-size:.95rem}
+  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.back-arrow,.scroll-close{display:none!important}}
+  @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
+</style>
+<style>
+  .doors{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.doors{grid-template-columns:1fr 1fr}}
+  a.door{display:block;text-decoration:none;color:var(--ink)}
+  a.door h3{font-size:1.35rem;margin-bottom:.35rem}
+  a.door p{font-size:1rem}
+  a.door .enter{display:inline-block;margin-top:.55rem;font-weight:bold;color:var(--gold);letter-spacing:.03em}
+  a.door:hover{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="flame" aria-hidden="true">🕯️</div>
+  <h1>Book of Life Kids</h1>
+  <div class="hebrew-date">ט׳ טבת תשפ״ז · 9 Tevet 5787</div>
+  <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
+</header>
+
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+</nav>
+
+<div class="wrap">
+
+  <div id="this-weeks-parsha"></div>
+  <section id="read-the-portion" style="margin:0 0 1.6rem">
+    <button class="portion-doorway" id="portionDoorway" type="button" aria-haspopup="dialog" style="display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid #b8860b;border-radius:18px;padding:1.5rem 1.2rem;text-align:center;color:#3a2a18;box-shadow:0 10px 30px rgba(120,85,20,.22);font-family:Georgia,'Times New Roman',serif">
+      <span class="pd-title" style="display:block;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:bold;color:#3a2a18;letter-spacing:.01em">📜 This Week's Parsha</span>
+      <span class="pd-sub" style="display:block;margin-top:.35rem;color:#6b4f26;font-size:1.02rem;line-height:1.45">Open the scroll and read the whole portion — Hebrew with its vowel points, the sound-out line beneath, and English. One tap, no hunting.</span>
+    </button>
+  </section>
+
+  <section id="featured">
+    <div class="kicker">Books</div>
+    <h2>The Book of Life Kids Torah Collection</h2>
+    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Our first book is ready — peek inside, hear it read aloud, and watch the movie, all free.</p>
+
+  <section id="ages">
+    <div class="kicker">Choose Your Age</div>
+    <h2>Every Age Has Its Own Door</h2>
+    <p class="lede">The same Parsha at every level — deeper every year as your child grows. Pick the door for your child's age and step inside.</p>
+    <div class="doors">
+      <a class="card door" href="#age-little">
+        <h3>👶 Little Ones</h3>
+        <p>Newborn–5 · Ready now</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-5-12">
+        <h3>🧒 Ages 5–12</h3>
+        <p>On the way</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-12plus">
+        <h3>📖 Ages 12+</h3>
+        <p>On the way</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-grownup">
+        <h3>👨‍👩‍👧 Grown-Up</h3>
+        <p>On the way</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-master">
+        <h3>📜 Master</h3>
+        <p>On the way</p>
+        <span class="enter">Enter →</span>
+      </a>
+    </div>
+  </section>
+
+  </section>
+
+  <section id="age-little">
+    <div class="kicker">Little Ones · Newborn–5</div>
+    <h2>For Little Ones — Newborn to 5</h2>
+    <div class="hero">
+      <img class="cover" src="images/haazinu-cover.jpg" alt="Cover of Parshas Ha'azinu — Moshe Sings to Heaven and Earth, a coloring and activity book for little ones, ages newborn–5">
+      <div class="card">
+        <h3>Parshas Ha'azinu — Moshe Sings to Heaven and Earth <span class="badge">Ready now</span></h3>
+        <p>The little-ones edition, ages newborn–5: <strong>38 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Moshe's song, with one code in the corner that reads the whole book aloud.</p>
+        <p>Then the doing begins: one big item to color on every page — the eagle, the rock, the honey, the grapes of the good Land — each with its Hebrew name big on the page, how to say it underneath, and room to date and sign your work. Plus mazes, puzzles, counting, and games that grow with the child.</p>
+        <p class="center">
+          <a class="cta" href="haazinu-little.html">🎧 Listen free</a>
+          <a class="cta" href="listen.html">🎬 Watch the movie</a>
+          <a class="cta" href="shop.html#buy-haazinu-little">🛍️ Buy this book</a>
+        </p>
+      </div>
+    </div>
+    <div class="previews">
+      <figure class="wide">
+        <img src="images/haazinu-scroll.jpg" alt="The Scroll of Ha'azinu spread — nine painted moments of Moshe's song with a Scan to Listen code in the corner">
+        <figcaption>The Parsha Scroll — turn the book and follow the song from the first seal to the last. Scan the corner code and hear it read aloud.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/haazinu-eagle-page.jpg" alt="The Nesher — Eagle coloring page from the book, with its Hebrew name and Date and Signed lines">
+        <figcaption>One big item per page: נֶשֶׁר — Nesher — the Eagle. Color it, date it, sign it, keep it.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/haazinu-cover.jpg" alt="Back of the story: Moshe teaching the children under the eagle's wings">
+        <figcaption>Every book connects a child to the Torah, to family, and to friends learning the same Parsha the same week.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="age-5-12">
+    <div class="kicker">Ages 5–12 · On the Way</div>
+    <h2>Ages 5–12 <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>The same Parsha, bigger: longer stories to read together, matching games, word searches, and the Hebrew words to trace and then write on your own.</p>
+    </div>
+  </section>
+
+  <section id="age-12plus">
+    <div class="kicker">Ages 12+ · On the Way</div>
+    <h2>Ages 12+ <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>The Parsha's own Hebrew beside the English, real crosswords and harder puzzles, the numbers inside the Torah, and questions that send you back into the text to find the answer.</p>
+    </div>
+  </section>
+
+  <section id="age-grownup">
+    <div class="kicker">Grown-Up Edition · On the Way</div>
+    <h2>Grown-Up Edition <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>For parents learning along with their children — fuller study text, the knowledge of how Torah is lived, and pages to think on. A mother or father who never had the chance to learn can start right here, with their child.</p>
+    </div>
+  </section>
+
+  <section id="age-master">
+    <div class="kicker">Master Edition · On the Way</div>
+    <h2>Master Edition <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>For serious learners: the full text with its sources, and deep questions for learning together and for the Shabbat table.</p>
+    </div>
+  </section>
+
+  <section id="shelf">
+    <div class="kicker">The Shelf</div>
+    <h2>Books on the Shelf</h2>
+    <p class="lede">Not one lonely book — a shelf that grows, one Parsha at a time. What is here is here; what is still on its way says so, right on its card. We never dress up a book that isn't ready.</p>
+    <div class="shelf">
+      <div class="card">
+        <h3>📖 Parshas Ha'azinu — Little Ones <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Newborn–5 · <strong>38 pages</strong></p>
+        <p>Moshe's song for the littlest hands: one big item to color on every page, Hebrew big on the page, and the whole book read aloud from the corner code.</p>
+        <p class="center"><a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#buy-haazinu-little">🛍️ Buy this book</a></p>
+      </div>
+      <div class="card">
+        <h3>📖 Parshas Ha'azinu — Ages 5–12 <span class="badge soon">On the way</span></h3>
+        <p class="pages-line">Ages 5–12 · page count announced when the book is final</p>
+        <p>Longer stories, word searches, and Hebrew words to trace and then write. In production now — it joins the shelf the week it is truly ready.</p>
+      </div>
+      <div class="card">
+        <h3>📖 Parashat Vayigash — This Week's Parsha <span class="badge soon">In preparation</span></h3>
+        <p class="pages-line">All ages · being made now</p>
+        <p>This week's book is in the workshop. Read the portion itself right now — the doorway waits at the top of this page, right under Membership.</p>
+      </div>
+      <div class="card">
+        <h3>📖 Parashat Vayechi — Next Week <span class="badge soon">Not in yet</span></h3>
+        <p class="pages-line">All ages · arrives with its week</p>
+        <p>Next week's book isn't in yet — and that's plain to see. It lands on the shelf when its week comes, the way the shelf fills all year.</p>
+      </div>
+      <div class="card">
+        <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
+        <p class="pages-line">One book for each week of the month · giftable</p>
+        <p>The month's four Parsha books together in one package — for your child, or as a gift for a friend's. Side by side with the single book in the shop, so the better deal is easy to see.</p>
+        <p class="center"><a class="cta" href="shop.html">🛍️ See it in the shop</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="members-note">
+    <div class="card center">
+      <p>Members get each new edition for their child's level as it comes out — and every child levels up automatically.</p>
+      <a class="cta" href="membership.html">⭐ See how membership works</a>
+      <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list">Join the launch list</a>
+    </div>
+  </section>
+
+  
+
+</div>
+
+<div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read this week's Parsha">
+  <div class="scroll-sheet">
+    <div class="scroll-head">
+      <button class="back-arrow" id="scrollBack" type="button" title="Last week's Parsha" aria-label="Last week's Parsha">←</button>
+      <button class="scroll-close" id="scrollClose" type="button" aria-label="Close">✕</button>
+      <h3 id="scrollTitle">This Week's Parsha</h3>
+      <div class="range" id="scrollRange"></div>
+      <div class="range" id="scrollDate"></div>
+    </div>
+    <div class="scroll-tools">
+      <button type="button" data-mode="both" class="on">Hebrew + English</button>
+      <button type="button" data-mode="he">Hebrew only</button>
+      <button type="button" data-mode="en">English only</button>
+      <button type="button" id="scrollLetters">🔠 Bigger letters</button>
+      <button type="button" id="scrollPrint">🖨️ Print</button>
+    </div>
+    <div id="scrollBody"></div>
+    <p class="center" style="margin-top:1.4rem;color:#6b4f26">The portion text is the real Torah text, exactly as sourced — never typed from memory. One portion engine reads here and teaches in the Bar Mitzvah track: the same text, the same words.</p>
+  </div>
+</div>
+
+<script src="content/portion-data.js"></script>
+<script>
+(function(){
+  var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
+      title=document.getElementById('scrollTitle'),range=document.getElementById('scrollRange'),
+      dateEl=document.getElementById('scrollDate'),back=document.getElementById('scrollBack'),
+      idx=-1,mode='both';
+  function portions(){return (window.PORTIONS&&window.PORTIONS.length)?window.PORTIONS:null;}
+  function render(){
+    var P=portions(); if(!P){body.innerHTML='<p class="center">The scroll is being prepared — the portion text is loaded from the portion engine, exactly as sourced.</p>';return;}
+    var wk=P[idx];
+    title.textContent=wk.nameEn+' · '+wk.nameHe;
+    range.textContent=wk.range; dateEl.textContent=wk.hebrewDate||'';
+    back.disabled=(idx<=0); back.title=idx>0?("Last week's Parsha: "+P[idx-1].nameEn):'This is the earliest week on the scroll';
+    var html='';
+    wk.aliyot.forEach(function(al){
+      html+='<div class="aliyah-mark">Aliyah '+al.n+' · '+al.ref+'</div>';
+      al.verses.forEach(function(v){
+        html+='<div class="verse"><span class="ref">'+v.ref+'</span>';
+        if(mode!=='en')html+='<span class="he">'+v.he+'</span>';
+        if(mode!=='en'&&v.tr)html+='<span class="tr">'+v.tr+'</span>';
+        if(mode!=='he')html+='<span class="en">'+v.en+'</span>';
+        html+='</div>';
+      });
+    });
+    body.innerHTML=html;
+  }
+  document.getElementById('portionDoorway').addEventListener('click',function(){
+    var P=portions(); idx=P?P.length-1:-1; render(); overlay.classList.add('open');
+  });
+  document.getElementById('scrollClose').addEventListener('click',function(){overlay.classList.remove('open');});
+  overlay.addEventListener('click',function(e){if(e.target===overlay)overlay.classList.remove('open');});
+  back.addEventListener('click',function(){if(idx>0){idx--;render();overlay.scrollTop=0;}});
+  document.querySelectorAll('.scroll-tools [data-mode]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.scroll-tools [data-mode]').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); mode=b.getAttribute('data-mode'); render();
+    });
+  });
+  document.getElementById('scrollLetters').addEventListener('click',function(){document.body.classList.toggle('bigletters');});
+  document.getElementById('scrollPrint').addEventListener('click',function(){window.print();});
+})();
+</script>
+
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  “It is not just everything for yourself. You have to help the others as well.”
+</footer>
+</body>
+</html>
