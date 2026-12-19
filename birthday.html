@@ -224,14 +224,27 @@
 
   function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
 
-  function computeWithLibrary(birthDate, flip){
+  function computeWithLibrary(birthDate, flip){
     const {HDate, HebrewCalendar, getSedra} = hebcal;
     const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
     const hd = new HDate(adj);
     const hebrewGematriya = hd.renderGematriya(true);
     const hebrewEnglish = hd.getDate() + ' ' + hd.getMonthName() + ' ' + hd.getFullYear();
-    const lookup = getSedra(hd.getFullYear(), false).lookup(hd); // false = Diaspora
-    const parshaNames = lookup.parsha.slice();
+    // Birth Parsha: the first REGULAR weekly Parsha (a name that has a
+    // teaching) read on or after the Shabbat of the birth week. Festival
+    // weeks return a holiday reading instead (e.g. "Pesach VII"), so step
+    // forward a week at a time until a regular Parsha is found.
+    const TEACHINGS_L = window.BIRTHDAY_TEACHINGS || {};
+    function regularNames(lk){
+      const names = (lk && lk.parsha) || [];
+      return names.some(function(n){ return Object.prototype.hasOwnProperty.call(TEACHINGS_L, n); }) ? names.slice() : null;
+    }
+    let parshaNames = regularNames(getSedra(hd.getFullYear(), false).lookup(hd)) || []; // false = Diaspora
+    let probe = hd;
+    for (let step = 0; step < 5 && parshaNames.length === 0; step++) {
+      const gNext = probe.greg(); gNext.setDate(gNext.getDate() + 7); probe = new HDate(gNext);
+      parshaNames = regularNames(getSedra(probe.getFullYear(), false).lookup(probe)) || [];
+    }
     const today = startOfDay(new Date());
     const curYear = new HDate(today).getFullYear();
     let anniv = HebrewCalendar.getBirthdayOrAnniversary(curYear, adj);
@@ -261,13 +274,24 @@
     const g = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + adj.getFullYear() + '&gm=' + (adj.getMonth()+1) + '&gd=' + adj.getDate() + '&g2h=1');
     const hebrewGematriya = (g.heDateParts.d + ' ' + g.heDateParts.m + ' ' + g.heDateParts.y);
     const hebrewEnglish = g.hd + ' ' + g.hm + ' ' + g.hy;
-    // Birth Parsha: first parashat item on the Shabbat of the birth week
-    const end = new Date(adj); end.setDate(end.getDate() + 7);
+    // Birth Parsha: the first REGULAR weekly Parsha (a name that has a
+    // teaching) read on or after the Shabbat of the birth week. Festival
+    // weeks have no 'parashat' item at all, so search a wider window and
+    // step past any week whose reading is not a regular Parsha.
+    const end = new Date(adj); end.setDate(end.getDate() + 28);
     const fmt = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
     const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&start=' + fmt(adj) + '&end=' + fmt(end));
+    const TEACHINGS_A = window.BIRTHDAY_TEACHINGS || {};
     let parshaNames = [];
-    const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
-    if (item) parshaNames = item.title.replace(/^Parashat\s+/, '').split('-').map(function(s){ return s.trim(); });
+    let firstNames = null;
+    const parashatItems = (cal.items || []).filter(function(i){ return i.category === 'parashat'; });
+    for (const it of parashatItems) {
+      const rawName = it.title.replace(/^Parashat\s+/, '').replace(/[’‘]/g, "'");
+      const names = Object.prototype.hasOwnProperty.call(TEACHINGS_A, rawName) ? [rawName] : rawName.split('-').map(function(s){ return s.trim(); });
+      if (firstNames === null) firstNames = names;
+      if (names.some(function(n){ return Object.prototype.hasOwnProperty.call(TEACHINGS_A, n); })) { parshaNames = names; break; }
+    }
+    if (parshaNames.length === 0 && firstNames) parshaNames = firstNames;
     // This year's date
     const now = new Date();
     const todayConv = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + now.getFullYear() + '&gm=' + (now.getMonth()+1) + '&gd=' + now.getDate() + '&g2h=1');
