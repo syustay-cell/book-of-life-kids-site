@@ -488,7 +488,7 @@
     const flip = afterSunsetSelected();
     const girl = chosenWho === 'girl';
     const btn = document.getElementById('find-btn');
-    btn.textContent = '✨ Finding his Parsha…';
+    btn.textContent = '✨ Finding your Parsha…';
     try {
       const r = apiMode ? await computeWithAPI(birthDate, flip, girl) : computeWithLibrary(birthDate, flip, girl);
       if (!r.parshaNames || !r.parshaNames.length) throw new Error('no parsha');
@@ -498,7 +498,7 @@
       errBox.textContent = 'Something went wrong finding the Parsha. Please check your connection and try again.';
       errBox.style.display = 'block';
     }
-    btn.textContent = girl ? '🔎 Find her Parsha' : '🔎 Find his Parsha';
+    btn.textContent = '🔎 Find your Parsha';
   });
 </script>
 <div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read your Parsha">
