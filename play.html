@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Play · Book of Life Kids</title>
-<meta name="description" content="The Book of Life Kids play room — kosher games, drawing, picture puzzles, points, achievements and ranks, and playing with friends. Coming with membership.">
+<meta name="description" content="The Book of Life Kids play room — real kosher games from this week's Parsha, Vayigash: first words for little ones, memory pairs, and a picture puzzle of Yosef and his brothers. Free previews for everyone.">
 <style>
   :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.8);--line:#d9be7f}
   *{margin:0;padding:0;box-sizing:border-box}
@@ -48,13 +48,79 @@
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
 </style>
+<style>
+  .game{margin-bottom:1.6rem}
+  .game-head{text-align:center;margin-bottom:.3rem}
+  .game-head h3{font-size:clamp(1.3rem,4vw,1.6rem);margin:.45rem 0 .2rem}
+  .badge.ages{background:#7a5a1e}
+  .badge.preview{background:var(--flame)}
+  .goal{text-align:center;font-style:italic;color:#6b4f26;max-width:600px;margin:0 auto .5rem}
+  .howto{text-align:center;font-size:.95rem;color:#6b4f26;margin-bottom:.9rem}
+  .status{text-align:center;min-height:1.6em;font-weight:bold;margin:.75rem 0 .15rem}
+  .stars{font-size:1.55rem;color:var(--gold);text-align:center;letter-spacing:.25em;min-height:1.3em;line-height:1.2}
+  .again{display:none;margin:.35rem auto 0;border:none;cursor:pointer;font-family:inherit}
+  .again.show{display:inline-block}
+  .again-wrap{text-align:center}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .shake{animation:shake .35s ease}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .pop{animation:pop .35s ease}
+  /* — Game 1: picture–word match — */
+  .pm-board{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;max-width:620px;margin:0 auto}
+  @media(min-width:560px){.pm-board{gap:1.1rem}}
+  .pm-col{display:grid;gap:.7rem;align-content:start}
+  .pm-tile{background:#fffdf4;border:2px solid var(--line);border-radius:16px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;cursor:pointer;padding:.6rem;font-family:inherit;color:var(--ink);transition:transform .12s,border-color .12s,background .12s;width:100%}
+  .pm-tile:hover{border-color:var(--gold)}
+  .pm-tile.sel{border-color:var(--flame);background:#fdf0d5;transform:scale(1.03)}
+  .pm-tile.matched{border-color:var(--gold);background:#f3e3b3;cursor:default}
+  .pm-pic{font-size:3rem;line-height:1.1}
+  .pm-heb{font-size:clamp(1.5rem,6vw,2rem);font-weight:bold;line-height:1.2}
+  .pm-tr{font-size:1rem;color:#6b4f26}
+  .pm-meaning{text-align:center;min-height:1.6em;color:#6b4f26;font-style:italic;margin-top:.7rem}
+  /* — Game 2: memory match — */
+  .mm-meta{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;justify-content:center;font-size:.95rem;color:#6b4f26;margin-bottom:.7rem}
+  .mm-board{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;max-width:620px;margin:0 auto}
+  @media(max-width:560px){.mm-board{grid-template-columns:repeat(3,1fr)}}
+  .mm-card{aspect-ratio:3/3.4;perspective:600px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+  .mm-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+  .mm-card.up .mm-inner{transform:rotateY(180deg)}
+  .mm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;padding:.3rem;border:2px solid var(--line);overflow:hidden}
+  .mm-back{background:var(--ink);color:var(--gold);font-size:1.9rem;border-color:var(--ink)}
+  .mm-front{background:#fffdf4;transform:rotateY(180deg)}
+  .mm-card.matched{cursor:default}
+  .mm-card.matched .mm-front{border-color:var(--gold);background:#f3e3b3;box-shadow:0 0 0 3px rgba(184,134,11,.25)}
+  .mm-heb{font-size:clamp(1.05rem,4.2vw,1.55rem);font-weight:bold;line-height:1.2;text-align:center}
+  .mm-tr{font-size:.78rem;color:#6b4f26;text-align:center}
+  .mm-icon{font-size:clamp(1.6rem,6vw,2.3rem);line-height:1.1}
+  .mm-en{font-size:.76rem;color:#6b4f26;text-align:center;line-height:1.25}
+  /* — Game 3: jigsaw — */
+  .jig-wrap{display:grid;grid-template-columns:1fr;gap:1.1rem;justify-items:center}
+  @media(min-width:760px){.jig-wrap{grid-template-columns:330px 1fr;align-items:start}}
+  .jig-stage{position:relative;width:100%;max-width:330px;aspect-ratio:1;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#fffdf4}
+  .jig-ghost{position:absolute;inset:0;width:100%;height:100%;opacity:.15}
+  .jig-stage.done .jig-ghost{opacity:1;transition:opacity .9s}
+  .jig-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+  .jig-cell{border:1px dashed rgba(122,90,30,.35);position:relative}
+  .jig-stage.done .jig-cell{border-color:transparent}
+  .jig-cell.over{border-color:var(--flame);background:rgba(224,123,42,.14)}
+  .jig-side{display:grid;gap:.9rem;justify-items:center;width:100%}
+  .jig-tray{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;max-width:330px;min-height:60px}
+  .jig-tile{width:calc((100% - 1.1rem)/3);max-width:104px;aspect-ratio:1;border-radius:6px;border:2px solid var(--line);background-size:300% 300%;cursor:grab;touch-action:none;padding:0}
+  .jig-tile.sel{border-color:var(--flame);box-shadow:0 0 0 3px rgba(224,123,42,.4)}
+  .jig-tile.locked{position:absolute;inset:0;width:100%;height:100%;max-width:none;border:none;border-radius:0;cursor:default}
+  .jig-drag{position:fixed;z-index:60;pointer-events:none;border-radius:6px;border:2px solid var(--gold);background-size:300% 300%;box-shadow:0 10px 24px rgba(58,42,24,.35)}
+  .jig-ref{text-align:center}
+  .jig-ref svg{width:132px;height:132px;border-radius:8px;border:1px solid var(--line);background:#fffdf4}
+  .jig-ref figcaption{font-size:.85rem;color:#6b4f26;margin-top:.3rem}
+  @media (prefers-reduced-motion: reduce){.shake,.pop{animation:none}.mm-inner{transition:none}}
+</style>
 
 </head>
 <body>
 <header>
   <div class="flame" aria-hidden="true">🕯️</div>
   <h1>Book of Life Kids</h1>
-  <div class="hebrew-date" data-hebrew-date>7 Tevet 5787</div><script>(function(){try{document.querySelector('[data-hebrew-date]').textContent=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(new Date());}catch(e){}})();</script>
+  <div class="hebrew-date" id="hebrew-date">ט׳ טבת תשפ״ז · 9 Tevet 5787</div>
   <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
 </header>
 
@@ -71,28 +137,493 @@
 <div class="wrap">
 
   <section id="play">
-    <div class="kicker">Play</div>
-    <h2>A Whole Room to Play In <span class="badge soon">Coming with membership</span></h2>
-    <div class="card">
-      <p>Inside the membership, every child gets their own play room:</p>
-      <ul class="points">
-        <li><strong>Kosher games</strong> that open full-screen, tied to the week's Parsha.</li>
-        <li><strong>Drawing</strong> — color the book's own pages on screen and save your work.</li>
-        <li><strong>Picture puzzles</strong> — drag the pieces and build the book's artwork; more, smaller pieces as you grow.</li>
-        <li><strong>Points, achievements, and ranks</strong> — earn stars, unlock achievements, rank up.</li>
-        <li><strong>Play with friends</strong> — challenge a friend to the same puzzle, inside a parent-approved, verified network.</li>
-      </ul>
-      <div class="center">
-        <a class="cta" href="membership.html">⭐ See how membership works</a>
+    <div class="kicker">Play · This Week's Parsha — Vayigash <span lang="he">וַיִּגַּשׁ</span></div>
+    <h2>The Play Room</h2>
+    <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. These three games are free for everyone to play, right here on this page. Members get the full shelf: new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
+    <noscript><p class="lede">These games need JavaScript turned on to play.</p></noscript>
+
+    <div class="card game" id="game-picture-match">
+      <div class="game-head">
+        <span class="badge ages">Ages 0–5</span> <span class="badge preview">Free preview</span>
+        <h3>First Words of Vayigash: Big Pictures, Big Words</h3>
       </div>
+      <p class="goal">Match each big picture to its Hebrew word from Vayigash.</p>
+      <p class="howto">Tap a picture, then tap its word. Grown-ups: say the word out loud together!</p>
+      <div class="pm-board">
+        <div class="pm-col" id="pm-pics" aria-label="Pictures"></div>
+        <div class="pm-col" id="pm-words" aria-label="Hebrew words"></div>
+      </div>
+      <p class="pm-meaning" id="pm-meaning" aria-live="polite"></p>
+      <p class="status" id="pm-status" aria-live="polite"></p>
+      <div class="stars" id="pm-stars" aria-hidden="true"></div>
+      <div class="again-wrap"><button class="cta again" id="pm-again" type="button">↻ Play again</button></div>
+    </div>
+
+    <div class="card game" id="game-memory">
+      <div class="game-head">
+        <span class="badge ages">Ages 5–12</span> <span class="badge preview">Free preview</span>
+        <h3>Ani Yosef Memory Pairs</h3>
+      </div>
+      <p class="goal">Flip the cards and pair every Hebrew word of Vayigash with its picture.</p>
+      <p class="howto">Tap two cards. Match a Hebrew word with its picture to keep the pair. Fewer flips, more stars!</p>
+      <div class="mm-meta">
+        <span>Flips: <strong id="mm-flips">0</strong></span>
+        <span>Pairs found: <strong id="mm-pairs">0 of 6</strong></span>
+        <span id="mm-best"></span>
+      </div>
+      <div class="mm-board" id="mm-board" aria-label="Memory cards"></div>
+      <p class="status" id="mm-status" aria-live="polite"></p>
+      <div class="stars" id="mm-stars" aria-hidden="true"></div>
+      <div class="again-wrap"><button class="cta again" id="mm-again" type="button">↻ Play again</button></div>
+    </div>
+
+    <div class="card game" id="game-jigsaw">
+      <div class="game-head">
+        <span class="badge ages">Ages 5–12</span> <span class="badge preview">Free preview</span>
+        <h3>Tears of Joy: First Jigsaw</h3>
+      </div>
+      <p class="goal">Piece together Vayigash's scene: Yosef, in Egyptian royal dress, opening his arms to his stunned brothers in Pharaoh's hall, tears of joy on his face, the striped coat folded over his arm.</p>
+      <p class="howto">Drag each piece onto the picture — or tap a piece, then tap the place where it belongs.</p>
+      <div class="jig-wrap">
+        <div class="jig-stage" id="jig-stage">
+          <img class="jig-ghost" id="jig-ghost" alt="" aria-hidden="true">
+          <div class="jig-grid" id="jig-grid"></div>
+        </div>
+        <div class="jig-side">
+          <figure class="jig-ref">
+            <span id="jig-art-holder">
+              <svg id="scene-art" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Yosef opening his arms to his brothers in Pharaoh's hall, the striped coat folded over his arm">
+                <defs>
+                  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f8e3b0"/>
+                    <stop offset="1" stop-color="#eecf92"/>
+                  </linearGradient>
+                  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#c99a5f"/>
+                    <stop offset="1" stop-color="#a97843"/>
+                  </linearGradient>
+                  <clipPath id="coatClip"><path d="M204 282 L252 282 L246 366 Q228 380 212 366 Z"/></clipPath>
+                </defs>
+                <rect width="600" height="600" fill="url(#wall)"/>
+                <path d="M110 470 L110 215 Q110 92 300 92 Q490 92 490 215 L490 470 Z" fill="#f3d79b" stroke="#c9973f" stroke-width="10"/>
+                <circle cx="300" cy="152" r="34" fill="#e8a33d"/>
+                <circle cx="300" cy="152" r="23" fill="#f6c453"/>
+                <g fill="#e9cf9a" stroke="#c9973f" stroke-width="4">
+                  <rect x="52" y="122" width="46" height="328"/>
+                  <rect x="502" y="122" width="46" height="328"/>
+                </g>
+                <g fill="#c9973f">
+                  <rect x="42" y="100" width="66" height="24" rx="6"/>
+                  <rect x="492" y="100" width="66" height="24" rx="6"/>
+                  <rect x="42" y="448" width="66" height="22" rx="6"/>
+                  <rect x="492" y="448" width="66" height="22" rx="6"/>
+                </g>
+                <g stroke="#8a6d3b" stroke-width="3">
+                  <line x1="152" y1="0" x2="152" y2="50"/>
+                  <line x1="448" y1="0" x2="448" y2="50"/>
+                </g>
+                <g fill="#e8a33d" stroke="#b8860b" stroke-width="3">
+                  <path d="M134 50 h36 l-7 26 h-22 Z"/>
+                  <path d="M430 50 h36 l-7 26 h-22 Z"/>
+                </g>
+                <circle cx="152" cy="64" r="5" fill="#fff3c4"/>
+                <circle cx="448" cy="64" r="5" fill="#fff3c4"/>
+                <rect y="470" width="600" height="130" fill="url(#floor)"/>
+                <g stroke="#96683a" stroke-width="3">
+                  <line x1="0" y1="512" x2="600" y2="512"/>
+                  <line x1="0" y1="556" x2="600" y2="556"/>
+                  <line x1="120" y1="470" x2="60" y2="600"/>
+                  <line x1="300" y1="470" x2="300" y2="600"/>
+                  <line x1="480" y1="470" x2="540" y2="600"/>
+                </g>
+                <path d="M212 600 L254 470 L346 470 L388 600 Z" fill="#a03d2d"/>
+                <path d="M230 600 L262 488 L338 488 L370 600 Z" fill="none" stroke="#e8a33d" stroke-width="4"/>
+                <circle cx="300" cy="310" r="155" fill="#ffffff" opacity=".16"/>
+                <!-- Yehuda, the brave brother, stepping forward -->
+                <g>
+                  <line x1="152" y1="368" x2="122" y2="306" stroke="#8a5a33" stroke-width="15" stroke-linecap="round"/>
+                  <line x1="198" y1="368" x2="228" y2="306" stroke="#8a5a33" stroke-width="15" stroke-linecap="round"/>
+                  <circle cx="118" cy="300" r="10" fill="#e8b48c"/>
+                  <circle cx="232" cy="300" r="10" fill="#e8b48c"/>
+                  <polygon points="136,528 150,352 200,352 214,528" fill="#8a5a33"/>
+                  <rect x="148" y="418" width="54" height="13" fill="#5d3d20"/>
+                  <ellipse cx="175" cy="340" rx="21" ry="13" fill="#4a3220"/>
+                  <circle cx="175" cy="314" r="30" fill="#e8b48c"/>
+                  <path d="M145 310 a30 30 0 0 1 60 0 Z" fill="#4a3220"/>
+                  <circle cx="164" cy="314" r="6" fill="#ffffff"/><circle cx="164" cy="314" r="3" fill="#3a2a18"/>
+                  <circle cx="186" cy="314" r="6" fill="#ffffff"/><circle cx="186" cy="314" r="3" fill="#3a2a18"/>
+                  <ellipse cx="175" cy="333" rx="5" ry="7" fill="#7a3b2e"/>
+                </g>
+                <!-- A brother on the right, hand to his mouth -->
+                <g>
+                  <polygon points="406,528 418,352 462,352 474,528" fill="#6d7a3a"/>
+                  <rect x="416" y="418" width="48" height="13" fill="#47511f"/>
+                  <ellipse cx="440" cy="340" rx="20" ry="12" fill="#33241a"/>
+                  <circle cx="440" cy="314" r="29" fill="#e8b48c"/>
+                  <path d="M411 310 a29 29 0 0 1 58 0 Z" fill="#33241a"/>
+                  <circle cx="430" cy="314" r="6" fill="#ffffff"/><circle cx="430" cy="314" r="3" fill="#3a2a18"/>
+                  <circle cx="450" cy="314" r="6" fill="#ffffff"/><circle cx="450" cy="314" r="3" fill="#3a2a18"/>
+                  <circle cx="447" cy="336" r="11" fill="#e8b48c"/>
+                </g>
+                <!-- A younger brother kneeling in wonder -->
+                <g>
+                  <polygon points="342,548 356,446 404,446 416,548" fill="#b0562f"/>
+                  <circle cx="380" cy="420" r="24" fill="#e8b48c"/>
+                  <path d="M356 416 a24 24 0 0 1 48 0 Z" fill="#4a3220"/>
+                  <circle cx="371" cy="420" r="5" fill="#ffffff"/><circle cx="371" cy="420" r="2.5" fill="#3a2a18"/>
+                  <circle cx="389" cy="420" r="5" fill="#ffffff"/><circle cx="389" cy="420" r="2.5" fill="#3a2a18"/>
+                  <ellipse cx="380" cy="436" rx="4" ry="6" fill="#7a3b2e"/>
+                </g>
+                <!-- Yosef, arms open wide -->
+                <g>
+                  <line x1="264" y1="294" x2="212" y2="266" stroke="#f7f2df" stroke-width="27" stroke-linecap="round"/>
+                  <line x1="336" y1="294" x2="388" y2="266" stroke="#f7f2df" stroke-width="27" stroke-linecap="round"/>
+                  <circle cx="204" cy="262" r="12" fill="#eec39a"/>
+                  <circle cx="396" cy="262" r="12" fill="#eec39a"/>
+                  <g clip-path="url(#coatClip)">
+                    <rect x="200" y="280" width="56" height="14" fill="#c0392b"/>
+                    <rect x="200" y="294" width="56" height="14" fill="#e07b2a"/>
+                    <rect x="200" y="308" width="56" height="14" fill="#f6c453"/>
+                    <rect x="200" y="322" width="56" height="14" fill="#3f7a3a"/>
+                    <rect x="200" y="336" width="56" height="14" fill="#2f5d8a"/>
+                    <rect x="200" y="350" width="56" height="22" fill="#7a4a8c"/>
+                  </g>
+                  <path d="M204 282 L252 282 L246 366 Q228 380 212 366 Z" fill="none" stroke="#b8860b" stroke-width="3"/>
+                  <path d="M252 285 Q300 268 348 285 L368 538 Q300 555 232 538 Z" fill="#fbf6e6" stroke="#d9be7f" stroke-width="2"/>
+                  <path d="M258 288 Q300 324 342 288 L342 308 Q300 346 258 308 Z" fill="#e8a33d"/>
+                  <rect x="261" y="394" width="78" height="16" fill="#c9973f"/>
+                  <line x1="243" y1="505" x2="357" y2="505" stroke="#e8a33d" stroke-width="5"/>
+                  <line x1="240" y1="522" x2="360" y2="522" stroke="#e8a33d" stroke-width="5"/>
+                  <rect x="287" y="240" width="26" height="28" fill="#eec39a"/>
+                  <path d="M258 228 L258 180 Q258 148 300 148 Q342 148 342 180 L342 228 L358 284 L328 284 L328 228 L272 228 L272 284 L242 284 Z" fill="#2f5d8a"/>
+                  <g stroke="#e8a33d" stroke-width="4">
+                    <line x1="252" y1="252" x2="268" y2="252"/>
+                    <line x1="332" y1="252" x2="348" y2="252"/>
+                  </g>
+                  <circle cx="300" cy="216" r="31" fill="#eec39a"/>
+                  <rect x="267" y="186" width="66" height="13" rx="6" fill="#e8a33d"/>
+                  <circle cx="300" cy="180" r="7" fill="#e8a33d" stroke="#b8860b" stroke-width="2"/>
+                  <path d="M281 214 q7 -6 14 0" stroke="#3a2a18" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M305 214 q7 -6 14 0" stroke="#3a2a18" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="275" cy="231" rx="6" ry="4" fill="#f0a58a" opacity=".6"/>
+                  <ellipse cx="325" cy="231" rx="6" ry="4" fill="#f0a58a" opacity=".6"/>
+                  <path d="M286 236 q14 11 28 0" stroke="#3a2a18" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <ellipse cx="268" cy="228" rx="4" ry="7" fill="#8ecae6"/>
+                  <ellipse cx="332" cy="228" rx="4" ry="7" fill="#8ecae6"/>
+                </g>
+                <g fill="#e8a33d">
+                  <path transform="translate(212 168)" d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"/>
+                  <path transform="translate(392 160)" d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z"/>
+                  <path transform="translate(368 96)" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z"/>
+                  <path transform="translate(228 100)" d="M0 -9 L2.5 -2.5 L9 0 L2.5 2.5 L0 9 L-2.5 2.5 L-9 0 L-2.5 -2.5 Z"/>
+                </g>
+              </svg>
+            </span>
+            <figcaption>The finished picture</figcaption>
+          </figure>
+          <div class="jig-tray" id="jig-tray" aria-label="Puzzle pieces"></div>
+        </div>
+      </div>
+      <p class="status" id="jig-status" aria-live="polite"></p>
+      <div class="stars" id="jig-stars" aria-hidden="true"></div>
+      <div class="again-wrap"><button class="cta again" id="jig-again" type="button">↻ Play again</button></div>
+    </div>
+
+    <div class="card center">
+      <p><strong>⭐ These three games are just the first shelf.</strong> Members get new games with every week's Parsha, the drawing pages, picture puzzles with more pieces as each child grows, and points and ranks saved on their own page.</p>
+      <a class="cta" href="membership.html">⭐ See how membership works</a>
+      <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list&amp;body=Hi!%20My%20name%20is%20_____.%20Please%20add%20me%20to%20the%20launch%20list.">Join the launch list</a>
     </div>
   </section>
 
 </div>
 
 <footer>
-  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a><br>
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
+
+<script>
+(function(){
+  try{
+    var now = new Date();
+    var he = new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(now);
+    var en = new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(now);
+    document.getElementById('hebrew-date').textContent = he + ' · ' + en;
+  }catch(e){}
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function starStr(n){var s='';for(var i=0;i<3;i++){s+=(i<n?'★':'☆');}return s;}
+  function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+
+  /* ===== Game 1 — First Words of Vayigash: picture–word match (Games Engine game 1, preview) ===== */
+  var PM=[
+    {heb:'וַיִּגַּשׁ',tr:'Vayigash',en:'and he approached',icon:'👣'},
+    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
+    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
+    {heb:'פַּרְעֹה',tr:'Paroh',en:'Pharaoh',icon:'👑'}
+  ];
+  var pmPics=document.getElementById('pm-pics'),pmWords=document.getElementById('pm-words'),
+      pmStatus=document.getElementById('pm-status'),pmMeaning=document.getElementById('pm-meaning'),
+      pmStars=document.getElementById('pm-stars'),pmAgain=document.getElementById('pm-again');
+  var pmSelPic=-1,pmSelWord=-1,pmMatched=0,pmWrong=0,pmLock=false;
+
+  function pmBuild(){
+    pmSelPic=-1;pmSelWord=-1;pmMatched=0;pmWrong=0;pmLock=false;
+    pmStatus.textContent='';pmMeaning.textContent='';pmStars.textContent='';
+    pmAgain.classList.remove('show');
+    pmPics.innerHTML='';pmWords.innerHTML='';
+    shuffle(PM.map(function(_,i){return i;})).forEach(function(id){
+      var b=document.createElement('button');
+      b.type='button';b.className='pm-tile';b.dataset.id=id;
+      b.setAttribute('aria-label','Picture: '+PM[id].en);
+      b.innerHTML='<span class="pm-pic" aria-hidden="true">'+PM[id].icon+'</span>';
+      b.addEventListener('click',function(){pmPickPic(id,b);});
+      pmPics.appendChild(b);
+    });
+    shuffle(PM.map(function(_,i){return i;})).forEach(function(id){
+      var b=document.createElement('button');
+      b.type='button';b.className='pm-tile';b.dataset.id=id;
+      b.setAttribute('aria-label','Word: '+PM[id].tr);
+      b.innerHTML='<span class="pm-heb" lang="he">'+PM[id].heb+'</span><span class="pm-tr">'+PM[id].tr+'</span>';
+      b.addEventListener('click',function(){pmPickWord(id,b);});
+      pmWords.appendChild(b);
+    });
+  }
+  function pmTile(col,id){return document.querySelector(col+' .pm-tile[data-id="'+id+'"]');}
+  function pmPickPic(id,el){
+    if(pmLock||el.classList.contains('matched'))return;
+    if(pmSelWord>=0){pmTry(id,pmSelWord,el,pmTile('#pm-words',pmSelWord));}
+    else if(pmSelPic===id){el.classList.remove('sel');pmSelPic=-1;pmStatus.textContent='';}
+    else{
+      if(pmSelPic>=0)pmTile('#pm-pics',pmSelPic).classList.remove('sel');
+      pmSelPic=id;el.classList.add('sel');
+      pmStatus.textContent='Now tap the Hebrew word for this picture.';
+    }
+  }
+  function pmPickWord(id,el){
+    if(pmLock||el.classList.contains('matched'))return;
+    if(pmSelPic>=0){pmTry(pmSelPic,id,pmTile('#pm-pics',pmSelPic),el);}
+    else if(pmSelWord===id){el.classList.remove('sel');pmSelWord=-1;pmStatus.textContent='';}
+    else{
+      if(pmSelWord>=0)pmTile('#pm-words',pmSelWord).classList.remove('sel');
+      pmSelWord=id;el.classList.add('sel');
+      pmStatus.textContent='Now tap the picture that goes with '+PM[id].tr+'.';
+    }
+  }
+  function pmTry(picId,wordId,picEl,wordEl){
+    pmSelPic=-1;pmSelWord=-1;
+    if(picId===wordId){
+      picEl.classList.remove('sel');wordEl.classList.remove('sel');
+      picEl.classList.add('matched','pop');wordEl.classList.add('matched','pop');
+      pmMatched++;
+      var p=PM[picId];
+      pmMeaning.innerHTML='<span lang="he">'+p.heb+'</span> · '+p.tr+' — '+p.en;
+      if(pmMatched===PM.length){
+        pmStars.textContent=starStr(pmWrong===0?3:(pmWrong<=2?2:1));
+        pmStatus.textContent='🎉 You matched every word of Vayigash! ⭐ 10 points';
+        pmAgain.classList.add('show');
+      }else{
+        pmStatus.textContent='⭐ Yes! That is '+p.tr+'. '+(PM.length-pmMatched)+' to go.';
+      }
+    }else{
+      pmLock=true;pmWrong++;
+      shake(picEl);shake(wordEl);
+      pmStatus.textContent='Not that one — try again!';
+      setTimeout(function(){
+        picEl.classList.remove('sel');wordEl.classList.remove('sel');pmLock=false;
+      },420);
+    }
+  }
+  pmAgain.addEventListener('click',pmBuild);
+  pmBuild();
+
+  /* ===== Game 2 — Ani Yosef Memory Pairs (Games Engine game 2, preview) ===== */
+  var MM=[
+    {heb:'תְּבוּאָה',tr:'Tevuah',en:'Grain',icon:'🌾'},
+    {heb:'יוֹסֵף',tr:'Yosef',en:'Joseph',icon:'⭐'},
+    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
+    {heb:'נֶפֶשׁ',tr:'Nefesh',en:'a soul, a person',icon:'❤️'},
+    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
+    {heb:'עֲגָלוֹת',tr:'Agalot',en:'Wagons',icon:'🛒'}
+  ];
+  var mmBoard=document.getElementById('mm-board'),mmFlipsEl=document.getElementById('mm-flips'),
+      mmPairsEl=document.getElementById('mm-pairs'),mmBestEl=document.getElementById('mm-best'),
+      mmStatus=document.getElementById('mm-status'),mmStars=document.getElementById('mm-stars'),
+      mmAgain=document.getElementById('mm-again');
+  var mmFirst=null,mmLock=false,mmFlips=0,mmFound=0,mmBest=null;
+  try{var sv=localStorage.getItem('bolk-mm-best');if(sv)mmBest=parseInt(sv,10);}catch(e){}
+  function mmRenderBest(){mmBestEl.textContent=mmBest?('Best: '+mmBest+' flips'):'';}
+  function mmBuild(){
+    mmFirst=null;mmLock=false;mmFlips=0;mmFound=0;
+    mmFlipsEl.textContent='0';mmPairsEl.textContent='0 of 6';
+    mmStatus.textContent='';mmStars.textContent='';mmAgain.classList.remove('show');mmRenderBest();
+    var cards=[];
+    MM.forEach(function(_,i){cards.push({pair:i,kind:'word'});cards.push({pair:i,kind:'pic'});});
+    shuffle(cards);
+    mmBoard.innerHTML='';
+    cards.forEach(function(c){
+      var p=MM[c.pair];
+      var b=document.createElement('button');
+      b.type='button';b.className='mm-card';b.dataset.pair=c.pair;b.dataset.kind=c.kind;
+      b.setAttribute('aria-label','Memory card');
+      var front=c.kind==='word'
+        ?'<span class="mm-heb" lang="he">'+p.heb+'</span><span class="mm-tr">'+p.tr+'</span>'
+        :'<span class="mm-icon" aria-hidden="true">'+p.icon+'</span><span class="mm-en">'+p.en+'</span>';
+      b.innerHTML='<span class="mm-inner"><span class="mm-face mm-back" aria-hidden="true">✡</span><span class="mm-face mm-front">'+front+'</span></span>';
+      b.addEventListener('click',function(){mmFlip(b);});
+      mmBoard.appendChild(b);
+    });
+  }
+  function mmFlip(card){
+    if(mmLock||card.classList.contains('up')||card.classList.contains('matched'))return;
+    card.classList.add('up');
+    if(!mmFirst){mmFirst=card;return;}
+    mmFlips++;mmFlipsEl.textContent=String(mmFlips);
+    var first=mmFirst;mmFirst=null;
+    if(first.dataset.pair===card.dataset.pair&&first.dataset.kind!==card.dataset.kind){
+      first.classList.add('matched');card.classList.add('matched','pop');
+      mmFound++;mmPairsEl.textContent=mmFound+' of 6';
+      var p=MM[card.dataset.pair];
+      if(mmFound===MM.length){
+        mmStars.textContent=starStr(mmFlips<=8?3:(mmFlips<=11?2:1));
+        mmStatus.innerHTML='🎉 <span lang="he">אֲנִי יוֹסֵף</span> — Ani Yosef — “I am Yosef!” You found every pair in '+mmFlips+' flips. ⭐ 15 points';
+        if(!mmBest||mmFlips<mmBest){mmBest=mmFlips;try{localStorage.setItem('bolk-mm-best',String(mmBest));}catch(e){}mmRenderBest();}
+        mmAgain.classList.add('show');
+      }else{
+        mmStatus.innerHTML='⭐ <span lang="he">'+p.heb+'</span> · '+p.tr+' — '+p.en+'. '+(MM.length-mmFound)+' pairs to go.';
+      }
+    }else{
+      mmLock=true;
+      mmStatus.textContent='Not a pair — try to remember where they are!';
+      setTimeout(function(){first.classList.remove('up');card.classList.remove('up');mmLock=false;},950);
+    }
+  }
+  mmAgain.addEventListener('click',mmBuild);
+  mmBuild();
+
+  /* ===== Game 3 — Tears of Joy: First Jigsaw, 3×3 (Games Engine game 3, preview) ===== */
+  var jigGrid=document.getElementById('jig-grid'),jigTray=document.getElementById('jig-tray'),
+      jigStage=document.getElementById('jig-stage'),jigGhost=document.getElementById('jig-ghost'),
+      jigStatus=document.getElementById('jig-status'),jigStars=document.getElementById('jig-stars'),
+      jigAgain=document.getElementById('jig-again');
+  var jigMoves=0,jigLocked=0,jigSel=null,jigArtURL=null,jigDrag=null;
+  try{
+    var svgEl=document.getElementById('scene-art');
+    var str=new XMLSerializer().serializeToString(svgEl);
+    if(str.indexOf('xmlns')<0)str=str.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
+    jigArtURL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+    jigGhost.src=jigArtURL;
+  }catch(e){}
+  function jigPos(i){return (i%3*50)+'% '+(Math.floor(i/3)*50)+'%';}
+  function jigBuild(){
+    jigMoves=0;jigLocked=0;jigSel=null;jigDrag=null;
+    jigStatus.textContent='';jigStars.textContent='';jigAgain.classList.remove('show');
+    jigStage.classList.remove('done');
+    jigGrid.innerHTML='';jigTray.innerHTML='';
+    for(var c=0;c<9;c++){
+      var cell=document.createElement('div');
+      cell.className='jig-cell';cell.dataset.cell=c;
+      (function(cellEl){
+        cellEl.addEventListener('click',function(){if(jigSel)jigPlace(jigSel,cellEl);});
+      })(cell);
+      jigGrid.appendChild(cell);
+    }
+    var order=shuffle([0,1,2,3,4,5,6,7,8]);
+    if(order.every(function(v,i){return v===i;}))order.push(order.shift());
+    order.forEach(function(pos){
+      var t=document.createElement('button');
+      t.type='button';t.className='jig-tile';t.dataset.pos=pos;
+      if(jigArtURL)t.style.backgroundImage='url("'+jigArtURL+'")';
+      t.style.backgroundPosition=jigPos(pos);
+      t.setAttribute('aria-label','Puzzle piece '+(pos+1)+' of 9');
+      t.addEventListener('click',function(){jigTapTile(t);});
+      t.addEventListener('pointerdown',function(ev){jigDragStart(t,ev);});
+      jigTray.appendChild(t);
+    });
+  }
+  function jigTapTile(t){
+    if(t._suppressClick){t._suppressClick=false;return;}
+    if(t.classList.contains('locked'))return;
+    if(jigSel===t){t.classList.remove('sel');jigSel=null;jigStatus.textContent='';}
+    else{
+      if(jigSel)jigSel.classList.remove('sel');
+      jigSel=t;t.classList.add('sel');
+      jigStatus.textContent='Now tap the place where this piece belongs.';
+    }
+  }
+  function jigPlace(tile,cell){
+    if(tile.classList.contains('locked'))return;
+    var ci=parseInt(cell.dataset.cell,10);
+    jigMoves++;
+    if(parseInt(tile.dataset.pos,10)===ci&&!cell.querySelector('.jig-tile')){
+      cell.appendChild(tile);
+      tile.classList.remove('sel');tile.classList.add('locked','pop');
+      if(jigSel===tile)jigSel=null;
+      jigLocked++;
+      if(jigLocked===9){
+        jigStage.classList.add('done');
+        jigStars.textContent=starStr(jigMoves<=9?3:(jigMoves<=14?2:1));
+        jigStatus.textContent='🎉 The family is together again — Yosef and his brothers, tears of joy! You finished in '+jigMoves+' moves. ⭐ 15 points';
+        jigAgain.classList.add('show');
+      }else{
+        jigStatus.textContent='⭐ That piece fits! '+(9-jigLocked)+' pieces to go.';
+      }
+    }else{
+      shake(tile);
+      jigStatus.textContent='That piece belongs somewhere else — look at the finished picture and try again.';
+      if(jigSel===tile){tile.classList.remove('sel');jigSel=null;}
+    }
+  }
+  function jigDragStart(tile,ev){
+    if(tile.classList.contains('locked'))return;
+    jigDrag={tile:tile,x0:ev.clientX,y0:ev.clientY,moved:false,clone:null,overCell:null,w:0,h:0};
+  }
+  window.addEventListener('pointermove',function(ev){
+    if(!jigDrag)return;
+    var d=jigDrag;
+    if(!d.moved&&Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)>9){
+      d.moved=true;
+      var r=d.tile.getBoundingClientRect();
+      d.w=r.width;d.h=r.height;
+      var cl=document.createElement('div');
+      cl.className='jig-drag';
+      cl.style.width=r.width+'px';cl.style.height=r.height+'px';
+      cl.style.backgroundImage=d.tile.style.backgroundImage;
+      cl.style.backgroundPosition=d.tile.style.backgroundPosition;
+      cl.style.left=(ev.clientX-r.width/2)+'px';
+      cl.style.top=(ev.clientY-r.height/2)+'px';
+      document.body.appendChild(cl);
+      d.clone=cl;
+      d.tile.classList.add('sel');
+    }
+    if(d.moved&&d.clone){
+      d.clone.style.left=(ev.clientX-d.w/2)+'px';
+      d.clone.style.top=(ev.clientY-d.h/2)+'px';
+      var el=document.elementFromPoint?document.elementFromPoint(ev.clientX,ev.clientY):null;
+      var cell=el&&el.closest?el.closest('.jig-cell'):null;
+      d.overCell=cell;
+      Array.prototype.forEach.call(jigGrid.children,function(ch){ch.classList.toggle('over',ch===cell);});
+    }
+  });
+  window.addEventListener('pointerup',function(){
+    if(!jigDrag)return;
+    var d=jigDrag;jigDrag=null;
+    if(d.moved){
+      d.tile._suppressClick=true;
+      if(d.clone)d.clone.remove();
+      Array.prototype.forEach.call(jigGrid.children,function(ch){ch.classList.remove('over');});
+      d.tile.classList.remove('sel');
+      if(d.overCell)jigPlace(d.tile,d.overCell);
+    }
+  });
+  jigAgain.addEventListener('click',jigBuild);
+  jigBuild();
+})();
+</script>
 </body>
 </html>
