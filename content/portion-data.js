@@ -1,6 +1,7 @@
 // Book of Life Kids - "Read the Portion" scroll data (item 20)
-// ORDER: oldest week FIRST, newest week LAST. The scroll opens on the LAST
-// element (Vayigash, this week) and the back-arrow steps toward index 0 (Miketz).
+// ORDER: oldest week FIRST, newest week LAST. The scroll opens on the entry
+// marked "current": true (Vayigash, this week); the arrows step one week
+// back (Miketz) or one week forward (Vayechi) - a three-week window only.
 // TEXT SOURCE (T1, source-exact - never generated or typed from memory):
 //  - Vayigash Gen 44:18-47:10: Sefaria-sourced daily pages at
 //    baruch-hashem-el-elohe-yisrael.live (SOURCE TEXT: SEFARIA.ORG;
@@ -13,6 +14,16 @@
 //  - Aliyot verified against the source pages (Zion Torah aliyah markers,
 //    matching Hebcal full kriyah): Vayigash 1)44:18-30 2)44:31-45:7
 //    3)45:8-18 4)45:19-45:27 5)45:28-46:27 6)46:28-47:10 7)47:11-27.
+//  - Vayechi Gen 47:28-50:26: ziontorah.com/en/parasha/vayechi/text/ in
+//    full (Hebrew with nikkud/ta'amim; English JPS 1917 tradition as
+//    printed there, ketiv/qere brackets kept as printed). Aliyot from the
+//    source page's own aliyah markers: 1)47:28-48:9 2)48:10-16
+//    3)48:17-22 4)49:1-18 5)49:19-26 6)49:27-50:20 7)50:21-26 (the page's
+//    "Seventh aliyah" marker stands before 50:21; maftir 50:23-26 sits
+//    inside it). Hebrew cross-checked against Sefaria for all 85 verses:
+//    the words agree throughout; the only differences are pointing-
+//    representation variants (kamatz katan vs gadol, hataf vs plain vowel
+//    in the berakhah forms, meteg character order, dagesh placement).
 // "tr" (transliteration) is intentionally an empty string for every verse:
 // the sources provide no verse transliteration; it is NOT invented here.
 // The portion engine's word data will fill it later.
@@ -950,6 +961,7 @@ window.PORTIONS = [
   "nameHe": "וַיִּגַּשׁ",
   "range": "Genesis 44:18–47:27",
   "hebrewDate": "9 Tevet 5787",
+  "current": true,
   "aliyot": [
    {
     "n": 1,
@@ -1626,6 +1638,567 @@ window.PORTIONS = [
       "he": "וַיֵּ֧שֶׁב יִשְׂרָאֵ֛ל בְּאֶ֥רֶץ מִצְרַ֖יִם בְּאֶ֣רֶץ גֹּ֑שֶׁן וַיֵּאָחֲז֣וּ בָ֔הּ וַיִּפְר֥וּ וַיִּרְבּ֖וּ מְאֹֽד׃",
       "tr": "",
       "en": "And Israel dwelt in the land of Egypt, in the land of Goshen; and they got them possessions therein, and were fruitful, and multiplied exceedingly."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vayechi",
+  "nameEn": "Vayechi",
+  "nameHe": "וַיְחִי",
+  "range": "Genesis 47:28–50:26",
+  "hebrewDate": "16 Tevet 5787",
+  "aliyot": [
+   {
+    "n": 1,
+    "ref": "Genesis 47:28–48:9",
+    "verses": [
+     {
+      "ref": "47:28",
+      "he": "וַיְחִ֤י יַעֲקֹב֙ בְּאֶ֣רֶץ מִצְרַ֔יִם שְׁבַ֥ע עֶשְׂרֵ֖ה שָׁנָ֑ה וַיְהִ֤י יְמֵֽי־יַעֲקֹב֙ שְׁנֵ֣י חַיָּ֔יו שֶׁ֣בַע שָׁנִ֔ים וְאַרְבָּעִ֥ים וּמְאַ֖ת שָׁנָֽה׃",
+      "tr": "",
+      "en": "And Jacob lived in the land of Egypt seventeen years; so the days of Jacob, the years of his life, were a hundred forty and seven years."
+     },
+     {
+      "ref": "47:29",
+      "he": "וַיִּקְרְב֣וּ יְמֵֽי־יִשְׂרָאֵ֘ל לָמוּת֒ וַיִּקְרָ֣א ׀ לִבְנ֣וֹ לְיוֹסֵ֗ף וַיֹּ֤אמֶר לוֹ֙ אִם־נָ֨א מָצָ֤אתִי חֵן֙ בְּעֵינֶ֔יךָ שִֽׂים־נָ֥א יָדְךָ֖ תַּ֣חַת יְרֵכִ֑י וְעָשִׂ֤יתָ עִמָּדִי֙ חֶ֣סֶד וֶאֱמֶ֔ת אַל־נָ֥א תִקְבְּרֵ֖נִי בְּמִצְרָֽיִם׃",
+      "tr": "",
+      "en": "And the time drew near that Israel must die; and he called his son Joseph, and said unto him: ‘If now I have found favour in thy sight, put, I pray thee, thy hand under my thigh, and deal kindly and truly with me; bury me not, I pray thee, in Egypt."
+     },
+     {
+      "ref": "47:30",
+      "he": "וְשָֽׁכַבְתִּי֙ עִם־אֲבֹתַ֔י וּנְשָׂאתַ֙נִי֙ מִמִּצְרַ֔יִם וּקְבַרְתַּ֖נִי בִּקְבֻרָתָ֑ם וַיֹּאמַ֕ר אָנֹכִ֖י אֶֽעֱשֶׂ֥ה כִדְבָרֶֽךָ׃",
+      "tr": "",
+      "en": "But when I sleep with my fathers, thou shalt carry me out of Egypt, and bury me in their burying-place.’ And he said: ‘I will do as thou hast said.’"
+     },
+     {
+      "ref": "47:31",
+      "he": "וַיֹּ֗אמֶר הִשָּֽׁבְעָה֙ לִ֔י וַיִּשָּׁבַ֖ע ל֑וֹ וַיִּשְׁתַּ֥חוּ יִשְׂרָאֵ֖ל עַל־רֹ֥אשׁ הַמִּטָּֽה׃",
+      "tr": "",
+      "en": "And he said: ‘Swear unto me.’ And he swore unto him. And Israel bowed down upon the bed’s head."
+     },
+     {
+      "ref": "48:1",
+      "he": "וַיְהִ֗י אַחֲרֵי֙ הַדְּבָרִ֣ים הָאֵ֔לֶּה וַיֹּ֣אמֶר לְיוֹסֵ֔ף הִנֵּ֥ה אָבִ֖יךָ חֹלֶ֑ה וַיִּקַּ֞ח אֶת־שְׁנֵ֤י בָנָיו֙ עִמּ֔וֹ אֶת־מְנַשֶּׁ֖ה וְאֶת־אֶפְרָֽיִם׃",
+      "tr": "",
+      "en": "And it came to pass after these things, that one said to Joseph: ‘Behold, thy father is sick.’ And he took with him his two sons, Manasseh and Ephraim."
+     },
+     {
+      "ref": "48:2",
+      "he": "וַיַּגֵּ֣ד לְיַעֲקֹ֔ב וַיֹּ֕אמֶר הִנֵּ֛ה בִּנְךָ֥ יוֹסֵ֖ף בָּ֣א אֵלֶ֑יךָ וַיִּתְחַזֵּק֙ יִשְׂרָאֵ֔ל וַיֵּ֖שֶׁב עַל־הַמִּטָּֽה׃",
+      "tr": "",
+      "en": "And one told Jacob, and said: ‘Behold, thy son Joseph cometh unto thee.’ And Israel strengthened himself, and sat upon the bed."
+     },
+     {
+      "ref": "48:3",
+      "he": "וַיֹּ֤אמֶר יַעֲקֹב֙ אֶל־יוֹסֵ֔ף אֵ֥ל שַׁדַּ֛י נִרְאָֽה־אֵלַ֥י בְּל֖וּז בְּאֶ֣רֶץ כְּנָ֑עַן וַיְבָ֖רֶךְ אֹתִֽי׃",
+      "tr": "",
+      "en": "And Jacob said unto Joseph: ‘G-d Almighty appeared unto me at Luz in the land of Canaan, and blessed me,"
+     },
+     {
+      "ref": "48:4",
+      "he": "וַיֹּ֣אמֶר אֵלַ֗י הִנְנִ֤י מַפְרְךָ֙ וְהִרְבִּיתִ֔ךָ וּנְתַתִּ֖יךָ לִקְהַ֣ל עַמִּ֑ים וְנָ֨תַתִּ֜י אֶת־הָאָ֧רֶץ הַזֹּ֛את לְזַרְעֲךָ֥ אַחֲרֶ֖יךָ אֲחֻזַּ֥ת עוֹלָֽם׃",
+      "tr": "",
+      "en": "and said unto me: Behold, I will make thee fruitful, and multiply thee, and I will make of thee a company of peoples; and will give this land to thy seed after thee for an everlasting possession."
+     },
+     {
+      "ref": "48:5",
+      "he": "וְעַתָּ֡ה שְׁנֵֽי־בָנֶיךָ֩ הַנּוֹלָדִ֨ים לְךָ֜ בְּאֶ֣רֶץ מִצְרַ֗יִם עַד־בֹּאִ֥י אֵלֶ֛יךָ מִצְרַ֖יְמָה לִי־הֵ֑ם אֶפְרַ֙יִם֙ וּמְנַשֶּׁ֔ה כִּרְאוּבֵ֥ן וְשִׁמְע֖וֹן יִֽהְיוּ־לִֽי׃",
+      "tr": "",
+      "en": "And now thy two sons, who were born unto thee in the land of Egypt before I came unto thee into Egypt, are mine; Ephraim and Manasseh, even as Reuben and Simeon, shall be mine."
+     },
+     {
+      "ref": "48:6",
+      "he": "וּמוֹלַדְתְּךָ֛ אֲשֶׁר־הוֹלַ֥דְתָּ אַחֲרֵיהֶ֖ם לְךָ֣ יִהְי֑וּ עַ֣ל שֵׁ֧ם אֲחֵיהֶ֛ם יִקָּרְא֖וּ בְּנַחֲלָתָֽם׃",
+      "tr": "",
+      "en": "And thy issue, that thou begettest after them, shall be thine; they shall be called after the name of their brethren in their inheritance."
+     },
+     {
+      "ref": "48:7",
+      "he": "וַאֲנִ֣י ׀ בְּבֹאִ֣י מִפַּדָּ֗ן מֵ֩תָה֩ עָלַ֨י רָחֵ֜ל בְּאֶ֤רֶץ כְּנַ֙עַן֙ בַּדֶּ֔רֶךְ בְּע֥וֹד כִּבְרַת־אֶ֖רֶץ לָבֹ֣א אֶפְרָ֑תָה וָאֶקְבְּרֶ֤הָ שָּׁם֙ בְּדֶ֣רֶךְ אֶפְרָ֔ת הִ֖וא בֵּ֥ית לָֽחֶם׃",
+      "tr": "",
+      "en": "And as for me, when I came from Paddan, Rachel died unto me in the land of Canaan in the way, when there was still some way to come unto Ephrath; and I buried her there in the way to Ephrath—the same is Beth-lehem.’"
+     },
+     {
+      "ref": "48:8",
+      "he": "וַיַּ֥רְא יִשְׂרָאֵ֖ל אֶת־בְּנֵ֣י יוֹסֵ֑ף וַיֹּ֖אמֶר מִי־אֵֽלֶּה׃",
+      "tr": "",
+      "en": "And Israel beheld Joseph’s sons, and said: ‘Who are these?’"
+     },
+     {
+      "ref": "48:9",
+      "he": "וַיֹּ֤אמֶר יוֹסֵף֙ אֶל־אָבִ֔יו בָּנַ֣י הֵ֔ם אֲשֶׁר־נָֽתַן־לִ֥י אֱלֹהִ֖ים בָּזֶ֑ה וַיֹּאמַ֕ר קָֽחֶם־נָ֥א אֵלַ֖י וַאֲבָרֲכֵֽם׃",
+      "tr": "",
+      "en": "And Joseph said unto his father: ‘They are my sons, whom G-d hath given me here.’ And he said: ‘Bring them, I pray thee, unto me, and I will bless them.’"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "ref": "Genesis 48:10–16",
+    "verses": [
+     {
+      "ref": "48:10",
+      "he": "וְעֵינֵ֤י יִשְׂרָאֵל֙ כָּבְד֣וּ מִזֹּ֔קֶן לֹ֥א יוּכַ֖ל לִרְא֑וֹת וַיַּגֵּ֤שׁ אֹתָם֙ אֵלָ֔יו וַיִּשַּׁ֥ק לָהֶ֖ם וַיְחַבֵּ֥ק לָהֶֽם׃",
+      "tr": "",
+      "en": "Now the eyes of Israel were dim for age, so that he could not see. And he brought them near unto him; and he kissed them, and embraced them."
+     },
+     {
+      "ref": "48:11",
+      "he": "וַיֹּ֤אמֶר יִשְׂרָאֵל֙ אֶל־יוֹסֵ֔ף רְאֹ֥ה פָנֶ֖יךָ לֹ֣א פִלָּ֑לְתִּי וְהִנֵּ֨ה הֶרְאָ֥ה אֹתִ֛י אֱלֹהִ֖ים גַּ֥ם אֶת־זַרְעֶֽךָ׃",
+      "tr": "",
+      "en": "And Israel said unto Joseph: ‘I had not thought to see thy face; and, lo, G-d hath let me see thy seed also.’"
+     },
+     {
+      "ref": "48:12",
+      "he": "וַיּוֹצֵ֥א יוֹסֵ֛ף אֹתָ֖ם מֵעִ֣ם בִּרְכָּ֑יו וַיִּשְׁתַּ֥חוּ לְאַפָּ֖יו אָֽרְצָה׃",
+      "tr": "",
+      "en": "And Joseph brought them out from between his knees; and he fell down on his face to the earth."
+     },
+     {
+      "ref": "48:13",
+      "he": "וַיִּקַּ֣ח יוֹסֵף֮ אֶת־שְׁנֵיהֶם֒ אֶת־אֶפְרַ֤יִם בִּֽימִינוֹ֙ מִשְּׂמֹ֣אל יִשְׂרָאֵ֔ל וְאֶת־מְנַשֶּׁ֥ה בִשְׂמֹאל֖וֹ מִימִ֣ין יִשְׂרָאֵ֑ל וַיַּגֵּ֖שׁ אֵלָֽיו׃",
+      "tr": "",
+      "en": "And Joseph took them both, Ephraim in his right hand toward Israel’s left hand, and Manasseh in his left hand toward Israel’s right hand, and brought them near unto him."
+     },
+     {
+      "ref": "48:14",
+      "he": "וַיִּשְׁלַח֩ יִשְׂרָאֵ֨ל אֶת־יְמִינ֜וֹ וַיָּ֨שֶׁת עַל־רֹ֤אשׁ אֶפְרַ֙יִם֙ וְה֣וּא הַצָּעִ֔יר וְאֶת־שְׂמֹאל֖וֹ עַל־רֹ֣אשׁ מְנַשֶּׁ֑ה שִׂכֵּל֙ אֶת־יָדָ֔יו כִּ֥י מְנַשֶּׁ֖ה הַבְּכֽוֹר׃",
+      "tr": "",
+      "en": "And Israel stretched out his right hand, and laid it upon Ephraim’s head, who was the younger, and his left hand upon Manasseh’s head, guiding his hands wittingly; for Manasseh was the first-born."
+     },
+     {
+      "ref": "48:15",
+      "he": "וַיְבָ֥רֶךְ אֶת־יוֹסֵ֖ף וַיֹּאמַ֑ר הָֽאֱלֹהִ֡ים אֲשֶׁר֩ הִתְהַלְּכ֨וּ אֲבֹתַ֤י לְפָנָיו֙ אַבְרָהָ֣ם וְיִצְחָ֔ק הָֽאֱלֹהִים֙ הָרֹעֶ֣ה אֹתִ֔י מֵעוֹדִ֖י עַד־הַיּ֥וֹם הַזֶּֽה׃",
+      "tr": "",
+      "en": "And he blessed Joseph, and said: ‘The G-d before whom my fathers Abraham and Isaac did walk, the G-d who hath been my shepherd all my life long unto this day,"
+     },
+     {
+      "ref": "48:16",
+      "he": "הַמַּלְאָךְ֩ הַגֹּאֵ֨ל אֹתִ֜י מִכָּל־רָ֗ע יְבָרֵךְ֮ אֶת־הַנְּעָרִים֒ וְיִקָּרֵ֤א בָהֶם֙ שְׁמִ֔י וְשֵׁ֥ם אֲבֹתַ֖י אַבְרָהָ֣ם וְיִצְחָ֑ק וְיִדְגּ֥וּ לָרֹ֖ב בְּקֶ֥רֶב הָאָֽרֶץ׃",
+      "tr": "",
+      "en": "the angel who hath redeemed me from all evil, bless the lads; and let my name be named in them, and the name of my fathers Abraham and Isaac; and let them grow into a multitude in the midst of the earth.’"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "ref": "Genesis 48:17–22",
+    "verses": [
+     {
+      "ref": "48:17",
+      "he": "וַיַּ֣רְא יוֹסֵ֗ף כִּי־יָשִׁ֨ית אָבִ֧יו יַד־יְמִינ֛וֹ עַל־רֹ֥אשׁ אֶפְרַ֖יִם וַיֵּ֣רַע בְּעֵינָ֑יו וַיִּתְמֹ֣ךְ יַד־אָבִ֗יו לְהָסִ֥יר אֹתָ֛הּ מֵעַ֥ל רֹאשׁ־אֶפְרַ֖יִם עַל־רֹ֥אשׁ מְנַשֶּֽׁה׃",
+      "tr": "",
+      "en": "And when Joseph saw that his father was laying his right hand upon the head of Ephraim, it displeased him, and he held up his father’s hand, to remove it from Ephraim’s head unto Manasseh’s head."
+     },
+     {
+      "ref": "48:18",
+      "he": "וַיֹּ֧אמֶר יוֹסֵ֛ף אֶל־אָבִ֖יו לֹא־כֵ֣ן אָבִ֑י כִּי־זֶ֣ה הַבְּכֹ֔ר שִׂ֥ים יְמִינְךָ֖ עַל־רֹאשֽׁוֹ׃",
+      "tr": "",
+      "en": "And Joseph said unto his father: ‘Not so, my father, for this is the first-born; put thy right hand upon his head.’"
+     },
+     {
+      "ref": "48:19",
+      "he": "וַיְמָאֵ֣ן אָבִ֗יו וַיֹּ֙אמֶר֙ יָדַ֤עְתִּֽי בְנִי֙ יָדַ֔עְתִּי גַּם־ה֥וּא יִֽהְיֶה־לְּעָ֖ם וְגַם־ה֣וּא יִגְדָּ֑ל וְאוּלָ֗ם אָחִ֤יו הַקָּטֹן֙ יִגְדַּ֣ל מִמֶּ֔נּוּ וְזַרְע֖וֹ יִהְיֶ֥ה מְלֹֽא־הַגּוֹיִֽם׃",
+      "tr": "",
+      "en": "And his father refused, and said: ‘I know it, my son, I know it; he also shall become a people, and he also shall be great; howbeit his younger brother shall be greater than he, and his seed shall become a multitude of nations.’"
+     },
+     {
+      "ref": "48:20",
+      "he": "וַיְבָ֨רֲכֵ֜ם בַּיּ֣וֹם הַהוּא֮ לֵאמוֹר֒ בְּךָ֗ יְבָרֵ֤ךְ יִשְׂרָאֵל֙ לֵאמֹ֔ר יְשִֽׂמְךָ֣ אֱלֹהִ֔ים כְּאֶפְרַ֖יִם וְכִמְנַשֶּׁ֑ה וַיָּ֥שֶׂם אֶת־אֶפְרַ֖יִם לִפְנֵ֥י מְנַשֶּֽׁה׃",
+      "tr": "",
+      "en": "And he blessed them that day, saying: ‘By thee shall Israel bless, saying: G-d make thee as Ephraim and as Manasseh.’ And he set Ephraim before Manasseh."
+     },
+     {
+      "ref": "48:21",
+      "he": "וַיֹּ֤אמֶר יִשְׂרָאֵל֙ אֶל־יוֹסֵ֔ף הִנֵּ֥ה אָנֹכִ֖י מֵ֑ת וְהָיָ֤ה אֱלֹהִים֙ עִמָּכֶ֔ם וְהֵשִׁ֣יב אֶתְכֶ֔ם אֶל־אֶ֖רֶץ אֲבֹתֵיכֶֽם׃",
+      "tr": "",
+      "en": "And Israel said unto Joseph: ‘Behold, I die; but G-d will be with you, and bring you back unto the land of your fathers."
+     },
+     {
+      "ref": "48:22",
+      "he": "וַאֲנִ֞י נָתַ֧תִּֽי לְךָ֛ שְׁכֶ֥ם אַחַ֖ד עַל־אַחֶ֑יךָ אֲשֶׁ֤ר לָקַ֙חְתִּי֙ מִיַּ֣ד הָֽאֱמֹרִ֔י בְּחַרְבִּ֖י וּבְקַשְׁתִּֽי׃",
+      "tr": "",
+      "en": "Moreover I have given to thee one aportion above thy brethren, which I took out of the hand of the Amorite with my sword and with my bow.’"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "ref": "Genesis 49:1–18",
+    "verses": [
+     {
+      "ref": "49:1",
+      "he": "וַיִּקְרָ֥א יַעֲקֹ֖ב אֶל־בָּנָ֑יו וַיֹּ֗אמֶר הֵאָֽסְפוּ֙ וְאַגִּ֣ידָה לָכֶ֔ם אֵ֛ת אֲשֶׁר־יִקְרָ֥א אֶתְכֶ֖ם בְּאַחֲרִ֥ית הַיָּמִֽים׃",
+      "tr": "",
+      "en": "And Jacob called unto his sons, and said: ‘Gather yourselves together, that I may tell you that which shall befall you in the end of days."
+     },
+     {
+      "ref": "49:2",
+      "he": "הִקָּבְצ֥וּ וְשִׁמְע֖וּ בְּנֵ֣י יַעֲקֹ֑ב וְשִׁמְע֖וּ אֶל־יִשְׂרָאֵ֥ל אֲבִיכֶֽם׃",
+      "tr": "",
+      "en": "Assemble yourselves, and hear, ye sons of Jacob; And hearken unto Israel your father."
+     },
+     {
+      "ref": "49:3",
+      "he": "רְאוּבֵן֙ בְּכֹ֣רִי אַ֔תָּה כֹּחִ֖י וְרֵאשִׁ֣ית אוֹנִ֑י יֶ֥תֶר שְׂאֵ֖ת וְיֶ֥תֶר עָֽז׃",
+      "tr": "",
+      "en": "Reuben, thou art my first-born, My might, and the first-fruits of my strength; The excellency of dignity, and the excellency of power."
+     },
+     {
+      "ref": "49:4",
+      "he": "פַּ֤חַז כַּמַּ֙יִם֙ אַל־תּוֹתַ֔ר כִּ֥י עָלִ֖יתָ מִשְׁכְּבֵ֣י אָבִ֑יךָ אָ֥ז חִלַּ֖לְתָּ יְצוּעִ֥י עָלָֽה׃",
+      "tr": "",
+      "en": "Unstable as water, have not thou the excellency; Because thou wentest up to thy father’s bed; Then defiledst thou it—he went up to my couch."
+     },
+     {
+      "ref": "49:5",
+      "he": "שִׁמְע֥וֹן וְלֵוִ֖י אַחִ֑ים כְּלֵ֥י חָמָ֖ס מְכֵרֹתֵיהֶֽם׃",
+      "tr": "",
+      "en": "Simeon and Levi are brethren; Weapons of violence their kinship."
+     },
+     {
+      "ref": "49:6",
+      "he": "בְּסֹדָם֙ אַל־תָּבֹ֣א נַפְשִׁ֔י בִּקְהָלָ֖ם אַל־תֵּחַ֣ד כְּבֹדִ֑י כִּ֤י בְאַפָּם֙ הָ֣רְגוּ אִ֔ישׁ וּבִרְצֹנָ֖ם עִקְּרוּ־שֽׁוֹר׃",
+      "tr": "",
+      "en": "Let my soul not come into their council; Unto their assembly let my glory not be not united; For in their anger they slew men, And in their self-will they houghed oxen."
+     },
+     {
+      "ref": "49:7",
+      "he": "אָר֤וּר אַפָּם֙ כִּ֣י עָ֔ז וְעֶבְרָתָ֖ם כִּ֣י קָשָׁ֑תָה אֲחַלְּקֵ֣ם בְּיַעֲקֹ֔ב וַאֲפִיצֵ֖ם בְּיִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "Cursed be their anger, for it was fierce, And their wrath, for it was cruel; I will divide them in Jacob, And scatter them in Israel."
+     },
+     {
+      "ref": "49:8",
+      "he": "יְהוּדָ֗ה אַתָּה֙ יוֹד֣וּךָ אַחֶ֔יךָ יָדְךָ֖ בְּעֹ֣רֶף אֹיְבֶ֑יךָ יִשְׁתַּחֲוּ֥וּ לְךָ֖ בְּנֵ֥י אָבִֽיךָ׃",
+      "tr": "",
+      "en": "Judah, thee shall thy brethren praise; Thy hand shall be on the neck of thine enemies; Thy father’s sons shall bow down before thee."
+     },
+     {
+      "ref": "49:9",
+      "he": "גּ֤וּר אַרְיֵה֙ יְהוּדָ֔ה מִטֶּ֖רֶף בְּנִ֣י עָלִ֑יתָ כָּרַ֨ע רָבַ֧ץ כְּאַרְיֵ֛ה וּכְלָבִ֖יא מִ֥י יְקִימֶֽנּוּ׃",
+      "tr": "",
+      "en": "Judah is a lion’s whelp; From the prey, my son, thou art gone up. He stooped down, he couched as a lion, And as a lioness; who shall rouse him up?"
+     },
+     {
+      "ref": "49:10",
+      "he": "לֹֽא־יָס֥וּר שֵׁ֙בֶט֙ מִֽיהוּדָ֔ה וּמְחֹקֵ֖ק מִבֵּ֣ין רַגְלָ֑יו עַ֚ד כִּֽי־יָבֹ֣א שילה [שִׁיל֔וֹ] וְל֖וֹ יִקְּהַ֥ת עַמִּֽים׃",
+      "tr": "",
+      "en": "The sceptre shall not depart from Judah, Nor the ruler’s staff from between his feet, As long as men come to Shiloh; And unto him shall the obedience of the peoples be."
+     },
+     {
+      "ref": "49:11",
+      "he": "אֹסְרִ֤י לַגֶּ֙פֶן֙ עירה [עִיר֔וֹ] וְלַשֹּׂרֵקָ֖ה בְּנִ֣י אֲתֹנ֑וֹ כִּבֵּ֤ס בַּיַּ֙יִן֙ לְבֻשׁ֔וֹ וּבְדַם־עֲנָבִ֖ים סותה [סוּתֽוֹ׃]",
+      "tr": "",
+      "en": "Binding his foal unto the vine, And his ass’s colt unto the choice vine; He washeth his garments in wine, And his vesture in the blood of grapes;"
+     },
+     {
+      "ref": "49:12",
+      "he": "חַכְלִילִ֥י עֵינַ֖יִם מִיָּ֑יִן וּלְבֶן־שִׁנַּ֖יִם מֵחָלָֽב׃",
+      "tr": "",
+      "en": "His eyes shall be red with wine, And his teeth white with milk."
+     },
+     {
+      "ref": "49:13",
+      "he": "זְבוּלֻ֕ן לְח֥וֹף יַמִּ֖ים יִשְׁכֹּ֑ן וְהוּא֙ לְח֣וֹף אֳנִיּ֔וֹת וְיַרְכָת֖וֹ עַל־צִידֹֽן׃",
+      "tr": "",
+      "en": "Zebulun shall dwell at the shore of the sea, And he shall be a shore for ships, And his flank shall be upon Zidon."
+     },
+     {
+      "ref": "49:14",
+      "he": "יִשָּׂשכָ֖ר חֲמֹ֣ר גָּ֑רֶם רֹבֵ֖ץ בֵּ֥ין הַֽמִּשְׁפְּתָֽיִם׃",
+      "tr": "",
+      "en": "Issachar is a large-boned ass, Couching down between the sheep-folds."
+     },
+     {
+      "ref": "49:15",
+      "he": "וַיַּ֤רְא מְנֻחָה֙ כִּ֣י ט֔וֹב וְאֶת־הָאָ֖רֶץ כִּ֣י נָעֵ֑מָה וַיֵּ֤ט שִׁכְמוֹ֙ לִסְבֹּ֔ל וַיְהִ֖י לְמַס־עֹבֵֽד׃",
+      "tr": "",
+      "en": "For he saw a resting-place that it was good, And the land that it was pleasant; And he bowed his shoulder to bear, And became a servant under task-work"
+     },
+     {
+      "ref": "49:16",
+      "he": "דָּ֖ן יָדִ֣ין עַמּ֑וֹ כְּאַחַ֖ד שִׁבְטֵ֥י יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "Dan shall judge his people, As one of the tribes of Israel."
+     },
+     {
+      "ref": "49:17",
+      "he": "יְהִי־דָן֙ נָחָ֣שׁ עֲלֵי־דֶ֔רֶךְ שְׁפִיפֹ֖ן עֲלֵי־אֹ֑רַח הַנֹּשֵׁךְ֙ עִקְּבֵי־ס֔וּס וַיִּפֹּ֥ל רֹכְב֖וֹ אָחֽוֹר׃",
+      "tr": "",
+      "en": "Dan shall be a serpent in the way, A horned snake in the path, That biteth the horse’s heels, So that his rider falleth backward."
+     },
+     {
+      "ref": "49:18",
+      "he": "לִֽישׁוּעָתְךָ֖ קִוִּ֥יתִי יְהוָֽה׃",
+      "tr": "",
+      "en": "I wait for Thy salvation, O Lord."
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "ref": "Genesis 49:19–26",
+    "verses": [
+     {
+      "ref": "49:19",
+      "he": "גָּ֖ד גְּד֣וּד יְגוּדֶ֑נּוּ וְה֖וּא יָגֻ֥ד עָקֵֽב׃",
+      "tr": "",
+      "en": "Gad, a troop shall troop upon him; But he shall troop upon their heel."
+     },
+     {
+      "ref": "49:20",
+      "he": "מֵאָשֵׁ֖ר שְׁמֵנָ֣ה לַחְמ֑וֹ וְה֥וּא יִתֵּ֖ן מַֽעֲדַנֵּי־מֶֽלֶךְ׃",
+      "tr": "",
+      "en": "As for Asher, his bread shall be fat, And he shall yield royal dainties."
+     },
+     {
+      "ref": "49:21",
+      "he": "נַפְתָּלִ֖י אַיָּלָ֣ה שְׁלֻחָ֑ה הַנֹּתֵ֖ן אִמְרֵי־שָֽׁפֶר׃",
+      "tr": "",
+      "en": "Naphtali is a hind let loose: He giveth goodly words."
+     },
+     {
+      "ref": "49:22",
+      "he": "בֵּ֤ן פֹּרָת֙ יוֹסֵ֔ף בֵּ֥ן פֹּרָ֖ת עֲלֵי־עָ֑יִן בָּנ֕וֹת צָעֲדָ֖ה עֲלֵי־שֽׁוּר׃",
+      "tr": "",
+      "en": "Joseph is a fruitful vine, A fruitful vine by a fountain; Its branches run over the wall. ."
+     },
+     {
+      "ref": "49:23",
+      "he": "וַֽיְמָרֲרֻ֖הוּ וָרֹ֑בּוּ וַֽיִּשְׂטְמֻ֖הוּ בַּעֲלֵ֥י חִצִּֽים׃",
+      "tr": "",
+      "en": "The archers have dealt bitterly with him, And shot at him, and hated him;"
+     },
+     {
+      "ref": "49:24",
+      "he": "וַתֵּ֤שֶׁב בְּאֵיתָן֙ קַשְׁתּ֔וֹ וַיָּפֹ֖זּוּ זְרֹעֵ֣י יָדָ֑יו מִידֵי֙ אֲבִ֣יר יַעֲקֹ֔ב מִשָּׁ֥ם רֹעֶ֖ה אֶ֥בֶן יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "But his bow abode firm, And the arms of his hands were made supple, By the hands of the Mighty One of Jacob, From thence, from the Shepherd, the Stone of Israel,"
+     },
+     {
+      "ref": "49:25",
+      "he": "מֵאֵ֨ל אָבִ֜יךָ וְיַעְזְרֶ֗ךָּ וְאֵ֤ת שַׁדַּי֙ וִיבָ֣רְכֶ֔ךָּ בִּרְכֹ֤ת שָׁמַ֙יִם֙ מֵעָ֔ל בִּרְכֹ֥ת תְּה֖וֹם רֹבֶ֣צֶת תָּ֑חַת בִּרְכֹ֥ת שָׁדַ֖יִם וָרָֽחַם׃",
+      "tr": "",
+      "en": "Even by the G-d of thy father, who shall help thee, And by the Almighty, who shall bless thee, With blessings of heaven above, Blessings of the deep that coucheth beneath, Blessings of the breasts, and of the womb."
+     },
+     {
+      "ref": "49:26",
+      "he": "בִּרְכֹ֣ת אָבִ֗יךָ גָּֽבְרוּ֙ עַל־בִּרְכֹ֣ת הוֹרַ֔י עַֽד־תַּאֲוַ֖ת גִּבְעֹ֣ת עוֹלָ֑ם תִּֽהְיֶ֙ין֙ לְרֹ֣אשׁ יוֹסֵ֔ף וּלְקָדְקֹ֖ד נְזִ֥יר אֶחָֽיו׃",
+      "tr": "",
+      "en": "The blessings of thy father Are mighty beyond the blessings of my progenitors Unto the utmost bound of the everlasting hills; They shall be on the head of Joseph, And on the crown of the head of the prince among his brethren."
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "ref": "Genesis 49:27–50:20",
+    "verses": [
+     {
+      "ref": "49:27",
+      "he": "בִּנְיָמִין֙ זְאֵ֣ב יִטְרָ֔ף בַּבֹּ֖קֶר יֹ֣אכַל עַ֑ד וְלָעֶ֖רֶב יְחַלֵּ֥ק שָׁלָֽל׃",
+      "tr": "",
+      "en": "Benjamin is a wolf that raveneth; In the morning he devoureth the prey, And at even he divideth the spoil.’"
+     },
+     {
+      "ref": "49:28",
+      "he": "כָּל־אֵ֛לֶּה שִׁבְטֵ֥י יִשְׂרָאֵ֖ל שְׁנֵ֣ים עָשָׂ֑ר וְ֠זֹאת אֲשֶׁר־דִּבֶּ֨ר לָהֶ֤ם אֲבִיהֶם֙ וַיְבָ֣רֶךְ אוֹתָ֔ם אִ֛ישׁ אֲשֶׁ֥ר כְּבִרְכָת֖וֹ בֵּרַ֥ךְ אֹתָֽם׃",
+      "tr": "",
+      "en": "All these are the twelve tribes of Israel, and this is it that their father spoke unto them and blessed them; every one according to his blessing he blessed them."
+     },
+     {
+      "ref": "49:29",
+      "he": "וַיְצַ֣ו אוֹתָ֗ם וַיֹּ֤אמֶר אֲלֵהֶם֙ אֲנִי֙ נֶאֱסָ֣ף אֶל־עַמִּ֔י קִבְר֥וּ אֹתִ֖י אֶל־אֲבֹתָ֑י אֶל־הַ֨מְּעָרָ֔ה אֲשֶׁ֥ר בִּשְׂדֵ֖ה עֶפְר֥וֹן הַֽחִתִּֽי׃",
+      "tr": "",
+      "en": "And be charged them, and said unto them: ‘I am to be gathered unto my people; bury me with my fathers in the cave that is in the field of Ephron the Hittite,"
+     },
+     {
+      "ref": "49:30",
+      "he": "בַּמְּעָרָ֞ה אֲשֶׁ֨ר בִּשְׂדֵ֧ה הַמַּכְפֵּלָ֛ה אֲשֶׁ֥ר עַל־פְּנֵי־מַמְרֵ֖א בְּאֶ֣רֶץ כְּנָ֑עַן אֲשֶׁר֩ קָנָ֨ה אַבְרָהָ֜ם אֶת־הַשָּׂדֶ֗ה מֵאֵ֛ת עֶפְרֹ֥ן הַחִתִּ֖י לַאֲחֻזַּת־קָֽבֶר׃",
+      "tr": "",
+      "en": "in the cave that is in the field of Machpelah, which is before Mamre, in the land of Canaan, which Abraham bought with the field from Ephron the Hittite for a possession of a burying-place."
+     },
+     {
+      "ref": "49:31",
+      "he": "שָׁ֣מָּה קָֽבְר֞וּ אֶת־אַבְרָהָ֗ם וְאֵת֙ שָׂרָ֣ה אִשְׁתּ֔וֹ שָׁ֚מָּה קָבְר֣וּ אֶת־יִצְחָ֔ק וְאֵ֖ת רִבְקָ֣ה אִשְׁתּ֑וֹ וְשָׁ֥מָּה קָבַ֖רְתִּי אֶת־לֵאָֽה׃",
+      "tr": "",
+      "en": "There they buried Abraham and Sarah his wife; there they buried Isaac and Rebekah his wife; and there I buried Leah."
+     },
+     {
+      "ref": "49:32",
+      "he": "מִקְנֵ֧ה הַשָּׂדֶ֛ה וְהַמְּעָרָ֥ה אֲשֶׁר־בּ֖וֹ מֵאֵ֥ת בְּנֵי־חֵֽת׃",
+      "tr": "",
+      "en": "The field and the cave that is therein, which was purchased from the children of Heth.’"
+     },
+     {
+      "ref": "49:33",
+      "he": "וַיְכַ֤ל יַעֲקֹב֙ לְצַוֺּ֣ת אֶת־בָּנָ֔יו וַיֶּאֱסֹ֥ף רַגְלָ֖יו אֶל־הַמִּטָּ֑ה וַיִּגְוַ֖ע וַיֵּאָ֥סֶף אֶל־עַמָּֽיו׃",
+      "tr": "",
+      "en": "And when Jacob made an end of charging his sons, he gathered up his feet into the bed, and expired, and was gathered unto his people."
+     },
+     {
+      "ref": "50:1",
+      "he": "וַיִּפֹּ֥ל יוֹסֵ֖ף עַל־פְּנֵ֣י אָבִ֑יו וַיֵּ֥בְךְּ עָלָ֖יו וַיִּשַּׁק־לֽוֹ׃",
+      "tr": "",
+      "en": "And Joseph fell upon his father’s face, and wept upon him, and kissed him."
+     },
+     {
+      "ref": "50:2",
+      "he": "וַיְצַ֨ו יוֹסֵ֤ף אֶת־עֲבָדָיו֙ אֶת־הָרֹ֣פְאִ֔ים לַחֲנֹ֖ט אֶת־אָבִ֑יו וַיַּחַנְט֥וּ הָרֹפְאִ֖ים אֶת־יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "And Joseph commanded his servants the physicians to embalm his father. And the physicians embalmed Israel."
+     },
+     {
+      "ref": "50:3",
+      "he": "וַיִּמְלְאוּ־לוֹ֙ אַרְבָּעִ֣ים י֔וֹם כִּ֛י כֵּ֥ן יִמְלְא֖וּ יְמֵ֣י הַחֲנֻטִ֑ים וַיִּבְכּ֥וּ אֹת֛וֹ מִצְרַ֖יִם שִׁבְעִ֥ים יֽוֹם׃",
+      "tr": "",
+      "en": "And forty days were fulfilled for him; for so are fulfilled the days of embalming. And the Egyptians wept for him threescore and ten days."
+     },
+     {
+      "ref": "50:4",
+      "he": "וַיַּֽעַבְרוּ֙ יְמֵ֣י בְכִית֔וֹ וַיְדַבֵּ֣ר יוֹסֵ֔ף אֶל־בֵּ֥ית פַּרְעֹ֖ה לֵאמֹ֑ר אִם־נָ֨א מָצָ֤אתִי חֵן֙ בְּעֵ֣ינֵיכֶ֔ם דַּבְּרוּ־נָ֕א בְּאָזְנֵ֥י פַרְעֹ֖ה לֵאמֹֽר׃",
+      "tr": "",
+      "en": "And when the days of weeping for him were past, Joseph spoke unto the house of Pharaoh, saying: ‘If now I have found favour in your eyes, speak, I pray you, in the ears of Pharaoh, saying:"
+     },
+     {
+      "ref": "50:5",
+      "he": "אָבִ֞י הִשְׁבִּיעַ֣נִי לֵאמֹ֗ר הִנֵּ֣ה אָנֹכִי֮ מֵת֒ בְּקִבְרִ֗י אֲשֶׁ֨ר כָּרִ֤יתִי לִי֙ בְּאֶ֣רֶץ כְּנַ֔עַן שָׁ֖מָּה תִּקְבְּרֵ֑נִי וְעַתָּ֗ה אֶֽעֱלֶה־נָּ֛א וְאֶקְבְּרָ֥ה אֶת־אָבִ֖י וְאָשֽׁוּבָה׃",
+      "tr": "",
+      "en": "My father made me swear, saying: Lo, I die; in my grave which I have digged for me in the land of Canaan, there shalt thou bury me. Now therefore let me go up, I pray thee, and bury my father, and I will come back.’ ."
+     },
+     {
+      "ref": "50:6",
+      "he": "וַיֹּ֖אמֶר פַּרְעֹ֑ה עֲלֵ֛ה וּקְבֹ֥ר אֶת־אָבִ֖יךָ כַּאֲשֶׁ֥ר הִשְׁבִּיעֶֽךָ׃",
+      "tr": "",
+      "en": "And Pharaoh said: ‘Go up, and bury thy father, according as he made thee swear.’"
+     },
+     {
+      "ref": "50:7",
+      "he": "וַיַּ֥עַל יוֹסֵ֖ף לִקְבֹּ֣ר אֶת־אָבִ֑יו וַיַּֽעֲל֨וּ אִתּ֜וֹ כָּל־עַבְדֵ֤י פַרְעֹה֙ זִקְנֵ֣י בֵית֔וֹ וְכֹ֖ל זִקְנֵ֥י אֶֽרֶץ־מִצְרָֽיִם׃",
+      "tr": "",
+      "en": "And Joseph went up to bury his father; and with him went up all the servants of Pharaoh, the elders of his house, and all the elders of the land of Egypt,"
+     },
+     {
+      "ref": "50:8",
+      "he": "וְכֹל֙ בֵּ֣ית יוֹסֵ֔ף וְאֶחָ֖יו וּבֵ֣ית אָבִ֑יו רַ֗ק טַפָּם֙ וְצֹאנָ֣ם וּבְקָרָ֔ם עָזְב֖וּ בְּאֶ֥רֶץ גֹּֽשֶׁן׃",
+      "tr": "",
+      "en": "and all the house of Joseph, and his brethren, and his father’s house; only their little ones, and their flocks, and their herds, they left in the land of Goshen."
+     },
+     {
+      "ref": "50:9",
+      "he": "וַיַּ֣עַל עִמּ֔וֹ גַּם־רֶ֖כֶב גַּם־פָּרָשִׁ֑ים וַיְהִ֥י הַֽמַּחֲנֶ֖ה כָּבֵ֥ד מְאֹֽד׃",
+      "tr": "",
+      "en": "And there went up with him both chariots and horsemen; and it was a very great company."
+     },
+     {
+      "ref": "50:10",
+      "he": "וַיָּבֹ֜אוּ עַד־גֹּ֣רֶן הָאָטָ֗ד אֲשֶׁר֙ בְּעֵ֣בֶר הַיַּרְדֵּ֔ן וַיִּ֨סְפְּדוּ־שָׁ֔ם מִסְפֵּ֛ד גָּד֥וֹל וְכָבֵ֖ד מְאֹ֑ד וַיַּ֧עַשׂ לְאָבִ֛יו אֵ֖בֶל שִׁבְעַ֥ת יָמִֽים׃",
+      "tr": "",
+      "en": "And they came to the threshing-floor of Atad, which is beyond the Jordan, and there they wailed with a very great and sore wailing; and he made a mourning for his father seven days."
+     },
+     {
+      "ref": "50:11",
+      "he": "וַיַּ֡רְא יוֹשֵׁב֩ הָאָ֨רֶץ הַֽכְּנַעֲנִ֜י אֶת־הָאֵ֗בֶל בְּגֹ֙רֶן֙ הָֽאָטָ֔ד וַיֹּ֣אמְר֔וּ אֵֽבֶל־כָּבֵ֥ד זֶ֖ה לְמִצְרָ֑יִם עַל־כֵּ֞ן קָרָ֤א שְׁמָהּ֙ אָבֵ֣ל מִצְרַ֔יִם אֲשֶׁ֖ר בְּעֵ֥בֶר הַיַּרְדֵּֽן׃",
+      "tr": "",
+      "en": "And when the inhabitants of the land, the Canaanites, saw the mourning in the floor of Atad, they said: ‘This is a grievous amourning to the Egyptians.’ Wherefore the name of it was called Abel-mizraim, which is beyond the Jordan."
+     },
+     {
+      "ref": "50:12",
+      "he": "וַיַּעֲשׂ֥וּ בָנָ֖יו ל֑וֹ כֵּ֖ן כַּאֲשֶׁ֥ר צִוָּֽם׃",
+      "tr": "",
+      "en": "And his sons did unto him according as he commanded them."
+     },
+     {
+      "ref": "50:13",
+      "he": "וַיִּשְׂא֨וּ אֹת֤וֹ בָנָיו֙ אַ֣רְצָה כְּנַ֔עַן וַיִּקְבְּר֣וּ אֹת֔וֹ בִּמְעָרַ֖ת שְׂדֵ֣ה הַמַּכְפֵּלָ֑ה אֲשֶׁ֣ר קָנָה֩ אַבְרָהָ֨ם אֶת־הַשָּׂדֶ֜ה לַאֲחֻזַּת־קֶ֗בֶר מֵאֵ֛ת עֶפְרֹ֥ן הַחִתִּ֖י עַל־פְּנֵ֥י מַמְרֵֽא׃",
+      "tr": "",
+      "en": "For his sons carried him into the land of Canaan, and buried him in the cave of the field of Machpelah, which Abraham bought with the field, for a possession of a burying-place, of Ephron the Hittite, in front of Mamre."
+     },
+     {
+      "ref": "50:14",
+      "he": "וַיָּ֨שָׁב יוֹסֵ֤ף מִצְרַ֙יְמָה֙ ה֣וּא וְאֶחָ֔יו וְכָל־הָעֹלִ֥ים אִתּ֖וֹ לִקְבֹּ֣ר אֶת־אָבִ֑יו אַחֲרֵ֖י קָבְר֥וֹ אֶת־אָבִֽיו׃",
+      "tr": "",
+      "en": "And Joseph returned into Egypt, he, and his brethren, and all that went up with him to bury his father, after he had buried his father."
+     },
+     {
+      "ref": "50:15",
+      "he": "וַיִּרְא֤וּ אֲחֵֽי־יוֹסֵף֙ כִּי־מֵ֣ת אֲבִיהֶ֔ם וַיֹּ֣אמְר֔וּ ל֥וּ יִשְׂטְמֵ֖נוּ יוֹסֵ֑ף וְהָשֵׁ֤ב יָשִׁיב֙ לָ֔נוּ אֵ֚ת כָּל־הָ֣רָעָ֔ה אֲשֶׁ֥ר גָּמַ֖לְנוּ אֹתֽוֹ׃",
+      "tr": "",
+      "en": "And when Joseph’s brethren saw that their father was dead, they said: ‘It may be that Joseph will hate us, and will fully requite us all the evil which we did unto him.’"
+     },
+     {
+      "ref": "50:16",
+      "he": "וַיְצַוּ֕וּ אֶל־יוֹסֵ֖ף לֵאמֹ֑ר אָבִ֣יךָ צִוָּ֔ה לִפְנֵ֥י מוֹת֖וֹ לֵאמֹֽר׃",
+      "tr": "",
+      "en": "And they sent a message unto Joseph, saying: ‘Thy father did command before he died, saying:"
+     },
+     {
+      "ref": "50:17",
+      "he": "כֹּֽה־תֹאמְר֣וּ לְיוֹסֵ֗ף אָ֣נָּ֡א שָׂ֣א נָ֠א פֶּ֣שַׁע אַחֶ֤יךָ וְחַטָּאתָם֙ כִּי־רָעָ֣ה גְמָל֔וּךָ וְעַתָּה֙ שָׂ֣א נָ֔א לְפֶ֥שַׁע עַבְדֵ֖י אֱלֹהֵ֣י אָבִ֑יךָ וַיֵּ֥בְךְּ יוֹסֵ֖ף בְּדַבְּרָ֥ם אֵלָֽיו׃",
+      "tr": "",
+      "en": "So shall ye say unto Joseph: Forgive, I pray thee now, the transgression of thy brethren, and their sin, for that they did unto thee evil. And now, we pray thee, forgive the transgression of the servants of the G-d of thy father.’ And Joseph wept when they spoke unto him."
+     },
+     {
+      "ref": "50:18",
+      "he": "וַיֵּלְכוּ֙ גַּם־אֶחָ֔יו וַֽיִּפְּל֖וּ לְפָנָ֑יו וַיֹּ֣אמְר֔וּ הִנֶּ֥נּֽוּ לְךָ֖ לַעֲבָדִֽים׃",
+      "tr": "",
+      "en": "And his brethren also went and fell down before his face; and they said: ‘Behold, we are thy bondmen.’"
+     },
+     {
+      "ref": "50:19",
+      "he": "וַיֹּ֧אמֶר אֲלֵהֶ֛ם יוֹסֵ֖ף אַל־תִּירָ֑אוּ כִּ֛י הֲתַ֥חַת אֱלֹהִ֖ים אָֽנִי׃",
+      "tr": "",
+      "en": "And Joseph said unto them: ‘Fear not; for am I in the place of G-d?"
+     },
+     {
+      "ref": "50:20",
+      "he": "וְאַתֶּ֕ם חֲשַׁבְתֶּ֥ם עָלַ֖י רָעָ֑ה אֱלֹהִים֙ חֲשָׁבָ֣הּ לְטֹבָ֔ה לְמַ֗עַן עֲשֹׂ֛ה כַּיּ֥וֹם הַזֶּ֖ה לְהַחֲיֹ֥ת עַם־רָֽב׃",
+      "tr": "",
+      "en": "And as for you, ye meant evil against me; but G-d meant it for good, to bring to pass, as it is this day, to save much people alive."
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "ref": "Genesis 50:21–26",
+    "verses": [
+     {
+      "ref": "50:21",
+      "he": "וְעַתָּה֙ אַל־תִּירָ֔אוּ אָנֹכִ֛י אֲכַלְכֵּ֥ל אֶתְכֶ֖ם וְאֶֽת־טַפְּכֶ֑ם וַיְנַחֵ֣ם אוֹתָ֔ם וַיְדַבֵּ֖ר עַל־לִבָּֽם׃",
+      "tr": "",
+      "en": "Now therefore fear ye not; I will sustain you, and your little ones.’ And he comforted them, and spoke kindly unto them."
+     },
+     {
+      "ref": "50:22",
+      "he": "וַיֵּ֤שֶׁב יוֹסֵף֙ בְּמִצְרַ֔יִם ה֖וּא וּבֵ֣ית אָבִ֑יו וַיְחִ֣י יוֹסֵ֔ף מֵאָ֥ה וָעֶ֖שֶׂר שָׁנִֽים׃",
+      "tr": "",
+      "en": "And Joseph dwelt in Egypt, he, and his father’s house; and Joseph lived a hundred and ten years."
+     },
+     {
+      "ref": "50:23",
+      "he": "וַיַּ֤רְא יוֹסֵף֙ לְאֶפְרַ֔יִם בְּנֵ֖י שִׁלֵּשִׁ֑ים גַּ֗ם בְּנֵ֤י מָכִיר֙ בֶּן־מְנַשֶּׁ֔ה יֻלְּד֖וּ עַל־בִּרְכֵּ֥י יוֹסֵֽף׃",
+      "tr": "",
+      "en": "And Joseph saw Ephraim’s children of the third generation; the children also of Machir the son of Manasseh were born upon Joseph’s knees."
+     },
+     {
+      "ref": "50:24",
+      "he": "וַיֹּ֤אמֶר יוֹסֵף֙ אֶל־אֶחָ֔יו אָנֹכִ֖י מֵ֑ת וֵֽאלֹהִ֞ים פָּקֹ֧ד יִפְקֹ֣ד אֶתְכֶ֗ם וְהֶעֱלָ֤ה אֶתְכֶם֙ מִן־הָאָ֣רֶץ הַזֹּ֔את אֶל־הָאָ֕רֶץ אֲשֶׁ֥ר נִשְׁבַּ֛ע לְאַבְרָהָ֥ם לְיִצְחָ֖ק וּֽלְיַעֲקֹֽב׃",
+      "tr": "",
+      "en": "And Joseph said unto his brethren: ‘I die; but G-d will surely remember you, and bring you up out of this land unto the land which He swore to Abraham, to Isaac, and to Jacob.’"
+     },
+     {
+      "ref": "50:25",
+      "he": "וַיַּשְׁבַּ֣ע יוֹסֵ֔ף אֶת־בְּנֵ֥י יִשְׂרָאֵ֖ל לֵאמֹ֑ר פָּקֹ֨ד יִפְקֹ֤ד אֱלֹהִים֙ אֶתְכֶ֔ם וְהַעֲלִתֶ֥ם אֶת־עַצְמֹתַ֖י מִזֶּֽה׃",
+      "tr": "",
+      "en": "And Joseph took an oath of the children of Israel, saying: ‘G-d will surely remember you, and ye shall carry up my bones from hence.’"
+     },
+     {
+      "ref": "50:26",
+      "he": "וַיָּ֣מָת יוֹסֵ֔ף בֶּן־מֵאָ֥ה וָעֶ֖שֶׂר שָׁנִ֑ים וַיַּחַנְט֣וּ אֹת֔וֹ וַיִּ֥ישֶׂם בָּאָר֖וֹן בְּמִצְרָֽיִם׃",
+      "tr": "",
+      "en": "So Joseph died, being a hundred and ten years old. And they embalmed him, and he was put in a coffin in Egypt."
      }
     ]
    }
