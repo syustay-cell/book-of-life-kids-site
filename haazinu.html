@@ -61,6 +61,11 @@
   .whole .p-time{color:#f3e7c8}
   .p-where{margin-top:.3rem;font-size:.95rem;font-weight:bold;color:var(--gold);text-align:center}
   .whole .p-where{color:#e8c96a}
+
+  /* ---- Site nav (page-based, same on every page) ---- */
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:0 auto 1.4rem;max-width:1020px;width:100%}
+  nav a{background:rgba(255,252,240,.8);border:1px solid #d9be7f;color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -68,6 +73,16 @@
   <div class="brand">Book of Life Kids</div>
   <h1>Parshas Ha'azinu — Listen</h1>
   <div class="hebrew-date">Tishrei 5787 · תשרי תשפ״ז</div>
+
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+</nav>
 
   <p class="intro">You scanned the song! 🎵 This is <strong>Moshe's Song</strong> — the song at the heart of your Ha'azinu book — read aloud in nine parts. Press play, listen together, and follow along in the scroll. One part at a time, or the whole song from beginning to end.</p>
   <div class="card voices" role="group" aria-labelledby="voice-h">

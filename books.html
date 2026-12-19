@@ -47,6 +47,14 @@
   footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
   footer a{color:#8a6d3b}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+<style>
+  .doors{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.doors{grid-template-columns:1fr 1fr}}
+  a.door{display:block;text-decoration:none;color:var(--ink)}
+  a.door h3{font-size:1.35rem;margin-bottom:.35rem}
+  a.door p{font-size:1rem}
+  a.door .enter{display:inline-block;margin-top:.55rem;font-weight:bold;color:var(--gold);letter-spacing:.03em}
+  a.door:hover{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -60,10 +68,10 @@
 <nav aria-label="Sections">
   <a href="index.html">🏠 Home</a>
   <a href="books.html">📚 Books</a>
-  <a href="index.html#listen">🎧 Listen &amp; Watch</a>
-  <a href="index.html#play">🧩 Play</a>
-  <a href="index.html#shop">🛍️ Shop</a>
-  <a href="index.html#events">🎉 Events</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
   <a href="membership.html">⭐ Membership</a>
 </nav>
 
@@ -73,6 +81,45 @@
     <div class="kicker">Books</div>
     <h2>The Book of Life Kids Torah Collection</h2>
     <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Our first book is ready — peek inside, hear it read aloud, and watch the movie, all free.</p>
+
+  <section id="ages">
+    <div class="kicker">Choose Your Age</div>
+    <h2>Every Age Has Its Own Door</h2>
+    <p class="lede">The same Parsha at every level — deeper every year as your child grows. Pick the door for your child's age and step inside.</p>
+    <div class="doors">
+      <a class="card door" href="#age-little">
+        <h3>👶 Little Ones</h3>
+        <p>Newborn–5 · One big item to color on every page, giant Hebrew letters, and gentle games for the littlest hands.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-5-12">
+        <h3>🧒 Ages 5–12</h3>
+        <p>Longer stories, matching games, word searches, and Hebrew words to trace and then write.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-12plus">
+        <h3>📖 Ages 12+</h3>
+        <p>The Parsha's own Hebrew beside the English, real crosswords, Torah numbers, and back-to-the-Torah questions.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-grownup">
+        <h3>👨‍👩‍👧 Grown-Up</h3>
+        <p>For parents learning along with their children — fuller study text and the knowledge of how Torah is lived.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="#age-master">
+        <h3>📜 Master</h3>
+        <p>For serious learners — the full text with its sources, and deep questions for the Shabbat table.</p>
+        <span class="enter">Enter →</span>
+      </a>
+    </div>
+  </section>
+
+  </section>
+
+  <section id="age-little">
+    <div class="kicker">Little Ones · Newborn–5</div>
+    <h2>For Little Ones — Newborn to 5</h2>
     <div class="hero">
       <img class="cover" src="images/haazinu-cover.jpg" alt="Cover of Parshas Ha'azinu — Moshe Sings to Heaven and Earth, a coloring and activity book for little ones, ages newborn–5">
       <div class="card">
@@ -81,7 +128,7 @@
         <p>Then the doing begins: one big item to color on every page — the eagle, the rock, the honey, the grapes of the good Land — each with its Hebrew name big on the page, how to say it underneath, and room to date and sign your work. Plus mazes, puzzles, counting, and games that grow with the child.</p>
         <p class="center">
           <a class="cta" href="haazinu-little.html">🎧 Listen free</a>
-          <a class="cta" href="index.html#listen">🎬 Watch the movie</a>
+          <a class="cta" href="listen.html">🎬 Watch the movie</a>
         </p>
       </div>
     </div>
@@ -101,29 +148,40 @@
     </div>
   </section>
 
-  <section id="coming">
-    <div class="kicker">More Ages, Same Parsha</div>
-    <h2>Editions On the Way</h2>
-    <p class="lede">Every Parsha comes at every level — the same song, deeper every year as your child grows.</p>
-    <div class="grid">
-      <div class="card">
-        <h3>Ages 5–12 <span class="badge soon">On the way</span></h3>
-        <p>The same Parsha, bigger: longer stories to read together, matching games, word searches, and the Hebrew words to trace and then write on your own.</p>
-      </div>
-      <div class="card">
-        <h3>Ages 12+ <span class="badge soon">On the way</span></h3>
-        <p>The Parsha's own Hebrew beside the English, real crosswords and harder puzzles, the numbers inside the Torah, and questions that send you back into the text to find the answer.</p>
-      </div>
-      <div class="card">
-        <h3>Grown-Up Edition <span class="badge soon">On the way</span></h3>
-        <p>For parents learning along with their children — fuller study text, the knowledge of how Torah is lived, and pages to think on. A mother or father who never had the chance to learn can start right here, with their child.</p>
-      </div>
-      <div class="card">
-        <h3>Master Edition <span class="badge soon">On the way</span></h3>
-        <p>For serious learners: the full text with its sources, and deep questions for learning together and for the Shabbat table.</p>
-      </div>
+  <section id="age-5-12">
+    <div class="kicker">Ages 5–12 · On the Way</div>
+    <h2>Ages 5–12 <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>The same Parsha, bigger: longer stories to read together, matching games, word searches, and the Hebrew words to trace and then write on your own.</p>
     </div>
-    <div class="card center" style="margin-top:1.2rem">
+  </section>
+
+  <section id="age-12plus">
+    <div class="kicker">Ages 12+ · On the Way</div>
+    <h2>Ages 12+ <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>The Parsha's own Hebrew beside the English, real crosswords and harder puzzles, the numbers inside the Torah, and questions that send you back into the text to find the answer.</p>
+    </div>
+  </section>
+
+  <section id="age-grownup">
+    <div class="kicker">Grown-Up Edition · On the Way</div>
+    <h2>Grown-Up Edition <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>For parents learning along with their children — fuller study text, the knowledge of how Torah is lived, and pages to think on. A mother or father who never had the chance to learn can start right here, with their child.</p>
+    </div>
+  </section>
+
+  <section id="age-master">
+    <div class="kicker">Master Edition · On the Way</div>
+    <h2>Master Edition <span class="badge soon">On the way</span></h2>
+    <div class="card">
+      <p>For serious learners: the full text with its sources, and deep questions for learning together and for the Shabbat table.</p>
+    </div>
+  </section>
+
+  <section id="members-note">
+    <div class="card center">
       <p>Members get each new edition for their child's level as it comes out — and every child levels up automatically.</p>
       <a class="cta" href="membership.html">⭐ See how membership works</a>
       <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list">Join the launch list</a>
