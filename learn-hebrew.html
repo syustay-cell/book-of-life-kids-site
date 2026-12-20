@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn Hebrew · Book of Life Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<meta name="description" content="Learn Hebrew — starting from the very beginning. Letters, sounds, first words and real lines, in three lanes for little ones, kids 5–12, and grown-ups — all starting at zero.">
+<link rel="canonical" href="https://bookoflifekids.com/learn-hebrew.html">
+<meta property="og:title" content="Learn Hebrew · Book of Life Kids">
+<meta property="og:description" content="Learn Hebrew — starting from the very beginning. Letters, sounds, first words and real lines, in three lanes for little ones, kids 5–12, and grown-ups — all starting at zero.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bookoflifekids.com/learn-hebrew.html">
+<meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.88);--line:#d9be7f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6}
+  body{position:relative;z-index:0}
+  body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:url('images/haazinu-movie-poster.jpg'),url('images/haazinu-movie-poster.jpg');background-repeat:no-repeat,no-repeat;background-position:center top,center bottom;background-size:115% auto,135% auto}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.4rem 1.25rem 1rem}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a:hover{border-color:var(--gold)}
+  section{padding:2rem 0 .6rem}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem}
+  .lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .badge{display:inline-block;background:var(--ink);color:var(--parchment);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.28rem .7rem;border-radius:999px;vertical-align:middle}
+  .badge.soon{background:#8a6d3b}
+  .hero{display:grid;grid-template-columns:1fr;gap:1.4rem;align-items:center}
+  @media(min-width:760px){.hero{grid-template-columns:340px 1fr}}
+  .hero img.cover{width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,85,20,.25)}
+  .hero p{margin-bottom:.8rem}
+  .previews{display:grid;grid-template-columns:1fr;gap:1.2rem;margin-top:1.2rem}
+  @media(min-width:760px){.previews{grid-template-columns:1fr 1fr}.previews .wide{grid-column:1/-1}}
+  figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.9rem;box-shadow:0 6px 24px rgba(120,85,20,.1)}
+  figure img{width:100%;border-radius:8px;display:block}
+  figcaption{text-align:center;font-size:.95rem;color:#6b4f26;margin-top:.6rem}
+  .grid{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  .grid .card h3{font-size:1.15rem;margin-bottom:.4rem}
+  .cta{display:inline-block;background:var(--ink);color:var(--parchment);text-decoration:none;padding:.85rem 1.7rem;border-radius:999px;font-size:1rem;letter-spacing:.03em;margin-top:.6rem}
+  .cta:hover{background:#57401f}
+  .center{text-align:center}
+  ul.points{margin:.4rem 0 .2rem 1.2rem}
+  ul.points li{margin-bottom:.35rem}
+  footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+  footer a{color:#8a6d3b}
+  h1,h2,h3{font-weight:800}
+  @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<header>
+  <div class="flame" aria-hidden="true">☀️</div>
+  <h1>Book of Life Kids</h1>
+  <div class="hebrew-date"></div>
+  <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
+</header>
+
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="classroom.html">✏️ Classroom</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+  <a href="sponsor.html">💛 Sponsor</a>
+</nav>
+
+<div class="wrap">
+
+  <section id="learn-intro">
+    <div class="kicker">Learn Hebrew</div>
+    <h2>Learn Hebrew — Starting From the Very Beginning</h2>
+    <p class="lede"><strong>Learn your Hebrew today — start from ground zero.</strong></p>
+    <p class="lede">Never seen a Hebrew letter in your life? Perfect. You're exactly who this door was built for. We start at the alef — the very first letter — and we assume nothing. No background needed, no catching up, no feeling behind. Just one small, joyful step at a time, until one day you look up and realize: <em>you're reading Hebrew.</em></p>
+    <p class="center"><a class="cta" href="classroom.html">Start at the beginning</a></p>
+  </section>
+
+  <section id="lanes">
+    <div class="kicker">Pick Your Lane</div>
+    <h2>Three lanes — one for every age, all starting at zero</h2>
+    <div class="grid">
+      <div class="card">
+        <p class="lane">Lane 1 — Little Ones (newborn–5, with a parent)</p>
+        <h3>Letters are friends</h3>
+        <p>Big, friendly letters to see, trace, color, and hear. Tap a letter and it says its name and its sound, out loud. Hebrew starts here — as pictures, sounds, and play — from day one.</p>
+        <a class="mini" href="classroom.html">Start little</a>
+      </div>
+      <div class="card">
+        <p class="lane">Lane 2 — Kids 5–12</p>
+        <h3>Build words. Read real lines.</h3>
+        <p>Letters turn into words, and words turn into reading. The words come from this week's Parsha and from the blessings we say every day — so what you learn on Monday is the story you're coloring all week.</p>
+        <a class="mini" href="classroom.html">Start building</a>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <p class="lane">Lane 3 — 12+ and Grown-Ups</p>
+        <h3>Yes — grown-ups start at zero here too</h3>
+        <p>This lane was made for the parent who buys the books, sits down next to their child… and quietly wishes someone had taught <em>them</em>. Now someone is. Ground zero means ground zero: the alef, the sounds, the first words — then blessings, real lines from the Torah, and the roots underneath the words. At your pace, with nobody watching and nothing to be embarrassed about. Many parents learn right alongside their kids here — that's not a workaround, that's the design.</p>
+        <a class="mini" href="classroom.html">Start my Hebrew</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="the-path">
+    <div class="kicker">The Path — Four Steps</div>
+    <h2>Here's the road, one step at a time</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Step 1 — Letters &amp; Sounds</h3>
+        <p>Every letter, learned properly: its shape, its name, its sound. The final letters too — the special shapes some letters take at the end of a word. And the nikkud — the little dots and lines that sit above and below the letters and tell you exactly how to say them. With nikkud, you can sound out any word in front of you. That's the key to everything after it.</p>
+      </div>
+      <div class="card">
+        <h3>Step 2 — First Words</h3>
+        <p>Real words you'll actually use: family, the Shabbat table, the blessings over food, the words from this week's Parsha. Every word the way our books do it — Hebrew big, with its transliteration underneath so you can say it out loud, and the English under that.</p>
+      </div>
+      <div class="card">
+        <h3>Step 3 — Reading Real Lines</h3>
+        <p>Now the words become lines. First the blessings — the ones said every day, at every table. Then real lines from the Torah itself, shown the way a chumash shows them: Hebrew on one side, English beside it, line by line. You're not reading <em>about</em> Hebrew anymore. You're reading.</p>
+      </div>
+      <div class="card">
+        <h3>Step 4 — The Roots Lane (12+ and grown-ups)</h3>
+        <p>Hebrew words grow from roots — most from three letters that carry the core meaning, with whole families of words blooming out of them. And every letter also carries a number: Alef is 1, Bet is 2, Yud is 10 — so words have numbers too, and words that share a number are quietly connected. In this lane you learn to see how Hebrew itself is built — where every word came from, and why it means what it means.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-feels">
+    <div class="kicker">How Learning Feels Here</div>
+    <h2>Small lessons. Big confidence.</h2>
+    <div class="card">
+      <ul class="points">
+        <li><strong>Bite-size lessons</strong> — each one takes just a couple of minutes. One letter, one word, one line — done, and it counts.</li>
+        <li><strong>Tap to hear</strong> — every letter, word, and line can be heard out loud, in our own warm narrator voices, as many times as you like.</li>
+        <li><strong>Speak and check</strong> — say it back, and the system listens and gently confirms your pronunciation — or lets you try again. No failing here. Only retrying.</li>
+        <li><strong>Words come back at the right moment</strong> — a word returns just before you'd forget it, wearing new clothes each time: in a game, on a coloring page, inside the Parsha story.</li>
+        <li><strong>Stars for every step</strong> — lessons earn stars, stars fill the month, and progress is always visible — to the child, and to the parent cheering them on.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="learn-your-parsha">
+    <div class="kicker">Learn Your Parsha</div>
+    <h2>Approaching Bar or Bat Mitzvah? Learn Your Parsha.</h2>
+    <div class="card">
+      <p>Inside this door lives a track built for one of the biggest days of a young person's life.</p>
+      <p>Enter his birth date, and the track already knows his Parsha — the portion he will read — and starts the countdown to the day. His Parsha is then laid out piece by piece: aliyah by aliyah, then verse by verse. Each piece comes with the Hebrew with its nikkud, the transliteration, the plain English meaning, the trope marks explained simply — and the melody of that exact piece, sung slowly, then at full speed. He listens, sings back, and the system listens and checks. Hard spots come back for more practice; progress shows, piece by piece, as he comes to truly own his Parsha. Along the way he learns what his Parsha <em>means</em> — with sources — and builds the ideas for his dvar Torah from it. Parents can see his progress as he goes.</p>
+      <p><strong>One thing, said clearly and proudly:</strong> this track is a <strong>practice companion that works with his teacher or rabbi — never a replacement for one.</strong> His teacher knows him, guides him, and leads the way. We give him the daily practice, the patience, and the tools between lessons — so he walks into every lesson more ready than the last, and walks up to his day prepared and confident.</p>
+      <p class="center"><a class="cta" href="bar-mitzvah.html">Find his Parsha</a></p>
+    </div>
+  </section>
+
+  <section id="free-taste">
+    <div class="kicker">Your Free Taste</div>
+    <h2>Start free — right now</h2>
+    <div class="card">
+      <p>Your free taste of this door is open:</p>
+      <ul class="points">
+        <li><strong>The opening of the Letter Path</strong> — the first steps of Step 1, letters and sounds, free to begin.</li>
+        <li><strong>The Letter &amp; Word of the Week</strong> — a new letter and a new word every week, drawn from this week's Parsha, free for everyone.</li>
+      </ul>
+      <p>The full path — every step, every lane, the complete Learn Your Parsha track — lives inside membership, under the one family membership that opens the whole site.</p>
+      <p class="center"><a class="cta" href="classroom.html">Try the free taste</a> <a class="cta" href="membership.html">See membership</a></p>
+    </div>
+  </section>
+
+  <section id="learn-closing">
+    <div class="card center">
+      <p>A baby hears the letters. A child builds the words. A young person reads his own Parsha out loud, in front of everyone he loves. A parent finally learns alongside them all.</p>
+      <p>It all starts in the same place: the alef. And it starts whenever you're ready.</p>
+      <a class="cta" href="classroom.html">Start at the beginning</a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
+  “It is not just everything for yourself. You have to help the others as well.”
+</footer>
+<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
+<!-- ============================================================================
+  Book of Life Kids — corner login panel (HTML + CSS snippet)
+  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
+
+  Paste this whole block ONCE per page, just before </body>, followed by:
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="bolk-auth.js"></script>
+  (If bolk-auth.js is in a subfolder, adjust the src path.)
+
+  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
+  Nunito rounded sans, clean white card, big rounded corners, soft
+  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
+  ========================================================================== -->
+<style>
+  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root *{box-sizing:border-box}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
+  .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
+  .bolk-panel{position:absolute;top:calc(100% + .6rem);left:0;right:auto;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
+  .bolk-panel[hidden]{display:none}
+  .bolk-panel h3{font-size:1.45rem;font-weight:900;margin:.15rem 0 1rem;text-align:center;letter-spacing:-.01em}
+  .bolk-panel .sun{text-align:center;font-size:1.6rem;line-height:1.2}
+  .bolk-panel label{display:block;font-weight:800;margin:.95rem 0 .35rem;font-size:.92rem;color:#6b4f26}
+  .bolk-panel label.bolk-sr,.bolk-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .bolk-panel input[type="email"],.bolk-panel input[type="password"],.bolk-panel input[type="text"],.bolk-panel input[type="date"],.bolk-panel select{width:100%;min-height:56px;font-size:1.05rem;font-family:inherit;font-weight:700;padding:.7rem 1rem;border:2px solid #efe7d3;border-radius:14px;background:#fbf9f3;color:#3a2a18;margin-bottom:.65rem}
+  .bolk-panel input::placeholder{color:#a08c5f;font-weight:700}
+  .bolk-panel input:focus,.bolk-panel select:focus{border-color:#e07b2a;background:#ffffff;outline:none}
+  .bolk-q{display:block;font-weight:800;margin:.95rem 0 .45rem;font-size:.92rem;color:#6b4f26}
+  .bolk-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin-bottom:.4rem}
+  .bolk-panel label.bolk-choice{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.85rem .3rem .75rem;border:2px solid #efe7d3;border-radius:16px;background:#fbf9f3;font-weight:800;font-size:.95rem;color:#3a2a18;cursor:pointer;text-align:center;margin:0}
+  .bolk-choice input{position:absolute;opacity:0;pointer-events:none}
+  .bolk-choice-emoji{font-size:1.55rem;line-height:1}
+  .bolk-choice:has(input:checked){border-color:#e07b2a;background:#fff4e4}
+  .bolk-choice:has(input:focus-visible){outline:3px solid #e07b2a;outline-offset:2px}
+  .bolk-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;background:#e07b2a;color:#ffffff;border:none;padding:.75rem 1.2rem;border-radius:16px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer;margin-top:.9rem;box-shadow:0 4px 0 #bd5f13}
+  .bolk-btn:hover{background:#cf6d1f}
+  .bolk-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #bd5f13}
+  .bolk-btn.ghost{background:#ffffff;color:#3a2a18;border:2px solid #e7dcc0;box-shadow:none}
+  .bolk-btn.ghost:hover{border-color:#b8860b;background:#fffdf4}
+  .bolk-btn.small{min-height:48px;font-size:1rem;margin-top:.6rem}
+  .bolk-link{display:block;text-align:center;margin-top:1rem;color:#b8860b;font-weight:800;cursor:pointer;text-decoration:none;font-size:.98rem;background:none;border:none;width:100%;font-family:inherit;padding:.2rem}
+  .bolk-link:hover{text-decoration:underline}
+  .bolk-msg{font-size:.95rem;font-weight:700;margin-top:.8rem;text-align:center;min-height:1.2em}
+  .bolk-msg.err{color:#c0392b}
+  .bolk-msg.ok{color:#4a6b1f}
+  .bolk-note{font-size:.95rem;color:#8a7a5c;text-align:center;margin-top:.4rem;line-height:1.5}
+  .bolk-row{display:flex;justify-content:space-between;gap:.6rem;padding:.5rem 0;border-bottom:1px solid #f0e8d2;font-size:.98rem}
+  .bolk-row:last-child{border-bottom:none}
+  .bolk-child{border:1.5px solid #efe7d3;border-radius:14px;background:#fbf9f3;padding:.7rem .9rem;margin-top:.6rem}
+  .bolk-child .nm{font-weight:800}
+  .bolk-panel label.bolk-check{display:flex;gap:.6rem;align-items:center;margin-top:.7rem;font-size:.98rem;font-weight:700;color:#3a2a18}
+  .bolk-check input{width:1.4rem;height:1.4rem;accent-color:#e07b2a;margin:0}
+  #bolk-auth-root a:focus-visible,#bolk-auth-root button:focus-visible,#bolk-auth-root select:focus-visible{outline:3px solid #e07b2a;outline-offset:2px}
+  .bolk-view[hidden]{display:none}
+</style>
+
+<div id="bolk-auth-root">
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">📖 Log in</button>
+
+  <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
+
+    <!-- LOG IN -->
+    <div class="bolk-view" data-view="login">
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Welcome back</h3>
+      <form id="bolk-login-form">
+        <label class="bolk-sr" for="bolk-login-email">Email</label>
+        <input type="email" id="bolk-login-email" autocomplete="email" placeholder="Email" required>
+        <label class="bolk-sr" for="bolk-login-password">Password</label>
+        <input type="password" id="bolk-login-password" autocomplete="current-password" placeholder="Password" required>
+        <button class="bolk-btn" type="submit">Log in</button>
+      </form>
+      <button class="bolk-link" id="bolk-forgot-link" type="button">Forgot password?</button>
+      <button class="bolk-link" id="bolk-to-signup" type="button">Don't have one? Click here, create it now</button>
+      <p class="bolk-msg" id="bolk-login-msg" role="status"></p>
+    </div>
+
+    <!-- CREATE ACCOUNT -->
+    <div class="bolk-view" data-view="signup" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Create your account</h3>
+      <p class="bolk-note">One account for the whole family.</p>
+      <form id="bolk-signup-form">
+        <label class="bolk-sr" for="bolk-signup-email">Email</label>
+        <input type="email" id="bolk-signup-email" autocomplete="email" placeholder="Email" required>
+        <label class="bolk-sr" for="bolk-signup-password">Password</label>
+        <input type="password" id="bolk-signup-password" autocomplete="new-password" placeholder="Password (6+ characters)" required minlength="6">
+        <button class="bolk-btn" type="submit">Create account</button>
+      </form>
+      <button class="bolk-link" id="bolk-to-login" type="button">I already have one — log in</button>
+      <p class="bolk-msg" id="bolk-signup-msg" role="status"></p>
+    </div>
+
+    <!-- VERIFY GATE — nobody passes before the email is verified -->
+    <div class="bolk-view" data-view="verify" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Check your email 📬</h3>
+      <p class="bolk-note">We sent a link to <strong id="bolk-verify-email"></strong>. Tap it, then log in.</p>
+      <button class="bolk-btn ghost" id="bolk-resend" type="button">Resend email</button>
+      <button class="bolk-link" id="bolk-verify-tologin" type="button">Back to log in</button>
+      <p class="bolk-msg" id="bolk-verify-msg" role="status"></p>
+    </div>
+
+    <!-- FORGOT / RESET -->
+    <div class="bolk-view" data-view="forgot" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Reset your password</h3>
+      <form id="bolk-forgot-form">
+        <label class="bolk-sr" for="bolk-forgot-email">Email</label>
+        <input type="email" id="bolk-forgot-email" autocomplete="email" placeholder="Email" required>
+        <button class="bolk-btn" type="submit">Send reset link</button>
+      </form>
+      <button class="bolk-link" id="bolk-forgot-tologin" type="button">Back to log in</button>
+      <p class="bolk-msg" id="bolk-forgot-msg" role="status"></p>
+    </div>
+
+    <div class="bolk-view" data-view="reset" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Set a new password</h3>
+      <form id="bolk-reset-form">
+        <label class="bolk-sr" for="bolk-reset-password">New password</label>
+        <input type="password" id="bolk-reset-password" autocomplete="new-password" placeholder="New password" required minlength="6">
+        <button class="bolk-btn" type="submit">Save password</button>
+      </form>
+      <p class="bolk-msg" id="bolk-reset-msg" role="status"></p>
+    </div>
+
+    <!-- WELCOME SURVEY (inside the account) -->
+    <div class="bolk-view" data-view="survey" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>Make it yours</h3>
+      <form id="bolk-survey-form">
+        <label class="bolk-sr" for="bolk-survey-name">Your name</label>
+        <input type="text" id="bolk-survey-name" autocomplete="name" placeholder="Your name">
+        <span class="bolk-q" id="bolk-survey-for-label">Who's this for?</span>
+        <input type="hidden" id="bolk-survey-for" value="my_kids">
+        <div class="bolk-choices" role="radiogroup" aria-labelledby="bolk-survey-for-label">
+          <label class="bolk-choice"><input type="radio" name="bolk-for" value="my_kids" checked><span class="bolk-choice-emoji" aria-hidden="true">👧</span>My kids</label>
+          <label class="bolk-choice"><input type="radio" name="bolk-for" value="myself"><span class="bolk-choice-emoji" aria-hidden="true">🙋</span>Myself</label>
+          <label class="bolk-choice"><input type="radio" name="bolk-for" value="both"><span class="bolk-choice-emoji" aria-hidden="true">💛</span>Both</label>
+        </div>
+        <label for="bolk-survey-birth">Your birthday (optional)</label>
+        <input type="date" id="bolk-survey-birth">
+        <label class="bolk-check"><input type="checkbox" id="bolk-survey-sunset"> I was born after sunset</label>
+        <label class="bolk-sr" for="bolk-survey-city">Your city (optional)</label>
+        <input type="text" id="bolk-survey-city" autocomplete="address-level2" placeholder="Your city (optional)">
+        <button class="bolk-btn" type="submit">Continue</button>
+      </form>
+      <p class="bolk-msg" id="bolk-survey-msg" role="status"></p>
+    </div>
+
+    <!-- CARD STEP — an invite, never a gate -->
+    <div class="bolk-view" data-view="card" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>💳 One-tap checkout</h3>
+      <p class="bolk-note">Add a card now, and paying later is one tap. Stripe keeps your card — we never see it.</p>
+      <button class="bolk-btn" id="bolk-card-connect" type="button">Connect a card</button>
+      <button class="bolk-btn ghost" id="bolk-card-later" type="button">I'll do it later</button>
+      <p class="bolk-msg" id="bolk-card-msg" role="status"></p>
+    </div>
+
+    <!-- LIMITED-ACCOUNT NOTICE (shown once to card-less accounts) -->
+    <div class="bolk-view" data-view="notice" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3>One thing to know</h3>
+      <p class="bolk-note">A few things need a card: membership and AI features. Everything else is yours — add a card anytime.</p>
+      <button class="bolk-btn" id="bolk-notice-ok" type="button">Got it</button>
+    </div>
+
+    <!-- MEMBER STATE -->
+    <div class="bolk-view" data-view="account" hidden>
+      <div class="sun" aria-hidden="true">📖</div>
+      <h3 id="bolk-account-title">Your account</h3>
+      <div id="bolk-account-summary"></div>
+      <div id="bolk-role-extra"></div>
+      <h3 style="margin-top:1rem">My children</h3>
+      <p class="bolk-note" style="text-align:left">Private to your family — always.</p>
+      <div id="bolk-children-list"></div>
+      <form id="bolk-child-form">
+        <label class="bolk-sr" for="bolk-child-name">Child's name</label>
+        <input type="text" id="bolk-child-name" placeholder="Child's name" required>
+        <label for="bolk-child-birth">Birth date</label>
+        <input type="date" id="bolk-child-birth">
+        <label class="bolk-check"><input type="checkbox" id="bolk-child-sunset"> Born after sunset</label>
+        <label for="bolk-child-lane">Level</label>
+        <select id="bolk-child-lane">
+          <option value="0-5">Little ones (0–5)</option>
+          <option value="5-12">Ages 5–12</option>
+          <option value="12+">Ages 12+</option>
+        </select>
+        <button class="bolk-btn small" type="submit">Add my child</button>
+      </form>
+      <p class="bolk-msg" id="bolk-account-msg" role="status"></p>
+      <button class="bolk-btn ghost" id="bolk-logout" type="button">Log out</button>
+    </div>
+
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="bolk-auth.js"></script>
+<script>
+  /* Redesign presentation adapter: the tappable survey cards write to the
+     hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
+  (function () {
+    var radios = document.querySelectorAll('input[name="bolk-for"]');
+    var hidden = document.getElementById('bolk-survey-for');
+    if (!hidden) return;
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].addEventListener('change', function () { hidden.value = this.value; });
+    }
+  })();
+</script>
+</body>
+</html>

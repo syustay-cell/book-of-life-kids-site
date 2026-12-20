@@ -51,6 +51,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://bookoflifekids.com/sponsor.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://bookoflifekids.com/join.html</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.7</priority>
@@ -64,5 +69,25 @@
     <loc>https://bookoflifekids.com/haazinu-little.html</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bookoflifekids.com/learn-hebrew.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://bookoflifekids.com/network.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bookoflifekids.com/watch.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bookoflifekids.com/rule-book.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.5</priority>
   </url>
 </urlset>
