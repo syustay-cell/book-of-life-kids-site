@@ -26,7 +26,32 @@
   var SITE = 'https://bookoflifekids.com';
 
   if (!window.supabase || !window.supabase.createClient) {
-    return; // supabase-js failed to load; the corner button stays a plain label.
+    // supabase-js failed to load (a CDN hiccup): don't leave a dead button.
+    // The corner button opens the panel with a plain try-again note, and
+    // the rest of the page keeps working exactly as it was.
+    var fRoot = document.getElementById('bolk-auth-root');
+    var fBtn = document.getElementById('bolk-corner-btn');
+    var fPanel = document.getElementById('bolk-panel');
+    if (fRoot && fBtn && fPanel) {
+      var fView = document.createElement('div');
+      fView.className = 'bolk-view';
+      fView.setAttribute('data-view', 'unavailable');
+      fView.innerHTML = '<div class="sun" aria-hidden="true">📖</div>' +
+        '<h3>Just a moment</h3>' +
+        '<p class="bolk-note">Log in can\'t open right now — please try again in a moment. Everything else on this page works as usual.</p>';
+      fPanel.appendChild(fView);
+      var fToggle = function (open) {
+        var views = fPanel.querySelectorAll('.bolk-view');
+        for (var i = 0; i < views.length; i++) views[i].hidden = views[i] !== fView;
+        fPanel.hidden = !open;
+        fBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      fBtn.addEventListener('click', function () { fToggle(fPanel.hidden); });
+      document.addEventListener('click', function (e) {
+        if (!fPanel.hidden && !fRoot.contains(e.target)) fToggle(false);
+      });
+    }
+    return;
   }
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 

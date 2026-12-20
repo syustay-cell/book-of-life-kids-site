@@ -140,6 +140,7 @@
   <a href="shop.html">🛍️ Shop</a>
   <a href="events.html">🎉 Events</a>
   <a href="membership.html">⭐ Membership</a>
+  <a href="sponsor.html">💛 Sponsor</a>
 </nav>
 
 <div class="wrap">
@@ -601,19 +602,7 @@
   “It is not just everything for yourself. You have to help the others as well.”
 </footer>
 
-<script>
-  // Header Hebrew date — filled live by the Intl Hebrew calendar.
-  (function(){
-    try {
-      var now = new Date();
-      var parts = new Intl.DateTimeFormat('he-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}).formatToParts(now);
-      var he = parts.filter(function(p){ return p.type !== 'literal' || p.value.trim() !== ''; })
-        .map(function(p){ return p.type === 'literal' ? ' ' : p.value; }).join('').replace(/\s+/g, ' ').trim();
-      var en = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}).format(now);
-      document.querySelector('.hebrew-date').textContent = he + ' · ' + en;
-    } catch (e) { /* the module script below sets it from Hebcal instead */ }
-  })();
-</script>
+<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
 
 <script>
   // Son/daughter choice + time-of-day choice + exact-time toggle (plain script, no dependencies)
@@ -649,28 +638,17 @@
 <script type="module">
   const errBox = document.getElementById('bm-err');
   const form = document.getElementById('bm-form');
-  let hebcal = null, leyningLib = null, apiMode = false;
+  let hebcal = null, leyningLib = null;
   try {
     hebcal = await import('https://cdn.jsdelivr.net/npm/@hebcal/core@6/+esm');
   } catch (e) {
-    apiMode = true; // fall back to Hebcal's free JSON API (no key)
+    hebcal = null; // local computation only — a birth date is never sent off this page
   }
-  if (!apiMode) {
+  if (hebcal) {
     try { leyningLib = await import('https://cdn.jsdelivr.net/npm/@hebcal/leyning@10/+esm'); }
-    catch (e) { leyningLib = null; } // aliyot then come from the API leyning feed instead
-    // Upgrade the header date to the gematriya style used across the site.
-    try {
-      const hdNow = new hebcal.HDate(new Date());
-      const enNow = hdNow.getDate() + ' ' + hdNow.getMonthName() + ' ' + hdNow.getFullYear();
-      document.querySelector('.hebrew-date').textContent = hdNow.renderGematriya(true) + ' · ' + enNow;
-    } catch (e) {}
+    catch (e) { leyningLib = null; } // without it, the aliyot ladder shows its plain summary instead
   }
 
-  // The 54 traditional weekly Parsha names — identifiers only, used by the API
-  // fallback to tell a doubled reading ("Matot-Masei") from the single
-  // hyphenated name "Lech-Lecha". Every verse range below comes from Hebcal
-  // leyning data, never from this list.
-  const PARSHA_NAMES_54 = ["Achrei Mot","Balak","Bamidbar","Bechukotai","Beha'alotcha","Behar","Bereshit","Beshalach","Bo","Chayei Sara","Chukat","Devarim","Eikev","Emor","Ha'azinu","Kedoshim","Ki Tavo","Ki Teitzei","Ki Tisa","Korach","Lech-Lecha","Masei","Matot","Metzora","Miketz","Mishpatim","Nasso","Nitzavim","Noach","Pekudei","Pinchas","Re'eh","Sh'lach","Shemot","Shmini","Shoftim","Tazria","Terumah","Tetzaveh","Toldot","Tzav","Vaera","Vaetchanan","Vayakhel","Vayechi","Vayeilech","Vayera","Vayeshev","Vayetzei","Vayigash","Vayikra","Vayishlach","Vezot HaBerachah","Yitro"];
   const ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh'];
   const STAGES = [
     ['Learn the words', 'the Hebrew with nikkud, the sound-out line, and the English'],
@@ -725,68 +703,6 @@
     return finish(bmGreg, {hebrewGematriya, hebrewEnglish,
       bmHebrew: bmHd.getDate() + ' ' + bmHd.getMonthName() + ' ' + bmHd.getFullYear(),
       parshaNames, shabbatGreg, aliyot, fullRange});
-  }
-
-  // ---- Fallback: Hebcal's free JSON API (no key) ----
-  async function apiJSON(url){ const res = await fetch(url); if (!res.ok) throw new Error('Hebcal API'); return res.json(); }
-  function isLeapAPI(y){ return ((7 * y + 1) % 19) < 7; }
-  function annivMonthAPI(birthMonth, birthYearIsLeap, targetYear){
-    const leap = isLeapAPI(targetYear);
-    if (birthMonth === 'Adar I' || birthMonth === 'Adar II') {
-      if (!leap) return 'Adar';
-      return birthMonth === 'Adar I' ? 'Adar I' : 'Adar II';
-    }
-    if (birthMonth === 'Adar') return leap ? 'Adar II' : 'Adar';
-    return birthMonth;
-  }
-  function splitParshaTitle(title){
-    const raw = title.replace(/^Parashat\s+/, '').replace(/’/g, "'");
-    if (PARSHA_NAMES_54.includes(raw)) return [raw];
-    return raw.split('-').map(function(s){ return s.trim(); }).filter(function(s){ return PARSHA_NAMES_54.includes(s); });
-  }
-  function aliyotFromAPIItem(item){
-    if (!item || !item.leyning) return null;
-    const out = [];
-    for (let n = 1; n <= 7; n++) out.push(item.leyning[String(n)] || null);
-    return out;
-  }
-  async function fillAliyotFromAPI(r){
-    // Used when the leyning library could not load: the API's leyning feed
-    // for his Shabbat carries the same Hebcal aliyot.
-    try {
-      const s = fmtDate(r.shabbatGreg);
-      const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&leyning=on&start=' + s + '&end=' + s);
-      const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
-      const a = aliyotFromAPIItem(item);
-      if (a) { r.aliyot = a; if (item.leyning.torah) r.fullRange = item.leyning.torah; }
-    } catch (e) { /* leave aliyot empty; the full reading still shows */ }
-  }
-  async function computeWithAPI(birthDate, flip, girl){
-    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
-    const g = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + adj.getFullYear() + '&gm=' + (adj.getMonth()+1) + '&gd=' + adj.getDate() + '&g2h=1');
-    const hebrewGematriya = (g.heDateParts.d + ' ' + g.heDateParts.m + ' ' + g.heDateParts.y);
-    const hebrewEnglish = g.hd + ' ' + g.hm + ' ' + g.hy;
-    const years = girl ? 12 : 13;
-    const targetYear = g.hy + years;
-    const hmName = annivMonthAPI(g.hm, isLeapAPI(g.hy), targetYear);
-    const h2g = await apiJSON('https://www.hebcal.com/converter?cfg=json&hy=' + targetYear + '&hm=' + encodeURIComponent(hmName) + '&hd=' + g.hd + '&h2g=1');
-    const bmGreg = new Date(h2g.gy, h2g.gm - 1, h2g.gd);
-    const bmHebrew = g.hd + ' ' + hmName + ' ' + targetYear;
-    // First parashat item on or after the Bar / Bat Mitzvah day. Festival
-    // weeks simply have no parashat item, so the first one found IS the
-    // first regular Parsha after them. Its leyning block carries the aliyot.
-    const end = new Date(bmGreg); end.setDate(end.getDate() + 28);
-    const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&leyning=on&start=' + fmtDate(bmGreg) + '&end=' + fmtDate(end));
-    const item = (cal.items || []).find(function(i){ return i.category === 'parashat'; });
-    let parshaNames = null, shabbatGreg = null, aliyot = null, fullRange = null;
-    if (item) {
-      parshaNames = splitParshaTitle(item.title);
-      const dp = item.date.split('-').map(Number);
-      shabbatGreg = new Date(dp[0], dp[1] - 1, dp[2]);
-      aliyot = aliyotFromAPIItem(item);
-      if (item.leyning && item.leyning.torah) fullRange = item.leyning.torah;
-    }
-    return finish(bmGreg, {hebrewGematriya, hebrewEnglish, bmHebrew, parshaNames, shabbatGreg, aliyot, fullRange});
   }
 
   function showResult(r, girl){
@@ -854,13 +770,18 @@
     const girl = chosenWho === 'girl';
     const btn = document.getElementById('find-btn');
     btn.textContent = '✨ Finding your Parsha…';
+    if (!hebcal) {
+      errBox.textContent = 'The Bar Mitzvah finder could not load just now, so we cannot work out the Parsha on this page. Please try again in a moment — the birth date is only ever worked out right here in your browser, and is never sent anywhere.';
+      errBox.style.display = 'block';
+      btn.textContent = '🔎 Find your Parsha';
+      return;
+    }
     try {
-      const r = apiMode ? await computeWithAPI(birthDate, flip, girl) : computeWithLibrary(birthDate, flip, girl);
+      const r = computeWithLibrary(birthDate, flip, girl);
       if (!r.parshaNames || !r.parshaNames.length) throw new Error('no parsha');
-      if (!r.aliyot && r.shabbatGreg) await fillAliyotFromAPI(r);
       showResult(r, girl);
     } catch (e) {
-      errBox.textContent = 'Something went wrong finding the Parsha. Please check your connection and try again.';
+      errBox.textContent = 'Something went wrong finding the Parsha. Please try again.';
       errBox.style.display = 'block';
     }
     btn.textContent = '🔎 Find your Parsha';
@@ -977,6 +898,39 @@
     return name || short || '';
   }
 
+  // Hebrew Parsha names (with nikkud), keyed by the finder's English name
+  // normalized (lowercase, no apostrophes/hyphens/spaces) so spelling
+  // variants land on the same name. The local portions carry their own
+  // Hebrew names in portion-data.js; this map gives the Sefaria path the
+  // same Hebrew title.
+  var PARSHA_HEBREW = {
+    bereshit: 'בְּרֵאשִׁית', noach: 'נֹחַ', lechlecha: 'לֶךְ־לְךָ', vayera: 'וַיֵּרָא',
+    chayeisara: 'חַיֵּי שָׂרָה', chayeisarah: 'חַיֵּי שָׂרָה', toldot: 'תּוֹלְדֹת',
+    vayetzei: 'וַיֵּצֵא', vayishlach: 'וַיִּשְׁלַח', vayeshev: 'וַיֵּשֶׁב', miketz: 'מִקֵּץ',
+    vayigash: 'וַיִּגַּשׁ', vayechi: 'וַיְחִי', shemot: 'שְׁמוֹת', vaera: 'וָאֵרָא', bo: 'בֹּא',
+    beshalach: 'בְּשַׁלַּח', yitro: 'יִתְרוֹ', mishpatim: 'מִשְׁפָּטִים', terumah: 'תְּרוּמָה',
+    tetzaveh: 'תְּצַוֶּה', kitisa: 'כִּי תִשָּׂא', vayakhel: 'וַיַּקְהֵל', pekudei: 'פְקוּדֵי',
+    vayikra: 'וַיִּקְרָא', tzav: 'צַו', shmini: 'שְּׁמִינִי', shemini: 'שְּׁמִינִי',
+    tazria: 'תַזְרִיעַ', metzora: 'מְצֹרָע', achreimot: 'אַחֲרֵי מוֹת', achareimot: 'אַחֲרֵי מוֹת',
+    kedoshim: 'קְדֹשִׁים', emor: 'אֱמֹר', behar: 'בְּהַר', bechukotai: 'בְּחֻקֹּתַי',
+    bamidbar: 'בְּמִדְבַּר', nasso: 'נָשֹׂא', naso: 'נָשֹׂא', behaalotcha: 'בְּהַעֲלֹתְךָ',
+    shlach: 'שְׁלַח־לְךָ', korach: 'קֹרַח', chukat: 'חֻקַּת', chukas: 'חֻקַּת', balak: 'בָּלָק',
+    pinchas: 'פִּינְחָס', matot: 'מַטּוֹת', matos: 'מַטּוֹת', masei: 'מַסְעֵי',
+    devarim: 'דְּבָרִים', vaetchanan: 'וָאֶתְחַנַּן', vaeschanan: 'וָאֶתְחַנַּן', eikev: 'עֵקֶב',
+    reeh: 'רְאֵה', shoftim: 'שֹׁפְטִים', kiteitzei: 'כִּי־תֵצֵא', kiseitzei: 'כִּי־תֵצֵא',
+    kitavo: 'כִּי־תָבוֹא', kisavo: 'כִּי־תָבוֹא', nitzavim: 'נִצָּבִים', vayeilech: 'וַיֵּלֶךְ',
+    vayelech: 'וַיֵּלֶךְ', haazinu: 'הַאֲזִינוּ', vezothaberachah: 'וְזֹאת הַבְּרָכָה'
+  };
+  function hebrewNameFor(names){
+    var out = [];
+    (names || []).forEach(function(n){
+      var key = String(n).toLowerCase().replace(/['’\-\s]/g, '');
+      var he = PARSHA_HEBREW[key];
+      if (he) out.push(he);
+    });
+    return out.join(' & ');
+  }
+
   function shapeSefaria(d, meta){
     if (!d || !d.he || !d.text || !d.sections || !d.toSections) throw new Error('unusable sefaria data');
     var verses = flattenSefaria(d);
@@ -991,7 +945,7 @@
         return {ref: vs.ref, he: vs.he, en: vs.en, tr: ''};
       })}];
     }
-    return {nameEn: meta.displayName, nameHe: '', range: meta.rangeText,
+    return {nameEn: meta.displayName, nameHe: hebrewNameFor(meta.names), range: meta.rangeText,
             aliyot: groups, enVersion: sefariaVersionName(d), verseCount: verses.length};
   }
 
@@ -1231,7 +1185,9 @@
       if (!res.ok) throw new Error('sefaria ' + res.status);
       return res.json();
     }).then(function(d){
-      lastPortion = shapeSefaria(d, current); lastSource = 'sefaria'; render();
+      lastPortion = shapeSefaria(d, current); lastSource = 'sefaria';
+      setHeader(lastPortion.nameEn + (lastPortion.nameHe ? ' · ' + lastPortion.nameHe : ''));
+      render();
     }).catch(function(){
       lastPortion = null;
       sBody.innerHTML = '<p class="center">The full text of your Parsha couldn\'t be loaded just now. Your seven aliyot are listed below on this page — and the text will be here when you come back.</p>';

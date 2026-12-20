@@ -91,6 +91,7 @@
   <a href="shop.html">🛍️ Shop</a>
   <a href="events.html">🎉 Events</a>
   <a href="membership.html">⭐ Membership</a>
+  <a href="sponsor.html">💛 Sponsor</a>
 </nav>
 
 <div class="wrap">
@@ -187,11 +188,11 @@
 <script type="module">
   const errBox = document.getElementById('bday-err');
   const form = document.getElementById('bday-form');
-  let hebcal = null, apiMode = false;
+  let hebcal = null;
   try {
     hebcal = await import('https://cdn.jsdelivr.net/npm/@hebcal/core@5/+esm');
   } catch (e) {
-    apiMode = true; // fall back to Hebcal's free JSON API (no key)
+    hebcal = null; // local computation only — a birth date is never sent off this page
   }
 
   function teachingHTML(names){
@@ -213,19 +214,28 @@
     document.getElementById('birth-parsha').innerHTML = 'Your Birth Parsha: <strong>Parashat ' + r.parshaNames.join(' &amp; ') + '</strong>';
     document.getElementById('teaching').innerHTML = teachingHTML(r.parshaNames);
     // Reminder mailto: opens the visitor's own mail app, prefilled — works with no server.
+    // Written in the voice of the books, with a taste of the birth Parsha itself.
     const subject = 'My Jewish birthday reminder — ' + r.hebrewEnglish;
+    const T2 = window.BIRTHDAY_TEACHINGS || {};
+    const taste = (T2[r.parshaNames[0]] || '').split('\n\n')[0].replace(/<[^>]*>/g, '').trim();
     const body = [
-      'Hi Book of Life Kids!',
+      'Hello Book of Life Kids!',
       '',
-      'Please remind me before my Jewish birthday every year, with my birthday card.',
+      'Every Book of Life Kids story begins with a child — and mine begins with a Jewish birthday.',
       '',
-      'My Jewish birthday: ' + r.hebrewEnglish + ' (' + r.hebrewGematriya + ')',
-      'This year it falls on: ' + nice,
-      'My Birth Parsha: Parashat ' + r.parshaNames.join(' & '),
+      'Please remind me before my Jewish birthday every year, and send my birthday card.',
+      '',
+      '🎂 My Jewish birthday: ' + r.hebrewEnglish + ' (' + r.hebrewGematriya + ')',
+      '📅 This year it falls on: ' + nice,
+      '📖 My Birth Parsha: Parashat ' + r.parshaNames.join(' & '),
+      '',
+      'A taste of my Parsha:',
+      taste,
       '',
       'My email: ' + (document.getElementById('reminder-email').value || '(the one I am sending from)'),
       '',
-      'Thank you!'
+      'Thank you — see you at my birthday!',
+      '— sent from the Birthday door at bookoflifekids.com'
     ].join('\n');
     document.getElementById('remind-btn').addEventListener('click', function(){
       const email = document.getElementById('reminder-email').value;
@@ -272,58 +282,6 @@
     return {hebrewGematriya, hebrewEnglish, parshaNames, thisYearGreg: annivGreg, daysUntil};
   }
 
-  // ---- Fallback: Hebcal's free JSON API (no key) ----
-  async function apiJSON(url){ const res = await fetch(url); if (!res.ok) throw new Error('Hebcal API'); return res.json(); }
-  function isLeapAPI(y){ return ((7 * y + 1) % 19) < 7; }
-  function annivMonthAPI(birthMonth, birthYearIsLeap, targetYear){
-    const leap = isLeapAPI(targetYear);
-    if (birthMonth === 'Adar I' || birthMonth === 'Adar II') {
-      if (!leap) return 'Adar';
-      return birthMonth === 'Adar I' ? 'Adar I' : 'Adar II';
-    }
-    if (birthMonth === 'Adar') return leap ? 'Adar II' : 'Adar';
-    return birthMonth;
-  }
-  async function computeWithAPI(birthDate, flip){
-    const adj = new Date(birthDate); adj.setDate(adj.getDate() + (flip ? 1 : 0));
-    const g = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + adj.getFullYear() + '&gm=' + (adj.getMonth()+1) + '&gd=' + adj.getDate() + '&g2h=1');
-    const hebrewGematriya = (g.heDateParts.d + ' ' + g.heDateParts.m + ' ' + g.heDateParts.y);
-    const hebrewEnglish = g.hd + ' ' + g.hm + ' ' + g.hy;
-    // Birth Parsha: the first REGULAR weekly Parsha (a name that has a
-    // teaching) read on or after the Shabbat of the birth week. Festival
-    // weeks have no 'parashat' item at all, so search a wider window and
-    // step past any week whose reading is not a regular Parsha.
-    const end = new Date(adj); end.setDate(end.getDate() + 28);
-    const fmt = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-    const cal = await apiJSON('https://www.hebcal.com/hebcal?v=1&cfg=json&i=off&s=on&start=' + fmt(adj) + '&end=' + fmt(end));
-    const TEACHINGS_A = window.BIRTHDAY_TEACHINGS || {};
-    let parshaNames = [];
-    let firstNames = null;
-    const parashatItems = (cal.items || []).filter(function(i){ return i.category === 'parashat'; });
-    for (const it of parashatItems) {
-      const rawName = it.title.replace(/^Parashat\s+/, '').replace(/[’‘]/g, "'");
-      const names = Object.prototype.hasOwnProperty.call(TEACHINGS_A, rawName) ? [rawName] : rawName.split('-').map(function(s){ return s.trim(); });
-      if (firstNames === null) firstNames = names;
-      if (names.some(function(n){ return Object.prototype.hasOwnProperty.call(TEACHINGS_A, n); })) { parshaNames = names; break; }
-    }
-    if (parshaNames.length === 0 && firstNames) parshaNames = firstNames;
-    // This year's date
-    const now = new Date();
-    const todayConv = await apiJSON('https://www.hebcal.com/converter?cfg=json&gy=' + now.getFullYear() + '&gm=' + (now.getMonth()+1) + '&gd=' + now.getDate() + '&g2h=1');
-    const birthLeap = isLeapAPI(g.hy);
-    let targetYear = todayConv.hy;
-    let thisYearGreg = null;
-    for (let tries = 0; tries < 2; tries++) {
-      const hmName = annivMonthAPI(g.hm, birthLeap, targetYear);
-      const h2g = await apiJSON('https://www.hebcal.com/converter?cfg=json&hy=' + targetYear + '&hm=' + encodeURIComponent(hmName) + '&hd=' + g.hd + '&h2g=1');
-      const cand = startOfDay(new Date(h2g.gy, h2g.gm - 1, h2g.gd));
-      if (cand >= startOfDay(now) || tries === 1) { thisYearGreg = cand; break; }
-      targetYear++;
-    }
-    const daysUntil = Math.round((startOfDay(thisYearGreg) - startOfDay(now)) / 86400000);
-    return {hebrewGematriya, hebrewEnglish, parshaNames, thisYearGreg, daysUntil};
-  }
-
   form.addEventListener('submit', async function(ev){
     ev.preventDefault();
     errBox.style.display = 'none';
@@ -334,11 +292,17 @@
     const flip = afterSunsetSelected();
     const btn = document.getElementById('reveal-btn');
     btn.textContent = '✨ Opening your birthday…';
+    if (!hebcal) {
+      errBox.textContent = 'The birthday calculator could not load just now, so we cannot work out your Jewish birthday on this page. Please try again in a moment — your birth date is only ever worked out right here in your browser, and is never sent anywhere.';
+      errBox.style.display = 'block';
+      btn.textContent = '🎁 Reveal my Jewish birthday';
+      return;
+    }
     try {
-      const r = apiMode ? await computeWithAPI(birthDate, flip) : computeWithLibrary(birthDate, flip);
+      const r = computeWithLibrary(birthDate, flip);
       showResult(r);
     } catch (e) {
-      errBox.textContent = 'Something went wrong finding your Jewish birthday. Please check your connection and try again.';
+      errBox.textContent = 'Something went wrong finding your Jewish birthday. Please try again.';
       errBox.style.display = 'block';
     }
     btn.textContent = '🎁 Reveal my Jewish birthday';
