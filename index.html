@@ -15,6 +15,10 @@
 <meta property="og:url" content="https://bookoflifekids.com/">
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Book of Life Kids","url":"https://bookoflifekids.com/","logo":"https://bookoflifekids.com/images/haazinu-cover.jpg","email":"hello@bookoflifekids.com","description":"Book of Life Kids: a Torah coloring book for every week's Parsha, at every age. Peek inside the first book, hear it read aloud, and join the launch list. Listen • Learn • Grow • Remember."},{"@type":"WebSite","name":"Book of Life Kids","url":"https://bookoflifekids.com/"}]}
+</script>
+
 <style>
   :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.88);--line:#d9be7f}
   *{margin:0;padding:0;box-sizing:border-box}
@@ -103,6 +107,7 @@
   <a href="shop.html">🛍️ Shop</a>
   <a href="events.html">🎉 Events</a>
   <a href="membership.html">⭐ Membership</a>
+  <a href="sponsor.html">💛 Sponsor</a>
 </nav>
 
 <div class="wrap">
@@ -185,6 +190,26 @@
         <p>Find the Hebrew date you were born — and the Parsha of your week.</p>
         <span class="enter">Enter →</span>
       </a>
+      <a class="card door" href="learn-hebrew.html">
+        <h3>🔤 Learn Hebrew</h3>
+        <p>Learn your Hebrew today — start from ground zero.</p>
+        <span class="enter">Enter →</span>
+      </a>
+      <a class="card door" href="network.html">
+        <h3>🤝 The Kosher Network</h3>
+        <p>Our community is growing a home of its own. Come see what it's going to be.</p>
+        <span class="enter">Peek inside →</span>
+      </a>
+      <a class="card door" href="watch.html">
+        <h3>🎬 Watch — Kosher Videos for Every Age</h3>
+        <p>Kids' videos and real learning, sorted by age, all kosher, all approved by us. Here's a first look.</p>
+        <span class="enter">Peek inside →</span>
+      </a>
+      <a class="card door" href="sponsor.html">
+        <h3>💛 Sponsor Books</h3>
+        <p>Fund Torah books for a child whose family joined the list — pooled, private in both directions, and counted in books. Or join the list inside your free account.</p>
+        <span class="enter">Enter →</span>
+      </a>
     </div>
   </section>
 
@@ -192,6 +217,14 @@
     <div class="card center">
       <p><strong>⭐ One membership opens the whole house</strong> — start free, and when your family is ready, Member opens everything digital: every book, every movie, unlimited listening, all the games. Member Plus brings the printed books to your door.</p>
       <a class="cta" href="membership.html">See how membership works</a>
+    </div>
+  </section>
+
+  <section id="sponsor-strip">
+    <div class="card center">
+      <p><strong>💛 The sponsor meter</strong> — books funded by sponsors, and books that reached a child's hands. Counted in books, never dollars; private in both directions.</p>
+      <p style="font-size:1.15rem;margin-top:.5rem"><strong><span data-meter="booksSponsored">0</span> books sponsored</strong> · <strong><span data-meter="booksDelivered">0</span> books delivered</strong> · <strong><span data-meter="barMitzvahTracks">0</span> Bar Mitzvah tracks sponsored</strong></p>
+      <a class="cta" href="sponsor.html">Sponsor books — or join the list</a>
     </div>
   </section>
 
@@ -207,7 +240,7 @@
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
 
   Paste this whole block ONCE per page, just before </body>, followed by:
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="bolk-auth.js"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
@@ -400,6 +433,7 @@
 
   </div>
 </div>
+<script src="tzedakah.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js"></script>
 <script>
