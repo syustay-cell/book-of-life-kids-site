@@ -249,7 +249,7 @@
 
   function renderAccount() {
     var p = state.profile;
-    $('bolk-account-title').textContent = '☀️ Shalom, ' + ((p && p.display_name) || 'friend');
+    $('bolk-account-title').textContent = 'Shalom, ' + ((p && p.display_name) || 'friend');
     var jobs = [];
     var summary = { membership: 'Free account', listens: null, tokens: null };
 
