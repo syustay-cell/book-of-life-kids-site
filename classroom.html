@@ -47,6 +47,33 @@
     <p class="lede">Welcome to the classroom! Learn the letters of the Aleph-Bet one by one — meet each letter, hear it in a real voice, trace it with your finger, color it, and play its game. Five activities for every letter, and a star for each one you finish.</p>
     <noscript><p class="lede">The classroom needs JavaScript turned on to learn and play.</p></noscript>
 
+    <div class="stairs" role="navigation" aria-label="The classroom staircase">
+      <ol>
+        <li class="stair current">
+          <span class="stair-ic" aria-hidden="true">🔤</span>
+          Step 1 · Letters
+          <span class="stair-sub">You are here</span>
+        </li>
+        <li class="stair">
+          <a class="stair-link" href="#wordsSection" aria-label="Go to step 2, the Words classroom">
+            <span class="stair-ic" aria-hidden="true">📖</span>
+            Step 2 · Words
+            <span class="stair-sub">Blend letters into words →</span>
+          </a>
+        </li>
+        <li class="stair locked" aria-label="Step 3, Sentences and the Scroll, coming later">
+          <span class="stair-ic" aria-hidden="true">📜</span>
+          Step 3 · Sentences &amp; the Scroll
+          <span class="stair-sub">🔒 Coming later</span>
+        </li>
+        <li class="stair locked" aria-label="Step 4, Fluency and Leining, coming later">
+          <span class="stair-ic" aria-hidden="true">🎵</span>
+          Step 4 · Fluency &amp; Leining
+          <span class="stair-sub">🔒 Coming later</span>
+        </li>
+      </ol>
+    </div>
+
     <div class="picker">
       <label for="pname">Who is learning?</label>
       <input id="pname" type="text" placeholder="Child's name…" autocomplete="off">
@@ -97,6 +124,13 @@
         <button type="button" class="btn ghost" id="nextLetter">→</button>
       </div>
     </div>
+  </section>
+
+  <section id="wordsSection">
+    <div class="kicker">Step 2 · Words</div>
+    <h2>The Words Classroom</h2>
+    <p class="lede">Blend letters and vowels into syllables, and syllables into words. A word is mastered when it is answered correctly on <strong>two different days</strong> 📅.</p>
+    <div id="wordsBody"></div>
   </section>
 
   <section id="yeshivaLoop">
@@ -174,6 +208,8 @@
 <script src="ledger-seed.js"></script>
 <script src="yeshiva.js"></script>
 <script src="classroom.js"></script>
+<script src="words-data.js"></script>
+<script src="words.js"></script>
 <!-- ============================================================================
   Book of Life Kids — corner login panel (HTML + CSS snippet)
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.

@@ -1,0 +1,1246 @@
+/* Book of Life Kids — website Words classroom (staircase step 2).
+   Ports the Classroom space's Words classroom (client/src/wordlesson.tsx +
+   client/src/audio.ts + the server rules in server/src/actions.ts) to the
+   static page, in the same patterns as classroom.js:
+   - the Vayechi week catalog (words-data.js): 17 words grouped
+     Parsha / Prayer / Home, each with full nikkud, transliteration,
+     meaning, syllables and letter sequence
+   - 5–12 lane: a 5-beat lesson per word (Meet / Hear / Build / Read / Play)
+   - 0–5 lane: parent-led sets of 3 words (Meet / Hear / Tap-the-word,
+     with the parent's "Heard it" button)
+   - the Friday Test (Fridays only, visitor's local time): 4 taught words,
+     1 prior-week review word, 1 brand-new decode word; no failing, retakes
+     allowed; the finish star is celebrated only after its save is verified
+     in the stored ledger
+   - Hear plays the site's own Moses-voice letter clips
+     (audio/classroom/*.mp3) — the device speech voice is never used.
+   Progress lives in a per-child word ledger (localStorage stand-in until
+   the account wiring lands), keyed by the same name + birthdate identity
+   as the Letters ledger (classroom.js), seeded from ledger-seed.js's word
+   baseline (verified zero for the family), and its stars join the same
+   summary total the Letters classroom shows. Mastery mirrors the space:
+   a word is mastered when a read / play / test answer is correct on two
+   different days. */
+"use strict";
+(function () {
+  var DATA = window.BOLK_WORDS_DATA;
+  var BODY = document.getElementById("wordsBody");
+  if (!DATA || !BODY) return;
+  var WEEK = DATA.weeks[0];
+  var ALL = WEEK.words;
+  var DECODE = DATA.decodePool, REVIEW = DATA.reviewWords;
+  var BEATS = DATA.beats, WBADGES = DATA.badges, SOURCES = DATA.sources;
+  var BEAT_KEYS = BEATS.map(function (b) { return b.key; });
+  var LETTERS = window.BOLK_CLASSROOM_DATA.letters;
+  var LS_KEY = "bolkClassroomWords.v1";
+  var CLIP_BASE = "audio/classroom/";
+
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function keyOf(name, birthDate) { return (name || "").trim().toLowerCase() + "|" + (birthDate || ""); }
+  function profile() { return window.BOLK_getProfile ? window.BOLK_getProfile() : null; }
+  function localToday() {
+    var d = new Date();
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var dd = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
+  function isFriday() { return new Date().getDay() === 5; }
+  function ageFromBirthDate(birthDate) {
+    var birth = new Date(birthDate + "T00:00:00");
+    var now = new Date();
+    var age = now.getFullYear() - birth.getFullYear();
+    var m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+    return age < 0 ? 0 : age;
+  }
+  function laneOf(birthDate) { return ageFromBirthDate(birthDate) < 6 ? "little" : "explorer"; }
+  function wordById(id) {
+    for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i];
+    for (var j = 0; j < DECODE.length; j++) if (DECODE[j].id === id) return DECODE[j];
+    for (var k = 0; k < REVIEW.length; k++) if (REVIEW[k].id === id) return REVIEW[k];
+    return null;
+  }
+  function wordLetters(word) {
+    var out = [];
+    word.syllables.forEach(function (s) { s.letters.forEach(function (r) { out.push(r); }); });
+    return out;
+  }
+
+  /* ---------- store (per-child word ledger) ---------- */
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
+  if (!store.profiles) store.profiles = {};
+  /* One-time seed: merge the migration baseline's word fields
+     (ledger-seed.js) into the ledger — union, never overwriting local work. */
+  if (!store.seededWords && window.BOLK_LEDGER_SEED) {
+    window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
+      var key = keyOf(kid.name, kid.birthDate);
+      if (!store.profiles[key]) store.profiles[key] = { name: kid.name, birthDate: kid.birthDate, rows: [], tests: [] };
+      var rec = store.profiles[key];
+      (kid.wordCompletions || []).forEach(function (c) {
+        var dup = rec.rows.some(function (r) { return r.w === c.wordId && r.b === c.beat && r.d === c.date; });
+        if (!dup) rec.rows.push({ w: c.wordId, b: c.beat, d: c.date, c: c.correct === true ? 1 : (c.correct === false ? 0 : null) });
+      });
+      (kid.wordTests || []).forEach(function (t) {
+        var dup = rec.tests.some(function (x) { return x.week === t.weekSlug && x.d === t.date; });
+        if (!dup) rec.tests.push({ week: t.weekSlug, d: t.date, decode: t.decodeWordId, passed: !!t.decodePassed });
+      });
+    });
+    store.seededWords = true;
+  }
+  function saveStore() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(store));
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return false;
+      JSON.parse(raw);
+      return true;
+    } catch (e) { return false; }
+  }
+  saveStore();
+  function rec() {
+    var p = profile();
+    if (!p) return null;
+    var key = keyOf(p.name, p.birthDate);
+    if (!store.profiles[key]) store.profiles[key] = { name: p.name, birthDate: p.birthDate, rows: [], tests: [] };
+    return store.profiles[key];
+  }
+
+  /* ---------- summary — the Classroom server's own rules ---------- */
+  function summarize() {
+    var p = profile();
+    var lane = p ? laneOf(p.birthDate) : "explorer";
+    var r = rec();
+    var beatsByWord = {}, correctDatesByWord = {};
+    if (r) r.rows.forEach(function (row) {
+      (beatsByWord[row.w] = beatsByWord[row.w] || new Set()).add(row.b);
+      if (row.c === 1 && (row.b === "read" || row.b === "play" || row.b === "test")) {
+        (correctDatesByWord[row.w] = correctDatesByWord[row.w] || new Set()).add(row.d);
+      }
+    });
+    function lessonComplete(id) {
+      var beats = beatsByWord[id] || new Set();
+      if (lane === "little") return beats.has("meet") && beats.has("hear") && beats.has("play");
+      return BEAT_KEYS.every(function (b) { return beats.has(b); });
+    }
+    var perWord = ALL.map(function (w) {
+      var cd = Array.from(correctDatesByWord[w.id] || []).sort();
+      return {
+        wordId: w.id,
+        beats: Array.from(beatsByWord[w.id] || []),
+        correctDates: cd,
+        mastered: cd.length >= 2,
+        lessonComplete: lessonComplete(w.id)
+      };
+    });
+    var starKeys = new Set();
+    if (lane === "explorer") {
+      perWord.forEach(function (pw) { if (pw.lessonComplete) starKeys.add("word:" + pw.wordId); });
+    } else {
+      for (var i = 0; i < ALL.length; i += 3) {
+        var chunk = ALL.slice(i, i + 3);
+        if (chunk.every(function (w) { return lessonComplete(w.id); })) starKeys.add("set:" + WEEK.weekSlug + ":" + (i / 3));
+      }
+    }
+    var tests = r ? r.tests.filter(function (t) { return t.week === WEEK.weekSlug; }) : [];
+    tests.forEach(function (t) { starKeys.add("test:" + t.week + ":" + t.d); });
+    var wordsCompleted = perWord.filter(function (pw) { return pw.lessonComplete; }).length;
+    var masteredWords = perWord.filter(function (pw) { return pw.mastered; }).map(function (pw) { return pw.wordId; });
+    var setsCompleted = 0;
+    for (var s2 = 0; s2 < ALL.length; s2 += 3) {
+      if (ALL.slice(s2, s2 + 3).every(function (w) { return lessonComplete(w.id); })) setsCompleted++;
+    }
+    var buildCount = ALL.filter(function (w) { return (beatsByWord[w.id] || new Set()).has("build"); }).length;
+    var badges = [];
+    if (wordsCompleted >= 1) badges.push("first-word");
+    if (buildCount >= 5) badges.push("word-builder");
+    if (masteredWords.length >= 1) badges.push("two-day-master");
+    if (tests.length >= 1) badges.push("friday-finisher");
+    if (wordsCompleted >= ALL.length) badges.push("word-collector");
+    return {
+      lane: lane, perWord: perWord, wordStars: starKeys.size, wordsCompleted: wordsCompleted,
+      masteredWords: masteredWords, setsCompleted: setsCompleted, testsCount: tests.length, badges: badges
+    };
+  }
+  function entryFor(wordId, sum) {
+    var s = sum || summarize();
+    for (var i = 0; i < s.perWord.length; i++) if (s.perWord[i].wordId === wordId) return s.perWord[i];
+    return null;
+  }
+  function beatSet(e) { return new Set(e ? e.beats : []); }
+
+  /* ---------- completion (mirrors completewordactivity) ---------- */
+  var lastNewBadges = [];
+  function completeWord(args) {
+    if (args.beat === "test" && args.wordId === "friday-test") return finishTestSave(args);
+    var r = rec();
+    if (!r) return Promise.resolve(false);
+    var before = summarize().badges;
+    var today = localToday();
+    var needsCorrect = args.beat === "read" || args.beat === "play" || args.beat === "test";
+    var existing = null;
+    r.rows.forEach(function (row) {
+      if (row.w === args.wordId && row.b === args.beat && row.d === today) existing = row;
+    });
+    if (existing) {
+      /* A correct answer is never overwritten by a later wrong one. */
+      if (needsCorrect && args.correct && existing.c !== 1) existing.c = 1;
+    } else {
+      r.rows.push({ w: args.wordId, b: args.beat, d: today, c: needsCorrect ? (args.correct ? 1 : 0) : null });
+    }
+    var saved = saveStore();
+    if (saved) {
+      var after = summarize().badges;
+      lastNewBadges = after.filter(function (k) { return before.indexOf(k) === -1; });
+      if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+    }
+    return Promise.resolve(saved);
+  }
+  /* The Friday-test finish: the celebration is shown only after the test
+     row is verified present in the stored ledger. */
+  function finishTestSave(args) {
+    var r = rec();
+    if (!r) return Promise.resolve(false);
+    var before = summarize().badges;
+    var today = localToday();
+    var found = null;
+    r.tests.forEach(function (t) { if (t.week === args.weekSlug && t.d === today) found = t; });
+    if (found) { found.decode = args.decodeWordId; found.passed = !!args.correct; }
+    else r.tests.push({ week: args.weekSlug, d: today, decode: args.decodeWordId, passed: !!args.correct });
+    var saved = saveStore();
+    if (saved) {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+        var p = profile();
+        var savedRec = p && parsed.profiles ? parsed.profiles[keyOf(p.name, p.birthDate)] : null;
+        saved = !!(savedRec && savedRec.tests.some(function (t) { return t.week === args.weekSlug && t.d === today; }));
+      } catch (e) { saved = false; }
+    }
+    if (saved) {
+      var after = summarize().badges;
+      lastNewBadges = after.filter(function (k) { return before.indexOf(k) === -1; });
+      if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+    }
+    return Promise.resolve(saved);
+  }
+
+  /* ---------- audio — the recorded Moses voice only ---------- */
+  var player = new Audio();
+  player.preload = "auto";
+  var audioEpoch = 0;
+  function stopAudio() {
+    audioEpoch++;
+    try { player.pause(); } catch (e) {}
+  }
+  function clipUrl(ref, kind) {
+    var letter = LETTERS[ref.order - 1];
+    var nn = String(ref.order).padStart(2, "0");
+    var slug = letter.name.toLowerCase();
+    return CLIP_BASE + nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3";
+  }
+  function playClip(url) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function fin() {
+        if (settled) return;
+        settled = true;
+        player.removeEventListener("ended", fin);
+        player.removeEventListener("error", fin);
+        resolve();
+      }
+      try {
+        player.addEventListener("ended", fin);
+        player.addEventListener("error", fin);
+        player.src = url;
+        var p = player.play();
+        if (p && p.catch) p.catch(fin);
+        setTimeout(fin, 20000);
+      } catch (e) { fin(); }
+    });
+  }
+  function gap(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function playWordHear(word) {
+    var epoch = audioEpoch;
+    var chain = Promise.resolve();
+    wordLetters(word).forEach(function (ref) {
+      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
+        .then(function () { return gap(120); })
+        .then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+        .then(function () { return gap(160); });
+    });
+    if (word.wordClip) {
+      chain = chain.then(function () { return gap(200); })
+        .then(function () { if (epoch === audioEpoch) return playClip(CLIP_BASE + word.wordClip); });
+    }
+    return chain;
+  }
+  function playSyllableSounds(word, syllableIndex) {
+    var epoch = audioEpoch;
+    var syllable = word.syllables[syllableIndex];
+    if (!syllable) return Promise.resolve();
+    var chain = Promise.resolve();
+    syllable.letters.forEach(function (ref) {
+      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+        .then(function () { return gap(120); });
+    });
+    return chain;
+  }
+  function playWordParts(word) {
+    var epoch = audioEpoch;
+    var chain = Promise.resolve();
+    wordLetters(word).forEach(function (ref) {
+      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
+        .then(function () { return gap(120); })
+        .then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+        .then(function () { return gap(160); });
+    });
+    return chain;
+  }
+
+  /* ---------- shared pieces ---------- */
+  function glyphForRef(ref) {
+    var letter = LETTERS[ref.order - 1];
+    return ref.sofit ? (letter.finalGlyph || letter.glyph) : letter.glyph;
+  }
+  function letterName(ref) {
+    var letter = LETTERS[ref.order - 1];
+    return letter.name + (ref.sofit ? " Sofit" : "");
+  }
+  function hebrewGraphemes(s) {
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      var code = ch.codePointAt(0) || 0;
+      var isMark = code >= 0x0591 && code <= 0x05c7;
+      if (isMark && out.length > 0) out[out.length - 1] += ch;
+      else out.push(ch);
+    }
+    return out;
+  }
+  function tileChunks(word) {
+    var out = [];
+    word.syllables.forEach(function (syl) {
+      var graphemes = hebrewGraphemes(syl.hebrew);
+      if (graphemes.length === syl.letters.length) {
+        syl.letters.forEach(function (ref, i) { out.push({ chunk: graphemes[i] || glyphForRef(ref), ref: ref }); });
+      } else {
+        syl.letters.forEach(function (ref) { out.push({ chunk: glyphForRef(ref), ref: ref }); });
+      }
+    });
+    return out;
+  }
+  function deterministicOrder(items, seed) {
+    return items.map(function (item, i) { return { item: item, key: ((i + 1) * 2654435761 + seed * 97) % 1009 }; })
+      .sort(function (a, b) { return a.key - b.key; })
+      .map(function (x) { return x.item; });
+  }
+  function optionsFor(target, pool, seed) {
+    var others = pool.filter(function (w) { return w.id !== target.id; });
+    var start = Math.abs(seed) % Math.max(others.length, 1);
+    var picks = [];
+    for (var i = 0; i < others.length && picks.length < 2; i++) {
+      var candidate = others[(start + i) % others.length];
+      if (candidate) picks.push(candidate);
+    }
+    return deterministicOrder([target].concat(picks), seed + target.id.length);
+  }
+  function doneBanner(label) { return '<p class="donebanner" role="status">⭐ ' + label + "</p>"; }
+  function completeBtnHTML(label, disabled) {
+    return '<button type="button" class="btn accent completebtn" data-wcomplete="1"' + (disabled ? " disabled" : "") + ">" + label + "</button>";
+  }
+  function badgeBannerHTML() {
+    if (!lastNewBadges.length) return "";
+    return '<div class="newbadge" role="status">🎉 New badge' + (lastNewBadges.length > 1 ? "s" : "") + " earned: " +
+      lastNewBadges.map(function (k) { return WBADGES[k].icon + " " + WBADGES[k].name; }).join(", ") + "!</div>";
+  }
+  function stateChip(e) {
+    if (!e || (e.beats.length === 0 && e.correctDates.length === 0)) return '<span class="w-chip none">Not started</span>';
+    if (e.mastered) return '<span class="w-chip mastered">🏅 Mastered — two days! (' + e.correctDates.length + " days)</span>";
+    var beatsCount = e.beats.filter(function (b) { return b !== "test"; }).length;
+    return '<span class="w-chip learning">Learning · ' + beatsCount + "/5 beats" +
+      (e.correctDates.length > 0 ? " · " + e.correctDates.length + " day" + (e.correctDates.length > 1 ? "s" : "") : "") + "</span>";
+  }
+
+  /* Tap letter tiles in reading order to assemble the word. A wrong tile
+     gets a gentle shake, no penalty, try again. */
+  function mountTileBuilder(elm, word, onDone) {
+    var chunks = tileChunks(word);
+    var ordered = chunks.map(function (c, i) { return { chunk: c.chunk, ref: c.ref, id: i }; });
+    var tiles = deterministicOrder(ordered, word.id.length * 13 + chunks.length);
+    if (tiles.length > 1 && tiles.every(function (t, i) { return t.id === i; })) {
+      tiles = tiles.slice(1).concat([tiles[0]]);
+    }
+    var picked = [], wrongId = null, done = false;
+    function render() {
+      var assembled = picked.map(function (id) { return chunks[id].chunk; }).join("");
+      var h = '<div class="w-assembled" aria-live="polite" aria-label="Building the word ' + word.translit + '">';
+      h += picked.length === 0
+        ? '<span class="w-dim-note">Tap the letters in reading order…</span>'
+        : '<span class="hebrew w-assembled-word" dir="rtl" lang="he">' + assembled + "</span>";
+      h += '</div><div class="w-tiles" dir="rtl">';
+      tiles.forEach(function (tile) {
+        var used = picked.indexOf(tile.id) !== -1;
+        h += '<button type="button" class="w-tile' + (used ? " used" : "") + (wrongId === tile.id ? " wrong" : "") +
+          '" data-tile="' + tile.id + '"' + (used ? " disabled" : "") +
+          ' aria-label="Letter tile ' + letterName(tile.ref) + '">' +
+          '<span class="hebrew w-tile-glyph">' + tile.chunk + '</span>' +
+          '<span class="w-tile-name">' + letterName(tile.ref) + "</span></button>";
+      });
+      h += "</div>";
+      if (done) h += doneBanner("You built " + word.translit + "!");
+      else if (wrongId !== null) h += '<p class="w-note" role="status">Not that one yet — look at the word and try the next letter.</p>';
+      elm.innerHTML = h;
+      elm.querySelectorAll("[data-tile]").forEach(function (btn) {
+        btn.addEventListener("click", function () { tap(Number(btn.getAttribute("data-tile"))); });
+      });
+    }
+    function tap(tileId) {
+      if (done || picked.indexOf(tileId) !== -1) return;
+      if (tileId === picked.length) {
+        picked.push(tileId);
+        if (picked.length === chunks.length) {
+          done = true;
+          render();
+          setTimeout(onDone, 650);
+          return;
+        }
+        render();
+      } else {
+        wrongId = tileId;
+        render();
+        setTimeout(function () { wrongId = null; if (!done) render(); }, 450);
+      }
+    }
+    render();
+  }
+
+  /* Shows a word syllable by syllable, playing each syllable's sounds. */
+  function syllableReaderHTML(word) {
+    var h = '<div class="w-sylrow" dir="rtl">';
+    word.syllables.forEach(function (syl, i) {
+      h += '<div class="w-syl" data-syl="' + i + '"><span class="hebrew w-syl-he" lang="he">' + syl.hebrew + '</span><span class="w-syl-tr">' + syl.translit + "</span></div>";
+    });
+    h += '</div><button type="button" class="btn ghost w-sylplay">🔊 Hear it syllable by syllable</button>';
+    return h;
+  }
+  function wireSyllableReader(container, word) {
+    var btn = container.querySelector(".w-sylplay");
+    if (!btn) return;
+    var playing = false;
+    function setActive(idx) {
+      container.querySelectorAll(".w-syl").forEach(function (elm) {
+        elm.classList.toggle("on", Number(elm.getAttribute("data-syl")) === idx);
+      });
+    }
+    btn.addEventListener("click", function () {
+      if (playing) return;
+      playing = true;
+      btn.disabled = true;
+      btn.textContent = "🔊 Listen…";
+      var i = 0;
+      function next() {
+        if (i >= word.syllables.length) {
+          setActive(-1);
+          playing = false;
+          btn.disabled = false;
+          btn.textContent = "🔊 Hear it syllable by syllable";
+          return;
+        }
+        setActive(i);
+        playSyllableSounds(word, i).then(function () { i++; next(); });
+      }
+      next();
+    });
+  }
+
+  /* ---------- view state ---------- */
+  var view = { name: "home" };
+  var wordTab = "meet";
+  function scrollToWords() {
+    var s = el("wordsSection");
+    if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function goHome() {
+    view = { name: "home" };
+    lastNewBadges = [];
+    stopAudio();
+    renderHome();
+  }
+  function render() {
+    if (view.name === "word") renderWord();
+    else if (view.name === "set") renderSet();
+    else if (view.name === "test") renderTest();
+    else renderHome();
+  }
+
+  /* ---------- Words home ---------- */
+  function groupsHTML(entryMap, lane) {
+    var h = "";
+    ["parsha", "prayer", "home"].forEach(function (src) {
+      var meta = SOURCES[src];
+      h += '<section aria-label="' + meta.label + ' words" class="w-group"><h3 class="w-grouptitle">' + meta.icon + " " + meta.label + ' Words</h3><div class="w-wordgrid">';
+      ALL.filter(function (w) { return w.source === src; }).forEach(function (w) {
+        var e = entryMap ? entryMap[w.id] : null;
+        var inner = '<span class="hebrew w-word-he" dir="rtl" lang="he">' + w.hebrew + "</span>" +
+          '<span class="w-word-tr">' + w.translit + "</span>" +
+          '<span class="w-word-mean">' + w.meaning + "</span>" +
+          '<span class="w-chipwrap">' + stateChip(e) + "</span>" +
+          (e && e.lessonComplete ? '<span class="w-lessondone">⭐ lesson done</span>' : "");
+        if (lane === "explorer") {
+          h += '<button type="button" class="w-wordcard" data-word="' + w.id + '" aria-label="Open the word ' + w.translit + ", " + w.meaning + '">' + inner + "</button>";
+        } else {
+          h += '<div class="w-wordcard">' + inner + "</div>";
+        }
+      });
+      h += "</div></section>";
+    });
+    return h;
+  }
+  function setsHTML(entryMap) {
+    var h = '<section aria-label="Word sets of three"><div class="w-setgrid">';
+    for (var i = 0; i < ALL.length; i += 3) {
+      var setWords = ALL.slice(i, i + 3);
+      var setIndex = i / 3;
+      var doneCount = setWords.filter(function (w) {
+        var e = entryMap[w.id];
+        return e && e.beats.indexOf("meet") !== -1 && e.beats.indexOf("hear") !== -1 && e.beats.indexOf("play") !== -1;
+      }).length;
+      var complete = doneCount === setWords.length;
+      h += '<button type="button" class="w-setcard" data-set="' + setIndex + '" aria-label="Set ' + (setIndex + 1) + ": " +
+        setWords.map(function (w) { return w.translit; }).join(", ") + (complete ? ", finished" : "") + '">' +
+        '<span class="w-settop"><span class="w-setname">Set ' + (setIndex + 1) + "</span><span>" +
+        (complete ? "⭐ Set star earned!" : doneCount + "/" + setWords.length + " words") + "</span></span>" +
+        '<span class="w-setwords">' + setWords.map(function (w) {
+          return '<span class="w-wordchip"><span class="hebrew" lang="he">' + w.hebrew + "</span> " + w.translit + "</span>";
+        }).join("") + "</span></button>";
+    }
+    return h + "</div></section>";
+  }
+  function renderHome() {
+    var p = profile();
+    var h = "";
+    if (!p) {
+      h += '<div class="card w-nudge"><p style="font-weight:800;font-size:1.1rem">Pick a child above to start Words</p>' +
+        '<p style="color:var(--dim)">Add the child\'s name and birthdate in "Who is learning?" — word stars save under the right child, in the same star jar as the letters.</p></div>';
+      if (isFriday()) {
+        h += '<button type="button" class="w-friday" id="wOpenTest">🕯️ It\'s Friday! Take the Friday Test — 6 questions, including a brand-new word to decode →</button>';
+      } else {
+        h += '<p class="w-friday-note">🕯️ The Friday Test comes on Fridays — a new one each week.</p>';
+      }
+      h += groupsHTML(null, null);
+      BODY.innerHTML = h;
+      var t0 = el("wOpenTest");
+      if (t0) t0.addEventListener("click", openTest);
+      return;
+    }
+    var sum = summarize();
+    var entryMap = {};
+    sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
+    h += '<p class="w-stepline">Step 2 of the staircase · ' + esc(p.name) + " · " +
+      (sum.lane === "little" ? "Little Ones · ages 0–5 — sets of 3 words with a parent" : "Explorers · ages 5–12 — Meet, Hear, Build, Read, Play") + "</p>";
+    if (isFriday()) {
+      h += '<button type="button" class="w-friday" id="wOpenTest">🕯️ It\'s Friday, ' + esc(p.name) +
+        "! Take the Friday Test — 6 questions, including a brand-new word to decode →</button>";
+    } else {
+      h += '<p class="w-friday-note">🕯️ The Friday Test comes on Fridays — a new one each week' +
+        (sum.testsCount > 0 ? " · " + sum.testsCount + " finished so far" : "") + ".</p>";
+    }
+    h += '<p class="w-weeklabel">' + WEEK.weekLabel + "</p>";
+    if (sum.lane === "little") h += setsHTML(entryMap);
+    h += groupsHTML(entryMap, sum.lane);
+    BODY.innerHTML = h;
+    var t = el("wOpenTest");
+    if (t) t.addEventListener("click", openTest);
+    BODY.querySelectorAll("[data-set]").forEach(function (b) {
+      b.addEventListener("click", function () { openSet(Number(b.getAttribute("data-set"))); });
+    });
+    BODY.querySelectorAll("[data-word]").forEach(function (b) {
+      b.addEventListener("click", function () { openWord(b.getAttribute("data-word")); });
+    });
+  }
+
+  /* ---------- 5–12 lane: one word's 5-beat lesson ---------- */
+  function openWord(id) {
+    view = { name: "word", wordId: id };
+    lastNewBadges = [];
+    var doneBeats = beatSet(entryFor(id));
+    var first = BEATS.filter(function (b) { return !doneBeats.has(b.key); })[0];
+    wordTab = first ? first.key : "meet";
+    renderWord();
+    scrollToWords();
+  }
+  function renderWord() {
+    stopAudio();
+    BODY.innerHTML =
+      '<div class="card" id="wordCard">' +
+      '<div style="margin-bottom:1rem"><button type="button" class="btn ghost" id="wBack">← Words</button></div>' +
+      '<div id="wHead"></div>' +
+      '<div class="newbadge" id="wBadge" role="status" style="display:none"></div>' +
+      '<div class="tabs" id="wTabs" role="tablist" aria-label="Word lesson beats"></div>' +
+      '<div id="wPanel"></div>' +
+      '<div class="lesson-nav"><button type="button" class="btn ghost" id="wPrev"></button>' +
+      '<span class="mastered-note" id="wDoneNote"></span>' +
+      '<button type="button" class="btn ghost" id="wNext"></button></div>' +
+      "</div>";
+    el("wBack").addEventListener("click", goHome);
+    renderWordChrome();
+    renderWordPanel();
+  }
+  function renderWordChrome() {
+    var word = wordById(view.wordId);
+    var e = entryFor(word.id);
+    var doneBeats = beatSet(e);
+    var meta = SOURCES[word.source];
+    el("wHead").innerHTML =
+      '<div class="w-head"><div class="w-head-main">' +
+      '<p class="w-source-line">' + meta.icon + " " + meta.label + " word · " + WEEK.weekLabel.replace("This Week — ", "") + "</p>" +
+      '<p class="hebrew w-head-he" dir="rtl" lang="he">' + word.hebrew + "</p>" +
+      '<p class="w-head-tr">' + word.translit + "</p>" +
+      '<p class="w-head-mean">means “' + word.meaning + '”</p></div>' +
+      '<div class="w-head-side"><div class="w-beatstars" aria-label="' + doneBeats.size + ' of 5 beats done">' +
+      BEATS.map(function (b) { return '<span aria-hidden="true">' + (doneBeats.has(b.key) ? "⭐" : "☆") + "</span>"; }).join("") +
+      '</div><div style="margin-top:.5rem">' + stateChip(e) + "</div></div></div>";
+    var nb = el("wBadge");
+    if (lastNewBadges.length) {
+      nb.style.display = "";
+      nb.textContent = "🎉 New badge" + (lastNewBadges.length > 1 ? "s" : "") + " earned: " +
+        lastNewBadges.map(function (k) { return WBADGES[k].icon + " " + WBADGES[k].name; }).join(", ") + "!";
+    } else nb.style.display = "none";
+    var tabs = el("wTabs");
+    tabs.innerHTML = "";
+    BEATS.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", wordTab === b.key ? "true" : "false");
+      btn.className = wordTab === b.key ? "on" : "";
+      btn.innerHTML = '<span class="ic" aria-hidden="true">' + b.icon + "</span>" + b.label + (doneBeats.has(b.key) ? " ⭐" : "");
+      btn.addEventListener("click", function () {
+        wordTab = b.key;
+        stopAudio();
+        renderWordChrome();
+        renderWordPanel();
+      });
+      tabs.appendChild(btn);
+    });
+    var idx = ALL.findIndex(function (w) { return w.id === word.id; });
+    var prev = idx > 0 ? ALL[idx - 1] : null;
+    var next = idx >= 0 && idx < ALL.length - 1 ? ALL[idx + 1] : null;
+    var pv = el("wPrev"), nx = el("wNext");
+    pv.disabled = !prev;
+    pv.textContent = prev ? "← " + prev.translit : "←";
+    nx.disabled = !next;
+    nx.textContent = next ? next.translit + " →" : "→";
+    pv.onclick = function () { if (prev) openWord(prev.id); };
+    nx.onclick = function () { if (next) openWord(next.id); };
+    el("wDoneNote").textContent = doneBeats.size >= BEATS.length ? "Word lesson done! ⭐" : "";
+  }
+  function renderWordPanel() {
+    var word = wordById(view.wordId);
+    var e = entryFor(word.id);
+    var doneBeats = beatSet(e);
+    var panel = el("wPanel");
+    stopAudio();
+    if (wordTab === "meet") { panel.innerHTML = meetHTML(word, doneBeats.has("meet")); wireMeet(word); }
+    else if (wordTab === "hear") { panel.innerHTML = hearHTML(word, doneBeats.has("hear")); wireHear(word); }
+    else if (wordTab === "build") { panel.innerHTML = buildHTML(word, doneBeats.has("build")); wireBuild(word); }
+    else if (wordTab === "read") { panel.innerHTML = readHTML(word, doneBeats.has("read")); wireRead(word, doneBeats.has("read")); }
+    else if (wordTab === "play") { panel.innerHTML = '<div class="panel"><div id="wPlayBody"></div></div>'; wirePlay(word); }
+  }
+  function meetHTML(word, done) {
+    var meta = SOURCES[word.source];
+    var h = '<div class="panel"><p class="hebrew w-giant" dir="rtl" lang="he">' + word.hebrew + "</p>" +
+      '<p class="w-big-tr">' + word.translit + "</p>" +
+      '<p class="w-mean-lg">means “' + word.meaning + '”</p>' +
+      '<p class="w-pill">' + meta.icon + " A " + meta.label + " word from " + WEEK.weekLabel + "</p>" +
+      '<div style="margin-top:1rem"><p class="w-partlabel">It is built from these parts:</p>' +
+      '<div class="w-reader">' + syllableReaderHTML(word) + "</div></div>";
+    h += done ? doneBanner("You met " + word.translit + "!") : completeBtnHTML("We met " + word.translit + "! ✓", false);
+    return h + "</div>";
+  }
+  function wireMeet(word) {
+    wireSyllableReader(el("wPanel"), word);
+    var cb = el("wPanel").querySelector("[data-wcomplete]");
+    if (cb) cb.addEventListener("click", function () {
+      completeWord({ wordId: word.id, beat: "meet" }).then(function () { renderWordChrome(); renderWordPanel(); });
+    });
+  }
+  function hearHTML(word, done) {
+    var refs = wordLetters(word);
+    var h = '<div class="panel"><p class="w-panel-title">Hear ' + word.translit + ' 🔊</p>' +
+      '<p class="w-instr">Listen to each letter\'s name and sound, in reading order' +
+      (word.wordClip ? ", then the whole word" : "") + ". Say them along!</p>" +
+      '<p class="hebrew w-head-he" dir="rtl" lang="he" style="margin-top:.6rem">' + word.hebrew + "</p>" +
+      '<div class="w-letterchips" dir="rtl" aria-hidden="true">' +
+      refs.map(function (ref) {
+        return '<span class="w-letterchip"><span class="hebrew w-letterchip-g">' + glyphForRef(ref) + '</span> <span class="w-letterchip-n">' + letterName(ref) + "</span></span>";
+      }).join("") + "</div>" +
+      '<button type="button" class="btn accent completebtn" id="wHearPlay">🔊 Hear the letters</button>';
+    h += done ? doneBanner("You heard " + word.translit + "!") : completeBtnHTML("I listened! ✓", true);
+    return h + "</div>";
+  }
+  function wireHear(word) {
+    var listened = false, playing = false;
+    var playBtn = el("wHearPlay");
+    var panel = el("wPanel");
+    var cb = panel.querySelector("[data-wcomplete]");
+    playBtn.addEventListener("click", function () {
+      if (playing) return;
+      playing = true;
+      playBtn.disabled = true;
+      playBtn.textContent = "🔊 Listening…";
+      playWordHear(word).then(function () {
+        playing = false;
+        listened = true;
+        playBtn.disabled = false;
+        playBtn.textContent = "🔊 Hear it again";
+        if (cb) cb.disabled = false;
+      });
+    });
+    if (cb) cb.addEventListener("click", function () {
+      completeWord({ wordId: word.id, beat: "hear" }).then(function () { renderWordChrome(); renderWordPanel(); });
+    });
+  }
+  function buildHTML(word, done) {
+    var h = '<div class="panel"><p class="w-panel-title">Build ' + word.translit + ' 🧩</p>' +
+      '<p class="w-instr">Tap the letter tiles in reading order to build the word. Look at the word up top if you need a peek!</p>' +
+      '<div id="wBuilder" style="margin-top:1rem"></div>';
+    if (done) h += doneBanner("You built " + word.translit + "!");
+    return h + "</div>";
+  }
+  function wireBuild(word) {
+    mountTileBuilder(el("wBuilder"), word, function () {
+      completeWord({ wordId: word.id, beat: "build" }).then(function () { renderWordChrome(); });
+    });
+  }
+  function readHTML(word, done) {
+    var h = '<div class="panel"><p class="w-panel-title">Read ' + word.translit + ' 📖</p>' +
+      '<p class="w-instr">First listen, then tap each syllable in reading order to read the word out loud — with your own voice, right there at home.</p>' +
+      '<div class="w-reader" style="margin-top:1rem">' + syllableReaderHTML(word) + "</div>" +
+      '<p class="w-partlabel" style="margin-top:1.2rem">Now you read it — tap the syllables in order:</p>' +
+      '<div class="w-sylrow" dir="rtl">' +
+      word.syllables.map(function (syl, i) {
+        return '<button type="button" class="w-syl tap" data-read="' + i + '" aria-label="Read syllable ' + syl.translit + '">' +
+          '<span class="hebrew w-syl-he" lang="he">' + syl.hebrew + '</span><span class="w-syl-tr">' + syl.translit + "</span></button>";
+      }).join("") + "</div>" +
+      '<div id="wReadFoot"></div></div>';
+    return h;
+  }
+  function wireRead(word, doneAtStart) {
+    wireSyllableReader(el("wPanel"), word);
+    var panel = el("wPanel");
+    var foot = el("wReadFoot");
+    var nextTap = 0, wrongTap = null, finished = false;
+    function renderFoot() {
+      if (finished || doneAtStart) foot.innerHTML = doneBanner("You read " + word.translit + "!");
+      else foot.innerHTML = '<p class="w-note" role="status">Syllable ' + Math.min(nextTap + 1, word.syllables.length) + " of " + word.syllables.length + " — tap the glowing one.</p>";
+    }
+    function paint() {
+      panel.querySelectorAll("[data-read]").forEach(function (btn) {
+        var i = Number(btn.getAttribute("data-read"));
+        btn.classList.toggle("read", i < nextTap);
+        btn.classList.toggle("next", i === nextTap && !finished);
+        btn.classList.toggle("w-shake", wrongTap === i);
+        btn.disabled = i < nextTap || finished;
+        var tr = btn.querySelector(".w-syl-tr");
+        if (tr) tr.textContent = (i < nextTap ? "✓ " : "") + word.syllables[i].translit;
+      });
+      renderFoot();
+    }
+    panel.querySelectorAll("[data-read]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var i = Number(btn.getAttribute("data-read"));
+        if (finished) return;
+        if (i === nextTap) {
+          playSyllableSounds(word, i);
+          nextTap++;
+          if (nextTap >= word.syllables.length) {
+            finished = true;
+            paint();
+            completeWord({ wordId: word.id, beat: "read", correct: true }).then(function () { renderWordChrome(); });
+            return;
+          }
+          paint();
+        } else {
+          wrongTap = i;
+          paint();
+          setTimeout(function () { wrongTap = null; paint(); }, 450);
+        }
+      });
+    });
+    paint();
+  }
+  function buildPlayRounds(word) {
+    var idx = ALL.findIndex(function (w) { return w.id === word.id; });
+    var others = [ALL[(idx + 3) % ALL.length], ALL[(idx + 7) % ALL.length], ALL[(idx + 11) % ALL.length]];
+    var types = ["meaning", "build", "hear", "meaning", "build"];
+    var targets = [word, others[0], word, others[1], others[2]];
+    return types.map(function (type, i) {
+      var target = targets[i];
+      if (type === "build") return { type: type, target: target };
+      return { type: type, target: target, options: optionsFor(target, ALL, idx * 5 + i * 3) };
+    });
+  }
+  function optCardHTML(opt, target, wrongIds, solved) {
+    var cls = "w-optcard";
+    if (solved && opt.id === target.id) cls += " right";
+    else if (wrongIds.has(opt.id)) cls += " wrong";
+    var dis = wrongIds.has(opt.id) || solved;
+    return '<button type="button" class="' + cls + '" data-opt="' + opt.id + '"' + (dis ? " disabled" : "") +
+      ' aria-label="The word ' + opt.translit + '"><span class="hebrew w-opt-he" dir="rtl" lang="he">' + opt.hebrew + '</span>' +
+      '<span class="w-opt-tr">' + opt.translit + "</span></button>";
+  }
+  function wirePlay(word) {
+    var body = el("wPlayBody");
+    var rounds = buildPlayRounds(word);
+    var idx = 0, score = 0, solved = false, finished = false;
+    var wrongIds = new Set();
+    function playDone() {
+      var e = entryFor(word.id);
+      return !!(e && e.beats.indexOf("play") !== -1);
+    }
+    function render() {
+      if (finished) {
+        body.innerHTML = '<p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
+          '<p class="w-panel-title">You got ' + score + " out of " + rounds.length + "!</p>" +
+          '<p class="w-instr">Wonderful word play — every try teaches your brain the word a little more.</p>' +
+          (playDone() ? doneBanner("You played with " + word.translit + "!") : '<p class="donebanner" role="status">⭐ Play beat saved!</p>');
+        return;
+      }
+      var round = rounds[idx];
+      var h = '<p class="game-meta">Round ' + (idx + 1) + " of " + rounds.length + " · ⭐ " + score + "</p>";
+      if (round.type === "meaning") {
+        h += '<p class="game-q">Which word means “' + round.target.meaning + '”?</p><div class="w-optgrid3">';
+        round.options.forEach(function (opt) { h += optCardHTML(opt, round.target, wrongIds, solved); });
+        h += "</div>";
+      } else if (round.type === "hear") {
+        h += '<p class="game-q">Hear the letter parts — which word do they spell?</p>' +
+          '<button type="button" class="btn accent" id="wPlayParts">🔊 Play the parts</button><div class="w-optgrid3">';
+        round.options.forEach(function (opt) { h += optCardHTML(opt, round.target, wrongIds, solved); });
+        h += "</div>";
+      } else {
+        h += '<p class="game-q">Build this word: <span class="hebrew" dir="rtl" lang="he">' + round.target.hebrew + "</span> " + round.target.translit + '</p><div id="wPlayBuilder"></div>';
+      }
+      if (wrongIds.size > 0 && !solved) h += '<p class="w-note" role="status">Not that one — try another! You can always try again.</p>';
+      if (solved) {
+        h += '<div style="margin-top:1rem"><p class="game-fb">🎉 That\'s right!</p>' +
+          '<button type="button" class="btn accent" id="wPlayNext">' + (idx + 1 >= rounds.length ? "Finish →" : "Next round →") + "</button></div>";
+      }
+      body.innerHTML = h;
+      if (round.type === "hear") {
+        el("wPlayParts").addEventListener("click", function () { playWordParts(round.target); });
+      }
+      if (round.type === "build") {
+        mountTileBuilder(el("wPlayBuilder"), round.target, function () {
+          if (solved) return;
+          solved = true;
+          score++;
+          completeWord({ wordId: round.target.id, beat: "play", correct: true }).then(function () { renderWordChrome(); render(); });
+        });
+      }
+      body.querySelectorAll("[data-opt]").forEach(function (btn) {
+        btn.addEventListener("click", function () { pick(btn.getAttribute("data-opt")); });
+      });
+      var nb = el("wPlayNext");
+      if (nb) nb.addEventListener("click", advance);
+    }
+    function pick(optId) {
+      var round = rounds[idx];
+      if (!round || round.type === "build" || solved) return;
+      if (optId === round.target.id) {
+        solved = true;
+        score++;
+        completeWord({ wordId: round.target.id, beat: "play", correct: true }).then(function () { renderWordChrome(); render(); });
+      } else {
+        wrongIds.add(optId);
+        render();
+      }
+    }
+    function advance() {
+      wrongIds = new Set();
+      solved = false;
+      if (idx + 1 >= rounds.length) {
+        finished = true;
+        completeWord({ wordId: word.id, beat: "play", correct: true }).then(function () { renderWordChrome(); render(); });
+      } else {
+        idx++;
+        render();
+      }
+    }
+    render();
+  }
+
+  /* ---------- 0–5 lane: a parent-led set of 3 words ---------- */
+  function openSet(setIndex) {
+    view = { name: "set", setIndex: setIndex, setState: { phase: "meet", wordIdx: 0, played: false, tapIdx: 0, tapWrong: new Set(), tapDone: false } };
+    lastNewBadges = [];
+    renderSet();
+    scrollToWords();
+  }
+  function renderSet() {
+    stopAudio();
+    var setIndex = view.setIndex;
+    var st = view.setState;
+    var setWords = ALL.slice(setIndex * 3, setIndex * 3 + 3);
+    var sum = summarize();
+    var entryMap = {};
+    sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
+    var h = '<div style="margin-bottom:1rem"><button type="button" class="btn ghost" id="wBack">← Words</button></div>' +
+      '<h3 class="w-set-title">Set ' + (setIndex + 1) + " — together time 💛</h3>" +
+      '<p class="w-instr" style="text-align:left">Grown-ups: read the words aloud, play the letter sounds, and let little hands do the tapping. No scores — just together.</p>' +
+      badgeBannerHTML();
+    if (st.phase === "meet") {
+      var word = setWords[st.wordIdx];
+      var e = entryMap[word.id];
+      var metDone = !!(e && e.beats.indexOf("meet") !== -1);
+      var heardDone = !!(e && e.beats.indexOf("hear") !== -1);
+      var meta = SOURCES[word.source];
+      h += '<div class="card w-setpanel"><p class="w-source-line">Word ' + (st.wordIdx + 1) + " of " + setWords.length + " · " + meta.icon + " " + meta.label + "</p>" +
+        '<p class="hebrew w-giant" dir="rtl" lang="he">' + word.hebrew + "</p>" +
+        '<p class="w-big-tr">' + word.translit + "</p>" +
+        '<p class="w-mean-lg">means “' + word.meaning + '” — say it together!</p>' +
+        '<div class="w-setbtns">' +
+        '<button type="button" class="btn ' + (metDone ? "w-done-btn" : "accent") + ' completebtn" id="wSetMeet">' + (metDone ? "👋 We met this word ✓" : "👋 We met this word") + "</button>" +
+        '<button type="button" class="btn ghost completebtn" id="wSetHear">🔊 Hear its letters</button>' +
+        '<button type="button" class="btn ' + (heardDone ? "w-done-btn" : "w-heard-btn") + ' completebtn" id="wSetHeard"' + ((!st.played && !heardDone) ? " disabled" : "") + ">" +
+        (heardDone ? "👂 Heard it together ✓" : "👂 Heard it (parent button)") + "</button>" +
+        "</div>" +
+        '<div class="lesson-nav"><button type="button" class="btn ghost" id="wSetPrev"' + (st.wordIdx === 0 ? " disabled" : "") + ">← Back</button><span></span>" +
+        (st.wordIdx + 1 < setWords.length
+          ? '<button type="button" class="btn ghost" id="wSetNext">Next word →</button>'
+          : '<button type="button" class="btn accent" id="wSetTap">Now let\'s tap! 🎯</button>') +
+        "</div></div>";
+    } else if (!st.tapDone) {
+      var target = setWords[st.tapIdx];
+      h += '<div class="card w-setpanel"><p class="w-source-line">Tap game · ' + (st.tapIdx + 1) + " of " + setWords.length + "</p>" +
+        '<p class="w-panel-title">Find the word that means “' + target.meaning + '”</p>' +
+        '<button type="button" class="btn ghost" id="wTapParts">🔊 Hear its letter parts</button>' +
+        '<div class="w-optgrid3">' +
+        setWords.map(function (opt) {
+          var wrong = st.tapWrong.has(opt.id);
+          return '<button type="button" class="w-optcard big' + (wrong ? " wrong" : "") + '" data-tap="' + opt.id + '"' + (wrong ? " disabled" : "") +
+            ' aria-label="The word ' + opt.translit + '"><span class="hebrew w-opt-he big" dir="rtl" lang="he">' + opt.hebrew + '</span><span class="w-opt-tr">' + opt.translit + "</span></button>";
+        }).join("") + "</div>" +
+        (st.tapWrong.size > 0 ? '<p class="w-note" role="status">Almost — try another card!</p>' : "") +
+        "</div>";
+    } else {
+      h += '<div class="card w-setpanel" style="text-align:center"><p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
+        '<p class="w-panel-title">Set ' + (setIndex + 1) + " all done!</p>" +
+        '<p class="w-instr">When every word in the set has been met, heard, and tapped, the set earns its star ⭐ — check the Words home to see it shine.</p>' +
+        '<button type="button" class="btn accent" id="wBack2">Back to Words →</button></div>';
+    }
+    BODY.innerHTML = h;
+    el("wBack").addEventListener("click", goHome);
+    var b2 = el("wBack2");
+    if (b2) b2.addEventListener("click", goHome);
+    if (st.phase === "meet") {
+      var word2 = setWords[st.wordIdx];
+      el("wSetMeet").addEventListener("click", function () {
+        completeWord({ wordId: word2.id, beat: "meet" }).then(function () { renderSet(); });
+      });
+      el("wSetHear").addEventListener("click", function () {
+        var hearBtn = el("wSetHear");
+        hearBtn.disabled = true;
+        hearBtn.textContent = "🔊 Listening…";
+        playWordHear(word2).then(function () {
+          st.played = true;
+          var hb = el("wSetHeard");
+          if (hb) hb.disabled = false;
+          var pb = el("wSetHear");
+          if (pb) { pb.disabled = false; pb.textContent = "🔊 Hear its letters"; }
+        });
+      });
+      el("wSetHeard").addEventListener("click", function () {
+        completeWord({ wordId: word2.id, beat: "hear" }).then(function () { renderSet(); });
+      });
+      var prev = el("wSetPrev");
+      if (prev) prev.addEventListener("click", function () { st.wordIdx--; st.played = false; renderSet(); });
+      var next = el("wSetNext");
+      if (next) next.addEventListener("click", function () { st.wordIdx++; st.played = false; renderSet(); });
+      var tap = el("wSetTap");
+      if (tap) tap.addEventListener("click", function () { st.phase = "tap"; renderSet(); });
+    } else if (!st.tapDone) {
+      var target2 = setWords[st.tapIdx];
+      el("wTapParts").addEventListener("click", function () { playWordParts(target2); });
+      BODY.querySelectorAll("[data-tap]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var optId = btn.getAttribute("data-tap");
+          if (optId === target2.id) {
+            completeWord({ wordId: target2.id, beat: "play", correct: true }).then(function () {
+              st.tapWrong = new Set();
+              if (st.tapIdx + 1 >= setWords.length) st.tapDone = true;
+              else st.tapIdx++;
+              renderSet();
+            });
+          } else {
+            st.tapWrong.add(optId);
+            renderSet();
+          }
+        });
+      });
+    }
+  }
+
+  /* ---------- Friday Test ---------- */
+  function childSeed() {
+    var p = profile();
+    if (!p) return 1;
+    var s = keyOf(p.name, p.birthDate);
+    var hash = 0;
+    for (var i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+    return hash % 1000;
+  }
+  function buildTestItems(seed, attempt) {
+    var start = (seed + attempt * 3) % ALL.length;
+    var taught = [];
+    for (var i = 0; i < 4; i++) taught.push(ALL[(start + i * 4) % ALL.length]);
+    var review = REVIEW[(seed + attempt) % REVIEW.length];
+    var now = new Date();
+    var dayOfYear = Math.floor((Date.now() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
+    var decode = DECODE[(dayOfYear + seed + attempt) % DECODE.length];
+    return [
+      { kind: "read", word: taught[0] },
+      { kind: "meaning", word: taught[1] },
+      { kind: "build", word: taught[2] },
+      { kind: "read", word: taught[3] },
+      { kind: "review", word: review },
+      { kind: "decode", word: decode }
+    ];
+  }
+  function freshTestState(attempt) {
+    return {
+      attempt: attempt, idx: 0, wrongIds: new Set(), solved: false, showHelp: false,
+      decodePassed: false, finished: false, finishFailed: false, finishPayload: null, completing: false
+    };
+  }
+  function openTest() {
+    if (!isFriday()) { goHome(); return; }
+    view = { name: "test", testState: freshTestState(0) };
+    lastNewBadges = [];
+    renderTest();
+    scrollToWords();
+  }
+  function testOptions(item) {
+    var st = view.testState;
+    var seed = childSeed();
+    if (item.kind === "review") return optionsFor(item.word, ALL, seed + st.idx);
+    if (item.kind === "decode") return optionsFor(item.word, DECODE, seed * 7 + st.idx * 11 + st.attempt);
+    return optionsFor(item.word, ALL, seed * 7 + st.idx * 11 + st.attempt);
+  }
+  function optionGridHTML(item, options) {
+    var st = view.testState;
+    var h = '<div class="w-optlist">';
+    options.forEach(function (opt) {
+      var cls = "w-optrow";
+      if (st.solved && opt.id === item.word.id) cls += " right";
+      else if (st.wrongIds.has(opt.id)) cls += " wrong";
+      var dis = st.wrongIds.has(opt.id) || st.solved;
+      h += '<button type="button" class="' + cls + '" data-testopt="' + opt.id + '"' + (dis ? " disabled" : "") +
+        ' aria-label="Option ' + opt.translit + ", " + opt.meaning + '">' + opt.translit +
+        '<span class="w-optrow-mean">' + opt.meaning + "</span></button>";
+    });
+    return h + "</div>";
+  }
+  function meaningOptionsHTML(item, options) {
+    var st = view.testState;
+    var h = '<div class="w-optlist">';
+    options.forEach(function (opt) {
+      var cls = "w-optrow";
+      if (st.solved && opt.id === item.word.id) cls += " right";
+      else if (st.wrongIds.has(opt.id)) cls += " wrong";
+      var dis = st.wrongIds.has(opt.id) || st.solved;
+      h += '<button type="button" class="' + cls + '" data-testopt="' + opt.id + '"' + (dis ? " disabled" : "") + ">" + opt.meaning + "</button>";
+    });
+    return h + "</div>";
+  }
+  function testFootHTML() {
+    var st = view.testState;
+    var items = buildTestItems(childSeed(), st.attempt);
+    var item = items[st.idx];
+    var h = "";
+    if (st.showHelp && !st.solved && item.kind !== "decode") {
+      h += '<div class="w-help"><p class="w-partlabel">Let\'s read it together, syllable by syllable:</p>' +
+        '<div class="w-reader">' + syllableReaderHTML(item.word) + "</div>" +
+        '<p class="w-help-line">' + item.word.translit + " — “" + item.word.meaning + "”. Now try the question again!</p></div>";
+    }
+    if (st.wrongIds.size > 0 && !st.solved) {
+      h += '<p class="w-note" role="status">Not quite — have another try. There\'s no failing here!</p>';
+    }
+    if (st.solved) {
+      h += '<div style="text-align:center;margin-top:1rem"><p class="game-fb" role="status">🎉 That\'s right — ' + item.word.translit + '!</p>' +
+        '<button type="button" class="btn accent" id="wTestNext"' + (st.completing ? " disabled" : "") + ">" +
+        (st.idx + 1 >= items.length ? "Finish the test →" : "Next question →") + "</button></div>";
+    }
+    return h;
+  }
+  function renderTest() {
+    stopAudio();
+    var st = view.testState;
+    var p = profile();
+    var items = buildTestItems(childSeed(), st.attempt);
+    var h = '<div style="margin-bottom:1rem"><button type="button" class="btn ghost" id="wBack">← Words</button></div>';
+    if (st.finished) {
+      h += '<div class="card" style="text-align:center">' + badgeBannerHTML() +
+        '<p style="font-size:3.4rem" aria-hidden="true">🕯️</p>' +
+        '<p class="w-panel-title">Friday Test finished, ' + esc(p.name) + "!</p>" +
+        '<p class="w-instr">You earned this week\'s test star ⭐. ' +
+        (st.decodePassed
+          ? "And you decoded a brand-new word all by yourself — that's real reading! 📖"
+          : "The new-word decoding gets easier every week — keep blending!") + "</p>" +
+        '<p class="w-note">Words you answer correctly today and on another day become Mastered 📅.</p>' +
+        '<div style="margin-top:1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">' +
+        '<button type="button" class="btn ghost" id="wTestAgain">Take it again (new decode word)</button>' +
+        '<button type="button" class="btn accent" id="wBack2">Back to Words →</button></div></div>';
+      BODY.innerHTML = h;
+      el("wBack").addEventListener("click", goHome);
+      el("wBack2").addEventListener("click", goHome);
+      el("wTestAgain").addEventListener("click", function () {
+        view.testState = freshTestState(st.attempt + 1);
+        renderTest();
+      });
+      return;
+    }
+    if (st.finishFailed) {
+      h += '<div class="card" style="text-align:center"><p style="font-size:3.4rem" aria-hidden="true">🕯️</p>' +
+        '<p class="w-panel-title">So close, ' + esc(p.name) + "!</p>" +
+        '<p class="w-instr" role="status">You finished the whole test — your star just needs one more tap to land in your star jar. ⭐</p>' +
+        '<button type="button" class="btn accent completebtn" id="wTestRetry"' + (st.completing ? " disabled" : "") + ">" +
+        (st.completing ? "Landing your star…" : "Tap to land my star ⭐") + "</button></div>";
+      BODY.innerHTML = h;
+      el("wBack").addEventListener("click", goHome);
+      el("wTestRetry").addEventListener("click", function () {
+        if (st.finishPayload) finishTest(st.finishPayload);
+      });
+      return;
+    }
+    var item = items[st.idx];
+    var kindLabel = { read: "Read the word", meaning: "Pick the meaning", build: "Build the word", review: "Last week's review", decode: "NEW word — decode it!" }[item.kind];
+    h += '<h3 class="w-set-title">🕯️ Friday Test</h3>' +
+      '<p class="w-stepline">Question ' + (st.idx + 1) + " of " + items.length + " · " + kindLabel + " · No failing here — wrong answers just show you the word again.</p>" +
+      '<div class="w-progress" role="progressbar" aria-valuenow="' + st.idx + '" aria-valuemin="0" aria-valuemax="' + items.length + '" aria-label="Test progress">' +
+      '<div class="w-progress-fill" style="width:' + ((st.idx / items.length) * 100) + '%"></div></div>' +
+      '<div id="wTestBanner">' + badgeBannerHTML() + "</div>" +
+      '<div class="card">';
+    if (item.kind === "read") {
+      h += '<div class="panel"><p class="w-panel-title">What does this word say?</p>' +
+        '<p class="hebrew w-giant" dir="rtl" lang="he">' + item.word.hebrew + "</p>" + optionGridHTML(item, testOptions(item)) + "</div>";
+    } else if (item.kind === "meaning") {
+      h += '<div class="panel"><p class="w-panel-title">What does this word mean?</p>' +
+        '<p class="hebrew w-giant" dir="rtl" lang="he">' + item.word.hebrew + "</p>" +
+        '<p class="w-big-tr">' + item.word.translit + "</p>" + meaningOptionsHTML(item, testOptions(item)) + "</div>";
+    } else if (item.kind === "review") {
+      h += '<div class="panel"><p class="w-panel-title">A word from before — what does it say?</p>' +
+        '<p class="hebrew w-giant" dir="rtl" lang="he">' + item.word.hebrew + "</p>" + optionGridHTML(item, testOptions(item)) + "</div>";
+    } else if (item.kind === "build") {
+      h += '<div class="panel"><p class="w-panel-title">Build: <span class="hebrew" dir="rtl" lang="he">' + item.word.hebrew + "</span> " +
+        item.word.translit + " — “" + item.word.meaning + '”</p><div id="wTestBuilder"></div></div>';
+    } else if (item.kind === "decode") {
+      h += '<div class="panel"><p class="w-panel-title">A word you\'ve never been taught! 🔊</p>' +
+        '<p class="w-instr">Listen to its letter parts, blend them in your head, and pick what it says.</p>' +
+        '<button type="button" class="btn accent" id="wDecodeParts">🔊 Hear the parts</button>' +
+        (st.wrongIds.size > 0
+          ? '<div style="margin-top:1rem"><p class="w-partlabel">Hint — its syllables:</p><div class="w-reader">' + syllableReaderHTML(item.word) + "</div></div>"
+          : "") +
+        optionGridHTML(item, testOptions(item)) + "</div>";
+    }
+    h += '<div id="wTestFoot">' + testFootHTML() + "</div></div>" +
+      '<p class="w-note" style="text-align:center">Today is ' + localToday() + " · the test can be retaken as many times as you like.</p>";
+    BODY.innerHTML = h;
+    el("wBack").addEventListener("click", goHome);
+    BODY.querySelectorAll("[data-testopt]").forEach(function (btn) {
+      btn.addEventListener("click", function () { testPick(btn.getAttribute("data-testopt")); });
+    });
+    BODY.querySelectorAll(".w-reader").forEach(function (r) { wireSyllableReader(r, item.word); });
+    var parts = el("wDecodeParts");
+    if (parts) parts.addEventListener("click", function () { playWordParts(item.word); });
+    if (item.kind === "build") {
+      mountTileBuilder(el("wTestBuilder"), item.word, function () {
+        if (st.solved) return;
+        st.solved = true;
+        completeWord({ wordId: item.word.id, beat: "test", correct: true }).then(function () {
+          var banner = el("wTestBanner");
+          if (banner) banner.innerHTML = badgeBannerHTML();
+          var foot = el("wTestFoot");
+          if (foot) { foot.innerHTML = testFootHTML(); wireTestFoot(); }
+        });
+      });
+    }
+    wireTestFoot();
+  }
+  function wireTestFoot() {
+    var nb = el("wTestNext");
+    if (nb) nb.addEventListener("click", testAdvance);
+  }
+  function testPick(optId) {
+    var st = view.testState;
+    var items = buildTestItems(childSeed(), st.attempt);
+    var item = items[st.idx];
+    if (!item || st.solved || item.kind === "build") return;
+    if (optId === item.word.id) {
+      if (item.kind === "decode") {
+        st.decodePassed = true;
+        st.solved = true;
+        renderTest();
+      } else {
+        st.solved = true;
+        completeWord({ wordId: item.word.id, beat: "test", correct: true }).then(function () { renderTest(); });
+      }
+    } else {
+      st.wrongIds.add(optId);
+      st.showHelp = true;
+      renderTest();
+    }
+  }
+  function testAdvance() {
+    var st = view.testState;
+    var items = buildTestItems(childSeed(), st.attempt);
+    st.wrongIds = new Set();
+    st.solved = false;
+    st.showHelp = false;
+    if (st.idx + 1 >= items.length) {
+      var decode = null;
+      items.forEach(function (i) { if (i.kind === "decode") decode = i.word; });
+      st.finishPayload = {
+        wordId: "friday-test", beat: "test", correct: st.decodePassed,
+        weekSlug: WEEK.weekSlug, decodeWordId: decode ? decode.id : DECODE[0].id
+      };
+      finishTest(st.finishPayload);
+    } else {
+      st.idx++;
+      renderTest();
+    }
+  }
+  function finishTest(payload) {
+    var st = view.testState;
+    st.completing = true;
+    if (st.finishFailed) renderTest();
+    completeWord(payload).then(function (saved) {
+      st.completing = false;
+      if (saved) { st.finishFailed = false; st.finished = true; }
+      else st.finishFailed = true;
+      renderTest();
+    });
+  }
+
+  /* ---------- hooks for classroom.js ---------- */
+  window.BOLK_wordStarCount = function () { return profile() ? summarize().wordStars : 0; };
+  window.BOLK_wordBadgeInfo = function () {
+    var earned = profile() ? summarize().badges : [];
+    return Object.keys(WBADGES).map(function (k) {
+      return { key: k, icon: WBADGES[k].icon, name: WBADGES[k].name, blurb: WBADGES[k].blurb, earned: earned.indexOf(k) !== -1 };
+    });
+  };
+  window.BOLK_onProfileChange = function () {
+    view = { name: "home" };
+    lastNewBadges = [];
+    stopAudio();
+    renderHome();
+  };
+
+  /* ---------- init ---------- */
+  renderHome();
+  if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+})();

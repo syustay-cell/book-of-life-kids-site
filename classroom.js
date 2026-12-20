@@ -115,6 +115,7 @@
     prof(); save();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
+    if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
   }
   function renderPicker() {
     curEl.textContent = identity ? ("Learning as: " + identity.name + " · b. " + identity.birthDate) : "No child picked yet — lessons work, and saving begins when you pick a child.";
@@ -137,11 +138,13 @@
     if (rec) setIdentity(rec.name, rec.birthDate);
   });
   window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+  window.BOLK_refreshSummary = renderSummary;
 
   /* ---------- summary ---------- */
   function renderSummary() {
     var rows = allRows();
-    var stars = rows.length;
+    /* Word stars (Words classroom, words.js) join the same per-child total. */
+    var stars = rows.length + (window.BOLK_wordStarCount ? window.BOLK_wordStarCount() : 0);
     var mastered = 0;
     LETTERS.forEach(function (L) { if (doneSet(L.order).size >= 5) mastered++; });
     document.getElementById("sumStars").textContent = stars + " ⭐";
@@ -152,6 +155,11 @@
       var b = BADGES[k], has = earned.has(k);
       html += '<span class="badgechip' + (has ? "" : " locked") + '" title="' + b.blurb + '">' + b.icon + " " + b.name + (has ? "" : " · not yet") + "</span>";
     });
+    if (window.BOLK_wordBadgeInfo) {
+      window.BOLK_wordBadgeInfo().forEach(function (wb) {
+        html += '<span class="badgechip' + (wb.earned ? "" : " locked") + '" title="' + wb.blurb + '">' + wb.icon + " " + wb.name + (wb.earned ? "" : " · not yet") + "</span>";
+      });
+    }
     document.getElementById("badgeRow").innerHTML = html;
   }
 

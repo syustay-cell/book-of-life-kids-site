@@ -1,0 +1,845 @@
+/* Book of Life Kids — Words classroom catalog (staircase step 2) for the
+   website classroom. Content ported exactly from the Classroom space's own
+   catalog (client/src/words.ts): the week-structured Vayechi set — 17 words
+   grouped Parsha / Prayer / Home, each with full nikkud, transliteration,
+   meaning, syllables and letter sequence — plus the Friday-test decode pool
+   (never taught), the prior-week review words, the 5 beats and the 5 word
+   badges. Letter refs are {order} / {order, sofit:true} into the Aleph-Bet
+   order used by letters-data.js; whole-word clips are filenames under
+   audio/classroom/. */
+window.BOLK_WORDS_DATA = {
+ "weeks": [
+  {
+   "weekSlug": "vayechi",
+   "weekLabel": "This Week — Parshas Vayechi",
+   "words": [
+    {
+     "id": "berachah",
+     "hebrew": "בְּרָכָה",
+     "translit": "Berachah",
+     "meaning": "Blessing",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "בְּ",
+       "translit": "Be",
+       "letters": [
+        {
+         "order": 2
+        }
+       ]
+      },
+      {
+       "hebrew": "רָ",
+       "translit": "ra",
+       "letters": [
+        {
+         "order": 20
+        }
+       ]
+      },
+      {
+       "hebrew": "כָה",
+       "translit": "chah",
+       "letters": [
+        {
+         "order": 11
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ephraim",
+     "hebrew": "אֶפְרַיִם",
+     "translit": "Ephraim",
+     "meaning": "Ephraim, the younger brother",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "אֶ",
+       "translit": "E",
+       "letters": [
+        {
+         "order": 1
+        }
+       ]
+      },
+      {
+       "hebrew": "פְּ",
+       "translit": "Pe",
+       "letters": [
+        {
+         "order": 17
+        }
+       ]
+      },
+      {
+       "hebrew": "רַ",
+       "translit": "ra",
+       "letters": [
+        {
+         "order": 20
+        }
+       ]
+      },
+      {
+       "hebrew": "יִם",
+       "translit": "yim",
+       "letters": [
+        {
+         "order": 10
+        },
+        {
+         "order": 13,
+         "sofit": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "menasheh",
+     "hebrew": "מְנַשֶּׁה",
+     "translit": "Menasheh",
+     "meaning": "Menasheh, the firstborn",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "מְ",
+       "translit": "Me",
+       "letters": [
+        {
+         "order": 13
+        }
+       ]
+      },
+      {
+       "hebrew": "נַ",
+       "translit": "na",
+       "letters": [
+        {
+         "order": 14
+        }
+       ]
+      },
+      {
+       "hebrew": "שֶּׁה",
+       "translit": "sheh",
+       "letters": [
+        {
+         "order": 21
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "dag",
+     "hebrew": "דָּג",
+     "translit": "Dag",
+     "meaning": "Fish",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "דָּ",
+       "translit": "Da",
+       "letters": [
+        {
+         "order": 4
+        }
+       ]
+      },
+      {
+       "hebrew": "ג",
+       "translit": "g",
+       "letters": [
+        {
+         "order": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "chesed",
+     "hebrew": "חֶסֶד",
+     "translit": "Chesed",
+     "meaning": "Kindness",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "חֶ",
+       "translit": "Che",
+       "letters": [
+        {
+         "order": 8
+        }
+       ]
+      },
+      {
+       "hebrew": "סֶד",
+       "translit": "sed",
+       "letters": [
+        {
+         "order": 15
+        },
+        {
+         "order": 4
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shema",
+     "hebrew": "שְׁמַע",
+     "translit": "Shema",
+     "meaning": "Hear! — Shema Yisrael",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "שְׁ",
+       "translit": "She",
+       "letters": [
+        {
+         "order": 21
+        }
+       ]
+      },
+      {
+       "hebrew": "מַע",
+       "translit": "ma",
+       "letters": [
+        {
+         "order": 13
+        },
+        {
+         "order": 16
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "modeh",
+     "hebrew": "מוֹדֶה",
+     "translit": "Modeh",
+     "meaning": "I thank — the first words of Modeh Ani",
+     "source": "prayer",
+     "syllables": [
+      {
+       "hebrew": "מוֹ",
+       "translit": "Mo",
+       "letters": [
+        {
+         "order": 13
+        },
+        {
+         "order": 6
+        }
+       ]
+      },
+      {
+       "hebrew": "דֶה",
+       "translit": "deh",
+       "letters": [
+        {
+         "order": 4
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shalom",
+     "hebrew": "שָׁלוֹם",
+     "translit": "Shalom",
+     "meaning": "Peace, and hello",
+     "source": "prayer",
+     "syllables": [
+      {
+       "hebrew": "שָׁ",
+       "translit": "Sha",
+       "letters": [
+        {
+         "order": 21
+        }
+       ]
+      },
+      {
+       "hebrew": "לוֹם",
+       "translit": "lom",
+       "letters": [
+        {
+         "order": 12
+        },
+        {
+         "order": 6
+        },
+        {
+         "order": 13,
+         "sofit": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "todah",
+     "hebrew": "תּוֹדָה",
+     "translit": "Todah",
+     "meaning": "Thank you",
+     "source": "prayer",
+     "syllables": [
+      {
+       "hebrew": "תּוֹ",
+       "translit": "To",
+       "letters": [
+        {
+         "order": 22
+        },
+        {
+         "order": 6
+        }
+       ]
+      },
+      {
+       "hebrew": "דָה",
+       "translit": "dah",
+       "letters": [
+        {
+         "order": 4
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "amen",
+     "hebrew": "אָמֵן",
+     "translit": "Amen",
+     "meaning": "Amen — it is true!",
+     "source": "prayer",
+     "syllables": [
+      {
+       "hebrew": "אָ",
+       "translit": "A",
+       "letters": [
+        {
+         "order": 1
+        }
+       ]
+      },
+      {
+       "hebrew": "מֵן",
+       "translit": "men",
+       "letters": [
+        {
+         "order": 13
+        },
+        {
+         "order": 14,
+         "sofit": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shabbat",
+     "hebrew": "שַׁבָּת",
+     "translit": "Shabbat",
+     "meaning": "Shabbat, the day of rest",
+     "source": "prayer",
+     "syllables": [
+      {
+       "hebrew": "שַׁ",
+       "translit": "Sha",
+       "letters": [
+        {
+         "order": 21
+        }
+       ]
+      },
+      {
+       "hebrew": "בָּת",
+       "translit": "bat",
+       "letters": [
+        {
+         "order": 2
+        },
+        {
+         "order": 22
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aba",
+     "hebrew": "אַבָּא",
+     "translit": "Aba",
+     "meaning": "Daddy",
+     "source": "home",
+     "wordClip": "01-aleph-word.mp3",
+     "syllables": [
+      {
+       "hebrew": "אַ",
+       "translit": "A",
+       "letters": [
+        {
+         "order": 1
+        }
+       ]
+      },
+      {
+       "hebrew": "בָּא",
+       "translit": "ba",
+       "letters": [
+        {
+         "order": 2
+        },
+        {
+         "order": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ima",
+     "hebrew": "אִמָּא",
+     "translit": "Ima",
+     "meaning": "Mommy",
+     "source": "home",
+     "syllables": [
+      {
+       "hebrew": "אִ",
+       "translit": "I",
+       "letters": [
+        {
+         "order": 1
+        }
+       ]
+      },
+      {
+       "hebrew": "מָּא",
+       "translit": "ma",
+       "letters": [
+        {
+         "order": 13
+        },
+        {
+         "order": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bayit",
+     "hebrew": "בַּיִת",
+     "translit": "Bayit",
+     "meaning": "House",
+     "source": "home",
+     "wordClip": "02-bet-word.mp3",
+     "syllables": [
+      {
+       "hebrew": "בַּ",
+       "translit": "Ba",
+       "letters": [
+        {
+         "order": 2
+        }
+       ]
+      },
+      {
+       "hebrew": "יִת",
+       "translit": "yit",
+       "letters": [
+        {
+         "order": 10
+        },
+        {
+         "order": 22
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mayim",
+     "hebrew": "מַיִם",
+     "translit": "Mayim",
+     "meaning": "Water",
+     "source": "home",
+     "syllables": [
+      {
+       "hebrew": "מַ",
+       "translit": "Ma",
+       "letters": [
+        {
+         "order": 13
+        }
+       ]
+      },
+      {
+       "hebrew": "יִם",
+       "translit": "yim",
+       "letters": [
+        {
+         "order": 10
+        },
+        {
+         "order": 13,
+         "sofit": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lechem",
+     "hebrew": "לֶחֶם",
+     "translit": "Lechem",
+     "meaning": "Bread",
+     "source": "home",
+     "syllables": [
+      {
+       "hebrew": "לֶ",
+       "translit": "Le",
+       "letters": [
+        {
+         "order": 12
+        }
+       ]
+      },
+      {
+       "hebrew": "חֶם",
+       "translit": "chem",
+       "letters": [
+        {
+         "order": 8
+        },
+        {
+         "order": 13,
+         "sofit": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "or",
+     "hebrew": "אוֹר",
+     "translit": "Or",
+     "meaning": "Light",
+     "source": "home",
+     "syllables": [
+      {
+       "hebrew": "אוֹר",
+       "translit": "Or",
+       "letters": [
+        {
+         "order": 1
+        },
+        {
+         "order": 6
+        },
+        {
+         "order": 20
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "decodePool": [
+  {
+   "id": "decode-bat",
+   "hebrew": "בַּת",
+   "translit": "Bat",
+   "meaning": "A girl, a daughter",
+   "source": "home",
+   "syllables": [
+    {
+     "hebrew": "בַּ",
+     "translit": "Ba",
+     "letters": [
+      {
+       "order": 2
+      }
+     ]
+    },
+    {
+     "hebrew": "ת",
+     "translit": "t",
+     "letters": [
+      {
+       "order": 22
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decode-rav",
+   "hebrew": "רַב",
+   "translit": "Rav",
+   "meaning": "A teacher",
+   "source": "home",
+   "syllables": [
+    {
+     "hebrew": "רַ",
+     "translit": "Ra",
+     "letters": [
+      {
+       "order": 20
+      }
+     ]
+    },
+    {
+     "hebrew": "ב",
+     "translit": "v",
+     "letters": [
+      {
+       "order": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decode-sham",
+   "hebrew": "שָׁם",
+   "translit": "Sham",
+   "meaning": "There",
+   "source": "home",
+   "syllables": [
+    {
+     "hebrew": "שָׁ",
+     "translit": "Sha",
+     "letters": [
+      {
+       "order": 21
+      }
+     ]
+    },
+    {
+     "hebrew": "ם",
+     "translit": "m",
+     "letters": [
+      {
+       "order": 13,
+       "sofit": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decode-melech",
+   "hebrew": "מֶלֶךְ",
+   "translit": "Melech",
+   "meaning": "A king",
+   "source": "home",
+   "syllables": [
+    {
+     "hebrew": "מֶ",
+     "translit": "Me",
+     "letters": [
+      {
+       "order": 13
+      }
+     ]
+    },
+    {
+     "hebrew": "לֶךְ",
+     "translit": "lech",
+     "letters": [
+      {
+       "order": 12
+      },
+      {
+       "order": 11,
+       "sofit": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decode-gan",
+   "hebrew": "גַּן",
+   "translit": "Gan",
+   "meaning": "A garden",
+   "source": "home",
+   "syllables": [
+    {
+     "hebrew": "גַּ",
+     "translit": "Ga",
+     "letters": [
+      {
+       "order": 3
+      }
+     ]
+    },
+    {
+     "hebrew": "ן",
+     "translit": "n",
+     "letters": [
+      {
+       "order": 14,
+       "sofit": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "reviewWords": [
+  {
+   "id": "review-gamal",
+   "hebrew": "גָּמָל",
+   "translit": "Gamal",
+   "meaning": "Camel",
+   "source": "parsha",
+   "syllables": [
+    {
+     "hebrew": "גָּ",
+     "translit": "Ga",
+     "letters": [
+      {
+       "order": 3
+      }
+     ]
+    },
+    {
+     "hebrew": "מָל",
+     "translit": "mal",
+     "letters": [
+      {
+       "order": 13
+      },
+      {
+       "order": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "review-delet",
+   "hebrew": "דֶּלֶת",
+   "translit": "Delet",
+   "meaning": "Door",
+   "source": "parsha",
+   "syllables": [
+    {
+     "hebrew": "דֶּ",
+     "translit": "De",
+     "letters": [
+      {
+       "order": 4
+      }
+     ]
+    },
+    {
+     "hebrew": "לֶת",
+     "translit": "let",
+     "letters": [
+      {
+       "order": 12
+      },
+      {
+       "order": 22
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "beats": [
+  {
+   "key": "meet",
+   "label": "Meet",
+   "icon": "👋"
+  },
+  {
+   "key": "hear",
+   "label": "Hear",
+   "icon": "🔊"
+  },
+  {
+   "key": "build",
+   "label": "Build",
+   "icon": "🧩"
+  },
+  {
+   "key": "read",
+   "label": "Read",
+   "icon": "📖"
+  },
+  {
+   "key": "play",
+   "label": "Play",
+   "icon": "🎲"
+  }
+ ],
+ "badges": {
+  "first-word": {
+   "name": "First Word",
+   "icon": "🌱",
+   "blurb": "Finished a first word lesson"
+  },
+  "word-builder": {
+   "name": "Word Builder",
+   "icon": "🧩",
+   "blurb": "Built 5 words in Build"
+  },
+  "two-day-master": {
+   "name": "Two-Day Master",
+   "icon": "📅",
+   "blurb": "Mastered a word on two different days"
+  },
+  "friday-finisher": {
+   "name": "Friday Finisher",
+   "icon": "🕯️",
+   "blurb": "Finished a Friday Test"
+  },
+  "word-collector": {
+   "name": "Word Collector",
+   "icon": "📚",
+   "blurb": "Finished all 17 Week 1 word lessons"
+  }
+ },
+ "sources": {
+  "parsha": {
+   "label": "Parsha",
+   "icon": "📜"
+  },
+  "prayer": {
+   "label": "Prayer",
+   "icon": "🙏"
+  },
+  "home": {
+   "label": "Home",
+   "icon": "🏠"
+  }
+ }
+};
