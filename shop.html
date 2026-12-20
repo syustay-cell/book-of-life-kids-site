@@ -305,6 +305,29 @@
         <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="member-plus">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="member-plus">🛍️ Start Member Plus</button></p>
       </div>
 
+      <div class="product" id="buy-bar-mitzvah">
+        <div class="stage">
+          <div class="stack" aria-hidden="true">
+            <div class="bk b1"></div><div class="bk b2"></div>
+            <div class="bk b3"><div class="bk-title">Bar Mitzvah</div><div class="bk-sub">One year of getting ready</div></div>
+          </div>
+        </div>
+        <div class="shelf-board" aria-hidden="true"></div>
+        <h3>📜 Bar Mitzvah — One-Year Track</h3>
+        <p class="meta">One child · one full year · open to every family, Member or not</p>
+        <div class="inside"><b>What's inside:</b>
+          <ul>
+            <li>Find his Parsha — the portion he will read on his Bar Mitzvah day</li>
+            <li>Read his Parsha in the scroll, the words lighting up as they are sung</li>
+            <li>The practice ladder — step by step, with read-along, until the words feel like his own</li>
+            <li>A countdown to his day, running all year long</li>
+            <li>One track belongs to one child — we set it up from the child profiles in your account, so there is nothing to fill in here</li>
+          </ul>
+        </div>
+        <p class="price-line">Price: <strong>$99 for the year</strong> — per child · <a href="bar-mitzvah.html">Find his Parsha first</a></p>
+        <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="bar-mitzvah">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="bar-mitzvah">🛍️ Start his year</button></p>
+      </div>
+
       <div class="product" id="showcase-haazinu-little">
         <div class="stage">
           <div class="book3d"><img src="images/haazinu-cover.jpg" alt="Parshas Ha'azinu — Little Ones: the real book cover — Moshe singing to the children under the eagle"></div>
@@ -550,6 +573,8 @@
       href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20The%20Monthly%20Box&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Monthly%20Box%20—%20the%20whole%20month%20of%20Parsha%20books%20in%20one%20box%2C%20made%20for%20our%20child%20—%20%2445.00%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
     'member-plus':{name:"Member Plus — the Monthly Box, every month ($36.00 per child per month)",
       href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Member%20Plus%20(the%20Monthly%20Box%2C%20every%20month)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20Member%20Plus%20—%20the%20Monthly%20Box%20for%20our%20children%2C%20arriving%20every%20month%20—%20%2436.00%20per%20child%20per%20month%2C%20on%20top%20of%20the%20%2410%2Fmonth%20family%20Member%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+    'bar-mitzvah':{name:"Bar Mitzvah — One-Year Track ($99.00 for the year, per child)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Bar%20Mitzvah%20One-Year%20Track&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20the%20Bar%20Mitzvah%20One-Year%20Track%20for%20our%20child%20—%20%2499.00%20for%20the%20year%2C%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
     'birthday-month':{name:"Gift a Birthday Month — four books, personalized ($45.00 per child)",
       href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20%2445.00%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"},
     'home-mezuzah-case':{name:"Handmade Resin Mezuzah Case ($77.00)",
@@ -688,6 +713,7 @@
    "finish setting up" state (the banner) - never a nag. */
 window.bolkDetails=(function(){
   var KIND={'monthly-box':'printed','member-plus':'printed',
+    'bar-mitzvah':'digital',
     'birthday-month':'printed',
     'home-mezuzah-case':'physical','home-floral-tray':'physical','home-hamsa-tray':'physical'};
   var ADDR_KEY='bolk_ship_address', CARD_KEY='bolk_card_ready', PEND_KEY='bolk_setup_pending';
@@ -861,6 +887,7 @@ window.bolkDetails=(function(){
   var CATALOG={
     'monthly-box':{kind:'printed',name:"The Monthly Box — The Whole Month in One Box (per child)",price:45,img:null,emoji:"🎁"},
     'member-plus':{kind:'printed',name:"Member Plus — The Monthly Box, Every Month (per child)",price:36,img:null,emoji:"⭐"},
+    'bar-mitzvah':{kind:'digital',name:"Bar Mitzvah — One-Year Track (per child)",price:99,img:null,emoji:"📜"},
     'birthday-month':{kind:'printed',name:"Gift a Birthday Month — Four Books, Personalized (per child)",price:45,img:null,emoji:"🎂"},
     'home-mezuzah-case':{kind:'physical',name:"Handmade Resin Mezuzah Case",price:77,img:"images/home-mezuzah-case.webp",emoji:"🪬"},
     'home-floral-tray':{kind:'physical',name:"Handmade Resin Floral Tray (Small)",price:99,img:"images/home-floral-tray.webp",emoji:"🌸"},
