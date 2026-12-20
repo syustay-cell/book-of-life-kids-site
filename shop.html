@@ -596,6 +596,16 @@
       <div id="payDone" style="display:none">
         <p class="pay-amount">🎉 Thank you!</p>
         <p class="center" id="payDoneText" style="margin-top:.4rem"></p>
+        <div id="orderFallback" style="margin-top:1rem;border:1.5px dashed var(--gold);background:#fff8e2;border-radius:12px;padding:.8rem .9rem">
+          <p class="center" style="margin:0"><strong>Did the email not open, or will it not send?</strong><br>
+          No problem — copy your order below and send it to
+          <strong>hello@bookoflifekids.com</strong> from any email app. Nothing is lost.</p>
+          <p class="center" style="margin-top:.6rem">
+            <button class="cta" id="orderCopyBtn" type="button">📋 Copy my order</button>
+          </p>
+          <p class="center" id="orderCopyNote" role="status" style="margin-top:.4rem"></p>
+          <textarea id="orderCopyText" readonly rows="8" style="width:100%;margin-top:.5rem;border-radius:10px;padding:.6rem;font:inherit" aria-label="Your order request, ready to copy"></textarea>
+        </div>
       </div>
     </div>
   </section>
@@ -1146,8 +1156,25 @@ window.bolkDetails=(function(){
     bodyLines.push('','Our name: ');
     this.href='mailto:hello@bookoflifekids.com?subject='+encodeURIComponent('Order request — Book of Life Kids cart')+
       '&body='+encodeURIComponent(bodyLines.join('\n'));
-    document.getElementById('payDoneText').textContent='Your order request opened in your email app — just press send there, and we\u2019ll write right back.'+
+    document.getElementById('payDoneText').textContent='Your order request should have opened in your email app — just press send there, and we\u2019ll write right back.'+
       (t.unpriced>0?' We\u2019ll also email you the moment the books\u2019 prices are announced.':'');
+    var copyText=document.getElementById('orderCopyText');
+    if(copyText)copyText.value='To: hello@bookoflifekids.com\nSubject: Order request — Book of Life Kids cart\n\n'+bodyLines.join('\n');
+    var copyBtn=document.getElementById('orderCopyBtn');
+    if(copyBtn&&!copyBtn.dataset.wired){
+      copyBtn.dataset.wired='1';
+      copyBtn.addEventListener('click',function(){
+        var note=document.getElementById('orderCopyNote');
+        function done(){if(note)note.textContent='Copied ✅ Paste it into any email to hello@bookoflifekids.com and press send.';}
+        function manual(){
+          if(copyText){copyText.focus();copyText.select();}
+          if(note)note.textContent='Your order is selected below — copy it, then paste it into any email to hello@bookoflifekids.com.';
+        }
+        if(navigator.clipboard&&navigator.clipboard.writeText&&copyText){
+          navigator.clipboard.writeText(copyText.value).then(done).catch(manual);
+        }else{manual();}
+      });
+    }
     document.getElementById('orderStep').style.display='none';
     document.getElementById('payDone').style.display='block';
     checkoutMode=false;

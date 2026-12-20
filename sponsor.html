@@ -209,6 +209,16 @@
       <div id="listDone" style="display:none">
         <p style="font-size:1.1rem"><strong>Your family is in line 💛</strong></p>
         <p id="listDoneText" style="margin-top:.4rem">Books go out every morning at 8:00, in the order families joined. Watch your email — when your turn comes, your book is on its way.</p>
+        <div id="listFallback" style="display:none;margin-top:1rem;border:1.5px dashed var(--gold,#c9a227);background:#fff8e2;border-radius:12px;padding:.8rem .9rem;text-align:left">
+          <p style="margin:0"><strong>One last step:</strong> an email should have opened in your email app — please press send there so we have your family's place on record.
+          If it did not open, or will not send, copy the note below and send it to
+          <strong>hello@bookoflifekids.com</strong> from any email app. Nothing is lost.</p>
+          <p class="center" style="margin-top:.6rem">
+            <button class="cta" id="listCopyBtn" type="button">📋 Copy my note</button>
+          </p>
+          <p class="center" id="listCopyNote" role="status" style="margin-top:.4rem"></p>
+          <textarea id="listCopyText" readonly rows="7" style="width:100%;margin-top:.5rem;border-radius:10px;padding:.6rem;font:inherit" aria-label="Your sponsored-books list note, ready to copy"></textarea>
+        </div>
       </div>
     </div>
   </section>
@@ -537,6 +547,28 @@
           var a=document.createElement('a'); a.href=href; document.body.appendChild(a); a.click();
           setTimeout(function(){try{document.body.removeChild(a);}catch(e){}},400);
           showDone(rec);
+          var fb=document.getElementById('listFallback');
+          var copyText=document.getElementById('listCopyText');
+          if(copyText)copyText.value='To: hello@bookoflifekids.com\nSubject: Join the sponsored-books list\n\n'+
+            'Hello Book of Life Kids family,\n\nPlease put my family on the sponsored-books list.\n'+
+            'Our account email: '+email+'\n'+
+            'Our children and their levels are in our account profiles.\n\nOur name: ';
+          if(fb)fb.style.display='block';
+          var copyBtn=document.getElementById('listCopyBtn');
+          if(copyBtn&&!copyBtn.dataset.wired){
+            copyBtn.dataset.wired='1';
+            copyBtn.addEventListener('click',function(){
+              var note=document.getElementById('listCopyNote');
+              function done(){if(note)note.textContent='Copied ✅ Paste it into any email to hello@bookoflifekids.com and press send.';}
+              function manual(){
+                if(copyText){copyText.focus();copyText.select();}
+                if(note)note.textContent='Your note is selected below — copy it, then paste it into any email to hello@bookoflifekids.com.';
+              }
+              if(navigator.clipboard&&navigator.clipboard.writeText&&copyText){
+                navigator.clipboard.writeText(copyText.value).then(done).catch(manual);
+              }else{manual();}
+            });
+          }
         }else{
           if(stateEl){
             stateEl.innerHTML='Joining lives inside your <strong>free account</strong>. '+
