@@ -1,0 +1,499 @@
+/* Book of Life Kids — website Classroom engine.
+   Ports the Classroom space's lesson system (client/src/lesson.tsx +
+   server/src/actions.ts rules) to a static page:
+   - 22 letters, 5 activities each (Meet / Hear / Trace / Color / Play)
+   - 1 star per completed activity, 110 stars for the whole alphabet
+   - the space's 11 milestone badges, with the space's own earning rules
+   - Hear plays the Moses-voice clips (audio/classroom/*.mp3) — the device
+     speech voice is never used anywhere on this page.
+   Progress lives in ONE per-child ledger (localStorage stand-in until the
+   account wiring lands), keyed by the child's identity: name + birthdate —
+   the same match key the website account's children and the Classroom
+   space's children bind to. The ledger is seeded with the family's real
+   Classroom-space progress (ledger-seed.js) so nobody starts at zero. */
+"use strict";
+(function () {
+  var DATA = window.BOLK_CLASSROOM_DATA;
+  var LETTERS = DATA.letters, ACTIVITIES = DATA.activities, BADGES = DATA.badges;
+  var ACT_KEYS = ACTIVITIES.map(function (a) { return a.key; });
+  var LS_KEY = "bolkClassroomSite.v2";
+  var CLIP_BASE = "audio/classroom/";
+
+  function keyOf(name, birthDate) { return (name || "").trim().toLowerCase() + "|" + (birthDate || ""); }
+
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
+  if (!store.profiles) store.profiles = {};
+  var identity = null; // {name, birthDate, key}
+  if (store.lastKey && store.profiles[store.lastKey]) {
+    var lr = store.profiles[store.lastKey];
+    identity = { name: lr.name, birthDate: lr.birthDate, key: store.lastKey };
+  }
+
+  /* One-time seed: merge the migration baseline (ledger-seed.js) into the
+     ledger — union of completions per child, never overwriting local work. */
+  if (!store.seeded && window.BOLK_LEDGER_SEED) {
+    window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
+      var key = keyOf(kid.name, kid.birthDate);
+      if (!store.profiles[key]) store.profiles[key] = { name: kid.name, birthDate: kid.birthDate, done: {} };
+      var rec = store.profiles[key];
+      kid.completions.forEach(function (c) {
+        if (!rec.done[c.letterOrder]) rec.done[c.letterOrder] = [];
+        if (rec.done[c.letterOrder].indexOf(c.activity) === -1) rec.done[c.letterOrder].push(c.activity);
+      });
+    });
+    store.seeded = true;
+  }
+
+  function save() {
+    store.lastKey = identity ? identity.key : "";
+    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  save();
+  function prof() {
+    if (!identity) return null;
+    if (!store.profiles[identity.key]) store.profiles[identity.key] = { name: identity.name, birthDate: identity.birthDate, done: {} };
+    return store.profiles[identity.key];
+  }
+  function doneSet(order) {
+    var p = prof();
+    return new Set(p && p.done[order] ? p.done[order] : []);
+  }
+  function allRows() {
+    var p = prof(), rows = [];
+    if (!p) return rows;
+    Object.keys(p.done).forEach(function (ord) {
+      p.done[ord].forEach(function (act) { rows.push({ letterOrder: Number(ord), activity: act }); });
+    });
+    return rows;
+  }
+  /* Badge rules — the Classroom server's own tests (actions.ts BADGE_DEFS). */
+  var BADGE_TESTS = {
+    "first-steps": function (r) { return r.length >= 1; },
+    "letter-master": function (r) {
+      var c = {};
+      r.forEach(function (x) { c[x.letterOrder] = (c[x.letterOrder] || 0) + 1; });
+      return Object.keys(c).some(function (k) { return c[k] >= 5; });
+    },
+    "halfway": function (r) { return new Set(r.map(function (x) { return x.letterOrder; })).size >= 11; },
+    "all-letters": function (r) { return new Set(r.map(function (x) { return x.letterOrder; })).size >= 22; },
+    "alphabet-champion": function (r) { return r.length >= 110; },
+    "tracer": function (r) { return r.filter(function (x) { return x.activity === "trace"; }).length >= 5; },
+    "artist": function (r) { return r.filter(function (x) { return x.activity === "color"; }).length >= 5; },
+    "player": function (r) { return r.filter(function (x) { return x.activity === "game"; }).length >= 5; },
+    "star-25": function (r) { return r.length >= 25; },
+    "star-50": function (r) { return r.length >= 50; },
+    "star-100": function (r) { return r.length >= 100; }
+  };
+  function earnedBadges() {
+    var rows = allRows();
+    return Object.keys(BADGE_TESTS).filter(function (k) { return BADGE_TESTS[k](rows); });
+  }
+  function completeActivity(order, act) {
+    var p = prof();
+    if (!p) { showPickerNudge(); return []; }
+    var before = new Set(earnedBadges());
+    if (!p.done[order]) p.done[order] = [];
+    if (p.done[order].indexOf(act) === -1) p.done[order].push(act);
+    save();
+    var fresh = earnedBadges().filter(function (k) { return !before.has(k); });
+    renderSummary(); renderPath();
+    return fresh;
+  }
+
+  /* ---------- picker (identity = name + birthdate) ---------- */
+  var nameInput = document.getElementById("pname");
+  var birthInput = document.getElementById("pbirth");
+  var savedSel = document.getElementById("savedLearners");
+  var curEl = document.getElementById("curProfile");
+  function showPickerNudge() {
+    curEl.textContent = "Add the child's name and birthdate above first, so the stars are saved under the right child.";
+    nameInput.focus();
+  }
+  function setIdentity(name, birthDate) {
+    identity = { name: name, birthDate: birthDate, key: keyOf(name, birthDate) };
+    prof(); save();
+    renderPicker(); renderSummary(); renderPath(); closeLesson();
+    if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
+  }
+  function renderPicker() {
+    curEl.textContent = identity ? ("Learning as: " + identity.name + " · b. " + identity.birthDate) : "No child picked yet — lessons work, and saving begins when you pick a child.";
+    if (identity) { nameInput.value = identity.name; birthInput.value = identity.birthDate; }
+    var html = '<option value="">Saved learners…</option>';
+    Object.keys(store.profiles).forEach(function (k) {
+      var r = store.profiles[k];
+      html += '<option value="' + k + '"' + (identity && identity.key === k ? " selected" : "") + ">" + r.name + " · b. " + r.birthDate + "</option>";
+    });
+    savedSel.innerHTML = html;
+  }
+  document.getElementById("useProfile").addEventListener("click", function () {
+    var v = nameInput.value.trim();
+    var b = birthInput.value;
+    if (!v || !b) { showPickerNudge(); return; }
+    setIdentity(v, b);
+  });
+  savedSel.addEventListener("change", function () {
+    var rec = store.profiles[savedSel.value];
+    if (rec) setIdentity(rec.name, rec.birthDate);
+  });
+  window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+
+  /* ---------- summary ---------- */
+  function renderSummary() {
+    var rows = allRows();
+    var stars = rows.length;
+    var mastered = 0;
+    LETTERS.forEach(function (L) { if (doneSet(L.order).size >= 5) mastered++; });
+    document.getElementById("sumStars").textContent = stars + " ⭐";
+    document.getElementById("sumLetters").textContent = mastered + " of 22 letters mastered";
+    var earned = new Set(earnedBadges());
+    var html = "";
+    Object.keys(BADGES).forEach(function (k) {
+      var b = BADGES[k], has = earned.has(k);
+      html += '<span class="badgechip' + (has ? "" : " locked") + '" title="' + b.blurb + '">' + b.icon + " " + b.name + (has ? "" : " · not yet") + "</span>";
+    });
+    document.getElementById("badgeRow").innerHTML = html;
+  }
+
+  /* ---------- letter path ---------- */
+  var pathEl = document.getElementById("letterPath");
+  function renderPath() {
+    pathEl.innerHTML = "";
+    LETTERS.forEach(function (L) {
+      var done = doneSet(L.order);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
+      btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
+      var dots = "";
+      ACT_KEYS.forEach(function (k) { dots += done.has(k) ? "★" : "☆"; });
+      btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+        '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+        '<span class="dots" aria-hidden="true">' + dots + "</span>";
+      btn.addEventListener("click", function () { openLesson(L.order); });
+      pathEl.appendChild(btn);
+    });
+  }
+
+  /* ---------- lesson ---------- */
+  var lessonCard = document.getElementById("lessonCard");
+  var currentOrder = null, currentTab = "meet", newBadges = [];
+  var player = new Audio();
+  player.preload = "auto";
+
+  function letterByOrder(o) { return LETTERS[o - 1]; }
+  function closeLesson() {
+    currentOrder = null;
+    lessonCard.style.display = "none";
+    player.pause();
+  }
+  function openLesson(order) {
+    currentOrder = order;
+    var done = doneSet(order);
+    currentTab = ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet";
+    newBadges = [];
+    lessonCard.style.display = "";
+    renderLesson();
+    lessonCard.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  document.getElementById("backToPath").addEventListener("click", function () {
+    closeLesson();
+    document.getElementById("pathSection").scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("prevLetter").addEventListener("click", function () { if (currentOrder > 1) openLesson(currentOrder - 1); });
+  document.getElementById("nextLetter").addEventListener("click", function () { if (currentOrder < 22) openLesson(currentOrder + 1); });
+
+  function finish(act) {
+    newBadges = completeActivity(currentOrder, act);
+    renderLesson();
+  }
+  function completeBtn(label, disabled) {
+    return '<button type="button" class="btn accent completebtn" data-complete="1"' + (disabled ? " disabled" : "") + ">" + label + "</button>";
+  }
+  function doneBanner(label) {
+    return '<p class="donebanner" role="status">⭐ ' + label + "</p>";
+  }
+
+  function renderLesson() {
+    var L = letterByOrder(currentOrder);
+    var done = doneSet(currentOrder);
+    document.getElementById("lessonGlyph").textContent = L.glyph;
+    document.getElementById("lessonGlyph").style.backgroundColor = L.color;
+    document.getElementById("lessonMeta").textContent = "Letter " + L.order + " of 22";
+    document.getElementById("lessonName").textContent = L.name;
+    document.getElementById("lessonSound").textContent = L.sound;
+    document.getElementById("lessonStars").textContent = ACT_KEYS.map(function (k) { return done.has(k) ? "★" : "☆"; }).join("");
+    document.getElementById("prevLetter").disabled = currentOrder <= 1;
+    document.getElementById("nextLetter").disabled = currentOrder >= 22;
+    document.getElementById("prevLetter").textContent = currentOrder > 1 ? "← " + letterByOrder(currentOrder - 1).name : "←";
+    document.getElementById("nextLetter").textContent = currentOrder < 22 ? letterByOrder(currentOrder + 1).name + " →" : "→";
+    document.getElementById("masteredNote").textContent = done.size >= 5 ? "Letter mastered! ⭐⭐⭐⭐⭐" : "";
+    var nb = document.getElementById("newBadge");
+    if (newBadges.length) {
+      nb.style.display = "";
+      nb.textContent = "🎉 New badge" + (newBadges.length > 1 ? "s" : "") + " earned: " + newBadges.map(function (k) { return BADGES[k].icon + " " + BADGES[k].name; }).join(", ") + "!";
+    } else nb.style.display = "none";
+
+    var tabs = document.getElementById("lessonTabs");
+    tabs.innerHTML = "";
+    ACTIVITIES.forEach(function (a) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = currentTab === a.key ? "on" : "";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", currentTab === a.key ? "true" : "false");
+      b.innerHTML = '<span class="ic" aria-hidden="true">' + a.icon + "</span>" + a.label + (done.has(a.key) ? " ⭐" : "");
+      b.addEventListener("click", function () { currentTab = a.key; player.pause(); renderLesson(); });
+      tabs.appendChild(b);
+    });
+
+    var panel = document.getElementById("lessonPanel");
+    if (currentTab === "meet") panel.innerHTML = meetHTML(L, done.has("meet"));
+    else if (currentTab === "hear") { panel.innerHTML = hearHTML(L, done.has("hear")); wireHear(L); }
+    else if (currentTab === "trace") { panel.innerHTML = traceHTML(L, done.has("trace")); wireTrace(L); }
+    else if (currentTab === "color") { panel.innerHTML = colorHTML(L, done.has("color")); wireColor(L); }
+    else if (currentTab === "game") { panel.innerHTML = gameHTML(L); wireGame(L, done.has("game")); }
+    var cb = panel.querySelector("[data-complete]");
+    if (cb) cb.addEventListener("click", function () { finish(currentTab); });
+  }
+
+  /* ----- Meet (the space's MeetPanel, word for word) ----- */
+  function meetHTML(L, done) {
+    var h = '<div class="panel"><div class="glyph-huge hebrew" lang="he" style="color:' + L.color + '">' + L.glyph + "</div>" +
+      '<p style="font-size:1.5rem;font-weight:900">Meet ' + L.name + "!</p>" +
+      '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">' + L.name + " is letter number " + L.order + " in the Aleph-Bet. " + L.sound + ".</p>";
+    if (L.finalGlyph) {
+      h += '<p style="margin-top:.8rem;color:var(--dim)">At the end of a word, ' + L.name + ' changes its shape: <span class="hebrew" lang="he" style="font-size:2.4rem;color:var(--ink)">' + L.finalGlyph + '</span> <span style="font-size:.9rem">(this is called ' + L.name + " Sofit)</span></p>";
+    }
+    h += '<div class="wordcardbox"><p style="font-size:.88rem;font-weight:700;color:var(--dim)">A word that starts with ' + L.name + '</p>' +
+      '<p class="word-he hebrew" lang="he" dir="rtl">' + L.word + "</p>" +
+      '<p style="font-size:1.25rem;font-weight:800">' + L.wordTranslit + "</p>" +
+      '<p style="color:var(--dim)">means “' + L.wordMeaning + '”</p></div>' +
+      '<p style="margin-top:1rem;font-size:1.12rem;font-weight:700">🎵 ' + L.rhyme + "</p>";
+    h += done ? doneBanner("You met " + L.name + "!") : completeBtn("We met " + L.name + "! ✓", false);
+    return h + "</div>";
+  }
+
+  /* ----- Hear (Moses-voice clips only) ----- */
+  function hearRow(kind, label, sub, glyph, file) {
+    return '<button type="button" class="hear-btn" data-hear="' + kind + '" data-file="' + file + '">' +
+      '<span><span class="lbl">' + label + '</span><span class="sub">' + sub + "</span></span>" +
+      '<span class="hglyph hebrew" lang="he">' + glyph + '</span><span class="spk" aria-hidden="true">🔊</span></button>';
+  }
+  function hearHTML(L, done) {
+    var h = '<div class="panel"><p style="font-size:1.5rem;font-weight:900">Hear ' + L.name + ' 🔊</p>' +
+      '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">Tap the buttons and listen. Say each one out loud along with the voice!</p><div class="hear-list">' +
+      hearRow("name", "The letter's name", L.name, L.glyph, L.clips.name) +
+      hearRow("sound", "The letter's sound", L.clips.soundLabel + " — " + L.sound, L.clips.soundText, L.clips.sound) +
+      hearRow("word", L.wordTranslit + " — " + L.wordMeaning, "A word that starts with " + L.name, L.word, L.clips.word);
+    if (L.final) {
+      h += hearRow("finalName", L.final.name + " — the end-of-word shape", "Its name", L.final.glyph, L.final.nameClip) +
+        hearRow("finalSound", L.final.name + "'s sound", L.final.soundLabel, L.final.soundText, L.final.soundClip);
+    }
+    h += '</div><p id="hearStatus" style="margin-top:.8rem;font-size:.92rem;color:var(--dim)" role="status">Listen to at least two sounds to earn the star.</p>';
+    h += done ? doneBanner("You heard " + L.name + "!") : completeBtn("I listened! ✓", true);
+    return h + "</div>";
+  }
+  function wireHear(L) {
+    var heard = new Set();
+    var panel = document.getElementById("lessonPanel");
+    var status = document.getElementById("hearStatus");
+    var cb = panel.querySelector("[data-complete]");
+    panel.querySelectorAll("[data-hear]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        player.src = CLIP_BASE + btn.getAttribute("data-file");
+        var p = player.play();
+        if (p && p.catch) p.catch(function () {});
+        btn.classList.add("played");
+        heard.add(btn.getAttribute("data-hear"));
+        status.textContent = "You listened to " + heard.size + " sound" + (heard.size > 1 ? "s" : "") + "!";
+        if (cb && heard.size >= 2) cb.disabled = false;
+      });
+    });
+  }
+
+  /* ----- Trace (the space's real ink tracking, ported as-is) ----- */
+  function traceHTML(L, done) {
+    var h = '<div class="panel"><p style="font-size:1.5rem;font-weight:900">Trace ' + L.name + ' ✏️</p>' +
+      '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">' + L.shapeTip + ' Trace right over the big letter with a finger or mouse.</p>' +
+      '<div class="trace-wrap" id="traceWrap"><div class="trace-ghost hebrew" lang="he" aria-hidden="true">' + L.glyph + '</div>' +
+      '<canvas id="traceCanvas" role="img" aria-label="Tracing area for the letter ' + L.name + '"></canvas></div>' +
+      '<div class="trace-row"><p class="hint" id="traceHint" role="status">Keep tracing over the whole letter…</p>' +
+      '<button type="button" class="btn ghost" id="traceClear">Start over</button></div>';
+    h += done ? doneBanner("You traced " + L.name + "!") : completeBtn("I traced it! ✓", true);
+    return h + "</div>";
+  }
+  function wireTrace(L) {
+    var wrap = document.getElementById("traceWrap");
+    var canvas = document.getElementById("traceCanvas");
+    var hint = document.getElementById("traceHint");
+    var panel = document.getElementById("lessonPanel");
+    var cb = panel.querySelector("[data-complete]");
+    var drawing = false, last = null, ink = 0;
+    function fit() {
+      var rect = wrap.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      var prev = canvas.getContext("2d");
+      var snapshot = prev && canvas.width > 0 ? prev.getImageData(0, 0, canvas.width, canvas.height) : null;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.width * dpr);
+      var ctx = canvas.getContext("2d");
+      if (ctx && snapshot) ctx.putImageData(snapshot, 0, 0);
+    }
+    fit();
+    var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(wrap);
+    function point(e) {
+      var rect = canvas.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
+    }
+    canvas.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      drawing = true; last = point(e);
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drawing || !last) return;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      var p = point(e);
+      var dpr = window.devicePixelRatio || 1;
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 16 * dpr; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ink += Math.hypot(p.x - last.x, p.y - last.y) / dpr;
+      last = p;
+      if (ink > 500) { hint.textContent = "Beautiful tracing! 🌟"; if (cb) cb.disabled = false; }
+    });
+    function end() { drawing = false; last = null; }
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    document.getElementById("traceClear").addEventListener("click", function () {
+      var ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ink = 0; hint.textContent = "Keep tracing over the whole letter…";
+      if (cb && !doneSet(L.order).has("trace")) cb.disabled = true;
+    });
+  }
+
+  /* ----- Color (the space's ColorPanel, ported) ----- */
+  var CRAYONS = ["#ef4444", "#f97316", "#f59e0b", "#22c55e", "#0ea5e9", "#a855f7", "#ec4899", "#3f2d1e"];
+  function colorHTML(L, done) {
+    var h = '<div class="panel"><p style="font-size:1.5rem;font-weight:900">Color ' + L.name + ' 🎨</p>' +
+      '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">Pick a crayon, then tap the letter, the word card, or the sky to fill it with color!</p><div class="crayons" role="group" aria-label="Crayon colors">';
+    CRAYONS.forEach(function (c, i) {
+      h += '<button type="button" class="crayon' + (i === 0 ? " sel" : "") + '" data-crayon="' + c + '" aria-label="Crayon ' + c + '" style="background-color:' + c + '"></button>';
+    });
+    h += '</div><div class="color-stage" id="colorStage" style="background-color:#e0f2fe">' +
+      '<button type="button" class="skybtn" id="colorSky">Tap to color the sky</button>' +
+      '<button type="button" class="letterbtn" id="colorLetter" aria-label="Color the letter ' + L.name + '"><span class="hebrew" lang="he" id="colorGlyph" style="color:#d8c9a8">' + L.glyph + "</span></button>" +
+      '<button type="button" class="wordbtn" id="colorWord"><span class="whe hebrew" lang="he" dir="rtl">' + L.word + '</span><span class="wt">' + L.wordTranslit + " · " + L.wordMeaning + "</span></button></div>" +
+      '<p id="colorHint" style="margin-top:.6rem;font-size:.92rem;color:var(--dim)">Color the big letter to earn the star.</p>';
+    h += done ? doneBanner("You colored " + L.name + "!") : completeBtn("My coloring is done! ✓", true);
+    return h + "</div>";
+  }
+  function wireColor(L) {
+    var crayon = CRAYONS[0];
+    var panel = document.getElementById("lessonPanel");
+    var cb = panel.querySelector("[data-complete]");
+    panel.querySelectorAll("[data-crayon]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        crayon = b.getAttribute("data-crayon");
+        panel.querySelectorAll("[data-crayon]").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+      });
+    });
+    document.getElementById("colorSky").addEventListener("click", function () {
+      document.getElementById("colorStage").style.backgroundColor = crayon;
+    });
+    document.getElementById("colorWord").addEventListener("click", function () {
+      document.getElementById("colorWord").style.backgroundColor = crayon;
+    });
+    document.getElementById("colorLetter").addEventListener("click", function () {
+      document.getElementById("colorGlyph").style.color = crayon;
+      if (cb) cb.disabled = false;
+      document.getElementById("colorHint").textContent = "Beautiful! Tap the button below to collect your star.";
+    });
+  }
+
+  /* ----- Play (the space's 5-round letter game; its spoken prompts are
+     shown as text here — this page never uses the device speech voice) ----- */
+  function buildRounds(L) {
+    function wrap(n) { return ((n - 1 + 22) % 22) + 1; }
+    function mk(prompt, targetOrder, offsets) {
+      var target = letterByOrder(targetOrder);
+      var seen = {}, opts = [target];
+      offsets.forEach(function (o) {
+        var c = letterByOrder(wrap(targetOrder + o));
+        if (c.order !== targetOrder && !seen[c.order]) { seen[c.order] = 1; opts.push(c); }
+      });
+      opts.sort(function (a, b) { return ((a.order * 7 + L.order * 3) % 5) - ((b.order * 7 + L.order * 3) % 5); });
+      return { prompt: prompt, options: opts, answerName: target.name };
+    }
+    var next = wrap(L.order + 1), prev = wrap(L.order - 1);
+    return [
+      mk("Tap the letter " + L.name + "!", L.order, [1, 3]),
+      mk("Which letter is this?", L.order, [2, 5]),
+      mk("What comes right after " + L.name + "?", next, [1, 4]),
+      mk("Tap the letter " + letterByOrder(next).name + "!", next, [2, 6]),
+      mk("What comes right before " + L.name + "?", prev, [1, 3])
+    ];
+  }
+  function gameHTML(L) {
+    return '<div class="panel"><div id="gameBody"></div></div>';
+  }
+  function wireGame(L, alreadyDone) {
+    var body = document.getElementById("gameBody");
+    var rounds = buildRounds(L);
+    var idx = 0, picked = null, score = 0;
+    function render() {
+      if (idx >= rounds.length) {
+        body.innerHTML = '<p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
+          '<p style="font-size:1.5rem;font-weight:900">You got ' + score + " out of " + rounds.length + "!</p>" +
+          '<p style="color:var(--dim)">' + (score >= 4 ? "Amazing letter work!" : score >= 3 ? "Great job — keep practicing!" : "Good try! Play again to practice more.") + "</p>" +
+          (alreadyDone ? doneBanner("You played the " + L.name + " game!") : completeBtn("Collect my star! ⭐", false));
+        var cb = body.querySelector("[data-complete]");
+        if (cb) cb.addEventListener("click", function () { finish("game"); });
+        return;
+      }
+      var r = rounds[idx];
+      var isNameQ = r.prompt.indexOf("Which letter") === 0;
+      var h = '<p class="game-meta">Round ' + (idx + 1) + " of " + rounds.length + " · Score: " + score + ' ⭐</p>' +
+        '<p class="game-q">' + r.prompt + "</p>";
+      if (isNameQ) h += '<p class="game-glyph hebrew" lang="he" style="color:' + L.color + '">' + L.glyph + "</p>";
+      h += '<div class="game-opts">';
+      r.options.forEach(function (o) {
+        var cls = "game-opt";
+        if (picked) {
+          if (o.name === r.answerName) cls += " right";
+          else if (picked === o.name) cls += " wrong";
+        }
+        h += '<button type="button" class="' + cls + '" data-opt="' + o.name + '"' + (picked ? " disabled" : "") + ">" +
+          (isNameQ ? '<span class="on2">' + o.name + "</span>"
+                   : '<span class="og hebrew" lang="he">' + o.glyph + "</span>" + (picked ? '<span class="on2">' + o.name + "</span>" : "")) +
+          "</button>";
+      });
+      h += '</div><p class="game-fb" role="status" id="gameFb">' +
+        (picked ? (picked === r.answerName ? "🎉 That's right!" : "Not quite — that was " + r.answerName + ". You'll get it next time!") : "") + "</p>";
+      if (picked) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
+      body.innerHTML = h;
+      body.querySelectorAll("[data-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (picked) return;
+          picked = b.getAttribute("data-opt");
+          if (picked === r.answerName) score++;
+          render();
+        });
+      });
+      var nb = document.getElementById("gameNext");
+      if (nb) nb.addEventListener("click", function () { idx++; picked = null; render(); });
+    }
+    render();
+  }
+
+  /* ---------- init ---------- */
+  renderPicker();
+  renderSummary();
+  renderPath();
+  if (identity && window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(identity.name, identity.birthDate);
+})();
