@@ -69,6 +69,8 @@
   .storefront{margin-top:.4rem}
   .shelf-row{display:grid;grid-template-columns:1fr;gap:2.2rem}
   @media(min-width:820px){.shelf-row{grid-template-columns:1fr 1fr}}
+  .parsha-shelf{margin:0 0 2.6rem}
+  @media(min-width:1000px){.parsha-row{grid-template-columns:1fr 1fr 1fr}}
   .product{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.4rem 0;box-shadow:0 8px 28px rgba(120,85,20,.13);display:flex;flex-direction:column;overflow:hidden}
   .product .stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:300px;padding:1.2rem 0 0}
   .shelf-board{height:16px;border-radius:6px;background:linear-gradient(180deg,#a9743a 0%,#8a5a26 55%,#6f451a 100%);box-shadow:0 10px 18px rgba(90,55,10,.35),inset 0 2px 2px rgba(255,225,170,.5);margin:0 -.4rem;position:relative;z-index:3}
@@ -218,6 +220,45 @@
       <p style="margin-top:.55rem"><button class="cta" id="setupResume" type="button" style="margin-top:0">Finish setting up →</button>
       <button class="pin-forgot" id="setupDismiss" type="button" style="font-size:.95rem;font-weight:800;margin-left:.6rem">Not now</button></p>
     </div>
+    <div class="parsha-shelf" id="parsha-shelf">
+      <h2>📚 This Month's Parshiyot</h2>
+      <p class="lede">Three weeks of Torah, side by side — last week to revisit, this week to learn together, and next week to look forward to.</p>
+      <div class="shelf-row parsha-row">
+
+        <div class="product" id="parsha-vayigash">
+          <div class="stage">
+            <div class="book3d"><img src="images/vayigash-cover.jpg" alt="Parshas Vayigash book cover — Yosef, in the robes of Egypt, revealing himself to his brothers"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>Parshas Vayigash <span class="ribbon">Last week</span></h3>
+          <p class="meta">Sefer Bereishit · Yosef reveals himself to his brothers</p>
+          <p class="btnrow"><a class="cta ghostbtn" href="books.html">📜 Read the portion</a> <a class="cta ghostbtn" href="play.html">🎮 Play its games</a></p>
+        </div>
+
+        <div class="product" id="parsha-vayechi">
+          <div class="stage">
+            <div class="book3d"><img src="images/vayechi-cover.jpg" alt="Parshas Vayechi book cover — Yaakov blessing his children, gathered around his bed"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>Parshas Vayechi <span class="ribbon">This week</span></h3>
+          <p class="meta">Sefer Bereishit · Yaakov blesses his children</p>
+          <p class="meta">This week's book arrives in the Monthly Box — made for your child, at their own level.</p>
+          <p class="btnrow"><a class="cta" href="#buy-monthly-box">🎁 Get it in the Monthly Box</a></p>
+        </div>
+
+        <div class="product" id="parsha-shemot">
+          <div class="stage">
+            <div class="book3d"><img src="images/shemot-cover.jpg" alt="Parshas Shemot book cover — baby Moshe in his basket on the Nile, with Miriam watching over him"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>Parshas Shemot <span class="ribbon">Next week</span></h3>
+          <p class="meta">Sefer Shemot · Names — Moshe is born</p>
+          <p class="meta"><strong>Coming Soon</strong> — the cover is here first. Next week's book is on its way.</p>
+        </div>
+
+      </div>
+    </div>
+
     <div class="storefront">
     <div class="shelf-row">
 
