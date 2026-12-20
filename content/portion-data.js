@@ -1,7 +1,8 @@
 // Book of Life Kids - "Read the Portion" scroll data (item 20)
 // ORDER: oldest week FIRST, newest week LAST. The scroll opens on the entry
 // marked "current": true (Vayechi, this week); the arrows step one week
-// back (Vayigash) or one week forward - a three-week window only.
+// back (Vayigash) or one week forward (Shemot, stocked for next week) -
+// the window steps one week each way from the current week.
 // TEXT SOURCE (T1, source-exact - never generated or typed from memory):
 //  - Vayigash Gen 44:18-47:10: Sefaria-sourced daily pages at
 //    baruch-hashem-el-elohe-yisrael.live (SOURCE TEXT: SEFARIA.ORG;
@@ -24,6 +25,13 @@
 //    the words agree throughout; the only differences are pointing-
 //    representation variants (kamatz katan vs gadol, hataf vs plain vowel
 //    in the berakhah forms, meteg character order, dagesh placement).
+//  - Shemot Ex 1:1-6:1: Sefaria API (sefaria.org) - Hebrew "Tanach with
+//    Ta'amei Hamikra" (nikkud + ta'amim), English JPS 1917 ("The Holy
+//    Scriptures: A New Translation"), the same translation used above;
+//    Sefaria's all-caps "LORD" is rendered "Lord", as the entries above
+//    print it. Aliyot from Hebcal full kriyah for Shabbat Jan 2, 2027
+//    (23 Tevet 5787): 1)1:1-17 2)1:18-2:10 3)2:11-25 4)3:1-15 5)3:16-4:17
+//    6)4:18-31 7)5:1-6:1 (maftir 5:22-6:1 repeats inside aliyah 7).
 // "tr" (transliteration) is intentionally an empty string for every verse:
 // the sources provide no verse transliteration; it is NOT invented here.
 // The portion engine's word data will fill it later.
@@ -2200,6 +2208,802 @@ window.PORTIONS = [
       "he": "וַיָּ֣מָת יוֹסֵ֔ף בֶּן־מֵאָ֥ה וָעֶ֖שֶׂר שָׁנִ֑ים וַיַּחַנְט֣וּ אֹת֔וֹ וַיִּ֥ישֶׂם בָּאָר֖וֹן בְּמִצְרָֽיִם׃",
       "tr": "",
       "en": "So Joseph died, being a hundred and ten years old. And they embalmed him, and he was put in a coffin in Egypt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "shemot",
+  "nameEn": "Shemot",
+  "nameHe": "שְׁמוֹת",
+  "range": "Exodus 1:1–6:1",
+  "hebrewDate": "23 Tevet 5787",
+  "current": false,
+  "aliyot": [
+   {
+    "n": 1,
+    "ref": "Exodus 1:1–17",
+    "verses": [
+     {
+      "ref": "1:1",
+      "he": "וְאֵ֗לֶּה שְׁמוֹת֙ בְּנֵ֣י יִשְׂרָאֵ֔ל הַבָּאִ֖ים מִצְרָ֑יְמָה אֵ֣ת יַעֲקֹ֔ב אִ֥ישׁ וּבֵית֖וֹ בָּֽאוּ׃",
+      "tr": "",
+      "en": "NOW THESE are the names of the sons of Israel, who came into Egypt with Jacob; every man came with his household:"
+     },
+     {
+      "ref": "1:2",
+      "he": "רְאוּבֵ֣ן שִׁמְע֔וֹן לֵוִ֖י וִיהוּדָֽה׃",
+      "tr": "",
+      "en": "Reuben, Simeon, Levi, and Judah;"
+     },
+     {
+      "ref": "1:3",
+      "he": "יִשָּׂשכָ֥ר זְבוּלֻ֖ן וּבְנְיָמִֽן׃",
+      "tr": "",
+      "en": "Issachar, Zebulun, and Benjamin;"
+     },
+     {
+      "ref": "1:4",
+      "he": "דָּ֥ן וְנַפְתָּלִ֖י גָּ֥ד וְאָשֵֽׁר׃",
+      "tr": "",
+      "en": "Dan and Naphtali, Gad and Asher."
+     },
+     {
+      "ref": "1:5",
+      "he": "וַֽיְהִ֗י כָּל־נֶ֛פֶשׁ יֹצְאֵ֥י יֶֽרֶךְ־יַעֲקֹ֖ב שִׁבְעִ֣ים נָ֑פֶשׁ וְיוֹסֵ֖ף הָיָ֥ה בְמִצְרָֽיִם׃",
+      "tr": "",
+      "en": "And all the souls that came out of the loins of Jacob were seventy souls; and Joseph was in Egypt already."
+     },
+     {
+      "ref": "1:6",
+      "he": "וַיָּ֤מָת יוֹסֵף֙ וְכָל־אֶחָ֔יו וְכֹ֖ל הַדּ֥וֹר הַהֽוּא׃",
+      "tr": "",
+      "en": "And Joseph died, and all his brethren, and all that generation."
+     },
+     {
+      "ref": "1:7",
+      "he": "וּבְנֵ֣י יִשְׂרָאֵ֗ל פָּר֧וּ וַֽיִּשְׁרְצ֛וּ וַיִּרְבּ֥וּ וַיַּֽעַצְמ֖וּ בִּמְאֹ֣ד מְאֹ֑ד וַתִּמָּלֵ֥א הָאָ֖רֶץ אֹתָֽם׃ (פ)",
+      "tr": "",
+      "en": "And the children of Israel were fruitful, and increased abundantly, and multiplied, and waxed exceeding mighty; and the land was filled with them."
+     },
+     {
+      "ref": "1:8",
+      "he": "וַיָּ֥קָם מֶֽלֶךְ־חָדָ֖שׁ עַל־מִצְרָ֑יִם אֲשֶׁ֥ר לֹֽא־יָדַ֖ע אֶת־יוֹסֵֽף׃",
+      "tr": "",
+      "en": "Now there arose a new king over Egypt, who knew not Joseph."
+     },
+     {
+      "ref": "1:9",
+      "he": "וַיֹּ֖אמֶר אֶל־עַמּ֑וֹ הִנֵּ֗ה עַ֚ם בְּנֵ֣י יִשְׂרָאֵ֔ל רַ֥ב וְעָצ֖וּם מִמֶּֽנּוּ׃",
+      "tr": "",
+      "en": "And he said unto his people: ‘Behold, the people of the children of Israel are too many and too mighty for us;"
+     },
+     {
+      "ref": "1:10",
+      "he": "הָ֥בָה נִֽתְחַכְּמָ֖ה ל֑וֹ פֶּן־יִרְבֶּ֗ה וְהָיָ֞ה כִּֽי־תִקְרֶ֤אנָה מִלְחָמָה֙ וְנוֹסַ֤ף גַּם־הוּא֙ עַל־שֹׂ֣נְאֵ֔ינוּ וְנִלְחַם־בָּ֖נוּ וְעָלָ֥ה מִן־הָאָֽרֶץ׃",
+      "tr": "",
+      "en": "come, let us deal wisely with them, lest they multiply, and it come to pass, that, when there befalleth us any war, they also join themselves unto our enemies, and fight against us, and get them up out of the land.’"
+     },
+     {
+      "ref": "1:11",
+      "he": "וַיָּשִׂ֤ימוּ עָלָיו֙ שָׂרֵ֣י מִסִּ֔ים לְמַ֥עַן עַנֹּת֖וֹ בְּסִבְלֹתָ֑ם וַיִּ֜בֶן עָרֵ֤י מִסְכְּנוֹת֙ לְפַרְעֹ֔ה אֶת־פִּתֹ֖ם וְאֶת־רַעַמְסֵֽס׃",
+      "tr": "",
+      "en": "Therefore they did set over them taskmasters to afflict them with their burdens. And they built for Pharaoh store-cities, Pithom and Raamses."
+     },
+     {
+      "ref": "1:12",
+      "he": "וְכַאֲשֶׁר֙ יְעַנּ֣וּ אֹת֔וֹ כֵּ֥ן יִרְבֶּ֖ה וְכֵ֣ן יִפְרֹ֑ץ וַיָּקֻ֕צוּ מִפְּנֵ֖י בְּנֵ֥י יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "But the more they afflicted them, the more they multiplied and the more they spread abroad. And they were adread because of the children of Israel."
+     },
+     {
+      "ref": "1:13",
+      "he": "וַיַּעֲבִ֧דוּ מִצְרַ֛יִם אֶת־בְּנֵ֥י יִשְׂרָאֵ֖ל בְּפָֽרֶךְ׃",
+      "tr": "",
+      "en": "And the Egyptians made the children of Israel to serve with rigour."
+     },
+     {
+      "ref": "1:14",
+      "he": "וַיְמָרְר֨וּ אֶת־חַיֵּיהֶ֜ם בַּעֲבֹדָ֣ה קָשָׁ֗ה בְּחֹ֙מֶר֙ וּבִלְבֵנִ֔ים וּבְכָל־עֲבֹדָ֖ה בַּשָּׂדֶ֑ה אֵ֚ת כָּל־עֲבֹ֣דָתָ֔ם אֲשֶׁר־עָבְד֥וּ בָהֶ֖ם בְּפָֽרֶךְ׃",
+      "tr": "",
+      "en": "And they made their lives bitter with hard service, in mortar and in brick, and in all manner of service in the field; in all their service, wherein they made them serve with rigour."
+     },
+     {
+      "ref": "1:15",
+      "he": "וַיֹּ֙אמֶר֙ מֶ֣לֶךְ מִצְרַ֔יִם לַֽמְיַלְּדֹ֖ת הָֽעִבְרִיֹּ֑ת אֲשֶׁ֨ר שֵׁ֤ם הָֽאַחַת֙ שִׁפְרָ֔ה וְשֵׁ֥ם הַשֵּׁנִ֖ית פּוּעָֽה׃",
+      "tr": "",
+      "en": "And the king of Egypt spoke to the Hebrew midwives, of whom the name of the one was Shiphrah, and the name of the other Puah;"
+     },
+     {
+      "ref": "1:16",
+      "he": "וַיֹּ֗אמֶר בְּיַלֶּדְכֶן֙ אֶת־הָֽעִבְרִיּ֔וֹת וּרְאִיתֶ֖ן עַל־הָאָבְנָ֑יִם אִם־בֵּ֥ן הוּא֙ וַהֲמִתֶּ֣ן אֹת֔וֹ וְאִם־בַּ֥ת הִ֖יא וָחָֽיָה׃",
+      "tr": "",
+      "en": "and he said: ‘When ye do the office of a midwife to the Hebrew women, ye shall look upon the birthstool: if it be a son, then ye shall kill him; but if it be a daughter, then she shall live.’"
+     },
+     {
+      "ref": "1:17",
+      "he": "וַתִּירֶ֤אןָ הַֽמְיַלְּדֹת֙ אֶת־הָ֣אֱלֹהִ֔ים וְלֹ֣א עָשׂ֔וּ כַּאֲשֶׁ֛ר דִּבֶּ֥ר אֲלֵיהֶ֖ן מֶ֣לֶךְ מִצְרָ֑יִם וַתְּחַיֶּ֖יןָ אֶת־הַיְלָדִֽים׃",
+      "tr": "",
+      "en": "But the midwives feared God, and did not as the king of Egypt commanded them, but saved the men-children alive."
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "ref": "Exodus 1:18–2:10",
+    "verses": [
+     {
+      "ref": "1:18",
+      "he": "וַיִּקְרָ֤א מֶֽלֶךְ־מִצְרַ֙יִם֙ לַֽמְיַלְּדֹ֔ת וַיֹּ֣אמֶר לָהֶ֔ן מַדּ֥וּעַ עֲשִׂיתֶ֖ן הַדָּבָ֣ר הַזֶּ֑ה וַתְּחַיֶּ֖יןָ אֶת־הַיְלָדִֽים׃",
+      "tr": "",
+      "en": "And the king of Egypt called for the midwives, and said unto them: ‘Why have ye done this thing, and have saved the men-children alive?’"
+     },
+     {
+      "ref": "1:19",
+      "he": "וַתֹּאמַ֤רְןָ הַֽמְיַלְּדֹת֙ אֶל־פַּרְעֹ֔ה כִּ֣י לֹ֧א כַנָּשִׁ֛ים הַמִּצְרִיֹּ֖ת הָֽעִבְרִיֹּ֑ת כִּֽי־חָי֣וֹת הֵ֔נָּה בְּטֶ֨רֶם תָּב֧וֹא אֲלֵהֶ֛ן הַמְיַלֶּ֖דֶת וְיָלָֽדוּ׃",
+      "tr": "",
+      "en": "And the midwives said unto Pharaoh: ‘Because the Hebrew women are not as the Egyptian women; for they are lively, and are delivered ere the midwife come unto them.’"
+     },
+     {
+      "ref": "1:20",
+      "he": "וַיֵּ֥יטֶב אֱלֹהִ֖ים לַֽמְיַלְּדֹ֑ת וַיִּ֧רֶב הָעָ֛ם וַיַּֽעַצְמ֖וּ מְאֹֽד׃",
+      "tr": "",
+      "en": "And God dealt well with the midwives; and the people multiplied, and waxed very mighty."
+     },
+     {
+      "ref": "1:21",
+      "he": "וַיְהִ֕י כִּֽי־יָֽרְא֥וּ הַֽמְיַלְּדֹ֖ת אֶת־הָאֱלֹהִ֑ים וַיַּ֥עַשׂ לָהֶ֖ם בָּתִּֽים׃",
+      "tr": "",
+      "en": "And it came to pass, because the midwives feared God, that He made them houses."
+     },
+     {
+      "ref": "1:22",
+      "he": "וַיְצַ֣ו פַּרְעֹ֔ה לְכָל־עַמּ֖וֹ לֵאמֹ֑ר כָּל־הַבֵּ֣ן הַיִּלּ֗וֹד הַיְאֹ֙רָה֙ תַּשְׁלִיכֻ֔הוּ וְכָל־הַבַּ֖ת תְּחַיּֽוּן׃ (ס)",
+      "tr": "",
+      "en": "And Pharaoh charged all his people, saying: ‘Every son that is born ye shall cast into the river, and every daughter ye shall save alive.’"
+     },
+     {
+      "ref": "2:1",
+      "he": "וַיֵּ֥לֶךְ אִ֖ישׁ מִבֵּ֣ית לֵוִ֑י וַיִּקַּ֖ח אֶת־בַּת־לֵוִֽי׃",
+      "tr": "",
+      "en": "And there went a man of the house of Levi, and took to wife a daughter of Levi."
+     },
+     {
+      "ref": "2:2",
+      "he": "וַתַּ֥הַר הָאִשָּׁ֖ה וַתֵּ֣לֶד בֵּ֑ן וַתֵּ֤רֶא אֹתוֹ֙ כִּי־ט֣וֹב ה֔וּא וַֽתִּצְפְּנֵ֖הוּ שְׁלֹשָׁ֥ה יְרָחִֽים׃",
+      "tr": "",
+      "en": "And the woman conceived, and bore a son; and when she saw him that he was a goodly child, she hid him three months."
+     },
+     {
+      "ref": "2:3",
+      "he": "וְלֹא־יָכְלָ֣ה עוֹד֮ הַצְּפִינוֹ֒ וַתִּֽקַּֽח־לוֹ֙ תֵּ֣בַת גֹּ֔מֶא וַתַּחְמְרָ֥ה בַחֵמָ֖ר וּבַזָּ֑פֶת וַתָּ֤שֶׂם בָּהּ֙ אֶת־הַיֶּ֔לֶד וַתָּ֥שֶׂם בַּסּ֖וּף עַל־שְׂפַ֥ת הַיְאֹֽר׃",
+      "tr": "",
+      "en": "And when she could not longer hide him, she took for him an ark of bulrushes, and daubed it with slime and with pitch; and she put the child therein, and laid it in the flags by the river’s brink."
+     },
+     {
+      "ref": "2:4",
+      "he": "וַתֵּתַצַּ֥ב אֲחֹת֖וֹ מֵרָחֹ֑ק לְדֵעָ֕ה מַה־יֵּעָשֶׂ֖ה לֽוֹ׃",
+      "tr": "",
+      "en": "And his sister stood afar off, to know what would be done to him."
+     },
+     {
+      "ref": "2:5",
+      "he": "וַתֵּ֤רֶד בַּת־פַּרְעֹה֙ לִרְחֹ֣ץ עַל־הַיְאֹ֔ר וְנַעֲרֹתֶ֥יהָ הֹלְכֹ֖ת עַל־יַ֣ד הַיְאֹ֑ר וַתֵּ֤רֶא אֶת־הַתֵּבָה֙ בְּת֣וֹךְ הַסּ֔וּף וַתִּשְׁלַ֥ח אֶת־אֲמָתָ֖הּ וַתִּקָּחֶֽהָ",
+      "tr": "",
+      "en": "And the daughter of Pharaoh came down to bathe in the river; and her maidens walked along by the river-side; and she saw the ark among the flags, and sent her handmaid to fetch it."
+     },
+     {
+      "ref": "2:6",
+      "he": "וַתִּפְתַּח֙ וַתִּרְאֵ֣הוּ אֶת־הַיֶּ֔לֶד וְהִנֵּה־נַ֖עַר בֹּכֶ֑ה וַתַּחְמֹ֣ל עָלָ֔יו וַתֹּ֕אמֶר מִיַּלְדֵ֥י הָֽעִבְרִ֖ים זֶֽה׃",
+      "tr": "",
+      "en": "And she opened it, and saw it, even the child; and behold a boy that wept. And she had compassion on him, and said: ‘This is one of the Hebrews’children.’"
+     },
+     {
+      "ref": "2:7",
+      "he": "וַתֹּ֣אמֶר אֲחֹתוֹ֮ אֶל־בַּת־פַּרְעֹה֒ הַאֵלֵ֗ךְ וְקָרָ֤אתִי לָךְ֙ אִשָּׁ֣ה מֵינֶ֔קֶת מִ֖ן הָעִבְרִיֹּ֑ת וְתֵינִ֥ק לָ֖ךְ אֶת־הַיָּֽלֶד׃",
+      "tr": "",
+      "en": "Then said his sister to Pharaoh’s daughter: ‘Shall I go and call thee a nurse of the Hebrew women, that she may nurse the child for thee?’"
+     },
+     {
+      "ref": "2:8",
+      "he": "וַתֹּֽאמֶר־לָ֥הּ בַּת־פַּרְעֹ֖ה לֵ֑כִי וַתֵּ֙לֶךְ֙ הָֽעַלְמָ֔ה וַתִּקְרָ֖א אֶת־אֵ֥ם הַיָּֽלֶד׃",
+      "tr": "",
+      "en": "And Pharaoh’s daughter said to her: ‘Go.’ And the maiden went and called the child’s mother."
+     },
+     {
+      "ref": "2:9",
+      "he": "וַתֹּ֧אמֶר לָ֣הּ בַּת־פַּרְעֹ֗ה הֵילִ֜יכִי אֶת־הַיֶּ֤לֶד הַזֶּה֙ וְהֵינִקִ֣הוּ לִ֔י וַאֲנִ֖י אֶתֵּ֣ן אֶת־שְׂכָרֵ֑ךְ וַתִּקַּ֧ח הָאִשָּׁ֛ה הַיֶּ֖לֶד וַתְּנִיקֵֽהוּ׃",
+      "tr": "",
+      "en": "And Pharaoh’s daughter said unto her: ‘Take this child away, and nurse it for me, and I will give thee thy wages.’ And the woman took the child, and nursed it."
+     },
+     {
+      "ref": "2:10",
+      "he": "וַיִגְדַּ֣ל הַיֶּ֗לֶד וַתְּבִאֵ֙הוּ֙ לְבַת־פַּרְעֹ֔ה וַֽיְהִי־לָ֖הּ לְבֵ֑ן וַתִּקְרָ֤א שְׁמוֹ֙ מֹשֶׁ֔ה וַתֹּ֕אמֶר כִּ֥י מִן־הַמַּ֖יִם מְשִׁיתִֽהוּ׃",
+      "tr": "",
+      "en": "And the child grew, and she brought him unto Pharaoh’s daughter, and he became her son. And she called his name Moses, and said: ‘Because I drew him out of the water.’"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "ref": "Exodus 2:11–25",
+    "verses": [
+     {
+      "ref": "2:11",
+      "he": "וַיְהִ֣י ׀ בַּיָּמִ֣ים הָהֵ֗ם וַיִּגְדַּ֤ל מֹשֶׁה֙ וַיֵּצֵ֣א אֶל־אֶחָ֔יו וַיַּ֖רְא בְּסִבְלֹתָ֑ם וַיַּרְא֙ אִ֣ישׁ מִצְרִ֔י מַכֶּ֥ה אִישׁ־עִבְרִ֖י מֵאֶחָֽיו׃",
+      "tr": "",
+      "en": "And it came to pass in those days, when Moses was grown up, that he went out unto his brethren, and looked on their burdens; and he saw an Egyptian smiting a Hebrew, one of his brethren."
+     },
+     {
+      "ref": "2:12",
+      "he": "וַיִּ֤פֶן כֹּה֙ וָכֹ֔ה וַיַּ֖רְא כִּ֣י אֵ֣ין אִ֑ישׁ וַיַּךְ֙ אֶת־הַמִּצְרִ֔י וַֽיִּטְמְנֵ֖הוּ בַּחֽוֹל׃",
+      "tr": "",
+      "en": "And he looked this way and that way, and when he saw that there was no man, he smote the Egyptian, and hid him in the sand."
+     },
+     {
+      "ref": "2:13",
+      "he": "וַיֵּצֵא֙ בַּיּ֣וֹם הַשֵּׁנִ֔י וְהִנֵּ֛ה שְׁנֵֽי־אֲנָשִׁ֥ים עִבְרִ֖ים נִצִּ֑ים וַיֹּ֙אמֶר֙ לָֽרָשָׁ֔ע לָ֥מָּה תַכֶּ֖ה רֵעֶֽךָ׃",
+      "tr": "",
+      "en": "And he went out the second day, and, behold, two men of the Hebrews were striving together; and he said to him that did the wrong: ‘Wherefore smitest thou thy fellow?’"
+     },
+     {
+      "ref": "2:14",
+      "he": "וַ֠יֹּאמֶר מִ֣י שָֽׂמְךָ֞ לְאִ֨ישׁ שַׂ֤ר וְשֹׁפֵט֙ עָלֵ֔ינוּ הַלְהָרְגֵ֙נִי֙ אַתָּ֣ה אֹמֵ֔ר כַּאֲשֶׁ֥ר הָרַ֖גְתָּ אֶת־הַמִּצְרִ֑י וַיִּירָ֤א מֹשֶׁה֙ וַיֹּאמַ֔ר אָכֵ֖ן נוֹדַ֥ע הַדָּבָֽר׃",
+      "tr": "",
+      "en": "And he said: ‘Who made thee a ruler and a judge over us? thinkest thou to kill me, as thou didst kill the Egyptian?’ And Moses feared, and said: ‘Surely the thing is known.’"
+     },
+     {
+      "ref": "2:15",
+      "he": "וַיִּשְׁמַ֤ע פַּרְעֹה֙ אֶת־הַדָּבָ֣ר הַזֶּ֔ה וַיְבַקֵּ֖שׁ לַהֲרֹ֣ג אֶת־מֹשֶׁ֑ה וַיִּבְרַ֤ח מֹשֶׁה֙ מִפְּנֵ֣י פַרְעֹ֔ה וַיֵּ֥שֶׁב בְּאֶֽרֶץ־מִדְיָ֖ן וַיֵּ֥שֶׁב עַֽל־הַבְּאֵֽר׃",
+      "tr": "",
+      "en": "Now when Pharaoh heard this thing, he sought to slay Moses. But Moses fled from the face of Pharaoh, and dwelt in the land of Midian; and he sat down by a well."
+     },
+     {
+      "ref": "2:16",
+      "he": "וּלְכֹהֵ֥ן מִדְיָ֖ן שֶׁ֣בַע בָּנ֑וֹת וַתָּבֹ֣אנָה וַתִּדְלֶ֗נָה וַתְּמַלֶּ֙אנָה֙ אֶת־הָ֣רְהָטִ֔ים לְהַשְׁק֖וֹת צֹ֥אן אֲבִיהֶֽן׃",
+      "tr": "",
+      "en": "Now the priest of Midian had seven daughters; and they came and drew water, and filled the troughs to water their father’s flock."
+     },
+     {
+      "ref": "2:17",
+      "he": "וַיָּבֹ֥אוּ הָרֹעִ֖ים וַיְגָרְשׁ֑וּם וַיָּ֤קָם מֹשֶׁה֙ וַיּ֣וֹשִׁעָ֔ן וַיַּ֖שְׁקְ אֶת־צֹאנָֽם׃",
+      "tr": "",
+      "en": "And the shepherds came and drove them away; but Moses stood up and helped them, and watered their flock."
+     },
+     {
+      "ref": "2:18",
+      "he": "וַתָּבֹ֕אנָה אֶל־רְעוּאֵ֖ל אֲבִיהֶ֑ן וַיֹּ֕אמֶר מַדּ֛וּעַ מִהַרְתֶּ֥ן בֹּ֖א הַיּֽוֹם׃",
+      "tr": "",
+      "en": "And when they came to Reuel their father, he said: ‘How is it that ye are come so soon to-day?’"
+     },
+     {
+      "ref": "2:19",
+      "he": "וַתֹּאמַ֕רְןָ אִ֣ישׁ מִצְרִ֔י הִצִּילָ֖נוּ מִיַּ֣ד הָרֹעִ֑ים וְגַם־דָּלֹ֤ה דָלָה֙ לָ֔נוּ וַיַּ֖שְׁקְ אֶת־הַצֹּֽאן׃",
+      "tr": "",
+      "en": "And they said: ‘An Egyptian delivered us out of the hand of the shepherds, and moreover he drew water for us, and watered the flock.’"
+     },
+     {
+      "ref": "2:20",
+      "he": "וַיֹּ֥אמֶר אֶל־בְּנֹתָ֖יו וְאַיּ֑וֹ לָ֤מָּה זֶּה֙ עֲזַבְתֶּ֣ן אֶת־הָאִ֔ישׁ קִרְאֶ֥ן ל֖וֹ וְיֹ֥אכַל לָֽחֶם׃",
+      "tr": "",
+      "en": "And he said unto his daughters: ‘And where is he? Why is it that ye have left the man? call him, that he may eat bread.’"
+     },
+     {
+      "ref": "2:21",
+      "he": "וַיּ֥וֹאֶל מֹשֶׁ֖ה לָשֶׁ֣בֶת אֶת־הָאִ֑ישׁ וַיִּתֵּ֛ן אֶת־צִפֹּרָ֥ה בִתּ֖וֹ לְמֹשֶֽׁה׃",
+      "tr": "",
+      "en": "And Moses was content to dwell with the man; and he gave Moses Zipporah his daughter."
+     },
+     {
+      "ref": "2:22",
+      "he": "וַתֵּ֣לֶד בֵּ֔ן וַיִּקְרָ֥א אֶת־שְׁמ֖וֹ גֵּרְשֹׁ֑ם כִּ֣י אָמַ֔ר גֵּ֣ר הָיִ֔יתִי בְּאֶ֖רֶץ נָכְרִיָּֽה׃ (פ)",
+      "tr": "",
+      "en": "And she bore a son, and he called his name Gershom; for he said: ‘I have been a stranger in a strange land.’"
+     },
+     {
+      "ref": "2:23",
+      "he": "וַיְהִי֩ בַיָּמִ֨ים הָֽרַבִּ֜ים הָהֵ֗ם וַיָּ֙מָת֙ מֶ֣לֶךְ מִצְרַ֔יִם וַיֵּאָנְח֧וּ בְנֵֽי־יִשְׂרָאֵ֛ל מִן־הָעֲבֹדָ֖ה וַיִּזְעָ֑קוּ וַתַּ֧עַל שַׁוְעָתָ֛ם אֶל־הָאֱלֹהִ֖ים מִן־הָעֲבֹדָֽה׃",
+      "tr": "",
+      "en": "And it came to pass in the course of those many days that the king of Egypt died; and the children of Israel sighed by reason of the bondage, and they cried, and their cry came up unto God by reason of the bondage."
+     },
+     {
+      "ref": "2:24",
+      "he": "וַיִּשְׁמַ֥ע אֱלֹהִ֖ים אֶת־נַאֲקָתָ֑ם וַיִּזְכֹּ֤ר אֱלֹהִים֙ אֶת־בְּרִית֔וֹ אֶת־אַבְרָהָ֖ם אֶת־יִצְחָ֥ק וְאֶֽת־יַעֲקֹֽב׃",
+      "tr": "",
+      "en": "And God heard their groaning, and God remembered His covenant with Abraham, with Isaac, and with Jacob."
+     },
+     {
+      "ref": "2:25",
+      "he": "וַיַּ֥רְא אֱלֹהִ֖ים אֶת־בְּנֵ֣י יִשְׂרָאֵ֑ל וַיֵּ֖דַע אֱלֹהִֽים׃ (ס)",
+      "tr": "",
+      "en": "And God saw the children of Israel, and God took cognizance of them."
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "ref": "Exodus 3:1–15",
+    "verses": [
+     {
+      "ref": "3:1",
+      "he": "וּמֹשֶׁ֗ה הָיָ֥ה רֹעֶ֛ה אֶת־צֹ֛אן יִתְר֥וֹ חֹתְנ֖וֹ כֹּהֵ֣ן מִדְיָ֑ן וַיִּנְהַ֤ג אֶת־הַצֹּאן֙ אַחַ֣ר הַמִּדְבָּ֔ר וַיָּבֹ֛א אֶל־הַ֥ר הָאֱלֹהִ֖ים חֹרֵֽבָה׃",
+      "tr": "",
+      "en": "Now Moses was keeping the flock of Jethro his father-in-law, the priest of Midian; and he led the flock to the farthest end of the wilderness, and came to the mountain of God, unto Horeb."
+     },
+     {
+      "ref": "3:2",
+      "he": "וַ֠יֵּרָא מַלְאַ֨ךְ יְהֹוָ֥ה אֵלָ֛יו בְּלַבַּת־אֵ֖שׁ מִתּ֣וֹךְ הַסְּנֶ֑ה וַיַּ֗רְא וְהִנֵּ֤ה הַסְּנֶה֙ בֹּעֵ֣ר בָּאֵ֔שׁ וְהַסְּנֶ֖ה אֵינֶ֥נּוּ אֻכָּֽל׃",
+      "tr": "",
+      "en": "And the angel of the Lord appeared unto him in a flame of fire out of the midst of a bush; and he looked, and, behold, the bush burned with fire, and the bush was not consumed."
+     },
+     {
+      "ref": "3:3",
+      "he": "וַיֹּ֣אמֶר מֹשֶׁ֔ה אָסֻֽרָה־נָּ֣א וְאֶרְאֶ֔ה אֶת־הַמַּרְאֶ֥ה הַגָּדֹ֖ל הַזֶּ֑ה מַדּ֖וּעַ לֹא־יִבְעַ֥ר הַסְּנֶֽה׃",
+      "tr": "",
+      "en": "And Moses said: ‘I will turn aside now, and see this great sight, why the bush is not burnt.’"
+     },
+     {
+      "ref": "3:4",
+      "he": "וַיַּ֥רְא יְהוָ֖ה כִּ֣י סָ֣ר לִרְא֑וֹת וַיִּקְרָא֩ אֵלָ֨יו אֱלֹהִ֜ים מִתּ֣וֹךְ הַסְּנֶ֗ה וַיֹּ֛אמֶר מֹשֶׁ֥ה מֹשֶׁ֖ה וַיֹּ֥אמֶר הִנֵּֽנִי׃",
+      "tr": "",
+      "en": "And when the Lord saw that he turned aside to see, God called unto him out of the midst of the bush, and said: ‘Moses, Moses.’ And he said: ‘Here am I.’"
+     },
+     {
+      "ref": "3:5",
+      "he": "וַיֹּ֖אמֶר אַל־תִּקְרַ֣ב הֲלֹ֑ם שַׁל־נְעָלֶ֙יךָ֙ מֵעַ֣ל רַגְלֶ֔יךָ כִּ֣י הַמָּק֗וֹם אֲשֶׁ֤ר אַתָּה֙ עוֹמֵ֣ד עָלָ֔יו אַדְמַת־קֹ֖דֶשׁ הֽוּא׃",
+      "tr": "",
+      "en": "And He said: ‘Draw not nigh hither; put off thy shoes from off thy feet, for the place whereon thou standest is holy ground.’"
+     },
+     {
+      "ref": "3:6",
+      "he": "וַיֹּ֗אמֶר אָנֹכִי֙ אֱלֹהֵ֣י אָבִ֔יךָ אֱלֹהֵ֧י אַבְרָהָ֛ם אֱלֹהֵ֥י יִצְחָ֖ק וֵאלֹהֵ֣י יַעֲקֹ֑ב וַיַּסְתֵּ֤ר מֹשֶׁה֙ פָּנָ֔יו כִּ֣י יָרֵ֔א מֵהַבִּ֖יט אֶל־הָאֱלֹהִֽים׃",
+      "tr": "",
+      "en": "Moreover He said: ‘I am the God of thy father, the God of Abraham, the God of Isaac, and the God of Jacob.’ And Moses hid his face; for he was afraid to look upon God."
+     },
+     {
+      "ref": "3:7",
+      "he": "וַיֹּ֣אמֶר יְהוָ֔ה רָאֹ֥ה רָאִ֛יתִי אֶת־עֳנִ֥י עַמִּ֖י אֲשֶׁ֣ר בְּמִצְרָ֑יִם וְאֶת־צַעֲקָתָ֤ם שָׁמַ֙עְתִּי֙ מִפְּנֵ֣י נֹֽגְשָׂ֔יו כִּ֥י יָדַ֖עְתִּי אֶת־מַכְאֹבָֽיו׃",
+      "tr": "",
+      "en": "And the Lord said: ‘I have surely seen the affliction of My people that are in Egypt, and have heard their cry by reason of their taskmasters; for I know their pains;"
+     },
+     {
+      "ref": "3:8",
+      "he": "וָאֵרֵ֞ד לְהַצִּיל֣וֹ ׀ מִיַּ֣ד מִצְרַ֗יִם וּֽלְהַעֲלֹתוֹ֮ מִן־הָאָ֣רֶץ הַהִוא֒ אֶל־אֶ֤רֶץ טוֹבָה֙ וּרְחָבָ֔ה אֶל־אֶ֛רֶץ זָבַ֥ת חָלָ֖ב וּדְבָ֑שׁ אֶל־מְק֤וֹם הַֽכְּנַעֲנִי֙ וְהַ֣חִתִּ֔י וְהָֽאֱמֹרִי֙ וְהַפְּרִזִּ֔י וְהַחִוִּ֖י וְהַיְבוּסִֽי׃",
+      "tr": "",
+      "en": "and I am come down to deliver them out of the hand of the Egyptians, and to bring them up out of that land unto a good land and a large, unto a land flowing with milk and honey; unto the place of the Canaanite, and the Hittite, and the Amorite, and the Perizzite, and the Hivite, and the Jebusite."
+     },
+     {
+      "ref": "3:9",
+      "he": "וְעַתָּ֕ה הִנֵּ֛ה צַעֲקַ֥ת בְּנֵי־יִשְׂרָאֵ֖ל בָּ֣אָה אֵלָ֑י וְגַם־רָאִ֙יתִי֙ אֶת־הַלַּ֔חַץ אֲשֶׁ֥ר מִצְרַ֖יִם לֹחֲצִ֥ים אֹתָֽם׃",
+      "tr": "",
+      "en": "And now, behold, the cry of the children of Israel is come unto Me; moreover I have seen the oppression wherewith the Egyptians oppress them."
+     },
+     {
+      "ref": "3:10",
+      "he": "וְעַתָּ֣ה לְכָ֔ה וְאֶֽשְׁלָחֲךָ֖ אֶל־פַּרְעֹ֑ה וְהוֹצֵ֛א אֶת־עַמִּ֥י בְנֵֽי־יִשְׂרָאֵ֖ל מִמִּצְרָֽיִם׃",
+      "tr": "",
+      "en": "Come now therefore, and I will send thee unto Pharaoh, that thou mayest bring forth My people the children of Israel out of Egypt.’"
+     },
+     {
+      "ref": "3:11",
+      "he": "וַיֹּ֤אמֶר מֹשֶׁה֙ אֶל־הָ֣אֱלֹהִ֔ים מִ֣י אָנֹ֔כִי כִּ֥י אֵלֵ֖ךְ אֶל־פַּרְעֹ֑ה וְכִ֥י אוֹצִ֛יא אֶת־בְּנֵ֥י יִשְׂרָאֵ֖ל מִמִּצְרָֽיִם׃",
+      "tr": "",
+      "en": "And Moses said unto God: ‘Who am I, that I should go unto Pharaoh, and that I should bring forth the children of Israel out of Egypt?’"
+     },
+     {
+      "ref": "3:12",
+      "he": "וַיֹּ֙אמֶר֙ כִּֽי־אֶֽהְיֶ֣ה עִמָּ֔ךְ וְזֶה־לְּךָ֣ הָא֔וֹת כִּ֥י אָנֹכִ֖י שְׁלַחְתִּ֑יךָ בְּהוֹצִֽיאֲךָ֤ אֶת־הָעָם֙ מִמִּצְרַ֔יִם תַּֽעַבְדוּן֙ אֶת־הָ֣אֱלֹהִ֔ים עַ֖ל הָהָ֥ר הַזֶּֽה׃",
+      "tr": "",
+      "en": "And He said: ‘Certainly I will be with thee; and this shall be the token unto thee, that I have sent thee: when thou hast brought forth the people out of Egypt, ye shall serve God upon this mountain.’"
+     },
+     {
+      "ref": "3:13",
+      "he": "וַיֹּ֨אמֶר מֹשֶׁ֜ה אֶל־הָֽאֱלֹהִ֗ים הִנֵּ֨ה אָנֹכִ֣י בָא֮ אֶל־בְּנֵ֣י יִשְׂרָאֵל֒ וְאָמַרְתִּ֣י לָהֶ֔ם אֱלֹהֵ֥י אֲבוֹתֵיכֶ֖ם שְׁלָחַ֣נִי אֲלֵיכֶ֑ם וְאָֽמְרוּ־לִ֣י מַה־שְּׁמ֔וֹ מָ֥ה אֹמַ֖ר אֲלֵהֶֽם׃",
+      "tr": "",
+      "en": "And Moses said unto God: ‘Behold, when I come unto the children of Israel, and shall say unto them: The God of your fathers hath sent me unto you; and they shall say to me: What is His name? what shall I say unto them?’"
+     },
+     {
+      "ref": "3:14",
+      "he": "וַיֹּ֤אמֶר אֱלֹהִים֙ אֶל־מֹשֶׁ֔ה אֶֽהְיֶ֖ה אֲשֶׁ֣ר אֶֽהְיֶ֑ה וַיֹּ֗אמֶר כֹּ֤ה תֹאמַר֙ לִבְנֵ֣י יִשְׂרָאֵ֔ל אֶֽהְיֶ֖ה שְׁלָחַ֥נִי אֲלֵיכֶֽם׃",
+      "tr": "",
+      "en": "And God said unto Moses: ‘I AM THAT I AM’; and He said: ‘Thus shalt thou say unto the children of Israel: I AM hath sent me unto you.’"
+     },
+     {
+      "ref": "3:15",
+      "he": "וַיֹּאמֶר֩ ע֨וֹד אֱלֹהִ֜ים אֶל־מֹשֶׁ֗ה כֹּֽה־תֹאמַר֮ אֶל־בְּנֵ֣י יִשְׂרָאֵל֒ יְהוָ֞ה אֱלֹהֵ֣י אֲבֹתֵיכֶ֗ם אֱלֹהֵ֨י אַבְרָהָ֜ם אֱלֹהֵ֥י יִצְחָ֛ק וֵאלֹהֵ֥י יַעֲקֹ֖ב שְׁלָחַ֣נִי אֲלֵיכֶ֑ם זֶה־שְּׁמִ֣י לְעֹלָ֔ם וְזֶ֥ה זִכְרִ֖י לְדֹ֥ר דֹּֽר׃",
+      "tr": "",
+      "en": "And God said moreover unto Moses: ‘Thus shalt thou say unto the children of Israel: The Lord, the God of your fathers, the God of Abraham, the God of Isaac, and the God of Jacob, hath sent me unto you; this is My name for ever, and this is My memorial unto all generations."
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "ref": "Exodus 3:16–4:17",
+    "verses": [
+     {
+      "ref": "3:16",
+      "he": "לֵ֣ךְ וְאָֽסַפְתָּ֞ אֶת־זִקְנֵ֣י יִשְׂרָאֵ֗ל וְאָמַרְתָּ֤ אֲלֵהֶם֙ יְהוָ֞ה אֱלֹהֵ֤י אֲבֹֽתֵיכֶם֙ נִרְאָ֣ה אֵלַ֔י אֱלֹהֵ֧י אַבְרָהָ֛ם יִצְחָ֥ק וְיַעֲקֹ֖ב לֵאמֹ֑ר פָּקֹ֤ד פָּקַ֙דְתִּי֙ אֶתְכֶ֔ם וְאֶת־הֶעָשׂ֥וּי לָכֶ֖ם בְּמִצְרָֽיִם׃",
+      "tr": "",
+      "en": "Go, and gather the elders of Israel together, and say unto them: The Lord, the God of your fathers, the God of Abraham, of Isaac, and of Jacob, hath appeared unto me, saying: I have surely remembered you, and seen that which is done to you in Egypt."
+     },
+     {
+      "ref": "3:17",
+      "he": "וָאֹמַ֗ר אַעֲלֶ֣ה אֶתְכֶם֮ מֵעֳנִ֣י מִצְרַיִם֒ אֶל־אֶ֤רֶץ הַֽכְּנַעֲנִי֙ וְהַ֣חִתִּ֔י וְהָֽאֱמֹרִי֙ וְהַפְּרִזִּ֔י וְהַחִוִּ֖י וְהַיְבוּסִ֑י אֶל־אֶ֛רֶץ זָבַ֥ת חָלָ֖ב וּדְבָֽשׁ׃",
+      "tr": "",
+      "en": "And I have said: I will bring you up out of the affliction of Egypt unto the land of the Canaanite, and the Hittite, and the Amorite, and the Perizzite, and the Hivite, and the Jebusite, unto a land flowing with milk and honey."
+     },
+     {
+      "ref": "3:18",
+      "he": "וְשָׁמְע֖וּ לְקֹלֶ֑ךָ וּבָאתָ֡ אַתָּה֩ וְזִקְנֵ֨י יִשְׂרָאֵ֜ל אֶל־מֶ֣לֶךְ מִצְרַ֗יִם וַאֲמַרְתֶּ֤ם אֵלָיו֙ יְהוָ֞ה אֱלֹהֵ֤י הָֽעִבְרִיִּים֙ נִקְרָ֣ה עָלֵ֔ינוּ וְעַתָּ֗ה נֵֽלֲכָה־נָּ֞א דֶּ֣רֶךְ שְׁלֹ֤שֶׁת יָמִים֙ בַּמִּדְבָּ֔ר וְנִזְבְּחָ֖ה לַֽיהוָ֥ה אֱלֹהֵֽינוּ׃",
+      "tr": "",
+      "en": "And they shall hearken to thy voice. And thou shalt come, thou and the elders of Israel, unto the king of Egypt, and ye shall say unto him: The Lord, the God of the Hebrews, hath met with us. And now let us go, we pray thee, three days’journey into the wilderness, that we may sacrifice to the Lord our God."
+     },
+     {
+      "ref": "3:19",
+      "he": "וַאֲנִ֣י יָדַ֔עְתִּי כִּ֠י לֹֽא־יִתֵּ֥ן אֶתְכֶ֛ם מֶ֥לֶךְ מִצְרַ֖יִם לַהֲלֹ֑ךְ וְלֹ֖א בְּיָ֥ד חֲזָקָֽה׃",
+      "tr": "",
+      "en": "And I know that the king of Egypt will not give you leave to go, except by a mighty hand."
+     },
+     {
+      "ref": "3:20",
+      "he": "וְשָׁלַחְתִּ֤י אֶת־יָדִי֙ וְהִכֵּיתִ֣י אֶת־מִצְרַ֔יִם בְּכֹל֙ נִפְלְאֹתַ֔י אֲשֶׁ֥ר אֶֽעֱשֶׂ֖ה בְּקִרְבּ֑וֹ וְאַחֲרֵי־כֵ֖ן יְשַׁלַּ֥ח אֶתְכֶֽם׃",
+      "tr": "",
+      "en": "And I will put forth My hand, and smite Egypt with all My wonders which I will do in the midst thereof. And after that he will let you go."
+     },
+     {
+      "ref": "3:21",
+      "he": "וְנָתַתִּ֛י אֶת־חֵ֥ן הָֽעָם־הַזֶּ֖ה בְּעֵינֵ֣י מִצְרָ֑יִם וְהָיָה֙ כִּ֣י תֵֽלֵכ֔וּן לֹ֥א תֵלְכ֖וּ רֵיקָֽם׃",
+      "tr": "",
+      "en": "And I will give this people favour in the sight of the Egyptians. And it shall come to pass, that, when ye go, ye shall not go empty;"
+     },
+     {
+      "ref": "3:22",
+      "he": "וְשָׁאֲלָ֨ה אִשָּׁ֤ה מִשְּׁכֶנְתָּהּ֙ וּמִגָּרַ֣ת בֵּיתָ֔הּ כְּלֵי־כֶ֛סֶף וּכְלֵ֥י זָהָ֖ב וּשְׂמָלֹ֑ת וְשַׂמְתֶּ֗ם עַל־בְּנֵיכֶם֙ וְעַל־בְּנֹ֣תֵיכֶ֔ם וְנִצַּלְתֶּ֖ם אֶת־מִצְרָֽיִם׃",
+      "tr": "",
+      "en": "but every woman shall ask of her neighbour, and of her that sojourneth in her house, jewels of silver, and jewels of gold, and raiment; and ye shall put them upon your sons, and upon your daughters; and ye shall spoil the Egyptians.’"
+     },
+     {
+      "ref": "4:1",
+      "he": "וַיַּ֤עַן מֹשֶׁה֙ וַיֹּ֔אמֶר וְהֵן֙ לֹֽא־יַאֲמִ֣ינוּ לִ֔י וְלֹ֥א יִשְׁמְע֖וּ בְּקֹלִ֑י כִּ֣י יֹֽאמְר֔וּ לֹֽא־נִרְאָ֥ה אֵלֶ֖יךָ יְהוָֽה׃",
+      "tr": "",
+      "en": "And Moses answered and said: ‘But, behold, they will not believe me, nor hearken unto my voice; for they will say: The Lord hath not appeared unto thee.’"
+     },
+     {
+      "ref": "4:2",
+      "he": "וַיֹּ֧אמֶר אֵלָ֛יו יְהוָ֖ה מזה [מַה־] [זֶּ֣ה] בְיָדֶ֑ךָ וַיֹּ֖אמֶר מַטֶּֽה׃",
+      "tr": "",
+      "en": "And the Lord said unto him: ‘What is that in thy hand?’ And he said: ‘A rod.’"
+     },
+     {
+      "ref": "4:3",
+      "he": "וַיֹּ֙אמֶר֙ הַשְׁלִיכֵ֣הוּ אַ֔רְצָה וַיַּשְׁלִיכֵ֥הוּ אַ֖רְצָה וַיְהִ֣י לְנָחָ֑שׁ וַיָּ֥נָס מֹשֶׁ֖ה מִפָּנָֽיו׃",
+      "tr": "",
+      "en": "And He said: ‘Cast it on the ground.’ And he cast it on the ground, and it became a serpent; and Moses fled from before it."
+     },
+     {
+      "ref": "4:4",
+      "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־מֹשֶׁ֔ה שְׁלַח֙ יָֽדְךָ֔ וֶאֱחֹ֖ז בִּזְנָב֑וֹ וַיִּשְׁלַ֤ח יָדוֹ֙ וַיַּ֣חֲזֶק בּ֔וֹ וַיְהִ֥י לְמַטֶּ֖ה בְּכַפּֽוֹ׃",
+      "tr": "",
+      "en": "And the Lord said unto Moses: ‘Put forth thy hand, and take it by the tail—and he put forth his hand, and laid hold of it, and it became a rod in his hand—"
+     },
+     {
+      "ref": "4:5",
+      "he": "לְמַ֣עַן יַאֲמִ֔ינוּ כִּֽי־נִרְאָ֥ה אֵלֶ֛יךָ יְהוָ֖ה אֱלֹהֵ֣י אֲבֹתָ֑ם אֱלֹהֵ֧י אַבְרָהָ֛ם אֱלֹהֵ֥י יִצְחָ֖ק וֵאלֹהֵ֥י יַעֲקֹֽב׃",
+      "tr": "",
+      "en": "that they may believe that the Lord, the God of their fathers, the God of Abraham, the God of Isaac, and the God of Jacob, hath appeared unto thee.’"
+     },
+     {
+      "ref": "4:6",
+      "he": "וַיֹּאמֶר֩ יְהוָ֨ה ל֜וֹ ע֗וֹד הָֽבֵא־נָ֤א יָֽדְךָ֙ בְּחֵיקֶ֔ךָ וַיָּבֵ֥א יָד֖וֹ בְּחֵיק֑וֹ וַיּ֣וֹצִאָ֔הּ וְהִנֵּ֥ה יָד֖וֹ מְצֹרַ֥עַת כַּשָּֽׁלֶג׃",
+      "tr": "",
+      "en": "And the Lord said furthermore unto him: ‘Put now thy hand into thy bosom.’ And he put his hand into his bosom; and when he took it out, behold, his hand was leprous, as white as snow."
+     },
+     {
+      "ref": "4:7",
+      "he": "וַיֹּ֗אמֶר הָשֵׁ֤ב יָֽדְךָ֙ אֶל־חֵיקֶ֔ךָ וַיָּ֥שֶׁב יָד֖וֹ אֶל־חֵיק֑וֹ וַיּֽוֹצִאָהּ֙ מֵֽחֵיק֔וֹ וְהִנֵּה־שָׁ֖בָה כִּבְשָׂרֽוֹ׃",
+      "tr": "",
+      "en": "And He said: ‘Put thy hand back into thy bosom.—And he put his hand back into his bosom; and when he took it out of his bosom, behold, it was turned again as his other flesh.—"
+     },
+     {
+      "ref": "4:8",
+      "he": "וְהָיָה֙ אִם־לֹ֣א יַאֲמִ֣ינוּ לָ֔ךְ וְלֹ֣א יִשְׁמְע֔וּ לְקֹ֖ל הָאֹ֣ת הָרִאשׁ֑וֹן וְהֶֽאֱמִ֔ינוּ לְקֹ֖ל הָאֹ֥ת הָאַחֲרֽוֹן׃",
+      "tr": "",
+      "en": "And it shall come to pass, if they will not believe thee, neither hearken to the voice of the first sign, that they will believe the voice of the latter sign."
+     },
+     {
+      "ref": "4:9",
+      "he": "וְהָיָ֡ה אִם־לֹ֣א יַאֲמִ֡ינוּ גַּם֩ לִשְׁנֵ֨י הָאֹת֜וֹת הָאֵ֗לֶּה וְלֹ֤א יִשְׁמְעוּן֙ לְקֹלֶ֔ךָ וְלָקַחְתָּ֙ מִמֵּימֵ֣י הַיְאֹ֔ר וְשָׁפַכְתָּ֖ הַיַּבָּשָׁ֑ה וְהָי֤וּ הַמַּ֙יִם֙ אֲשֶׁ֣ר תִּקַּ֣ח מִן־הַיְאֹ֔ר וְהָי֥וּ לְדָ֖ם בַּיַּבָּֽשֶׁת׃",
+      "tr": "",
+      "en": "And it shall come to pass, if they will not believe even these two signs, neither hearken unto thy voice, that thou shalt take of the water of the river, and pour it upon the dry land; and the water which thou takest out of the river shall become blood upon the dry land.’"
+     },
+     {
+      "ref": "4:10",
+      "he": "וַיֹּ֨אמֶר מֹשֶׁ֣ה אֶל־יְהוָה֮ בִּ֣י אֲדֹנָי֒ לֹא֩ אִ֨ישׁ דְּבָרִ֜ים אָנֹ֗כִי גַּ֤ם מִתְּמוֹל֙ גַּ֣ם מִשִּׁלְשֹׁ֔ם גַּ֛ם מֵאָ֥ז דַּבֶּרְךָ אֶל־עַבְדֶּ֑ךָ כִּ֧י כְבַד־פֶּ֛ה וּכְבַ֥ד לָשׁ֖וֹן אָנֹֽכִי׃",
+      "tr": "",
+      "en": "And Moses said unto the Lord: ‘Oh Lord, I am not a man of words, neither heretofore, nor since Thou hast spoken unto Thy servant; for I am slow of speech, and of a slow tongue.’"
+     },
+     {
+      "ref": "4:11",
+      "he": "וַיֹּ֨אמֶר יְהוָ֜ה אֵלָ֗יו מִ֣י שָׂ֣ם פֶּה֮ לָֽאָדָם֒ א֚וֹ מִֽי־יָשׂ֣וּם אִלֵּ֔ם א֣וֹ חֵרֵ֔שׁ א֥וֹ פִקֵּ֖חַ א֣וֹ עִוֵּ֑ר הֲלֹ֥א אָנֹכִ֖י יְהוָֽה׃",
+      "tr": "",
+      "en": "And the Lord said unto him: ‘Who hath made man’s mouth? or who maketh a man dumb, or deaf, or seeing, or blind? is it not I the Lord?"
+     },
+     {
+      "ref": "4:12",
+      "he": "וְעַתָּ֖ה לֵ֑ךְ וְאָנֹכִי֙ אֶֽהְיֶ֣ה עִם־פִּ֔יךָ וְהוֹרֵיתִ֖יךָ אֲשֶׁ֥ר תְּדַבֵּֽר׃",
+      "tr": "",
+      "en": "Now therefore go, and I will be with thy mouth, and teach thee what thou shalt speak.’"
+     },
+     {
+      "ref": "4:13",
+      "he": "וַיֹּ֖אמֶר בִּ֣י אֲדֹנָ֑י שְֽׁלַֽח־נָ֖א בְּיַד־תִּשְׁלָֽח׃",
+      "tr": "",
+      "en": "And he said: ‘Oh Lord, send, I pray Thee, by the hand of him whom Thou wilt send.’"
+     },
+     {
+      "ref": "4:14",
+      "he": "וַיִּֽחַר־אַ֨ף יְהוָ֜ה בְּמֹשֶׁ֗ה וַיֹּ֙אמֶר֙ הֲלֹ֨א אַהֲרֹ֤ן אָחִ֙יךָ֙ הַלֵּוִ֔י יָדַ֕עְתִּי כִּֽי־דַבֵּ֥ר יְדַבֵּ֖ר ה֑וּא וְגַ֤ם הִנֵּה־הוּא֙ יֹצֵ֣א לִקְרָאתֶ֔ךָ וְרָאֲךָ֖ וְשָׂמַ֥ח בְּלִבּֽוֹ׃",
+      "tr": "",
+      "en": "And the anger of the Lord was kindled against Moses, and He said: ‘Is there not Aaron thy brother the Levite? I know that he can speak well. And also, behold, he cometh forth to meet thee; and when he seeth thee, he will be glad in his heart."
+     },
+     {
+      "ref": "4:15",
+      "he": "וְדִבַּרְתָּ֣ אֵלָ֔יו וְשַׂמְתָּ֥ אֶת־הַדְּבָרִ֖ים בְּפִ֑יו וְאָנֹכִ֗י אֶֽהְיֶ֤ה עִם־פִּ֙יךָ֙ וְעִם־פִּ֔יהוּ וְהוֹרֵיתִ֣י אֶתְכֶ֔ם אֵ֖ת אֲשֶׁ֥ר תַּעֲשֽׂוּן׃",
+      "tr": "",
+      "en": "And thou shalt speak unto him, and put the words in his mouth; and I will be with thy mouth, and with his mouth, and will teach you what ye shall do."
+     },
+     {
+      "ref": "4:16",
+      "he": "וְדִבֶּר־ה֥וּא לְךָ֖ אֶל־הָעָ֑ם וְהָ֤יָה הוּא֙ יִֽהְיֶה־לְּךָ֣ לְפֶ֔ה וְאַתָּ֖ה תִּֽהְיֶה־לּ֥וֹ לֵֽאלֹהִֽים׃",
+      "tr": "",
+      "en": "And he shall be thy spokesman unto the people; and it shall come to pass, that he shall be to thee a mouth, and thou shalt be to him in God’s stead."
+     },
+     {
+      "ref": "4:17",
+      "he": "וְאֶת־הַמַּטֶּ֥ה הַזֶּ֖ה תִּקַּ֣ח בְּיָדֶ֑ךָ אֲשֶׁ֥ר תַּעֲשֶׂה־בּ֖וֹ אֶת־הָאֹתֹֽת׃ (פ)",
+      "tr": "",
+      "en": "And thou shalt take in thy hand this rod, wherewith thou shalt do the signs.’"
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "ref": "Exodus 4:18–31",
+    "verses": [
+     {
+      "ref": "4:18",
+      "he": "וַיֵּ֨לֶךְ מֹשֶׁ֜ה וַיָּ֣שָׁב ׀ אֶל־יֶ֣תֶר חֹֽתְנ֗וֹ וַיֹּ֤אמֶר לוֹ֙ אֵ֣לְכָה נָּ֗א וְאָשׁ֙וּבָה֙ אֶל־אַחַ֣י אֲשֶׁר־בְּמִצְרַ֔יִם וְאֶרְאֶ֖ה הַעוֹדָ֣ם חַיִּ֑ים וַיֹּ֧אמֶר יִתְר֛וֹ לְמֹשֶׁ֖ה לֵ֥ךְ לְשָׁלֽוֹם׃",
+      "tr": "",
+      "en": "And Moses went and returned to Jethro his father-in-law, and said unto him: ‘Let me go, I pray thee, and unto my brethren that are in Egypt, and see whether they be yet alive.’ And Jethro said to Moses: ‘Go in peace.’"
+     },
+     {
+      "ref": "4:19",
+      "he": "וַיֹּ֨אמֶר יְהוָ֤ה אֶל־מֹשֶׁה֙ בְּמִדְיָ֔ן לֵ֖ךְ שֻׁ֣ב מִצְרָ֑יִם כִּי־מֵ֙תוּ֙ כָּל־הָ֣אֲנָשִׁ֔ים הַֽמְבַקְשִׁ֖ים אֶת־נַפְשֶֽׁךָ׃",
+      "tr": "",
+      "en": "And the Lord said unto Moses in Midian: ‘Go, return into Egypt; for all the men are dead that sought thy life.’"
+     },
+     {
+      "ref": "4:20",
+      "he": "וַיִּקַּ֨ח מֹשֶׁ֜ה אֶת־אִשְׁתּ֣וֹ וְאֶת־בָּנָ֗יו וַיַּרְכִּבֵם֙ עַֽל־הַחֲמֹ֔ר וַיָּ֖שָׁב אַ֣רְצָה מִצְרָ֑יִם וַיִּקַּ֥ח מֹשֶׁ֛ה אֶת־מַטֵּ֥ה הָאֱלֹהִ֖ים בְּיָדֽוֹ׃",
+      "tr": "",
+      "en": "And Moses took his wife and his sons, and set them upon an ass, and he returned to the land of Egypt; and Moses took the rod of God in his hand."
+     },
+     {
+      "ref": "4:21",
+      "he": "וַיֹּ֣אמֶר יְהוָה֮ אֶל־מֹשֶׁה֒ בְּלֶכְתְּךָ֙ לָשׁ֣וּב מִצְרַ֔יְמָה רְאֵ֗ה כָּל־הַמֹּֽפְתִים֙ אֲשֶׁר־שַׂ֣מְתִּי בְיָדֶ֔ךָ וַעֲשִׂיתָ֖ם לִפְנֵ֣י פַרְעֹ֑ה וַאֲנִי֙ אֲחַזֵּ֣ק אֶת־לִבּ֔וֹ וְלֹ֥א יְשַׁלַּ֖ח אֶת־הָעָֽם׃",
+      "tr": "",
+      "en": "And the Lord said unto Moses: ‘When thou goest back into Egypt, see that thou do before Pharaoh all the wonders which I have put in thy hand; but I will harden his heart, and he will not let the people go."
+     },
+     {
+      "ref": "4:22",
+      "he": "וְאָמַרְתָּ֖ אֶל־פַּרְעֹ֑ה כֹּ֚ה אָמַ֣ר יְהוָ֔ה בְּנִ֥י בְכֹרִ֖י יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "And thou shalt say unto Pharaoh: Thus saith the Lord: Israel is My son, My first-born."
+     },
+     {
+      "ref": "4:23",
+      "he": "וָאֹמַ֣ר אֵלֶ֗יךָ שַׁלַּ֤ח אֶת־בְּנִי֙ וְיַֽעַבְדֵ֔נִי וַתְּמָאֵ֖ן לְשַׁלְּח֑וֹ הִנֵּה֙ אָנֹכִ֣י הֹרֵ֔ג אֶת־בִּנְךָ֖ בְּכֹרֶֽךָ׃",
+      "tr": "",
+      "en": "And I have said unto thee: Let My son go, that he may serve Me; and thou hast refused to let him go. ‘Behold, I will slay thy first-born.’"
+     },
+     {
+      "ref": "4:24",
+      "he": "וַיְהִ֥י בַדֶּ֖רֶךְ בַּמָּל֑וֹן וַיִּפְגְּשֵׁ֣הוּ יְהוָ֔ה וַיְבַקֵּ֖שׁ הֲמִיתֽוֹ׃",
+      "tr": "",
+      "en": "And it came to pass on the way at the lodging-place, that the Lord met him, and sought to kill him."
+     },
+     {
+      "ref": "4:25",
+      "he": "וַתִּקַּ֨ח צִפֹּרָ֜ה צֹ֗ר וַתִּכְרֹת֙ אֶת־עָרְלַ֣ת בְּנָ֔הּ וַתַּגַּ֖ע לְרַגְלָ֑יו וַתֹּ֕אמֶר כִּ֧י חֲתַן־דָּמִ֛ים אַתָּ֖ה לִֽי׃",
+      "tr": "",
+      "en": "Then Zipporah took a flint, and cut off the foreskin of her son, and cast it at his feet; and she said: ‘Surely a bridegroom of blood art thou to me.’"
+     },
+     {
+      "ref": "4:26",
+      "he": "וַיִּ֖רֶף מִמֶּ֑נּוּ אָ֚ז אָֽמְרָ֔ה חֲתַ֥ן דָּמִ֖ים לַמּוּלֹֽת׃ (פ)",
+      "tr": "",
+      "en": "So He let him alone. Then she said: ‘A bridegroom of blood in regard of the circumcision.’"
+     },
+     {
+      "ref": "4:27",
+      "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶֽל־אַהֲרֹ֔ן לֵ֛ךְ לִקְרַ֥את מֹשֶׁ֖ה הַמִּדְבָּ֑רָה וַיֵּ֗לֶךְ וַֽיִּפְגְּשֵׁ֛הוּ בְּהַ֥ר הָאֱלֹהִ֖ים וַיִּשַּׁק־לֽוֹ׃",
+      "tr": "",
+      "en": "And the Lord said to Aaron: ‘Go into the wilderness to meet Moses.’ And he went, and met him in the mountain of God, and kissed him."
+     },
+     {
+      "ref": "4:28",
+      "he": "וַיַּגֵּ֤ד מֹשֶׁה֙ לְאַֽהֲרֹ֔ן אֵ֛ת כָּל־דִּבְרֵ֥י יְהוָ֖ה אֲשֶׁ֣ר שְׁלָח֑וֹ וְאֵ֥ת כָּל־הָאֹתֹ֖ת אֲשֶׁ֥ר צִוָּֽהוּ׃",
+      "tr": "",
+      "en": "And Moses told Aaron all the words of the Lord wherewith He had sent him, and all the signs wherewith He had charged him."
+     },
+     {
+      "ref": "4:29",
+      "he": "וַיֵּ֥לֶךְ מֹשֶׁ֖ה וְאַהֲרֹ֑ן וַיַּ֣אַסְפ֔וּ אֶת־כָּל־זִקְנֵ֖י בְּנֵ֥י יִשְׂרָאֵֽל׃",
+      "tr": "",
+      "en": "And Moses and Aaron went and gathered together all the elders of the children of Israel."
+     },
+     {
+      "ref": "4:30",
+      "he": "וַיְדַבֵּ֣ר אַהֲרֹ֔ן אֵ֚ת כָּל־הַדְּבָרִ֔ים אֲשֶׁר־דִּבֶּ֥ר יְהוָ֖ה אֶל־מֹשֶׁ֑ה וַיַּ֥עַשׂ הָאֹתֹ֖ת לְעֵינֵ֥י הָעָֽם׃",
+      "tr": "",
+      "en": "And Aaron spoke all the words which the Lord had spoken unto Moses, and did the signs in the sight of the people."
+     },
+     {
+      "ref": "4:31",
+      "he": "וַֽיַּאֲמֵ֖ן הָעָ֑ם וַֽיִּשְׁמְע֡וּ כִּֽי־פָקַ֨ד יְהוָ֜ה אֶת־בְּנֵ֣י יִשְׂרָאֵ֗ל וְכִ֤י רָאָה֙ אֶת־עָנְיָ֔ם וַֽיִּקְּד֖וּ וַיִּֽשְׁתַּחֲוּֽוּ׃",
+      "tr": "",
+      "en": "And the people believed; and when they heard that the Lord had remembered the children of Israel, and that He had seen their affliction, then they bowed their heads and worshipped."
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "ref": "Exodus 5:1–6:1",
+    "verses": [
+     {
+      "ref": "5:1",
+      "he": "וְאַחַ֗ר בָּ֚אוּ מֹשֶׁ֣ה וְאַהֲרֹ֔ן וַיֹּאמְר֖וּ אֶל־פַּרְעֹ֑ה כֹּֽה־אָמַ֤ר יְהוָה֙ אֱלֹהֵ֣י יִשְׂרָאֵ֔ל שַׁלַּח֙ אֶת־עַמִּ֔י וְיָחֹ֥גּוּ לִ֖י בַּמִּדְבָּֽר׃",
+      "tr": "",
+      "en": "And afterward Moses and Aaron came, and said unto Pharaoh: ‘Thus saith the Lord, the God of Israel: Let My people go, that they may hold a feast unto Me in the wilderness.’"
+     },
+     {
+      "ref": "5:2",
+      "he": "וַיֹּ֣אמֶר פַּרְעֹ֔ה מִ֤י יְהוָה֙ אֲשֶׁ֣ר אֶשְׁמַ֣ע בְּקֹל֔וֹ לְשַׁלַּ֖ח אֶת־יִשְׂרָאֵ֑ל לֹ֤א יָדַ֙עְתִּי֙ אֶת־יְהוָ֔ה וְגַ֥ם אֶת־יִשְׂרָאֵ֖ל לֹ֥א אֲשַׁלֵּֽחַ׃",
+      "tr": "",
+      "en": "And Pharaoh said: ‘Who is the Lord, that I should hearken unto His voice to let Israel go? I know not the Lord, and moreover I will not let Israel go.’"
+     },
+     {
+      "ref": "5:3",
+      "he": "וַיֹּ֣אמְר֔וּ אֱלֹהֵ֥י הָעִבְרִ֖ים נִקְרָ֣א עָלֵ֑ינוּ נֵ֣לֲכָה נָּ֡א דֶּרֶךְ֩ שְׁלֹ֨שֶׁת יָמִ֜ים בַּמִּדְבָּ֗ר וְנִזְבְּחָה֙ לַֽיהוָ֣ה אֱלֹהֵ֔ינוּ פֶּ֨ן־יִפְגָּעֵ֔נוּ בַּדֶּ֖בֶר א֥וֹ בֶחָֽרֶב׃",
+      "tr": "",
+      "en": "And they said: ‘The God of the Hebrews hath met with us. Let us go, we pray thee, three days’journey into the wilderness, and sacrifice unto the Lord our God; lest He fall upon us with pestilence, or with the sword.’"
+     },
+     {
+      "ref": "5:4",
+      "he": "וַיֹּ֤אמֶר אֲלֵהֶם֙ מֶ֣לֶךְ מִצְרַ֔יִם לָ֚מָּה מֹשֶׁ֣ה וְאַהֲרֹ֔ן תַּפְרִ֥יעוּ אֶת־הָעָ֖ם מִמַּֽעֲשָׂ֑יו לְכ֖וּ לְסִבְלֹתֵיכֶֽם׃",
+      "tr": "",
+      "en": "And the king of Egypt said unto them: ‘Wherefore do ye, Moses and Aaron, cause the people to break loose from their work? get you unto your burdens.’"
+     },
+     {
+      "ref": "5:5",
+      "he": "וַיֹּ֣אמֶר פַּרְעֹ֔ה הֵן־רַבִּ֥ים עַתָּ֖ה עַ֣ם הָאָ֑רֶץ וְהִשְׁבַּתֶּ֥ם אֹתָ֖ם מִסִּבְלֹתָֽם׃",
+      "tr": "",
+      "en": "And Pharaoh said: ‘Behold, the people of the land are now many, and will ye make them rest from their burdens?’"
+     },
+     {
+      "ref": "5:6",
+      "he": "וַיְצַ֥ו פַּרְעֹ֖ה בַּיּ֣וֹם הַה֑וּא אֶת־הַנֹּגְשִׂ֣ים בָּעָ֔ם וְאֶת־שֹׁטְרָ֖יו לֵאמֹֽר׃",
+      "tr": "",
+      "en": "And the same day Pharaoh commanded the taskmasters of the people, and their officers, saying:"
+     },
+     {
+      "ref": "5:7",
+      "he": "לֹ֣א תֹאסִפ֞וּן לָתֵ֨ת תֶּ֧בֶן לָעָ֛ם לִלְבֹּ֥ן הַלְּבֵנִ֖ים כִּתְמ֣וֹל שִׁלְשֹׁ֑ם הֵ֚ם יֵֽלְכ֔וּ וְקֹשְׁשׁ֥וּ לָהֶ֖ם תֶּֽבֶן׃",
+      "tr": "",
+      "en": "’Ye shall no more give the people straw to make brick, as heretofore. Let them go and gather straw for themselves."
+     },
+     {
+      "ref": "5:8",
+      "he": "וְאֶת־מַתְכֹּ֨נֶת הַלְּבֵנִ֜ים אֲשֶׁ֣ר הֵם֩ עֹשִׂ֨ים תְּמ֤וֹל שִׁלְשֹׁם֙ תָּשִׂ֣ימוּ עֲלֵיהֶ֔ם לֹ֥א תִגְרְע֖וּ מִמֶּ֑נּוּ כִּֽי־נִרְפִּ֣ים הֵ֔ם עַל־כֵּ֗ן הֵ֤ם צֹֽעֲקִים֙ לֵאמֹ֔ר נֵלְכָ֖ה נִזְבְּחָ֥ה לֵאלֹהֵֽינוּ׃",
+      "tr": "",
+      "en": "And the tale of the bricks, which they did make heretofore, ye shall lay upon them; ye shall not diminish aught thereof; for they are idle; therefore they cry, saying: Let us go and sacrifice to our God."
+     },
+     {
+      "ref": "5:9",
+      "he": "תִּכְבַּ֧ד הָעֲבֹדָ֛ה עַל־הָאֲנָשִׁ֖ים וְיַעֲשׂוּ־בָ֑הּ וְאַל־יִשְׁע֖וּ בְּדִבְרֵי־שָֽׁקֶר׃",
+      "tr": "",
+      "en": "Let heavier work be laid upon the men, that they may labour therein; and let them not regard lying words.’"
+     },
+     {
+      "ref": "5:10",
+      "he": "וַיֵּ֨צְא֜וּ נֹגְשֵׂ֤י הָעָם֙ וְשֹׁ֣טְרָ֔יו וַיֹּאמְר֥וּ אֶל־הָעָ֖ם לֵאמֹ֑ר כֹּ֚ה אָמַ֣ר פַּרְעֹ֔ה אֵינֶ֛נִּי נֹתֵ֥ן לָכֶ֖ם תֶּֽבֶן׃",
+      "tr": "",
+      "en": "And the taskmasters of the people went out, and their officers, and they spoke to the people, saying: ‘Thus saith Pharaoh: I will not give you straw."
+     },
+     {
+      "ref": "5:11",
+      "he": "אַתֶּ֗ם לְכ֨וּ קְח֤וּ לָכֶם֙ תֶּ֔בֶן מֵאֲשֶׁ֖ר תִּמְצָ֑אוּ כִּ֣י אֵ֥ין נִגְרָ֛ע מֵעֲבֹדַתְכֶ֖ם דָּבָֽר׃",
+      "tr": "",
+      "en": "Go yourselves, get you straw where ye can find it; for nought of your work shall be diminished.’"
+     },
+     {
+      "ref": "5:12",
+      "he": "וַיָּ֥פֶץ הָעָ֖ם בְּכָל־אֶ֣רֶץ מִצְרָ֑יִם לְקֹשֵׁ֥שׁ קַ֖שׁ לַתֶּֽבֶן׃",
+      "tr": "",
+      "en": "So the people were scattered abroad throughout all the land of Egypt to gather stubble for straw."
+     },
+     {
+      "ref": "5:13",
+      "he": "וְהַנֹּגְשִׂ֖ים אָצִ֣ים לֵאמֹ֑ר כַּלּ֤וּ מַעֲשֵׂיכֶם֙ דְּבַר־י֣וֹם בְּיוֹמ֔וֹ כַּאֲשֶׁ֖ר בִּהְי֥וֹת הַתֶּֽבֶן׃",
+      "tr": "",
+      "en": "And the taskmasters were urgent, saying: ‘Fulfil your work, your daily task, as when there was straw.’"
+     },
+     {
+      "ref": "5:14",
+      "he": "וַיֻּכּ֗וּ שֹֽׁטְרֵי֙ בְּנֵ֣י יִשְׂרָאֵ֔ל אֲשֶׁר־שָׂ֣מוּ עֲלֵהֶ֔ם נֹגְשֵׂ֥י פַרְעֹ֖ה לֵאמֹ֑ר מַדּ֡וּעַ לֹא֩ כִלִּיתֶ֨ם חָקְכֶ֤ם לִלְבֹּן֙ כִּתְמ֣וֹל שִׁלְשֹׁ֔ם גַּם־תְּמ֖וֹל גַּם־הַיּֽוֹם׃",
+      "tr": "",
+      "en": "And the officers of the children of Israel, whom Pharaoh’s taskmasters had set over them, were beaten, saying: ‘Wherefore have ye not fulfilled your appointed task in making brick both yesterday and today as heretofore?’"
+     },
+     {
+      "ref": "5:15",
+      "he": "וַיָּבֹ֗אוּ שֹֽׁטְרֵי֙ בְּנֵ֣י יִשְׂרָאֵ֔ל וַיִּצְעֲק֥וּ אֶל־פַּרְעֹ֖ה לֵאמֹ֑ר לָ֧מָּה תַעֲשֶׂ֦ה כֹ֖ה לַעֲבָדֶֽיךָ׃",
+      "tr": "",
+      "en": "Then the officers of the children of Israel came and cried unto Pharaoh, saying: ‘Wherefore dealest thou thus with thy servants?"
+     },
+     {
+      "ref": "5:16",
+      "he": "תֶּ֗בֶן אֵ֤ין נִתָּן֙ לַעֲבָדֶ֔יךָ וּלְבֵנִ֛ים אֹמְרִ֥ים לָ֖נוּ עֲשׂ֑וּ וְהִנֵּ֧ה עֲבָדֶ֛יךָ מֻכִּ֖ים וְחָטָ֥את עַמֶּֽךָ׃",
+      "tr": "",
+      "en": "There is no straw given unto thy servants, and they say to us: Make brick; and, behold, thy servants are beaten, but the fault is in thine own people.’"
+     },
+     {
+      "ref": "5:17",
+      "he": "וַיֹּ֛אמֶר נִרְפִּ֥ים אַתֶּ֖ם נִרְפִּ֑ים עַל־כֵּן֙ אַתֶּ֣ם אֹֽמְרִ֔ים נֵלְכָ֖ה נִזְבְּחָ֥ה לַֽיהוָֽה׃",
+      "tr": "",
+      "en": "But he said: ‘Ye are idle, ye are idle; therefore ye say: Let us go and sacrifice to the Lord."
+     },
+     {
+      "ref": "5:18",
+      "he": "וְעַתָּה֙ לְכ֣וּ עִבְד֔וּ וְתֶ֖בֶן לֹא־יִנָּתֵ֣ן לָכֶ֑ם וְתֹ֥כֶן לְבֵנִ֖ים תִּתֵּֽנּוּ׃",
+      "tr": "",
+      "en": "Go therefore now, and work; for there shall no straw be given you, yet shall ye deliver the tale of bricks.’"
+     },
+     {
+      "ref": "5:19",
+      "he": "וַיִּרְא֞וּ שֹֽׁטְרֵ֧י בְנֵֽי־יִשְׂרָאֵ֛ל אֹתָ֖ם בְּרָ֣ע לֵאמֹ֑ר לֹא־תִגְרְע֥וּ מִלִּבְנֵיכֶ֖ם דְּבַר־י֥וֹם בְּיוֹמֽוֹ׃",
+      "tr": "",
+      "en": "And the officers of the children of Israel did see that they were set on mischief, when they said: ‘Ye shall not diminish aught from your bricks, your daily task.’"
+     },
+     {
+      "ref": "5:20",
+      "he": "וַֽיִּפְגְּעוּ֙ אֶת־מֹשֶׁ֣ה וְאֶֽת־אַהֲרֹ֔ן נִצָּבִ֖ים לִקְרָאתָ֑ם בְּצֵאתָ֖ם מֵאֵ֥ת פַּרְעֹֽה׃",
+      "tr": "",
+      "en": "And they met Moses and Aaron, who stood in the way, as they came forth from Pharaoh;"
+     },
+     {
+      "ref": "5:21",
+      "he": "וַיֹּאמְר֣וּ אֲלֵהֶ֔ם יֵ֧רֶא יְהוָ֛ה עֲלֵיכֶ֖ם וְיִשְׁפֹּ֑ט אֲשֶׁ֧ר הִבְאַשְׁתֶּ֣ם אֶת־רֵיחֵ֗נוּ בְּעֵינֵ֤י פַרְעֹה֙ וּבְעֵינֵ֣י עֲבָדָ֔יו לָֽתֶת־חֶ֥רֶב בְּיָדָ֖ם לְהָרְגֵֽנוּ׃",
+      "tr": "",
+      "en": "and they said unto them: ‘The Lord look upon you, and judge; because ye have made our savour to be abhorred in the eyes of Pharaoh, and in the eyes of his servants, to put a sword in their hand to slay us.’"
+     },
+     {
+      "ref": "5:22",
+      "he": "וַיָּ֧שָׁב מֹשֶׁ֛ה אֶל־יְהוָ֖ה וַיֹּאמַ֑ר אֲדֹנָ֗י לָמָ֤ה הֲרֵעֹ֙תָה֙ לָעָ֣ם הַזֶּ֔ה לָ֥מָּה זֶּ֖ה שְׁלַחְתָּֽנִי׃",
+      "tr": "",
+      "en": "And Moses returned unto the Lord, and said: ‘Lord, wherefore hast Thou dealt ill with this people? why is it that Thou hast sent me?"
+     },
+     {
+      "ref": "5:23",
+      "he": "וּמֵאָ֞ז בָּ֤אתִי אֶל־פַּרְעֹה֙ לְדַבֵּ֣ר בִּשְׁמֶ֔ךָ הֵרַ֖ע לָעָ֣ם הַזֶּ֑ה וְהַצֵּ֥ל לֹא־הִצַּ֖לְתָּ אֶת־עַמֶּֽךָ׃",
+      "tr": "",
+      "en": "For since I came to Pharaoh to speak in Thy name, he hath dealt ill with this people; neither hast Thou delivered Thy people at all.’"
+     },
+     {
+      "ref": "6:1",
+      "he": "וַיֹּ֤אמֶר יְהוָה֙ אֶל־מֹשֶׁ֔ה עַתָּ֣ה תִרְאֶ֔ה אֲשֶׁ֥ר אֶֽעֱשֶׂ֖ה לְפַרְעֹ֑ה כִּ֣י בְיָ֤ד חֲזָקָה֙ יְשַׁלְּחֵ֔ם וּבְיָ֣ד חֲזָקָ֔ה יְגָרְשֵׁ֖ם מֵאַרְצֽוֹ׃ (ס)",
+      "tr": "",
+      "en": "And the Lord said unto Moses: ‘Now shalt thou see what I will do to Pharaoh; for by a strong hand shall he let them go, and by a strong hand shall he drive them out of his land.’"
      }
     ]
    }
