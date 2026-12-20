@@ -303,7 +303,7 @@
             <li>One membership covers the whole family — no per-child price, ever</li>
           </ul>
         </div>
-        <p class="price-line">Price: <strong>$10 a month</strong> — the whole family — or $100 a year, two months free · <a href="membership.html">See membership</a></p>
+        <p class="price-line">Price: <strong>$10 a month</strong> — the whole family — or $100 a year, two months free · <a href="membership.html">See membership</a> · <a href="https://buy.stripe.com/aFabJ20nB4LIcb8cgCeIw04" target="_blank" rel="noopener">Pay yearly →</a></p>
         <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="member">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="member">🛍️ Start Member</button></p>
       </div>
 
@@ -324,7 +324,7 @@
             <li>Everything Member opens is included too — every book in full on screen, every movie, unlimited listening, and the full play room</li>
           </ul>
         </div>
-        <p class="price-line">Price: <strong>$36 per child per month</strong> — on top of the $10/month family Member — or $360 per child per year on top of $100 a year, two months free · <a href="membership.html">See membership</a></p>
+        <p class="price-line">Price: <strong>$36 per child per month</strong> — on top of the $10/month family Member — or $360 per child per year on top of $100 a year, two months free · <a href="membership.html">See membership</a> · <a href="https://buy.stripe.com/bJe4gAeer4LI6QO2G2eIw00" target="_blank" rel="noopener">Pay yearly →</a></p>
         <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="member-plus">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="member-plus">🛍️ Start Member Plus</button></p>
       </div>
 
@@ -419,7 +419,7 @@
             <li>Pause or stop whenever you wish; a family already receiving books finishes their month first</li>
           </ul>
         </div>
-        <p class="price-line">Price: <strong>$36 a month</strong> — for each sponsored child — or $360 a year, two months free</p>
+        <p class="price-line">Price: <strong>$36 a month</strong> — for each sponsored child — or $360 a year, two months free · <a href="https://buy.stripe.com/aFa14ofiv0vs1wufsOeIw06" target="_blank" rel="noopener">Pay yearly →</a></p>
         <p class="meta" style="font-size:.9rem">A sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.</p>
         <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="sponsor-books">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="sponsor-books">💛 Sponsor books</button></p>
       </div>
@@ -551,7 +551,7 @@
         <p class="center" style="margin-top:.7rem"><button class="cta" id="addrSave" type="button">Save my address &amp; continue →</button></p>
       </div>
       <div id="cardForm" style="display:none">
-        <p style="margin-top:.4rem">Cards are collected <strong>only through Stripe's own secure form</strong> — we never see your card number, and <strong>nothing is charged today</strong>. When payment opens, Stripe's form will ask for your card once; after that, checkout is one tap.</p>
+        <p style="margin-top:.4rem">Your card is entered <strong>only on Stripe's own secure payment page</strong>, at the moment you pay — we never see your card number, and nothing is collected on this site.</p>
         <p class="df-msg" id="cardMsg" role="alert"></p>
         <p class="center" style="margin-top:.7rem"><button class="cta" id="cardGo" type="button">I'll add my card with Stripe →</button></p>
       </div>
@@ -577,24 +577,26 @@
         </p>
       </div>
       <p id="gateAction" class="center" style="display:none">
+        <a class="cta" id="orderStripe" href="#" target="_blank" rel="noopener" style="display:none">💳 Pay securely with Stripe →</a>
         <a class="cta" id="orderMailto" href="#">✉️ Send the order request</a>
       </p>
     </div>
 
 <div class="card" id="payStep" style="display:none;margin-top:1.2rem">
-      <h3>🧾 Your order request</h3>
+      <h3>🧾 Pay for your order</h3>
       <div id="orderStep">
         <div id="orderLines"></div>
         <p class="pay-amount" id="orderTotal" style="margin-top:.6rem"></p>
         <p id="orderNote" style="margin-top:.4rem"></p>
         <p id="orderHonesty" style="display:none;margin-top:.6rem;border:1.5px dashed var(--gold);background:#fff8e2;border-radius:12px;padding:.6rem .85rem;font-weight:700"></p>
         <p id="orderShip" style="display:none;margin-top:.4rem"></p>
-        <label class="savecard"><input type="checkbox" id="saveCardPref" checked><span>Save my card for next time — when card payment opens, Stripe keeps it safe for one-tap checkout. We never see it.</span></label>
+        <div id="orderPayBtns"></div>
+        <label class="savecard"><input type="checkbox" id="saveCardPref" checked><span>Save my card for next time — Stripe keeps it safe for one-tap checkout. We never see it.</span></label>
         <p class="center" style="margin-top:.6rem"><a class="cta" id="orderSend" href="#">✉️ Send the order request</a></p>
-        <p class="center" style="margin-top:.4rem;font-size:.92rem;color:#6b4f26">Your email app opens with everything filled in — just press send there, and we'll write right back.</p>
+        <p class="center" id="orderSendHelp" style="margin-top:.4rem;font-size:.92rem;color:#6b4f26">Your email app opens with everything filled in — just press send there, and we'll write right back.</p>
       </div>
       <div id="payDone" style="display:none">
-        <p class="pay-amount">🎉 Thank you!</p>
+        <p class="pay-amount">✉️ One more step — press send in your email app</p>
         <p class="center" id="payDoneText" style="margin-top:.4rem"></p>
         <div id="orderFallback" style="margin-top:1rem;border:1.5px dashed var(--gold);background:#fff8e2;border-radius:12px;padding:.8rem .9rem">
           <p class="center" style="margin:0"><strong>Did the email not open, or will it not send?</strong><br>
@@ -666,26 +668,30 @@
 (function(){
   var PRODUCTS={
     'member':{name:"Member — everything digital opens ($10.00 a month, the whole family)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Member%20%28everything%20digital%29&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20Member%20%E2%80%94%20everything%20digital%20opens%20for%20our%20whole%20family%2C%20every%20child%20included%20%E2%80%94%20%2410.00%20a%20month%20%E2%80%94%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Member%20%28everything%20digital%29&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20Member%20%E2%80%94%20everything%20digital%20opens%20for%20our%20whole%20family%2C%20every%20child%20included%20%E2%80%94%20%2410.00%20a%20month.%0D%0A%0D%0AOur%20name%3A%20"},
     'sponsor-books':{name:"Sponsor a Child's Books ($36.00 a month, per sponsored child)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Sponsor%20a%20Child%27s%20Books&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20sponsor%20a%20child%27s%20books%20%E2%80%94%20%2436.00%20a%20month%2C%20per%20sponsored%20child%20%E2%80%94%20when%20ordering%20opens.%0D%0A%0D%0AWe%20understand%3A%20a%20sponsorship%20is%20a%20purchase%20that%20funds%20books%20for%20a%20child%20on%20the%20sponsored-books%20list.%20It%20is%20not%20a%20tax-deductible%20donation.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Sponsor%20a%20Child%27s%20Books&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20sponsor%20a%20child%27s%20books%20%E2%80%94%20%2436.00%20a%20month%2C%20per%20sponsored%20child.%0D%0A%0D%0AWe%20understand%3A%20a%20sponsorship%20is%20a%20purchase%20that%20funds%20books%20for%20a%20child%20on%20the%20sponsored-books%20list.%20It%20is%20not%20a%20tax-deductible%20donation.%0D%0A%0D%0AOur%20name%3A%20"},
     'sponsor-bar-mitzvah':{name:"Sponsor a Bar Mitzvah Track ($99.00, one time)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Sponsor%20a%20Bar%20Mitzvah%20Track&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20sponsor%20a%20Bar%20Mitzvah%20practice%20track%20for%20the%20next%20child%20in%20line%20%E2%80%94%20%2499.00%2C%20one%20time%20%E2%80%94%20when%20ordering%20opens.%0D%0A%0D%0AWe%20understand%3A%20a%20sponsorship%20is%20a%20purchase%20that%20funds%20a%20child%27s%20practice%20track.%20It%20is%20not%20a%20tax-deductible%20donation.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20%E2%80%94%20Sponsor%20a%20Bar%20Mitzvah%20Track&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20sponsor%20a%20Bar%20Mitzvah%20practice%20track%20for%20the%20next%20child%20in%20line%20%E2%80%94%20%2499.00%2C%20one%20time.%0D%0A%0D%0AWe%20understand%3A%20a%20sponsorship%20is%20a%20purchase%20that%20funds%20a%20child%27s%20practice%20track.%20It%20is%20not%20a%20tax-deductible%20donation.%0D%0A%0D%0AOur%20name%3A%20"},
     'monthly-box':{name:"The Monthly Box — the whole month in one box ($45.00 per child)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20The%20Monthly%20Box&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Monthly%20Box%20—%20the%20whole%20month%20of%20Parsha%20books%20in%20one%20box%2C%20made%20for%20our%20child%20—%20%2445.00%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20The%20Monthly%20Box&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Monthly%20Box%20—%20the%20whole%20month%20of%20Parsha%20books%20in%20one%20box%2C%20made%20for%20our%20child%20—%20%2445.00%20per%20child.%0D%0A%0D%0AOur%20name%3A%20"},
     'member-plus':{name:"Member Plus — the Monthly Box, every month ($36.00 per child per month)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Member%20Plus%20(the%20Monthly%20Box%2C%20every%20month)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20Member%20Plus%20—%20the%20Monthly%20Box%20for%20our%20children%2C%20arriving%20every%20month%20—%20%2436.00%20per%20child%20per%20month%2C%20on%20top%20of%20the%20%2410%2Fmonth%20family%20Member%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Member%20Plus%20(the%20Monthly%20Box%2C%20every%20month)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20Member%20Plus%20—%20the%20Monthly%20Box%20for%20our%20children%2C%20arriving%20every%20month%20—%20%2436.00%20per%20child%20per%20month%2C%20on%20top%20of%20the%20%2410%2Fmonth%20family%20Member.%0D%0A%0D%0AOur%20name%3A%20"},
     'bar-mitzvah':{name:"Bar Mitzvah — One-Year Track ($99.00 for the year, per child)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Bar%20Mitzvah%20One-Year%20Track&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20the%20Bar%20Mitzvah%20One-Year%20Track%20for%20our%20child%20—%20%2499.00%20for%20the%20year%2C%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Bar%20Mitzvah%20One-Year%20Track&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20start%20the%20Bar%20Mitzvah%20One-Year%20Track%20for%20our%20child%20—%20%2499.00%20for%20the%20year%2C%20per%20child.%0D%0A%0D%0AOur%20name%3A%20"},
     'birthday-month':{name:"Gift a Birthday Month — four books, personalized ($45.00 per child)",
-      href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20%2445.00%20per%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20%2445.00%20per%20child.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"},
     'home-mezuzah-case':{name:"Handmade Resin Mezuzah Case ($77.00)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Mezuzah%20Case&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Mezuzah%20Case%20—%20%2477.00%20—%20when%20ordering%20opens.%0D%0A%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Mezuzah%20Case&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Mezuzah%20Case%20—%20%2477.00.%0D%0A%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
     'home-floral-tray':{name:"Handmade Resin Floral Tray (from $99.00)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Floral%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Floral%20Tray%20—%20from%20%2499.00%20(Small)%20—%20when%20ordering%20opens.%0D%0A%0D%0ASize%20(Small%20or%20Large%20Custom)%3A%20%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Floral%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Floral%20Tray%20—%20from%20%2499.00%20(Small).%0D%0A%0D%0ASize%20(Small%20or%20Large%20Custom)%3A%20%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
     'home-hamsa-tray':{name:"Hamsa Resin Tray ($35.00)",
-      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Hamsa%20Resin%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Hamsa%20Resin%20Tray%20—%20%2435.00%20—%20when%20ordering%20opens.%0D%0A%0D%0AColor%3A%20%0D%0AOur%20name%3A%20"}
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Hamsa%20Resin%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Hamsa%20Resin%20Tray%20—%20%2435.00.%0D%0A%0D%0AColor%3A%20%0D%0AOur%20name%3A%20"}
   };
+  var PRODUCT_STRIPE={
+    'monthly-box':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01','member':'https://buy.stripe.com/dRm5kEdan7XU5MK4OaeIw02','member-plus':'https://buy.stripe.com/4gMaEY4DRdie8YW80meIw03',
+    'bar-mitzvah':'https://buy.stripe.com/14A00kgmzguq8YW6WieIw07','sponsor-books':'https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05','sponsor-bar-mitzvah':'https://buy.stripe.com/9B6aEY3zN4LIgro1BYeIw08',
+    'birthday-month':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01'};
   var gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
       gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
       orderMailto=document.getElementById('orderMailto'),gateText=document.getElementById('gateText'),
@@ -703,8 +709,9 @@
   window.bolkGateClear=function(){gateMsg.textContent='';gateMsg.style.display='none';document.getElementById('pinReset').style.display='none';};
   document.querySelectorAll('.buy-btn').forEach(function(b){
     b.addEventListener('click',function(){
-      current=PRODUCTS[b.getAttribute('data-product')];
       var key=b.getAttribute('data-product');
+      current=PRODUCTS[key];
+      current.stripe=PRODUCT_STRIPE[key]||null;
       function openGate(){
         gate.style.display='block'; gateAction.style.display='none'; window.bolkGateClear();
         pinInput.value='';
@@ -726,7 +733,22 @@
       else if(saved!==v){window.bolkGateSay('✗ That PIN does not match the one set on this device. Try again — or tap “Forgot your PIN?” below to reset it.','err');gateAction.style.display='none';pinInput.select();return;}
       else{window.bolkGateSay('✓ Welcome back. You can send your order request now:','ok');}
     }catch(e){window.bolkGateSay('You can send your order request now:','ok');}
-    if(current){orderMailto.href=current.href; gateAction.style.display='block';}
+    if(current){
+      gateAction.style.display='block';
+      var stripeBtn=document.getElementById('orderStripe');
+      if(current.stripe){
+        stripeBtn.href=current.stripe; stripeBtn.style.display='inline-block';
+        orderMailto.href=current.href;
+        orderMailto.textContent='✉️ or send an order request by email instead';
+        orderMailto.className='pin-forgot'; orderMailto.style.fontSize='1rem'; orderMailto.style.display='block'; orderMailto.style.marginTop='.5rem';
+        window.bolkGateSay('\u2713 PIN confirmed. One step left \u2014 pay on Stripe\u2019s secure page. Your card is entered there, never on this site:','ok');
+      }else{
+        stripeBtn.style.display='none';
+        orderMailto.href=current.href;
+        orderMailto.textContent='✉️ Send the order request';
+        orderMailto.className='cta'; orderMailto.style.fontSize=''; orderMailto.style.display=''; orderMailto.style.marginTop='';
+      }
+    }
   });
   document.getElementById('pinForgot').addEventListener('click',function(){
     var p=document.getElementById('pinReset');
@@ -840,7 +862,9 @@ window.bolkDetails=(function(){
   function needsFor(keys){
     var ship=false;
     keys.forEach(function(k){var kind=KIND[k]; if(kind==='printed'||kind==='physical')ship=true;});
-    return {address: ship&&!getAddr(), card: ship&&!cardReady()};
+    /* The card itself is collected by Stripe on its own payment page,
+       so there is no card step to ask for here any more. */
+    return {address: ship&&!getAddr(), card: false};
   }
   function loadProfile(done){
     if(profileTried){done();return;}
@@ -930,7 +954,7 @@ window.bolkDetails=(function(){
   $('cardGo').addEventListener('click',function(){
     setLs(CARD_KEY,'1');
     saveToAccount({card_step_completed_at:new Date().toISOString()});
-    say($('cardMsg'),'\u2713 You\u2019re set — Stripe\u2019s secure form will collect your card when payment opens. Nothing is charged today.','ok');
+    say($('cardMsg'),'\u2713 You\u2019re set — you\u2019ll enter your card on Stripe\u2019s secure page when you pay.','ok');
     setTimeout(advance,900);
   });
   $('detailsLater').addEventListener('click',function(){
@@ -978,13 +1002,12 @@ window.bolkDetails=(function(){
    Amazon-style cart: Add to Cart on every product, a cart button with a
    live count in the top corner, a slide-over cart with quantities and a
    subtotal, and checkout that passes through the SAME parent-PIN gate
-   above. Completing checkout sends one order request through the shop's
-   order-request email (the flow this shop has always used): priced home
-   pieces are listed with their prices and total, books are listed as
-   "price announced at launch", and the buyer's "save my card" choice is
-   written into the request as a preference. No card is charged here -
-   card payment arrives with the Stripe wiring, and the page never
-   claims otherwise. The cart lives in localStorage ('bolk_cart'), so it
+   above. Completing checkout pays on Stripe: every Book of Life Kids item
+   ends at its own Stripe Payment Link (card entered on Stripe's own
+   page, receipt emailed by Stripe). Priced home pieces (Crystal's
+   shelf) and the "save my card" preference still travel by the shop's
+   order-request email, which remains as the quiet backup path under
+   the fallback box — it is never presented as the payment itself. The cart lives in localStorage ('bolk_cart'), so it
    remembers the shopper between visits on this device. */
 (function(){
   var CATALOG={
@@ -999,12 +1022,20 @@ window.bolkDetails=(function(){
     'home-floral-tray':{kind:'physical',name:"Handmade Resin Floral Tray (Small)",price:99,img:"images/home-floral-tray.webp",emoji:"🌸"},
     'home-hamsa-tray':{kind:'physical',name:"Hamsa Resin Tray",price:35,img:"images/home-hamsa-tray.webp",emoji:"✋"}
   };
+  var STRIPE={
+    'monthly-box':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01','member':'https://buy.stripe.com/dRm5kEdan7XU5MK4OaeIw02','member-plus':'https://buy.stripe.com/4gMaEY4DRdie8YW80meIw03',
+    'bar-mitzvah':'https://buy.stripe.com/14A00kgmzguq8YW6WieIw07','sponsor-books':'https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05','sponsor-bar-mitzvah':'https://buy.stripe.com/9B6aEY3zN4LIgro1BYeIw08',
+    'birthday-month':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01'};
+  var PAYNAME={'monthly-box':'the Monthly Box','member':'Member','member-plus':'Member Plus',
+    'bar-mitzvah':'the Bar Mitzvah track','sponsor-books':'Sponsor a Child\u2019s Books',
+    'sponsor-bar-mitzvah':'Sponsor a Bar Mitzvah Track','birthday-month':'the Birthday Month gift'};
+  function lineTotal(k,q){if(k==='member-plus')return 10+36*q;var p=CATALOG[k].price;return p===null?null:p*q;}
   var CART_KEY='bolk_cart';
   function load(){try{var c=JSON.parse(localStorage.getItem(CART_KEY)||'{}');return (c&&typeof c==='object'&&!Array.isArray(c))?c:{};}catch(e){return{};}}
   function save(c){try{localStorage.setItem(CART_KEY,JSON.stringify(c));}catch(e){}}
   function money(n){return '$'+n.toFixed(2);}
   function count(c){var t=0;for(var k in c){if(CATALOG[k])t+=c[k];}return t;}
-  function totals(c){var sub=0,unpriced=0;for(var k in c){if(!CATALOG[k])continue;if(CATALOG[k].price===null)unpriced+=c[k];else sub+=CATALOG[k].price*c[k];}return{sub:sub,unpriced:unpriced};}
+  function totals(c){var sub=0,unpriced=0;for(var k in c){if(!CATALOG[k])continue;var lt=lineTotal(k,c[k]);if(lt===null)unpriced+=c[k];else sub+=lt;}return{sub:sub,unpriced:unpriced};}
   function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
   var badge=document.getElementById('cartCount'),panel=document.getElementById('cartPanel'),
       backdrop=document.getElementById('cartBackdrop'),itemsEl=document.getElementById('cartItems'),
@@ -1026,8 +1057,9 @@ window.bolkDetails=(function(){
       itemsEl.innerHTML=keys.map(function(k){
         var p=CATALOG[k],q=c[k];
         var thumb=p.img?'<img src="'+p.img+'" alt="'+p.name+'">':'<span aria-hidden="true">'+p.emoji+'</span>';
-        var priceLine=p.price===null?'Price announced at launch':money(p.price)+' each';
-        var line=p.price===null?'—':money(p.price*q);
+        var priceLine=k==='member-plus'?('$10.00 family + $36.00 per child, monthly'):(p.price===null?'Price announced at launch':money(p.price)+' each');
+        var lt=lineTotal(k,q);
+        var line=lt===null?'—':money(lt);
         return '<div class="cp-item" data-key="'+k+'">'+
           '<div class="cp-thumb">'+thumb+'</div>'+
           '<div><div class="cp-name">'+p.name+'</div>'+
@@ -1102,7 +1134,7 @@ window.bolkDetails=(function(){
     var c=load();
     return Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;}).map(function(k){
       var p=CATALOG[k];
-      return {name:p.name,qty:c[k],price:p.price,line:(p.price===null?null:p.price*c[k])};
+      return {key:k,name:p.name,qty:c[k],price:p.price,line:lineTotal(k,c[k]),stripe:STRIPE[k]||null};
     });
   }
   function showOrderStep(){
@@ -1114,9 +1146,31 @@ window.bolkDetails=(function(){
       return '<div class="ol-row"><span>'+l.name+' \u00d7 '+l.qty+'</span><span>'+(l.line===null?'Price announced at launch':money(l.line))+'</span></div>';
     }).join('');
     document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
-    document.getElementById('orderNote').textContent=t.unpriced>0
-      ? 'The books in your cart don\u2019t have their prices yet — they\u2019re announced at launch. Send this request and we\u2019ll write right back the moment ordering opens.'
-      : 'Send this request and we\u2019ll write right back to confirm your order.';
+    var stripeLines=lines.filter(function(l){return l.stripe;});
+    document.getElementById('orderNote').textContent=stripeLines.length
+      ? 'Pay on Stripe\u2019s secure page — it opens in a new tab, and Stripe emails your receipt. Your order is complete only when the payment goes through there.'
+      : (t.unpriced>0
+        ? 'The books in your cart don\u2019t have their prices yet — they\u2019re announced at launch. Send this request and we\u2019ll write right back the moment ordering opens.'
+        : 'Send this request and we\u2019ll write right back to confirm your order.');
+    document.getElementById('orderPayBtns').innerHTML=stripeLines.map(function(l){
+      var note='';
+      if(l.key==='member-plus'){
+        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, the $10.00 family membership is already on the bill — set the children\u2019s boxes to '+l.qty+' \u00d7 $36.00 and the total will match this one.</p>';
+      }else if(l.qty>1){
+        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, set the quantity to '+l.qty+' — the total will match this one.</p>';
+      }
+      return '<p class="center" style="margin-top:.55rem"><a class="cta" target="_blank" rel="noopener" href="'+l.stripe+'">💳 Pay for '+PAYNAME[l.key]+' — '+money(l.line)+' on Stripe →</a></p>'+note;
+    }).join('');
+    var sendBtn=document.getElementById('orderSend'), sendHelp=document.getElementById('orderSendHelp');
+    if(stripeLines.length){
+      sendBtn.className='cta ghostbtn';
+      sendBtn.textContent='✉️ Send everything as an email request instead';
+      if(sendHelp)sendHelp.textContent='Only if paying on Stripe doesn\u2019t work for you. (Crystal\u2019s handmade pieces are ordered by email, as always.)';
+    }else{
+      sendBtn.className='cta';
+      sendBtn.textContent='✉️ Send the order request';
+      if(sendHelp)sendHelp.textContent='Your email app opens with everything filled in — just press send there, and we\u2019ll write right back.';
+    }
     var honEl=document.getElementById('orderHonesty');
     var ccNow=load();
     var hasSponsor=Object.keys(ccNow).some(function(k){return (k==='sponsor-books'||k==='sponsor-bar-mitzvah')&&ccNow[k]>0;});
@@ -1149,7 +1203,7 @@ window.bolkDetails=(function(){
       bodyLines.push('Ship to: '+dst2.addr.name+', '+dst2.addr.street+(dst2.addr.apt?', '+dst2.addr.apt:'')+', '+dst2.addr.city+', '+dst2.addr.state+' '+dst2.addr.zip);
     }
     if(dst2.cardReady){
-      bodyLines.push('Card: ready — please collect it through Stripe\u2019s secure form when payment opens.');
+      bodyLines.push('Card: ready — paying by card through Stripe\u2019s secure checkout.');
     }else if(document.getElementById('saveCardPref').checked){
       bodyLines.push('Card preference: please save my card for one-tap checkout when card payment opens.');
     }

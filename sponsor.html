@@ -167,8 +167,10 @@
         <p class="disclosure">A sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.</p>
         <p class="center">
           <button class="cta tz-add" type="button" data-tz-add="sponsor-books">🛒 Add to Cart</button>
-          <button class="cta tz-buy" type="button" data-tz-add="sponsor-books" data-tz-go="1">💛 Sponsor now →</button>
+          <a class="cta" href="https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05" target="_blank" rel="noopener">💛 Sponsor monthly — $36 →</a>
+          <a class="cta" href="https://buy.stripe.com/aFa14ofiv0vs1wufsOeIw06" target="_blank" rel="noopener">Sponsor a year — $360 →</a>
         </p>
+        <p class="center" style="font-size:.92rem">Pay securely with Stripe — your card is entered on Stripe’s own page. There, you can raise the number to sponsor more children.</p>
         <p class="tz-added" role="status"></p>
       </div>
       <div class="card lane">
@@ -182,8 +184,9 @@
         <p class="disclosure">A sponsorship is a purchase that funds a child's practice track. It is not a tax-deductible donation.</p>
         <p class="center">
           <button class="cta tz-add" type="button" data-tz-add="sponsor-bar-mitzvah">🛒 Add to Cart</button>
-          <button class="cta tz-buy" type="button" data-tz-add="sponsor-bar-mitzvah" data-tz-go="1">💛 Sponsor now →</button>
+          <a class="cta" href="https://buy.stripe.com/9B6aEY3zN4LIgro1BYeIw08" target="_blank" rel="noopener">💛 Sponsor a track — $99 →</a>
         </p>
+        <p class="center" style="font-size:.92rem">Pay securely with Stripe — your card is entered on Stripe’s own page. There, you can raise the number to sponsor more tracks.</p>
         <p class="tz-added" role="status"></p>
       </div>
     </div>
@@ -471,8 +474,8 @@
 <script>
 /* Sponsor page wiring (2026-12-20): cart bridge + join-the-list.
    Cart adds write to the shop's own localStorage cart ('bolk_cart') via
-   tzedakah.js, so checkout happens in the shop, through its usual
-   details -> parent PIN -> order-request flow. Joining the list records
+   tzedakah.js, and the shop's checkout ends at Stripe. The Sponsor-now
+   buttons on this page go straight to the lanes' Stripe Payment Links. Joining the list records
    the device marker and sends the list-request email — the same
    request pattern the whole shop uses today. The server-side list row
    is the account-wiring step named in tzedakah.js. */
