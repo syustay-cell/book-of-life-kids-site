@@ -1,0 +1,122 @@
+/* Book of Life Kids — website Classroom page styles.
+   Built on the site's shared system (see play.html / bar-mitzvah.html):
+   parchment ground, ink text, gold lines, Nunito, ☀️ sun motif. */
+
+:root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.88);--line:#d9be7f;--warm:#fff7e0;--good:#2e9e5b;--goodbg:#e3f6ea;--dim:#6b4f26}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6;position:relative;z-index:0}
+body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.2;background-image:url('images/haazinu-movie-poster.jpg'),url('images/haazinu-movie-poster.jpg');background-repeat:no-repeat,no-repeat;background-position:center top,center bottom;background-size:115% auto,135% auto}
+.wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+header{text-align:center;padding:2.4rem 1.25rem 1rem}
+.flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+@keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem;font-weight:800}
+.hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
+.tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.4rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+nav a:hover{border-color:var(--gold)}
+nav a.current{border-color:var(--gold);background:#f3e3b3;font-weight:800}
+section{padding:2rem 0 .6rem}
+.kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+h2{text-align:center;font-size:clamp(1.5rem,4.5vw,2.1rem);margin:.3rem 0 .6rem;font-weight:800}
+h3{font-weight:800}
+.lede{text-align:center;max-width:680px;margin:0 auto 1.2rem;font-size:1.05rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+footer{text-align:center;margin-top:2.6rem;padding:1.6rem 1.25rem 2.2rem;font-size:.88rem;color:#8a6d3b;border-top:1px solid var(--line)}
+footer a{color:#8a6d3b}
+button{font-family:inherit}
+.hebrew{font-family:"Times New Roman",serif}
+
+/* — Who is learning (stand-in picker) — */
+.picker{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center;background:var(--card);border:1px dashed var(--flame);border-radius:14px;padding:1rem 1.2rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+.picker label{font-weight:800}
+.picker input{font-size:1rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:12px;min-width:170px;font-family:inherit;background:#fffdf4;color:var(--ink)}
+.picker select{font-size:1rem;padding:.55rem .8rem;border:1px solid var(--line);border-radius:12px;font-family:inherit;background:#fffdf4;color:var(--ink);max-width:100%}
+.btn{font-weight:800;font-size:1rem;border:none;border-radius:999px;padding:.6rem 1.3rem;background:var(--ink);color:var(--parchment);cursor:pointer}
+.btn:hover{background:#57401f}
+.btn.accent{background:var(--flame);color:#fff}
+.btn.accent:hover{background:#c9661d}
+.btn.ghost{background:#fffdf4;border:2px solid var(--gold);color:var(--ink);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+.standin{width:100%;text-align:center;font-size:.85rem;color:var(--dim);margin-top:.2rem}
+#curProfile{font-weight:700;color:var(--dim)}
+
+/* — Progress summary — */
+.summary{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:center;text-align:center}
+.summary .big{font-size:1.6rem;font-weight:900}
+.badges{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin-top:.7rem}
+.badgechip{background:#f3e3b3;border:1px solid var(--gold);border-radius:999px;padding:.25rem .8rem;font-size:.88rem;font-weight:700}
+.badgechip.locked{background:transparent;border-color:var(--line);color:#a68a4f;font-weight:400}
+
+/* — Letter path — */
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.7rem}
+.tile{background:#fffdf4;border:2px solid var(--line);border-radius:16px;padding:.7rem .3rem .6rem;text-align:center;cursor:pointer;color:var(--ink);transition:transform .12s,border-color .12s;width:100%}
+.tile:hover{border-color:var(--gold);transform:scale(1.03)}
+.tile .glyph{font-size:2.9rem;line-height:1.15;display:block}
+.tile .tname{font-weight:800;font-size:.95rem;display:block}
+.tile .dots{font-size:.72rem;letter-spacing:.18em;color:var(--gold);display:block;min-height:1.1em}
+.tile.mastered{border-color:var(--gold);background:#f3e3b3}
+.tile .final{font-size:1.05rem;color:var(--dim)}
+
+/* — Lesson — */
+.lesson-head{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.lesson-head .big{flex:0 0 auto;width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:4.2rem;color:#fff;box-shadow:inset 0 -6px 14px rgba(0,0,0,.15)}
+.lesson-head .stars{color:var(--gold);letter-spacing:.2em}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin-bottom:1rem}
+.tabs button{border:1px solid var(--line);background:#fffdf4;color:var(--ink);border-radius:14px;padding:.55rem .2rem;font-weight:800;cursor:pointer;font-size:.92rem}
+.tabs button .ic{display:block;font-size:1.25rem}
+.tabs button.on{background:var(--flame);border-color:var(--flame);color:#fff}
+.panel{text-align:center}
+.panel .glyph-huge{font-size:8.5rem;line-height:1.05}
+.panel .wordcardbox{max-width:380px;margin:1rem auto 0;background:var(--warm);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.panel .word-he{font-size:2.8rem;line-height:1.2}
+.donebanner{margin-top:1rem;border-radius:14px;background:var(--goodbg);border:1px solid var(--good);color:#1c6b3c;padding:.7rem 1rem;font-weight:800}
+.completebtn{margin-top:1rem;width:100%;max-width:420px}
+.newbadge{margin-bottom:1rem;border-radius:14px;background:#fef3c7;border:1px solid var(--gold);color:#92400e;padding:.8rem 1rem;text-align:center;font-weight:800}
+.lesson-nav{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:1rem}
+.lesson-nav .mastered-note{color:var(--good);font-weight:800}
+
+/* Hear */
+.hear-list{display:grid;gap:.7rem;max-width:520px;margin:1.2rem auto 0}
+.hear-btn{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:var(--warm);border:1px solid var(--line);border-radius:16px;padding:.85rem 1.1rem;cursor:pointer;color:var(--ink);text-align:left;width:100%}
+.hear-btn:hover{border-color:var(--gold)}
+.hear-btn .lbl{font-weight:800;font-size:1.02rem}
+.hear-btn .sub{display:block;font-weight:400;font-size:.88rem;color:var(--dim)}
+.hear-btn .hglyph{font-size:2.2rem;line-height:1}
+.hear-btn .spk{font-size:1.4rem}
+.hear-btn.played{border-color:var(--good);background:var(--goodbg)}
+
+/* Trace */
+.trace-wrap{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:1rem auto 0;overflow:hidden;border-radius:16px;background:var(--warm);border:1px solid var(--line)}
+.trace-ghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5rem;line-height:1;color:#e8dcc4;pointer-events:none;user-select:none}
+.trace-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.trace-row{display:flex;justify-content:space-between;align-items:center;max-width:380px;margin:.7rem auto 0;gap:.6rem}
+.trace-row .hint{font-size:.9rem;color:var(--dim)}
+
+/* Color */
+.crayons{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem}
+.crayon{width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;box-shadow:0 2px 6px rgba(120,85,20,.25)}
+.crayon.sel{outline:4px solid var(--ink);outline-offset:1px}
+.color-stage{max-width:380px;margin:1rem auto 0;border:1px solid var(--line);border-radius:16px;padding:1rem;transition:background-color .2s}
+.color-stage .skybtn{display:block;margin:0 auto .4rem;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:999px;padding:.25rem .9rem;font-weight:800;cursor:pointer;color:var(--ink)}
+.color-stage .letterbtn{display:block;width:100%;background:none;border:none;cursor:pointer}
+.color-stage .letterbtn span{font-size:9.5rem;line-height:1.05;display:block;transition:color .2s}
+.color-stage .wordbtn{display:block;margin:.4rem auto 0;background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:.45rem 1.1rem;cursor:pointer;color:var(--ink)}
+.color-stage .wordbtn .whe{font-size:2.2rem;line-height:1.2;display:block}
+.color-stage .wordbtn .wt{display:block;font-weight:800}
+
+/* Play (letter game) */
+.game-meta{font-size:.92rem;color:var(--dim);font-weight:700}
+.game-q{font-size:1.45rem;font-weight:900;margin-top:.4rem}
+.game-glyph{font-size:5.5rem;line-height:1.1;margin-top:.3rem}
+.game-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;max-width:520px;margin:1rem auto 0}
+.game-opt{background:var(--warm);border:1px solid var(--line);border-radius:16px;padding:1rem .3rem;cursor:pointer;color:var(--ink)}
+.game-opt .og{font-size:3.4rem;line-height:1.05;display:block}
+.game-opt .on2{font-weight:800;font-size:1.05rem;display:block}
+.game-opt.right{background:#bbf7d0}
+.game-opt.wrong{background:#fecaca}
+.game-fb{margin-top:1rem;font-weight:800;font-size:1.08rem;min-height:1.5em}
+
+@media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}

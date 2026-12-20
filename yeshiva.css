@@ -1,0 +1,72 @@
+/* Yeshiva Loop section of the website Classroom page.
+   Design carried over from the staged Yeshiva Loop v1 prototype
+   (hidden_files/yeshiva-loop-v1-2026-12-19), scoped under #yeshivaLoop so it
+   sits inside the site's shell without touching the site's own styles. */
+#yeshivaLoop{--yv-sun:#ffc93c;--yv-sun2:#ff9f1c;--yv-sky:#3fa7f5;--yv-skysoft:#eaf6ff;--yv-ink:#22304a;--yv-line:#f0dfaf;--yv-good:#2e9e5b;--yv-card:#fff}
+#yeshivaLoop .yv-tabs{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:0 auto 1rem;max-width:860px}
+#yeshivaLoop .yv-tabs button{font-size:1rem;font-weight:800;border:2px solid var(--yv-sky);background:#fff;color:var(--yv-ink);border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;min-height:48px}
+#yeshivaLoop .yv-tabs button.on{background:var(--yv-sky);color:#fff}
+#yeshivaLoop .yv-view{display:none;max-width:860px;margin:0 auto}
+#yeshivaLoop .yv-view.on{display:block}
+#yeshivaLoop .yv-card{background:var(--yv-card);border:2px solid var(--yv-line);border-radius:20px;padding:1.3rem;margin:1rem 0;box-shadow:0 3px 10px rgba(34,48,74,.06)}
+#yeshivaLoop h3{margin:.2rem 0 .6rem;font-size:1.45rem}
+#yeshivaLoop h4{margin:.9rem 0 .5rem;font-size:1.15rem}
+#yeshivaLoop p{line-height:1.55;font-size:1.03rem}
+#yeshivaLoop .yv-btn{font-weight:800;font-size:1rem;border:none;border-radius:999px;padding:.65rem 1.3rem;background:var(--yv-sun);color:var(--yv-ink);cursor:pointer;box-shadow:0 2px 0 #d89a12}
+#yeshivaLoop .yv-btn:active{transform:translateY(1px)}
+#yeshivaLoop .yv-btn.ghost{background:#fff;border:2px solid var(--yv-sky);box-shadow:none}
+#yeshivaLoop .verse{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;padding:.9rem;border:2px solid transparent;border-radius:16px;cursor:pointer}
+#yeshivaLoop .verse:hover{background:var(--yv-skysoft)}
+#yeshivaLoop .verse.active{background:#fff3c4;border-color:var(--yv-sun)}
+#yeshivaLoop .verse .ref{grid-column:1/-1;font-size:.82rem;font-weight:800;color:var(--yv-sky);letter-spacing:.04em}
+#yeshivaLoop .verse .he{font-size:1.5rem;line-height:1.7;direction:rtl;text-align:right;font-family:"Times New Roman",serif}
+#yeshivaLoop .verse .en{font-size:1.02rem;line-height:1.6}
+#yeshivaLoop .verse .tr{grid-column:1/-1;font-size:.85rem;color:#93a1b8;font-style:italic}
+@media (max-width:640px){#yeshivaLoop .verse{grid-template-columns:1fr}}
+#yeshivaLoop .words{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+#yeshivaLoop .wordcard{border:2px solid var(--yv-line);border-radius:16px;padding:1rem .6rem;text-align:center;cursor:pointer;background:#fffbef;min-height:120px;font-family:inherit;color:var(--yv-ink)}
+#yeshivaLoop .wordcard .whe{font-size:2.1rem;font-family:"Times New Roman",serif;display:block}
+#yeshivaLoop .wordcard .wname{font-weight:800;font-size:1.05rem;display:block;margin-top:.25rem}
+#yeshivaLoop .wordcard .wgloss{display:none;margin-top:.4rem;font-size:.97rem;color:#44557a}
+#yeshivaLoop .wordcard.open .wgloss{display:block}
+#yeshivaLoop .wordcard .wact{display:none;margin-top:.25rem;font-size:.82rem;color:#7a879e}
+#yeshivaLoop .wordcard.open .wact{display:block}
+#yeshivaLoop .qtext{font-size:1.25rem;font-weight:800;line-height:1.45}
+#yeshivaLoop .bighe{font-size:2.8rem;font-family:"Times New Roman",serif;text-align:center;display:block;margin:.5rem 0}
+#yeshivaLoop .opts{display:flex;flex-direction:column;gap:.6rem;margin-top:.9rem}
+#yeshivaLoop .opts button{font-size:1.05rem;text-align:left;padding:.85rem 1rem;border-radius:14px;border:2px solid var(--yv-sky);background:#fff;cursor:pointer;min-height:52px;color:var(--yv-ink)}
+#yeshivaLoop .opts button:hover{background:var(--yv-skysoft)}
+#yeshivaLoop .opts button.right{background:#e3f6ea;border-color:var(--yv-good);font-weight:800}
+#yeshivaLoop .opts button.off{opacity:.38;pointer-events:none}
+#yeshivaLoop .feedback{margin-top:.9rem;border-radius:14px;padding:.8rem .95rem;font-size:1.02rem;line-height:1.5;display:none}
+#yeshivaLoop .feedback.show{display:block}
+#yeshivaLoop .feedback.good{background:#e3f6ea;border:2px solid var(--yv-good)}
+#yeshivaLoop .feedback.retry{background:#fff3c4;border:2px solid var(--yv-sun)}
+#yeshivaLoop .nextrow{margin-top:.9rem;text-align:right;display:none}
+#yeshivaLoop .nextrow.show{display:block}
+#yeshivaLoop .progress{font-size:.88rem;color:#7a879e;font-weight:800;letter-spacing:.04em}
+#yeshivaLoop .skills{list-style:none;padding:0;margin:.6rem 0}
+#yeshivaLoop .skills li{display:flex;justify-content:space-between;gap:.6rem;padding:.6rem .9rem;border:2px solid var(--yv-line);border-radius:12px;margin:.5rem 0;background:#fffbef;font-size:1.02rem}
+#yeshivaLoop .lvl{font-weight:800;color:var(--yv-sky);white-space:nowrap}
+#yeshivaLoop .lvl.mastered{color:var(--yv-good)}
+#yeshivaLoop .picgrid{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:.8rem}
+#yeshivaLoop .piccard{border:3px solid var(--yv-line);border-radius:18px;background:#fffbef;padding:1.1rem .6rem;width:150px;text-align:center;cursor:pointer;color:var(--yv-ink)}
+#yeshivaLoop .piccard .pic{font-size:3.4rem;display:block}
+#yeshivaLoop .piccard .cap{font-size:1rem;font-weight:800}
+#yeshivaLoop .piccard .cap.hebrew{font-size:1.9rem;font-family:"Times New Roman",serif}
+#yeshivaLoop .piccard.right{border-color:var(--yv-good);background:#e3f6ea}
+#yeshivaLoop .parentrow{display:none;margin-top:1rem;background:var(--yv-skysoft);border-radius:14px;padding:.9rem;text-align:center}
+#yeshivaLoop .parentrow.show{display:block}
+#yeshivaLoop .parentrow .yv-btn{margin:.25rem .4rem}
+#yeshivaLoop .delight{display:none;text-align:center;padding:1.4rem .6rem}
+#yeshivaLoop .delight.show{display:block}
+#yeshivaLoop .delight .burst{font-size:3.2rem;animation:yvpop 1s ease infinite alternate}
+@keyframes yvpop{from{transform:scale(1)}to{transform:scale(1.18)}}
+#yeshivaLoop textarea{width:100%;min-height:110px;font-family:inherit;font-size:1.05rem;padding:.8rem;border:2px solid var(--yv-line);border-radius:14px}
+#yeshivaLoop details.parentnotes{margin-top:.9rem;background:#f6f9ff;border-radius:12px;padding:.6rem .9rem;text-align:left}
+#yeshivaLoop .adult{font-size:1.12rem}
+#yeshivaLoop .adult h3{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+#yeshivaLoop .adult p,#yeshivaLoop .adult .qtext{font-size:1.2rem}
+#yeshivaLoop .adult .opts button{font-size:1.12rem}
+#yeshivaLoop .adult .yv-card{border-color:#d8dee9}
+@media (prefers-reduced-motion: reduce){#yeshivaLoop .delight .burst{animation:none}}
