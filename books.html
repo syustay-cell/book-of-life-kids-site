@@ -301,6 +301,7 @@
       <button type="button" id="scrollPrint">🖨️ Print</button>
     </div>
     <div id="scrollScrub"><span aria-hidden="true">🎵</span><input type="range" id="scrubRange" min="0" max="0" step="0.05" value="0" aria-label="Move through the reading"><span class="scrub-verse" id="scrubVerse"></span></div>
+    <audio id="scrollAudio" preload="metadata" hidden></audio>
     <div id="scrollBody"></div>
     <p class="print-note" id="scrollPrintNote">✦ This first page is free for everyone to print. Printing the whole scroll belongs to Member Plus — the families whose books come to their door, so they can print more copies at home. ✦</p>
     <p class="center" style="margin-top:1.4rem;color:#6b4f26">The portion text is the real Torah text, exactly as sourced — never typed from memory. One portion engine reads here and teaches in the Bar Mitzvah track: the same text, the same words.</p>
@@ -352,6 +353,15 @@
   var AU={map:null,loadedFor:null,audio:null,byVerse:null,raf:0,lastVerse:null};
   var speakBtn=document.getElementById('scrollSpeak'),scrubRow=document.getElementById('scrollScrub'),
       scrubRange=document.getElementById('scrubRange'),scrubVerse=document.getElementById('scrubVerse');
+  /* The player is a real <audio> element in the scroll tools (above);
+     AU.audio points at it. Its src is set only for a portion whose real
+     audio exists, and cleared again when the portion changes. */
+  var scrollAudioEl=document.getElementById('scrollAudio');
+  AU.audio=scrollAudioEl;
+  scrollAudioEl.addEventListener('ended',function(){
+    auStop(); scrubRange.value=0;
+    body.querySelectorAll('.w.now').forEach(function(e){e.classList.remove('now');});
+  });
   function auPaint(){
     if(!AU.map||!AU.audio)return;
     var t=AU.audio.currentTime,ws=AU.map.words,cur=-1,k;
@@ -381,20 +391,26 @@
     if(AU.loadedFor===pid)return;
     auStop(); AU.map=null; AU.byVerse=null; AU.lastVerse=null; AU.loadedFor=pid;
     speakBtn.style.display='none'; scrubRow.style.display='none';
+    scrollAudioEl.removeAttribute('src'); scrollAudioEl.load();
     fetch('audio/'+pid+'/timing.json').then(function(r){if(!r.ok)throw new Error('no audio');return r.json();}).then(function(m){
       if(AU.loadedFor!==pid)return;
       AU.map=m; AU.byVerse={};
       m.words.forEach(function(w){(AU.byVerse[w.verse]=AU.byVerse[w.verse]||[]).push(w);});
-      AU.audio=new Audio('audio/'+pid+'/'+m.audio);
-      AU.audio.addEventListener('ended',function(){auStop();scrubRange.value=0;});
+      scrollAudioEl.src='audio/'+pid+'/'+m.audio; scrollAudioEl.load();
       scrubRange.max=m.duration;
       speakBtn.style.display=''; scrubRow.style.display='flex';
       render();
     }).catch(function(){/* no audio for this portion yet - no button, no fake */});
   }
   speakBtn.addEventListener('click',function(){
-    if(!AU.audio)return;
-    if(AU.audio.paused){AU.audio.play();speakBtn.textContent='⏸️ Pause';AU.raf=requestAnimationFrame(auTick);}
+    if(!AU.audio||!AU.map)return;
+    if(AU.audio.paused){
+      var pr=AU.audio.play();
+      speakBtn.textContent='⏸️ Pause'; AU.raf=requestAnimationFrame(auTick);
+      if(pr&&pr.catch)pr.catch(function(){ /* playback refused - reset the button, stay silent */
+        cancelAnimationFrame(AU.raf); speakBtn.textContent='🔊 Listen to Moses read';
+      });
+    }
     else{auStop();auPaint();}
   });
   scrubRange.addEventListener('input',function(){
