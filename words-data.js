@@ -6,7 +6,11 @@
    (never taught), the prior-week review words, the 5 beats and the 5 word
    badges. Letter refs are {order} / {order, sofit:true} into the Aleph-Bet
    order used by letters-data.js; whole-word clips are filenames under
-   audio/classroom/. */
+   audio/classroom/. Each word also carries spokenMeaning — the short
+   English translation read aloud by meaning-<id>.mp3 right after the
+   Hebrew word (word-<id>.mp3, or wordClip where the site already had a
+   whole-word recording: Aba, Bayit, Gamal, Delet), the same clip set the
+   Classroom space plays. */
 window.BOLK_WORDS_DATA = {
  "weeks": [
   {
@@ -18,6 +22,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "בְּרָכָה",
      "translit": "Berachah",
      "meaning": "Blessing",
+     "spokenMeaning": "Blessing",
      "source": "parsha",
      "syllables": [
       {
@@ -57,6 +62,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "אֶפְרַיִם",
      "translit": "Ephraim",
      "meaning": "Ephraim, the younger brother",
+     "spokenMeaning": "Ephraim",
      "source": "parsha",
      "syllables": [
       {
@@ -106,6 +112,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "מְנַשֶּׁה",
      "translit": "Menasheh",
      "meaning": "Menasheh, the firstborn",
+     "spokenMeaning": "Menasheh",
      "source": "parsha",
      "syllables": [
       {
@@ -145,6 +152,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "דָּג",
      "translit": "Dag",
      "meaning": "Fish",
+     "spokenMeaning": "Fish",
      "source": "parsha",
      "syllables": [
       {
@@ -172,6 +180,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "חֶסֶד",
      "translit": "Chesed",
      "meaning": "Kindness",
+     "spokenMeaning": "Kindness",
      "source": "parsha",
      "syllables": [
       {
@@ -202,6 +211,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "שְׁמַע",
      "translit": "Shema",
      "meaning": "Hear! — Shema Yisrael",
+     "spokenMeaning": "Hear",
      "source": "parsha",
      "syllables": [
       {
@@ -232,6 +242,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "מוֹדֶה",
      "translit": "Modeh",
      "meaning": "I thank — the first words of Modeh Ani",
+     "spokenMeaning": "I thank",
      "source": "prayer",
      "syllables": [
       {
@@ -265,6 +276,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "שָׁלוֹם",
      "translit": "Shalom",
      "meaning": "Peace, and hello",
+     "spokenMeaning": "Peace",
      "source": "prayer",
      "syllables": [
       {
@@ -299,6 +311,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "תּוֹדָה",
      "translit": "Todah",
      "meaning": "Thank you",
+     "spokenMeaning": "Thank you",
      "source": "prayer",
      "syllables": [
       {
@@ -332,6 +345,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "אָמֵן",
      "translit": "Amen",
      "meaning": "Amen — it is true!",
+     "spokenMeaning": "Amen",
      "source": "prayer",
      "syllables": [
       {
@@ -363,6 +377,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "שַׁבָּת",
      "translit": "Shabbat",
      "meaning": "Shabbat, the day of rest",
+     "spokenMeaning": "Shabbat",
      "source": "prayer",
      "syllables": [
       {
@@ -393,6 +408,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "אַבָּא",
      "translit": "Aba",
      "meaning": "Daddy",
+     "spokenMeaning": "Daddy",
      "source": "home",
      "wordClip": "01-aleph-word.mp3",
      "syllables": [
@@ -424,6 +440,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "אִמָּא",
      "translit": "Ima",
      "meaning": "Mommy",
+     "spokenMeaning": "Mommy",
      "source": "home",
      "syllables": [
       {
@@ -454,6 +471,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "בַּיִת",
      "translit": "Bayit",
      "meaning": "House",
+     "spokenMeaning": "House",
      "source": "home",
      "wordClip": "02-bet-word.mp3",
      "syllables": [
@@ -485,6 +503,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "מַיִם",
      "translit": "Mayim",
      "meaning": "Water",
+     "spokenMeaning": "Water",
      "source": "home",
      "syllables": [
       {
@@ -516,6 +535,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "לֶחֶם",
      "translit": "Lechem",
      "meaning": "Bread",
+     "spokenMeaning": "Bread",
      "source": "home",
      "syllables": [
       {
@@ -547,6 +567,7 @@ window.BOLK_WORDS_DATA = {
      "hebrew": "אוֹר",
      "translit": "Or",
      "meaning": "Light",
+     "spokenMeaning": "Light",
      "source": "home",
      "syllables": [
       {
@@ -575,6 +596,7 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "בַּת",
    "translit": "Bat",
    "meaning": "A girl, a daughter",
+   "spokenMeaning": "Daughter",
    "source": "home",
    "syllables": [
     {
@@ -602,6 +624,7 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "רַב",
    "translit": "Rav",
    "meaning": "A teacher",
+   "spokenMeaning": "Teacher",
    "source": "home",
    "syllables": [
     {
@@ -629,6 +652,7 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "שָׁם",
    "translit": "Sham",
    "meaning": "There",
+   "spokenMeaning": "There",
    "source": "home",
    "syllables": [
     {
@@ -657,6 +681,7 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "מֶלֶךְ",
    "translit": "Melech",
    "meaning": "A king",
+   "spokenMeaning": "King",
    "source": "home",
    "syllables": [
     {
@@ -688,6 +713,7 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "גַּן",
    "translit": "Gan",
    "meaning": "A garden",
+   "spokenMeaning": "Garden",
    "source": "home",
    "syllables": [
     {
@@ -718,6 +744,8 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "גָּמָל",
    "translit": "Gamal",
    "meaning": "Camel",
+   "spokenMeaning": "Camel",
+   "wordClip": "03-gimel-word.mp3",
    "source": "parsha",
    "syllables": [
     {
@@ -748,6 +776,8 @@ window.BOLK_WORDS_DATA = {
    "hebrew": "דֶּלֶת",
    "translit": "Delet",
    "meaning": "Door",
+   "spokenMeaning": "Door",
+   "wordClip": "04-dalet-word.mp3",
    "source": "parsha",
    "syllables": [
     {
