@@ -107,6 +107,22 @@
   .pages-line{color:#6b4f26;font-size:.95rem}
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
+  /* ===== SAMPLE VIEWER (mirrors shop.html) ===== */
+  button.cta{font-family:inherit;border:none;cursor:pointer}
+  #sampleViewer{position:fixed;inset:0;z-index:2000;background:rgba(43,29,10,.93);display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+  #sampleViewer.open{display:flex}
+  #sampleViewer .v-head{color:#fdf3d0;text-align:center;max-width:640px}
+  #sampleViewer .v-head h3{font-size:1.35rem;color:#fdf3d0}
+  #sampleViewer .v-head p{font-size:.95rem;color:#e8d5a8;margin-top:.25rem}
+  .v-stage{display:flex;align-items:center;gap:.7rem;margin-top:1rem;width:100%;justify-content:center}
+  .v-page{position:relative;width:min(78vw,520px)}
+  .v-page img{width:100%;display:block;border-radius:4px 10px 10px 4px;box-shadow:-16px 22px 44px rgba(0,0,0,.55)}
+  .v-page::before{content:"";position:absolute;top:0;bottom:0;left:0;width:16px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(60,35,5,.5),rgba(60,35,5,.12) 55%,rgba(255,255,255,.3) 82%,rgba(60,35,5,.2));z-index:2}
+  .v-nav{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-size:1.5rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .v-nav:disabled{opacity:.35;cursor:default}
+  .v-count{margin-top:.9rem;background:#fffdf4;color:var(--ink);font-weight:800;border-radius:999px;padding:.35rem 1.1rem;font-size:.98rem}
+  .v-close{position:absolute;top:1rem;right:1rem;width:48px;height:48px;border-radius:50%;border:none;background:#fffdf4;color:var(--ink);font-size:1.3rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  @media(max-width:560px){.v-nav{width:46px;height:46px;font-size:1.2rem}.v-page{width:calc(100vw - 130px)}}
 </style>
 <style>
   .doors{display:grid;grid-template-columns:1fr;gap:1.2rem}
@@ -184,9 +200,10 @@
         <p>Last week's book is still in the workshop. Its portion is still here to read — open the scroll at the top of this page and step back with the last-week arrow.</p>
       </div>
       <div class="card">
-        <h3>📖 Parashat Vayechi — This Week's Parsha <span class="badge soon">In preparation</span></h3>
-        <p class="pages-line">All ages · being made now</p>
-        <p>This week's book is in the workshop. Read the portion itself right now — the doorway waits at the top of this page, right under Membership.</p>
+        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Ages 5–12 · <strong>40 pages</strong></p>
+        <p>This week's book is ready: Yaakov gathers his sons and blesses each one, the whole story told in full — then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
+        <p class="center"><button class="cta vayechi-look" type="button">📖 Look inside</button> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
       </div>
       <div class="card">
         <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
@@ -230,10 +247,33 @@
   </section>
 
   <section id="age-5-12">
-    <div class="kicker">Ages 5–12 · On the Way</div>
-    <h2>Ages 5–12 <span class="badge soon">On the way</span></h2>
-    <div class="card">
-      <p>The same Parsha, bigger: longer stories to read together, matching games, word searches, and the Hebrew words to trace and then write on your own.</p>
+    <div class="kicker">Ages 5–12</div>
+    <h2>Ages 5–12</h2>
+    <div class="hero">
+      <img class="cover" src="images/vayechi-cover.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring and activity book for ages 5–12">
+      <div class="card">
+        <h3>Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
+        <p>This week's book, ages 5–12: <strong>40 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Yaakov's blessings, from the crossed hands over Ephraim and Menasheh to the great procession to Machpelah.</p>
+        <p>Then the doing begins: the whole story told across six pages, eight coloring pages — the fish of the blessing, Yehudah's lion, Yosef's fruitful branch, Binyamin's wolf — a word search, a match-the-blessing game, a maze, and count-and-find. Seven workbook pages to trace and write the Hebrew words, drawing pages, questions to answer in your own words, and pages to do together with a parent.</p>
+        <p class="center">
+          <button class="cta vayechi-look" type="button">📖 Look inside the book</button>
+          <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>
+        </p>
+      </div>
+    </div>
+    <div class="previews">
+      <figure class="wide">
+        <img src="sample-pages-vayechi/page-05.jpg" alt="The Scroll of Vayechi spread — nine painted moments of Yaakov's blessings, in two banks with room at the fold">
+        <figcaption>The Parsha Scroll — turn the book and follow the blessings from the first seal to the last.</figcaption>
+      </figure>
+      <figure>
+        <img src="sample-pages-vayechi/page-12.jpg" alt="Fish of the Blessing coloring page from the book — a big fish with little fish around it, ready to color, cut out, and keep">
+        <figcaption>Eight coloring pages: the Fish of the Blessing — "May you multiply like the fish!" Color it, cut it out, and keep it in your keepsake pocket.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/vayechi-cover.jpg" alt="The cover of Parashat Vayechi — Yaakov blessing his children">
+        <figcaption>Every book connects a child to the Torah, to family, and to friends learning the same Parsha the same week.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -272,6 +312,46 @@
   
 
 </div>
+
+<div id="sampleViewer" role="dialog" aria-modal="true" aria-label="Look inside the sample book">
+  <button class="v-close" id="vClose" type="button" aria-label="Close the sample book">✕</button>
+  <div class="v-head">
+    <h3>📖 Sample — Look Inside</h3>
+    <p>The first 12 pages of the 40-page book, exactly as printed. The full book comes home with buyers and members.</p>
+  </div>
+  <div class="v-stage">
+    <button class="v-nav" id="vPrev" type="button" aria-label="Previous page">‹</button>
+    <div class="v-page"><img id="vImg" src="sample-pages-vayechi/page-01.jpg" alt="Sample book page"></div>
+    <button class="v-nav" id="vNext" type="button" aria-label="Next page">›</button>
+  </div>
+  <div class="v-count" id="vCount">Page 1 of 12 · Sample</div>
+</div>
+<script>
+(function(){
+  var PAGES=[]; for(var i=1;i<=12;i++){PAGES.push('sample-pages-vayechi/page-'+(i<10?'0':'')+i+'.jpg');}
+  var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
+      count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
+      next=document.getElementById('vNext'),cur=0;
+  function show(n){cur=Math.max(0,Math.min(PAGES.length-1,n));img.src=PAGES[cur];
+    img.alt='Sample book page '+(cur+1)+' of '+PAGES.length;
+    count.textContent='Page '+(cur+1)+' of '+PAGES.length+' · Sample';
+    prev.disabled=(cur===0); next.disabled=(cur===PAGES.length-1);}
+  function open(n){show(n||0);v.classList.add('open');document.body.style.overflow='hidden';}
+  function close(){v.classList.remove('open');document.body.style.overflow='';}
+  var btns=document.querySelectorAll('.vayechi-look');
+  for(var b=0;b<btns.length;b++){btns[b].addEventListener('click',function(){open(0);});}
+  prev.addEventListener('click',function(){show(cur-1);});
+  next.addEventListener('click',function(){show(cur+1);});
+  document.getElementById('vClose').addEventListener('click',close);
+  v.addEventListener('click',function(e){if(e.target===v)close();});
+  document.addEventListener('keydown',function(e){if(!v.classList.contains('open'))return;
+    if(e.key==='Escape')close(); if(e.key==='ArrowLeft')show(cur-1); if(e.key==='ArrowRight')show(cur+1);});
+  var tx=null;
+  v.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;},{passive:true});
+  v.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
+    if(d<-40)show(cur+1); if(d>40)show(cur-1); tx=null;},{passive:true});
+})();
+</script>
 
 <div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read this week's Parsha">
   <div class="scroll-sheet">
