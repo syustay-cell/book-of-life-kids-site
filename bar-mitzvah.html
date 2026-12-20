@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
 <meta name="description" content="Find his Parsha — the portion he will read at his Bar Mitzvah (or hers, at her Bat Mitzvah) — see the day and the countdown, and practice it aliyah by aliyah, together with his teacher.">
 <link rel="canonical" href="https://bookoflifekids.com/bar-mitzvah.html">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:title" content="Practice for Your Bar Mitzvah · Book of Life Kids">
 <meta property="og:description" content="Find his Parsha — the portion he will read at his Bar Mitzvah (or hers, at her Bat Mitzvah) — see the day and the countdown, and practice it aliyah by aliyah, together with his teacher.">
 <meta property="og:type" content="website">
@@ -101,6 +102,14 @@
   .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
   .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
   .scroll-tools button.on{background:var(--ink);color:var(--parchment)}
+  .he .w{border-radius:.18em;padding:0 .04em;transition:background .12s,color .12s}
+  .he .w.now{background:#1e6fff;color:#fff}
+  .he .w.done{color:#8aa5cc}
+  #scrollScrub{display:none;align-items:center;gap:.6rem;margin:-.3rem 0 1rem}
+  #scrollScrub input[type=range]{flex:1;accent-color:#1e6fff;cursor:pointer}
+  #scrollScrub .scrub-verse{font-size:.85rem;color:#6b4f26;min-width:3.4rem;text-align:right}
+  .print-bh{display:none}
+  .print-note{display:none;text-align:center;color:#6b4f26;margin-top:1.2rem}
   .aliyah-mark{text-align:center;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:1.4rem 0 .6rem}
   .verse{margin-bottom:.95rem}
   .verse .ref{color:#8a6d3b;font-size:.8rem;letter-spacing:.05em}
@@ -109,12 +118,12 @@
   .verse .en{display:block;margin-top:.15rem;font-size:1.02rem}
   body.bigletters .verse .he{font-size:1.8rem}
   body.bigletters .verse .en{font-size:1.2rem}
-  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-close{display:none!important}}
+  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem 9rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -200,6 +209,7 @@
 
   <div class="see-parsha-wrap" id="see-parsha-wrap" hidden>
     <button class="parsha-doorway" id="seeParshaBtn" type="button">See your Parsha</button>
+    <p id="bmLoginNote" class="center" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.8rem 1rem;font-weight:700">📜 The scroll is free with a free account — log in or create one (the Log in button at the top corner) and your Parsha scroll opens right up. No membership needed.</p>
   </div>
 
   <section id="how">
@@ -517,6 +527,7 @@
 </script>
 <div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read your Parsha">
   <div class="scroll-sheet">
+    <div class="print-bh" aria-hidden="true">ב״ה</div>
     <div class="scroll-head">
       <button class="scroll-close" id="scrollClose" type="button" aria-label="Close">✕</button>
       <h3 id="scrollTitle">Your Parsha</h3>
@@ -524,13 +535,16 @@
       <div class="range" id="scrollDate"></div>
     </div>
     <div class="scroll-tools">
+      <button type="button" id="scrollSpeak" style="display:none">🔊 Listen to Moses read</button>
       <button type="button" data-mode="both" class="on">Hebrew + English</button>
       <button type="button" data-mode="he">Hebrew only</button>
       <button type="button" data-mode="en">English only</button>
       <button type="button" id="scrollLetters">🔠 Bigger letters</button>
       <button type="button" id="scrollPrint">🖨️ Print</button>
     </div>
+    <div id="scrollScrub"><span aria-hidden="true">🎵</span><input type="range" id="scrubRange" min="0" max="0" step="0.05" value="0" aria-label="Move through the reading"><span class="scrub-verse" id="scrubVerse"></span></div>
     <div id="scrollBody"></div>
+    <p class="print-note" id="scrollPrintNote">✦ This first page is free for everyone to print. Printing the whole scroll belongs to Member Plus — the families whose books come to their door, so they can print more copies at home. ✦</p>
     <p class="center" id="scrollNote" style="margin-top:1.4rem;color:#6b4f26"></p>
   </div>
 </div>
@@ -703,13 +717,14 @@
       html += '<div class="aliyah-mark">Aliyah ' + al.n + ' · ' + esc(al.ref) + '</div>';
       al.verses.forEach(function(v){
         html += '<div class="verse"><span class="ref">' + esc(v.ref) + '</span>';
-        if (mode !== 'en') html += '<span class="he">' + esc(v.he) + '</span>';
+        if (mode !== 'en') html += '<span class="he">' + heHtml(v) + '</span>';
         if (mode !== 'en' && v.tr) html += '<span class="tr">' + esc(v.tr) + '</span>';
         if (mode !== 'he') html += '<span class="en">' + esc(v.en) + '</span>';
         html += '</div>';
       });
     });
     sBody.innerHTML = html;
+    auOnRender(lastPortion && lastPortion.id ? lastPortion.id : null);
     if (lastSource === 'sefaria'){
       sNote.textContent = lastPortion.enVersion
         ? 'Torah text via Sefaria · English: ' + lastPortion.enVersion + '.'
@@ -718,14 +733,143 @@
       sNote.textContent = 'The portion text is the real Torah text, exactly as sourced — never typed from memory.';
     }
   }
+  function heHtml(v){
+    if (!AU.map || !AU.byVerse || !lastPortion || AU.loadedFor !== lastPortion.id) return esc(v.he);
+    var m = AU.byVerse[v.ref]; if (!m) return esc(v.he);
+    var toks = String(v.he).split(/\s+/);
+    if (toks.length !== m.length) return esc(v.he);
+    return toks.map(function(t, j){ return '<span class="w" data-wi="' + m[j].i + '">' + esc(t) + '</span>'; }).join(' ');
+  }
+  /* ===== Read-along audio (Job E): the SAME player and timing format as
+     the Books scroll - one engine, two faces. Audio lives at
+     audio/<portion-id>/ and exists only where it was really generated
+     (today: Vayechi). The speaker button appears only then; a Bar
+     Mitzvah Parsha without generated audio gets no button and no fake. */
+  var AU = {map: null, loadedFor: null, audio: null, byVerse: null, raf: 0, lastVerse: null};
+  var speakBtn = document.getElementById('scrollSpeak'), scrubRow = document.getElementById('scrollScrub'),
+      scrubRange = document.getElementById('scrubRange'), scrubVerse = document.getElementById('scrubVerse');
+  function auPaint(){
+    if (!AU.map || !AU.audio) return;
+    var t = AU.audio.currentTime, ws = AU.map.words, cur = -1, k;
+    for (k = 0; k < ws.length; k++){ if (t >= ws[k].start && t < ws[k].end){ cur = k; break; } }
+    sBody.querySelectorAll('.w').forEach(function(el){
+      var wi = +el.getAttribute('data-wi'), w = AU.map.words[wi]; if (!w) return;
+      el.classList.toggle('now', wi === cur);
+      el.classList.toggle('done', t >= w.end);
+    });
+    if (cur >= 0){
+      scrubVerse.textContent = ws[cur].verse;
+      if (ws[cur].verse !== AU.lastVerse){
+        AU.lastVerse = ws[cur].verse;
+        var now = sBody.querySelector('.w.now');
+        if (now) now.scrollIntoView({block: 'center', behavior: 'smooth'});
+      }
+    }
+    if (document.activeElement !== scrubRange) scrubRange.value = t;
+  }
+  function auTick(){ if (!AU.audio || AU.audio.paused) return; auPaint(); AU.raf = requestAnimationFrame(auTick); }
+  function auStop(){
+    if (AU.audio) AU.audio.pause();
+    cancelAnimationFrame(AU.raf);
+    speakBtn.textContent = '🔊 Listen to Moses read';
+  }
+  function auOnRender(pid){
+    if (AU.loadedFor === pid) return;
+    auStop(); AU.map = null; AU.byVerse = null; AU.lastVerse = null; AU.loadedFor = pid;
+    speakBtn.style.display = 'none'; scrubRow.style.display = 'none';
+    if (!pid) return;
+    fetch('audio/' + pid + '/timing.json').then(function(r){ if (!r.ok) throw new Error('no audio'); return r.json(); }).then(function(m){
+      if (AU.loadedFor !== pid) return;
+      AU.map = m; AU.byVerse = {};
+      m.words.forEach(function(w){ (AU.byVerse[w.verse] = AU.byVerse[w.verse] || []).push(w); });
+      AU.audio = new Audio('audio/' + pid + '/' + m.audio);
+      AU.audio.addEventListener('ended', function(){ auStop(); scrubRange.value = 0; });
+      scrubRange.max = m.duration;
+      speakBtn.style.display = ''; scrubRow.style.display = 'flex';
+      render();
+    }).catch(function(){ /* no audio for this portion yet - no button, no fake */ });
+  }
+  speakBtn.addEventListener('click', function(){
+    if (!AU.audio) return;
+    if (AU.audio.paused){ AU.audio.play(); speakBtn.textContent = '⏸️ Pause'; AU.raf = requestAnimationFrame(auTick); }
+    else { auStop(); auPaint(); }
+  });
+  scrubRange.addEventListener('input', function(){
+    if (!AU.audio) return;
+    AU.audio.currentTime = +scrubRange.value; auPaint();
+  });
+  document.getElementById('scrollClose').addEventListener('click', auStop);
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) auStop(); });
+  /* ===== Printing (Job F): B"H top-right on the printout (print-bh +
+     print CSS above); the full scroll prints only for Member Plus
+     (door-delivery subscribers - checked through bolk-auth's own
+     Supabase memberships row: status 'active' plus a Plus/door tier
+     marker); digital members and everyone else print the first page
+     (first 8 verses) + the note. */
+  var bolkFull = null;
+  function bolkCheckFullPrint(){
+    if (bolkFull !== null) return Promise.resolve(bolkFull);
+    try {
+      if (!window.BOLK || !window.BOLK.client || !window.BOLK.getProfile || !window.BOLK.getProfile()){ bolkFull = false; return Promise.resolve(false); }
+      var sb = window.BOLK.client;
+      return sb.auth.getUser().then(function(u){
+        var user = u && u.data ? u.data.user : null;
+        if (!user){ bolkFull = false; return false; }
+        return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
+          var row=r.data, full=false;
+          if(row&&row.status==='active'){
+            var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
+            full=/plus|door|deliver/.test(tier);
+          }
+          bolkFull=full; return full;
+        });
+      }).catch(function(){ bolkFull = false; return false; });
+    } catch(e){ bolkFull = false; return Promise.resolve(false); }
+  }
+  function prepPrint(){
+    var paid = (bolkFull === true), seen = 0, lastMark = null;
+    document.body.classList.toggle('print-first-page', !paid);
+    Array.prototype.forEach.call(sBody.children, function(el){
+      if (el.classList.contains('aliyah-mark')){ lastMark = el; el.classList.remove('print-page1'); }
+      else if (el.classList.contains('verse')){
+        seen++;
+        if (!paid && seen <= 8){ el.classList.add('print-page1'); if (lastMark) lastMark.classList.add('print-page1'); }
+        else el.classList.remove('print-page1');
+      }
+    });
+  }
+  window.addEventListener('beforeprint', prepPrint);
   function setHeader(titleText){
     sTitle.textContent = titleText;
     sRange.textContent = current.rangeText;
     sDate.textContent = current.shabbatDate ? ('Read on Shabbat, ' + current.shabbatDate) : '';
   }
 
+  /* Scroll login gate (same rule as the Books scroll): a logged-in
+     account - free is fine - opens the scroll; visitors get the login
+     panel. Session read from bolk-auth's Supabase client. */
+  function bolkSession(){
+    try {
+      if (window.BOLK && window.BOLK.client && window.BOLK.client.auth && window.BOLK.client.auth.getSession){
+        return window.BOLK.client.auth.getSession().then(function(r){ return (r && r.data) ? r.data.session : null; }).catch(function(){ return null; });
+      }
+    } catch(e){}
+    return Promise.resolve(null);
+  }
   btn.addEventListener('click', function(){
     if (!current) return;
+    bolkSession().then(function(sess){
+      if (!sess){
+        var n = document.getElementById('bmLoginNote');
+        n.style.display = 'block'; n.scrollIntoView({behavior: 'smooth', block: 'center'});
+        var b = document.querySelector('#bolk-auth-root .bolk-corner-btn'); if (b) b.click();
+        return;
+      }
+      document.getElementById('bmLoginNote').style.display = 'none';
+      openBMScroll();
+    });
+  });
+  function openBMScroll(){
     lastPortion = null; lastSource = '';
     var local = findLocal(current.names);
     if (local){
@@ -752,7 +896,7 @@
       sBody.innerHTML = '<p class="center">The full text of your Parsha couldn\'t be loaded just now. Your seven aliyot are listed below on this page — and the text will be here when you come back.</p>';
       sNote.textContent = '';
     });
-  });
+  }
 
   document.getElementById('scrollClose').addEventListener('click', function(){ overlay.classList.remove('open'); });
   overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
@@ -763,7 +907,10 @@
     });
   });
   document.getElementById('scrollLetters').addEventListener('click', function(){ document.body.classList.toggle('bigletters'); });
-  document.getElementById('scrollPrint').addEventListener('click', function(){ window.print(); });
+  document.getElementById('scrollPrint').addEventListener('click', function(){
+    if (bolkFull === null){ bolkCheckFullPrint().then(function(){ prepPrint(); window.print(); }); }
+    else { prepPrint(); window.print(); }
+  });
 
   // Exposed for the test harness.
   window.BMScroll = {cleanHe: cleanHe, cleanEn: cleanEn, parseRefRange: parseRefRange,
@@ -785,11 +932,11 @@
   shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
   ========================================================================== -->
 <style>
-  #bolk-auth-root{position:fixed;top:.7rem;right:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
-  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;background:#ffffff;border:none;color:#3a2a18;padding:.6rem 1.25rem;border-radius:999px;font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(58,42,24,.20)}
-  .bolk-corner-btn:hover{box-shadow:0 10px 28px rgba(58,42,24,.28)}
-  .bolk-panel{position:absolute;top:calc(100% + .6rem);right:0;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
+  .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
+  .bolk-panel{position:absolute;top:calc(100% + .6rem);left:0;right:auto;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
   .bolk-panel[hidden]{display:none}
   .bolk-panel h3{font-size:1.45rem;font-weight:900;margin:.15rem 0 1rem;text-align:center;letter-spacing:-.01em}
   .bolk-panel .sun{text-align:center;font-size:1.6rem;line-height:1.2}
@@ -828,7 +975,7 @@
 </style>
 
 <div id="bolk-auth-root">
-  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">☀️ Log in</button>
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">📖 Log in</button>
 
   <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
 

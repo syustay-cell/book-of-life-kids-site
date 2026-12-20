@@ -69,10 +69,24 @@
   a.door p{font-size:1rem}
   a.door .enter{display:inline-block;margin-top:.55rem;font-weight:bold;color:var(--gold);letter-spacing:.03em}
   a.door:hover{border-color:var(--gold)}
+
+  /* — One week, one journey: the week's Parsha as one connected path — */
+  .jpath{display:flex;flex-direction:column;gap:.55rem;margin-top:1.1rem}
+  .jstep{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.95rem 1.1rem;text-decoration:none;color:var(--ink);box-shadow:0 6px 24px rgba(120,85,20,.10);text-align:left}
+  .jstep:hover{border-color:var(--gold)}
+  .jstep h3{font-size:1.12rem;margin-bottom:.2rem}
+  .jstep p{font-size:.97rem}
+  .jstep .enter{display:inline-block;margin-top:.4rem;font-weight:bold;color:var(--gold);letter-spacing:.03em}
+  .jarrow{text-align:center;color:var(--gold);font-size:1.25rem;line-height:1;font-weight:800}
+  @media(min-width:860px){
+    .jpath{flex-direction:row;align-items:stretch}
+    .jstep{flex:1}
+    .jarrow{align-self:center;transform:rotate(-90deg)}
+  }
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem 9rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -92,7 +106,45 @@
 
 <div class="wrap">
 
-  <!-- BEGIN: This Week's Parsha | update weekly: change the parsha name, the teaser paragraphs and the book link --><section class="card center" id="this-weeks-parsha"><div class="kicker">This Week's Parsha</div><h2>וַיִּגַּשׁ · Vayigash</h2><p>This week's Torah portion is <strong>Vayigash</strong> — Joseph and his brothers meet again, and Judah steps forward for Benjamin. The moment when the family comes back together.</p><p><a class="cta" href="books.html#this-weeks-parsha">Read more in this week's book</a></p></section><!-- END: This Week's Parsha --><section id="welcome">
+  <!-- BEGIN: This Week's Parsha | update weekly: change the parsha name, the teaser paragraphs and the book link --><section class="card center" id="this-weeks-parsha"><div class="kicker">This Week's Parsha</div><h2>וַיִּגַּשׁ · Vayigash</h2><p>This week's Torah portion is <strong>Vayigash</strong> — Joseph and his brothers meet again, and Judah steps forward for Benjamin. The moment when the family comes back together.</p><p><a class="cta" href="books.html#this-weeks-parsha">Read more in this week's book</a></p></section><!-- END: This Week's Parsha --><section id="one-journey">
+    <div class="kicker">One Week · One Journey</div>
+    <h2>The Whole Week, Connected</h2>
+    <p class="lede">Nothing here sits alone. One Parsha carries the whole week — your family reads it, colors it, watches it, plays it, and learns to read it out loud. Same story, five ways in, each one leading to the next:</p>
+    <div class="jpath">
+      <a class="jstep" href="books.html#this-weeks-parsha">
+        <h3>📜 1 · Read the Scroll</h3>
+        <p>Open this week's Parsha scroll and hear it read aloud, word by word, as the words light up.</p>
+        <span class="enter">Start here →</span>
+      </a>
+      <div class="jarrow" aria-hidden="true">↓</div>
+      <a class="jstep" href="books.html">
+        <h3>📚 2 · Color the Book</h3>
+        <p>The same Parsha becomes this week's book — peek inside and color the story you just read.</p>
+        <span class="enter">See the book →</span>
+      </a>
+      <div class="jarrow" aria-hidden="true">↓</div>
+      <a class="jstep" href="listen.html">
+        <h3>🎬 3 · Watch the Movie</h3>
+        <p>Now watch the story come alive — the movie and the read-alouds live here.</p>
+        <span class="enter">Watch →</span>
+      </a>
+      <div class="jarrow" aria-hidden="true">↓</div>
+      <a class="jstep" href="play.html">
+        <h3>🎮 4 · Play the Games</h3>
+        <p>Games that grow straight out of this week's Parsha — its people, its places, its words.</p>
+        <span class="enter">Play →</span>
+      </a>
+      <div class="jarrow" aria-hidden="true">↓</div>
+      <a class="jstep" href="bar-mitzvah.html">
+        <h3>🎤 5 · Practice It Aloud</h3>
+        <p>Last step: read it yourself, with the reader beside you — the Bar Mitzvah practice room.</p>
+        <span class="enter">Practice →</span>
+      </a>
+    </div>
+    <p class="lede" style="margin-top:1.15rem">A free account starts the journey today. <a href="membership.html">See how the journey grows with membership →</a></p>
+  </section>
+
+  <section id="welcome">
     <div class="kicker">Welcome</div>
     <h2>A Torah Coloring Book for Every Child</h2>
     <p class="lede">A new Parsha every week, at every age — from a baby's first Hebrew letters to a Bar Mitzvah book with his name on the cover. This is the front door. Pick a room and come in.</p>
@@ -124,7 +176,7 @@
       </a>
       <a class="card door" href="membership.html">
         <h3>⭐ Membership</h3>
-        <p>One membership opens the whole house — a box for each child, and the full digital side.</p>
+        <p>One family journey: start free, open everything digital as a Member, or receive the printed books at your door with Member Plus.</p>
         <span class="enter">Enter →</span>
       </a>
       <a class="card door" href="birthday.html">
@@ -137,7 +189,7 @@
 
   <section id="membership-strip">
     <div class="card center">
-      <p><strong>⭐ One membership opens the whole house</strong> — a personalized box for each child every month, plus the full digital side: every listen page, the play room, saved work, stars and ranks.</p>
+      <p><strong>⭐ One membership opens the whole house</strong> — start free, and when your family is ready, Member opens everything digital: every book, every movie, unlimited listening, all the games. Member Plus brings the printed books to your door.</p>
       <a class="cta" href="membership.html">See how membership works</a>
     </div>
   </section>
@@ -163,11 +215,11 @@
   shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
   ========================================================================== -->
 <style>
-  #bolk-auth-root{position:fixed;top:.7rem;right:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
-  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;background:#ffffff;border:none;color:#3a2a18;padding:.6rem 1.25rem;border-radius:999px;font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(58,42,24,.20)}
-  .bolk-corner-btn:hover{box-shadow:0 10px 28px rgba(58,42,24,.28)}
-  .bolk-panel{position:absolute;top:calc(100% + .6rem);right:0;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
+  .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
+  .bolk-panel{position:absolute;top:calc(100% + .6rem);left:0;right:auto;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
   .bolk-panel[hidden]{display:none}
   .bolk-panel h3{font-size:1.45rem;font-weight:900;margin:.15rem 0 1rem;text-align:center;letter-spacing:-.01em}
   .bolk-panel .sun{text-align:center;font-size:1.6rem;line-height:1.2}
@@ -206,7 +258,7 @@
 </style>
 
 <div id="bolk-auth-root">
-  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">☀️ Log in</button>
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">📖 Log in</button>
 
   <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
 

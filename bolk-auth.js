@@ -95,10 +95,13 @@
 
   function setCorner() {
     if (state.user && state.user.email_confirmed_at) {
-      var name = (state.profile && state.profile.display_name) || state.user.email;
-      cornerBtn.innerHTML = '☀️ ' + esc(name);
+      // Compact corner label (Serg, 2026-12-19): book icon + first name
+      // only - never the full email; the email lives inside the panel.
+      var dn = (state.profile && state.profile.display_name) || '';
+      var short = dn ? dn.split(/\s+/)[0] : 'Account';
+      cornerBtn.innerHTML = '📖 ' + esc(short);
     } else {
-      cornerBtn.innerHTML = '☀️ Log in';
+      cornerBtn.innerHTML = '📖 Log in';
     }
   }
 

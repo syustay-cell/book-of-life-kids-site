@@ -7,10 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
-<meta name="description" content="The Book of Life Kids shop opens with our own items first. Makers who want to sell with us come through us personally — collaborations start with a conversation.">
+<meta name="description" content="Shop Book of Life Kids Torah books for your children — and beautiful handmade pieces for your home.">
 <link rel="canonical" href="https://bookoflifekids.com/shop.html">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:title" content="Shop · Book of Life Kids">
-<meta property="og:description" content="The Book of Life Kids shop opens with our own items first. Makers who want to sell with us come through us personally — collaborations start with a conversation.">
+<meta property="og:description" content="Shop Book of Life Kids Torah books for your children — and beautiful handmade pieces for your home.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bookoflifekids.com/shop.html">
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
@@ -63,11 +64,130 @@
   footer a{color:#8a6d3b}
   h1,h2,h3{font-weight:800}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+
+  /* ===== SHOP REDESIGN 2026-12-19 — storefront shelves ===== */
+  .storefront{margin-top:.4rem}
+  .shelf-row{display:grid;grid-template-columns:1fr;gap:2.2rem}
+  @media(min-width:820px){.shelf-row{grid-template-columns:1fr 1fr}}
+  .product{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.4rem 0;box-shadow:0 8px 28px rgba(120,85,20,.13);display:flex;flex-direction:column;overflow:hidden}
+  .product .stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:300px;padding:1.2rem 0 0}
+  .shelf-board{height:16px;border-radius:6px;background:linear-gradient(180deg,#a9743a 0%,#8a5a26 55%,#6f451a 100%);box-shadow:0 10px 18px rgba(90,55,10,.35),inset 0 2px 2px rgba(255,225,170,.5);margin:0 -.4rem;position:relative;z-index:3}
+  .book3d{position:relative;width:216px;max-width:62vw;transform:perspective(900px) rotateY(-5deg);transition:transform .35s ease;filter:drop-shadow(-14px 18px 22px rgba(90,55,10,.35))}
+  .product:hover .book3d{transform:perspective(900px) rotateY(-1deg)}
+  .book3d img{display:block;width:100%;border-radius:4px 10px 10px 4px}
+  .book3d::before{content:"";position:absolute;top:0;bottom:0;left:0;width:14px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(60,35,5,.45),rgba(60,35,5,.12) 55%,rgba(255,255,255,.28) 82%,rgba(60,35,5,.18));z-index:2}
+  .book3d::after{content:"";position:absolute;top:3px;bottom:3px;right:-7px;width:7px;border-radius:0 3px 3px 0;background:repeating-linear-gradient(90deg,#fffdf4 0 2px,#e8dcc0 2px 3px);z-index:1}
+  .stack{position:relative;width:216px;max-width:62vw;height:282px}
+  .stack .bk{position:absolute;bottom:0;width:196px;height:262px;border-radius:4px 10px 10px 4px;box-shadow:-10px 14px 22px rgba(90,55,10,.3)}
+  .stack .bk.b1{left:0;transform:rotate(-5deg);background:linear-gradient(135deg,#7fae5a,#5d8a3e)}
+  .stack .bk.b2{left:12px;transform:rotate(3deg);background:linear-gradient(135deg,#4f83b8,#38648f)}
+  .stack .bk.b3{left:22px;transform:rotate(-1deg);background:linear-gradient(135deg,#fdf3d0,#f3dfae);border:2px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--ink)}
+  .stack .bk.b3 .bk-title{font-weight:900;font-size:1.12rem;line-height:1.25}
+  .stack .bk.b3 .bk-sub{font-size:.85rem;color:#6b4f26;margin-top:.4rem}
+  .giftbook{position:relative;width:216px;max-width:62vw;height:282px;border-radius:4px 10px 10px 4px;background:linear-gradient(135deg,#fdf3d0,#f3dfae);border:2px solid var(--gold);box-shadow:-12px 16px 22px rgba(90,55,10,.32);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.2rem}
+  .giftbook::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:26px;transform:translateX(-50%);background:linear-gradient(90deg,#d94f3d,#e86a52,#d94f3d)}
+  .giftbook::after{content:"";position:absolute;left:0;right:0;top:50%;height:26px;transform:translateY(-50%);background:linear-gradient(180deg,#d94f3d,#e86a52,#d94f3d)}
+  .giftbook .bk-title{position:relative;z-index:2;background:rgba(253,243,208,.92);border-radius:10px;padding:.4rem .7rem;font-weight:900;font-size:1.08rem;line-height:1.25}
+  .giftbook .bk-sub{position:relative;z-index:2;background:rgba(253,243,208,.92);border-radius:10px;padding:.2rem .6rem;font-size:.85rem;color:#6b4f26;margin-top:.45rem}
+  .product h3{font-size:1.3rem;margin:1.05rem 0 .25rem;text-align:center}
+  .product .meta{text-align:center;color:#6b4f26;font-size:.98rem}
+  .product .meta strong{color:var(--ink)}
+  .inside{margin:.75rem 0 .2rem;background:rgba(255,255,255,.55);border:1px dashed var(--line);border-radius:12px;padding:.7rem .95rem;font-size:.97rem}
+  .inside b{color:#8a5a10}
+  .inside ul{margin:.3rem 0 .1rem 1.15rem}
+  .inside li{margin-bottom:.22rem}
+  .price-line{text-align:center;margin-top:.7rem;color:#6b4f26}
+  .editions{display:flex;flex-direction:column;gap:.7rem;margin-top:.4rem}
+  .edition{border:1px solid var(--line);border-radius:14px;padding:.7rem .9rem;background:#fffdf6}
+  .edition-big{border:2px solid var(--gold);background:#fff8e2}
+  .edition .ed-name{font-size:1.02rem}
+  .edition .ed-best{display:inline-block;background:var(--gold);color:#fff;font-size:.78rem;font-weight:800;border-radius:999px;padding:.12rem .6rem;margin-left:.4rem;vertical-align:middle}
+  .edition .price-line{margin:.25rem 0 .5rem}
+  .edition .btnrow{margin:0}
+  .btnrow{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:.75rem 0 1.25rem}
+  .btnrow .cta{margin-top:0}
+  .cta.ghostbtn{background:#fffdf4;color:var(--ink);border:2px solid var(--gold)}
+  .cta.ghostbtn:hover{background:#fdf0cd}
+  .ribbon{display:inline-block;background:var(--flame);color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .75rem;border-radius:999px;vertical-align:middle;margin-left:.4rem}
+  .onway{margin-top:2.4rem}
+  .onway .shelf-row{grid-template-columns:1fr}
+  @media(min-width:820px){.onway .shelf-row{grid-template-columns:1fr 1fr}}
+  .mini-book{width:132px;height:172px;border-radius:4px 8px 8px 4px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:.7rem;font-weight:900;line-height:1.25;box-shadow:-8px 12px 18px rgba(90,55,10,.28);position:relative}
+  .mini-book::before{content:"";position:absolute;top:0;bottom:0;left:0;width:9px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(60,35,5,.4),rgba(255,255,255,.22))}
+  .mini-book.blue{background:linear-gradient(135deg,#fdf3d0,#f7e7bd);border:2px solid #4f83b8;color:var(--ink)}
+  .mini-book.green{background:linear-gradient(135deg,#fdf3d0,#f7e7bd);border:2px solid #5d8a3e;color:var(--ink)}
+  .onway .stage{min-height:200px}
+  /* ===== FOR THE HOME SHELF (2026-12-19) ===== */
+  .home-shelf{margin-top:2.6rem}
+  .piece{width:236px;max-width:64vw;filter:drop-shadow(-10px 16px 20px rgba(90,55,10,.32))}
+  .piece img{display:block;width:100%;height:308px;object-fit:cover;border-radius:14px;border:4px solid #fffdf4}
+  /* ===== SAMPLE BOOK VIEWER ===== */
+  #sampleViewer{position:fixed;inset:0;z-index:2000;background:rgba(43,29,10,.93);display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+  #sampleViewer.open{display:flex}
+  #sampleViewer .v-head{color:#fdf3d0;text-align:center;max-width:640px}
+  #sampleViewer .v-head h3{font-size:1.35rem;color:#fdf3d0}
+  #sampleViewer .v-head p{font-size:.95rem;color:#e8d5a8;margin-top:.25rem}
+  .v-stage{display:flex;align-items:center;gap:.7rem;margin-top:1rem;width:100%;justify-content:center}
+  .v-page{position:relative;width:min(78vw,520px)}
+  .v-page img{width:100%;display:block;border-radius:4px 10px 10px 4px;box-shadow:-16px 22px 44px rgba(0,0,0,.55)}
+  .v-page::before{content:"";position:absolute;top:0;bottom:0;left:0;width:16px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,rgba(60,35,5,.5),rgba(60,35,5,.12) 55%,rgba(255,255,255,.3) 82%,rgba(60,35,5,.2));z-index:2}
+  .v-nav{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-size:1.5rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .v-nav:disabled{opacity:.35;cursor:default}
+  .v-count{margin-top:.9rem;background:#fffdf4;color:var(--ink);font-weight:800;border-radius:999px;padding:.35rem 1.1rem;font-size:.98rem}
+  .v-close{position:absolute;top:1rem;right:1rem;width:48px;height:48px;border-radius:50%;border:none;background:#fffdf4;color:var(--ink);font-size:1.3rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  @media(max-width:560px){.v-nav{width:46px;height:46px;font-size:1.2rem}.v-page{width:calc(100vw - 130px)}}
+  /* ===== CART (2026-12-19) ===== */
+  #cartBtn{position:fixed;top:.7rem;right:10.6rem;z-index:1001;display:inline-flex;align-items:center;gap:.4rem;min-height:48px;background:#ffffff;border:none;color:var(--ink);padding:.6rem 1.1rem;border-radius:999px;font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(58,42,24,.20)}
+  #cartBtn:hover{box-shadow:0 10px 28px rgba(58,42,24,.28)}
+  @media(max-width:560px){#cartBtn{right:auto;left:.7rem}}
+  #cartCount{background:var(--flame);color:#fff;font-size:.8rem;font-weight:900;min-width:1.45rem;height:1.45rem;line-height:1.45rem;border-radius:999px;text-align:center;padding:0 .3rem;display:none}
+  #cartCount.show{display:inline-block}
+  #cartCount.bump{animation:cartbump .35s ease}
+  @keyframes cartbump{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+  #cartBackdrop{position:fixed;inset:0;background:rgba(43,29,10,.45);z-index:1500;display:none}
+  #cartBackdrop.open{display:block}
+  #cartPanel{position:fixed;top:0;right:0;height:100%;height:100dvh;width:min(94vw,430px);background:#fffdf4;z-index:1600;box-shadow:-18px 0 44px rgba(90,55,10,.35);transform:translateX(105%);transition:transform .32s ease;display:flex;flex-direction:column}
+  #cartPanel.open{transform:translateX(0)}
+  #cartPanel .cp-head{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.2rem;border-bottom:1px solid var(--line);background:var(--card)}
+  #cartPanel .cp-head h3{font-size:1.3rem}
+  .cp-close{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:#fffdf4;font-size:1.1rem;font-weight:900;cursor:pointer;color:var(--ink);font-family:inherit}
+  #cartItems{flex:1;overflow:auto;padding:1rem 1.2rem}
+  .cp-empty{text-align:center;color:#6b4f26;padding:2.2rem 1rem;font-size:1.05rem}
+  .cp-item{display:grid;grid-template-columns:62px 1fr;gap:.8rem;padding:.8rem 0;border-bottom:1px dashed var(--line)}
+  .cp-thumb{width:62px;height:62px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--parchment);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+  .cp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .cp-name{font-weight:800;line-height:1.3}
+  .cp-price{color:#6b4f26;font-size:.92rem;margin-top:.1rem}
+  .cp-row2{display:flex;align-items:center;justify-content:space-between;margin-top:.45rem;gap:.6rem}
+  .qtyctl{display:inline-flex;align-items:center;gap:.15rem;border:1.5px solid var(--line);border-radius:999px;padding:.12rem}
+  .qtyctl button{width:30px;height:30px;border-radius:50%;border:none;background:#fdf0cd;font-size:1.05rem;font-weight:900;cursor:pointer;color:var(--ink);line-height:1;font-family:inherit}
+  .qtyctl .qv{min-width:1.7rem;text-align:center;font-weight:900}
+  .cp-line{font-weight:900}
+  .cp-remove{background:none;border:none;color:#b0482e;font-weight:800;cursor:pointer;font-size:.9rem;padding:.2rem 0;font-family:inherit}
+  .cp-foot{border-top:1px solid var(--line);padding:1rem 1.2rem 1.2rem;background:var(--card)}
+  .cp-sub{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:900}
+  .cp-note{font-size:.9rem;color:#6b4f26;margin-top:.35rem}
+  #cartCheckout{width:100%;margin-top:.8rem;background:var(--flame);color:#fff;box-shadow:0 4px 0 #bd5f13}
+  #cartCheckout:hover{background:#cf6d1f}
+  #cartCheckout:disabled{opacity:.45;cursor:default;box-shadow:none}
+  #keepShopping{width:100%;margin-top:.55rem}
+  #cartToast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,20px);background:var(--ink);color:var(--parchment);font-weight:800;padding:.7rem 1.3rem;border-radius:999px;box-shadow:0 12px 30px rgba(43,29,10,.4);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:1700}
+  #cartToast.show{opacity:1;transform:translate(-50%,0)}
+  .pin-forgot{background:none;border:none;color:var(--gold);font-weight:800;cursor:pointer;font-size:.95rem;font-family:inherit;text-decoration:underline;padding:.2rem}
+  #payStep .pay-amount{font-size:1.2rem;font-weight:900;text-align:center}
+  #payStep label.savecard{display:flex;gap:.55rem;align-items:flex-start;font-weight:700;margin:.4rem 0 .2rem;cursor:pointer;text-align:left}
+  #payStep label.savecard input{width:1.3rem;height:1.3rem;accent-color:var(--flame);margin-top:.15rem;flex:0 0 auto}
+  #orderLines{font-size:1.02rem;line-height:1.55}
+  #orderLines .ol-row{display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px dashed var(--line)}
+  #orderLines .ol-row span:last-child{font-weight:800;white-space:nowrap}
+  .print-bh{display:none}
+  @media print{.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}}
 </style>
 
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem 9rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<button id="cartBtn" type="button" aria-label="Open your cart">🛒 Cart <span id="cartCount">0</span></button>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -86,52 +206,250 @@
 </nav>
 
 <div class="wrap">
+  <div class="print-bh" aria-hidden="true">ב״ה</div>
 
   <section id="shop">
     <div class="kicker">Shop</div>
-    <h2>The Shop <span class="badge soon">Opening at launch</span></h2>
-    <p class="lede">Our own Book of Life Kids books first. Prices are announced at launch — until then, the Buy button sends us an order request that is already written for you. A grown-up's PIN always comes first: no child can buy by accident.</p>
-    <div class="grid">
-      <div class="card" id="buy-haazinu-little">
-        <h3>📖 Parshas Ha'azinu — Little Ones</h3>
-        <p class="pages-line">Newborn–5 · <strong>38 pages</strong></p>
-        <p>Our first book: Moshe's song for little ones — one big item to color per page, Hebrew big on every page, and the whole book read aloud from its corner code.</p>
-        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
-        <p class="center"><button class="cta buy-btn" type="button" data-product="haazinu-little">🛍️ Buy this book</button></p>
+    <h2>The Shop</h2>
+    <p class="lede">Torah books for your children — and beautiful handmade pieces for your home.</p>
+    <div id="setupBanner" style="display:none;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:1rem 1.15rem;margin:0 auto 1.1rem;max-width:640px;text-align:center">
+      <p>💛 <strong>Welcome back!</strong> Your cart is saved — nothing was charged. One step is waiting: <span id="setupBannerStep">a shipping address</span>.</p>
+      <p style="margin-top:.55rem"><button class="cta" id="setupResume" type="button" style="margin-top:0">Finish setting up →</button>
+      <button class="pin-forgot" id="setupDismiss" type="button" style="font-size:.95rem;font-weight:800;margin-left:.6rem">Not now</button></p>
+    </div>
+    <div class="storefront">
+    <div class="shelf-row">
+
+      <div class="product" id="buy-haazinu-little">
+        <div class="stage">
+          <div class="book3d"><img src="images/haazinu-cover.jpg" alt="Parshas Ha'azinu — Little Ones: the real book cover — Moshe singing to the children under the eagle"></div>
+        </div>
+        <div class="shelf-board" aria-hidden="true"></div>
+        <h3>📖 Parshas Ha'azinu — Little Ones <span class="ribbon">Ready now</span></h3>
+        <p class="meta">Ages <strong>Newborn–5</strong> · Two editions: <strong>38 pages</strong> or <strong>50 pages</strong></p>
+        <div class="inside"><b>What's inside:</b>
+          <ul>
+            <li>Moshe's song for the littlest hands — the Parsha story, told for little ones</li>
+            <li>One big item to color on every page</li>
+            <li>Big Hebrew on every page</li>
+            <li>The whole book read aloud from its corner code — together time for parent and child</li>
+          </ul>
+        </div>
+        <div class="editions">
+          <div class="edition">
+            <p class="ed-name"><strong>Standard Edition</strong> · 38 pages</p>
+            <p class="price-line">Price: <strong>announced at launch</strong></p>
+            <p class="btnrow">
+              <button class="cta add-cart-btn" type="button" data-product="haazinu-little">🛒 Add to Cart</button>
+              <button class="cta buy-btn" type="button" data-product="haazinu-little">🛍️ Buy this book</button>
+            </p>
+          </div>
+          <div class="edition edition-big">
+            <p class="ed-name"><strong>Extended Edition</strong> · 50 pages <span class="ed-best">More to color — the bigger book</span></p>
+            <p class="price-line">Price: <strong>announced at launch</strong></p>
+            <p class="btnrow">
+              <button class="cta add-cart-btn" type="button" data-product="haazinu-little-extended">🛒 Add to Cart</button>
+              <button class="cta buy-btn" type="button" data-product="haazinu-little-extended">🛍️ Buy this book</button>
+            </p>
+          </div>
+        </div>
+        <p class="btnrow">
+          <button class="cta ghostbtn" id="lookInsideBtn" type="button">📖 Look inside the book</button>
+        </p>
       </div>
-      <div class="card" id="buy-month-package">
+
+      <div class="product" id="buy-month-package">
+        <div class="stage">
+          <div class="stack" aria-hidden="true">
+            <div class="bk b1"></div><div class="bk b2"></div>
+            <div class="bk b3"><div class="bk-title">The Month Package</div><div class="bk-sub">Four books — one for each week of the month</div></div>
+          </div>
+        </div>
+        <div class="shelf-board" aria-hidden="true"></div>
         <h3>🎁 The Month Package — Four Books</h3>
-        <p class="pages-line">One book for each week of the month · giftable</p>
-        <p>The month's four Parsha books together, at your child's level. Buy it for your family — or gift a month to a friend's child, personalized with their name.</p>
-        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
-        <p class="center"><button class="cta buy-btn" type="button" data-product="month-package">🛍️ Buy the month package</button></p>
+        <p class="meta">One book for each week of the month · giftable</p>
+        <div class="inside"><b>What's inside:</b>
+          <ul>
+            <li>The month's four Parsha books together, at your child's level</li>
+            <li>Personalized with your child's name</li>
+            <li>Buy it for your family — or gift a month to a friend's child</li>
+          </ul>
+        </div>
+        <p class="price-line">Price: <strong>announced at launch</strong></p>
+        <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="month-package">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="month-package">🛍️ Buy the month package</button></p>
       </div>
-      <div class="card" id="buy-birthday-month">
+
+      <div class="product" id="buy-birthday-month">
+        <div class="stage">
+          <div class="giftbook" aria-hidden="true">
+            <div class="bk-title">Gift a Birthday Month</div>
+            <div class="bk-sub">Four books, made personal</div>
+          </div>
+        </div>
+        <div class="shelf-board" aria-hidden="true"></div>
         <h3>🎂 Gift a Birthday Month</h3>
-        <p class="pages-line">Four books · personalized for the birthday child</p>
-        <p>The whole month of books for a child you love — the month of their Jewish birthday, made personal with their name and their level. Grandparents, this one is yours.</p>
-        <p class="pages-line" style="margin-top:.5rem">Price: <strong>announced at launch</strong></p>
-        <p class="center"><button class="cta buy-btn" type="button" data-product="birthday-month">🛍️ Gift a birthday month</button></p>
+        <p class="meta">Four books · personalized for the birthday child</p>
+        <div class="inside"><b>What's inside:</b>
+          <ul>
+            <li>The whole month of books for a child you love</li>
+            <li>The month of their Jewish birthday, made personal with their name and their level</li>
+            <li>Grandparents — this one is yours</li>
+          </ul>
+        </div>
+        <p class="price-line">Price: <strong>announced at launch</strong></p>
+        <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="birthday-month">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="birthday-month">🛍️ Gift a birthday month</button></p>
       </div>
-      <div class="card">
-        <h3>🤝 Sell With Us</h3>
-        <p>Makers who want to sell with us come through us personally — every item is seen and approved by our family before it appears. Nothing goes up on its own, and the customer always belongs to Book of Life Kids.</p>
-        <p style="margin-top:.6rem">Have something beautiful to sell with us? <a href="mailto:hello@bookoflifekids.com?subject=Work%20With%20Us%20—%20Shop&amp;body=Hello%2C%0A%0AI%20would%20like%20to%20work%20with%20Book%20of%20Life%20Kids.%0A%0AMy%20name%3A%20">Write to us</a> — collaborations start with a conversation.</p>
+
+
+    </div>
+
+    <div class="home-shelf" id="home-shelf">
+      <h2>🏠 For the Home</h2>
+      <p class="lede">Beautiful handmade pieces for a Jewish home. Every piece is made to order, and no two are exactly alike.</p>
+      <div class="shelf-row">
+
+        <div class="product" id="buy-home-mezuzah">
+          <div class="stage">
+            <div class="piece"><img src="images/home-mezuzah-case.webp" alt="Handmade Resin Mezuzah Case — clear resin with dried flowers, gold flake, and a gold Shin"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>🪬 Handmade Resin Mezuzah Case</h3>
+          <div class="inside"><b>About this piece:</b>
+            <ul>
+              <li>Clear resin with dried flowers and gold flake set inside, and a gold Hebrew Shin in the centre</li>
+              <li>Made to order, just for your door</li>
+              <li>Customizable to any color — message us to choose your colors and customization</li>
+            </ul>
+          </div>
+          <p class="price-line">Price: <strong>$77.00</strong></p>
+          <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="home-mezuzah-case">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="home-mezuzah-case">🛍️ Buy the mezuzah case</button></p>
+        </div>
+
+        <div class="product" id="buy-home-floral-tray">
+          <div class="stage">
+            <div class="piece"><img src="images/home-floral-tray.webp" alt="Handmade Resin Floral Tray — flat clear resin tray with pressed flowers and gold flake"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>🌸 Handmade Resin Floral Tray</h3>
+          <div class="inside"><b>About this piece:</b>
+            <ul>
+              <li>A flat resin tray with real pressed flowers and gold flake — the challah tray for the Shabbat table</li>
+              <li>Some trays carry gold Hebrew lettering, like “Shabbat Shalom”</li>
+              <li>Customizable to any color or theme — message us to choose. Large custom trays $155–$200 depending on customization</li>
+            </ul>
+          </div>
+          <p class="price-line">Price: <strong>from $99.00</strong> (Small)</p>
+          <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="home-floral-tray">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="home-floral-tray">🛍️ Buy the floral tray</button></p>
+        </div>
+
+        <div class="product" id="buy-home-hamsa-tray">
+          <div class="stage">
+            <div class="piece"><img src="images/home-hamsa-tray.webp" alt="Hamsa Resin Tray — small colorful hamsa-hand tray with crystals and flowers"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>✋ Hamsa Resin Tray</h3>
+          <div class="inside"><b>About this piece:</b>
+            <ul>
+              <li>A small, colorful hamsa-hand tray made with crystals, flowers, and gold or silver accents</li>
+              <li>Lovely as a jewelry dish, for keys, or for your special little things</li>
+              <li>Colors: Emerald Green, Pink Topaz, Clear/Flowers, Amber Honey, Milk white/Gold, Midnight Sky, Aqua Blue — customizable to any color, message us to choose</li>
+            </ul>
+          </div>
+          <p class="price-line">Price: <strong>$35.00</strong></p>
+          <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="home-hamsa-tray">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="home-hamsa-tray">🛍️ Buy the hamsa tray</button></p>
+        </div>
+
       </div>
     </div>
 
-    <div class="card" id="parentGate" style="display:none;margin-top:1.2rem">
+    <div class="onway">
+      <div class="kicker">On the Way</div>
+      <h2 style="font-size:clamp(1.3rem,4vw,1.8rem)">More Books Growing on the Shelf</h2>
+      <div class="shelf-row">
+        <div class="product">
+          <div class="stage"><div class="mini-book blue">Parshas Ha'azinu<br>Ages 5–12</div></div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3 style="font-size:1.12rem">📖 Parshas Ha'azinu — Ages 5–12 <span class="badge soon">On the way</span></h3>
+          <p class="meta" style="margin-bottom:1.1rem">Longer stories, word searches, and Hebrew words to trace and then write.</p>
+        </div>
+        <div class="product">
+          <div class="stage"><div class="mini-book green">Parshas Ha'azinu<br>Ages 12+</div></div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3 style="font-size:1.12rem">📖 Parshas Ha'azinu — Ages 12+ <span class="badge soon">On the way</span></h3>
+          <p class="meta" style="margin-bottom:1.1rem">The Parsha's own Hebrew beside the English, real crosswords and harder puzzles, and questions that send you back into the text.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+
+<style>
+  .df-grid{display:grid;grid-template-columns:1fr;gap:.6rem;margin-top:.7rem;text-align:left}
+  @media(min-width:640px){.df-grid{grid-template-columns:1fr 1fr}}
+  .df-grid label{font-weight:700;font-size:.92rem;display:block}
+  .df-grid input{width:100%;margin-top:.25rem;font-size:1rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;font-family:inherit}
+  .df-msg{display:none;margin-top:.7rem;padding:.7rem 1rem;border-radius:12px;font-weight:800;font-size:1.02rem;text-align:center}
+</style>
+<div class="card" id="detailsStep" style="display:none;margin-top:1.2rem">
+      <h3 id="detailsTitle">One thing missing</h3>
+      <div id="addrForm" style="display:none">
+        <p style="margin-top:.4rem">Tell us where this order should go. We save it to your account, so this is asked <strong>once, ever</strong> — later orders skip straight through.</p>
+        <div class="df-grid">
+          <label>Your name<input id="dfName" type="text" autocomplete="name"></label>
+          <label>Street address<input id="dfStreet" type="text" autocomplete="street-address"></label>
+          <label>Apartment / suite (optional)<input id="dfApt" type="text" autocomplete="address-line2"></label>
+          <label>City<input id="dfCity" type="text" autocomplete="address-level2"></label>
+          <label>State<input id="dfState" type="text" autocomplete="address-level1"></label>
+          <label>ZIP code<input id="dfZip" type="text" inputmode="numeric" autocomplete="postal-code"></label>
+        </div>
+        <p class="df-msg" id="addrMsg" role="alert"></p>
+        <p class="center" style="margin-top:.7rem"><button class="cta" id="addrSave" type="button">Save my address &amp; continue →</button></p>
+      </div>
+      <div id="cardForm" style="display:none">
+        <p style="margin-top:.4rem">Cards are collected <strong>only through Stripe's own secure form</strong> — we never see your card number, and <strong>nothing is charged today</strong>. When payment opens, Stripe's form will ask for your card once; after that, checkout is one tap.</p>
+        <p class="df-msg" id="cardMsg" role="alert"></p>
+        <p class="center" style="margin-top:.7rem"><button class="cta" id="cardGo" type="button">I'll add my card with Stripe →</button></p>
+      </div>
+      <p class="center" style="margin-top:.6rem"><button class="pin-forgot" id="detailsLater" type="button" style="font-size:.95rem;font-weight:800">I'll finish this later</button></p>
+      <p id="detailsNote" class="center" style="display:none;margin-top:.5rem"></p>
+    </div>
+
+<div class="card" id="parentGate" style="display:none;margin-top:1.2rem">
       <h3>🔒 Grown-Ups First</h3>
       <p id="gateText">First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.</p>
       <p style="margin-top:.6rem">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Pick any 4 numbers" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
         <button class="cta" id="pinGo" type="button" style="margin-top:0">Continue →</button>
       </p>
-      <p id="gateMsg" style="color:#6b4f26;margin-top:.5rem"></p>
+      <p id="gateMsg" role="alert" style="display:none;margin-top:.7rem;padding:.7rem 1rem;border-radius:12px;font-weight:800;font-size:1.05rem;text-align:center"></p>
+      <p class="center" style="margin-top:.5rem"><button class="pin-forgot" id="pinForgot" type="button" style="font-size:1rem;font-weight:800">Forgot your PIN?</button></p>
+      <div id="pinReset" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.95rem 1.05rem;text-align:left">
+        <p><strong>Reset your PIN on this device</strong></p>
+        <p style="margin-top:.35rem">Your PIN lives only on this device — it was never sent to us or stored anywhere else. Resetting clears it here, and then you pick a new one. (When your account is connected, a forgotten PIN is reset through the email on your account instead.)</p>
+        <p class="center" style="margin-top:.65rem">
+          <button class="cta" id="pinResetGo" type="button">Reset my PIN on this device</button>
+          <button class="cta ghostbtn" id="pinResetCancel" type="button">Cancel</button>
+        </p>
+      </div>
       <p id="gateAction" class="center" style="display:none">
         <a class="cta" id="orderMailto" href="#">✉️ Send the order request</a>
       </p>
-      <p style="margin-top:.6rem;font-size:.92rem;color:#6b4f26">How buying works: real checkout opens at launch, together with membership. Until then, your order request arrives already written — just press send — and we write right back. Your PIN never leaves this device.</p>
+    </div>
+
+<div class="card" id="payStep" style="display:none;margin-top:1.2rem">
+      <h3>🧾 Your order request</h3>
+      <div id="orderStep">
+        <div id="orderLines"></div>
+        <p class="pay-amount" id="orderTotal" style="margin-top:.6rem"></p>
+        <p id="orderNote" style="margin-top:.4rem"></p>
+        <p id="orderShip" style="display:none;margin-top:.4rem"></p>
+        <label class="savecard"><input type="checkbox" id="saveCardPref" checked><span>Save my card for next time — when card payment opens, Stripe keeps it safe for one-tap checkout. We never see it.</span></label>
+        <p class="center" style="margin-top:.6rem"><a class="cta" id="orderSend" href="#">✉️ Send the order request</a></p>
+        <p class="center" style="margin-top:.4rem;font-size:.92rem;color:#6b4f26">Your email app opens with everything filled in — just press send there, and we'll write right back.</p>
+      </div>
+      <div id="payDone" style="display:none">
+        <p class="pay-amount">🎉 Thank you!</p>
+        <p class="center" id="payDoneText" style="margin-top:.4rem"></p>
+      </div>
     </div>
   </section>
 
@@ -174,6 +492,8 @@
     </div>
   </section>
 
+  <p class="center" style="margin-top:1.6rem"><a href="mailto:hello@bookoflifekids.com">Write to us</a></p>
+
 </div>
 
 <script>
@@ -181,38 +501,478 @@
   var PRODUCTS={
     'haazinu-little':{name:"Parshas Ha'azinu — Little Ones edition (38 pages)",
       href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Parshas%20Ha'azinu%2C%20Little%20Ones&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20Parshas%20Ha'azinu%20—%20the%20Little%20Ones%20edition%20(38%20pages)%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
+    'haazinu-little-extended':{name:"Parshas Ha'azinu — Little Ones EXTENDED edition (50 pages)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Parshas%20Ha'azinu%2C%20Little%20Ones%20Extended%20(50%20pages)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20Parshas%20Ha'azinu%20—%20the%20Little%20Ones%20EXTENDED%20edition%20(50%20pages)%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
     'month-package':{name:"The Month Package — four books",
       href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20The%20Month%20Package%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Month%20Package%20—%20four%20books%2C%20one%20for%20each%20week%20of%20the%20month%20—%20when%20ordering%20opens.%0D%0A%0D%0AOur%20name%3A%20"},
     'birthday-month':{name:"Gift a Birthday Month — four books, personalized",
-      href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"}
+      href:"mailto:hello@bookoflifekids.com?subject=Gift%20order%20request%20—%20A%20Birthday%20Month%20(four%20books)&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20gift%20a%20Birthday%20Month%20—%20four%20books%20personalized%20for%20the%20birthday%20child%20—%20when%20ordering%20opens.%0D%0A%0D%0AThe%20child's%20name%3A%20%0D%0AThe%20child's%20age%3A%20%0D%0AOur%20name%3A%20"},
+    'home-mezuzah-case':{name:"Handmade Resin Mezuzah Case ($77.00)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Mezuzah%20Case&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Mezuzah%20Case%20—%20%2477.00%20—%20when%20ordering%20opens.%0D%0A%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
+    'home-floral-tray':{name:"Handmade Resin Floral Tray (from $99.00)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Handmade%20Resin%20Floral%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Handmade%20Resin%20Floral%20Tray%20—%20from%20%2499.00%20(Small)%20—%20when%20ordering%20opens.%0D%0A%0D%0ASize%20(Small%20or%20Large%20Custom)%3A%20%0D%0AColors%20we%20love%3A%20%0D%0AOur%20name%3A%20"},
+    'home-hamsa-tray':{name:"Hamsa Resin Tray ($35.00)",
+      href:"mailto:hello@bookoflifekids.com?subject=Order%20request%20—%20Hamsa%20Resin%20Tray&body=Hello%20Book%20of%20Life%20Kids%20family%2C%0D%0A%0D%0AWe%20would%20like%20to%20order%20the%20Hamsa%20Resin%20Tray%20—%20%2435.00%20—%20when%20ordering%20opens.%0D%0A%0D%0AColor%3A%20%0D%0AOur%20name%3A%20"}
   };
   var gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
       gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
       orderMailto=document.getElementById('orderMailto'),gateText=document.getElementById('gateText'),
       current=null;
   function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
+  /* Gate messages are a banner, never a whisper: big, bold, colored.
+     window.bolkGateSay is shared with the cart script below. */
+  window.bolkGateSay=function(msg,kind){
+    gateMsg.textContent=msg;
+    gateMsg.style.display='block';
+    if(kind==='err'){gateMsg.style.background='#fdecea';gateMsg.style.border='2px solid #c0392b';gateMsg.style.color='#7b1d12';}
+    else if(kind==='ok'){gateMsg.style.background='#eaf7e6';gateMsg.style.border='2px solid #4a6b1f';gateMsg.style.color='#2f4d0e';}
+    else{gateMsg.style.background='#fdf6dd';gateMsg.style.border='2px solid var(--gold)';gateMsg.style.color='#6b4f26';}
+  };
+  window.bolkGateClear=function(){gateMsg.textContent='';gateMsg.style.display='none';document.getElementById('pinReset').style.display='none';};
   document.querySelectorAll('.buy-btn').forEach(function(b){
     b.addEventListener('click',function(){
       current=PRODUCTS[b.getAttribute('data-product')];
-      gate.style.display='block'; gateAction.style.display='none'; gateMsg.textContent='';
-      pinInput.value='';
-      gateText.textContent=hasPin()
-        ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
-        : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.';
-      gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
+      var key=b.getAttribute('data-product');
+      function openGate(){
+        gate.style.display='block'; gateAction.style.display='none'; window.bolkGateClear();
+        pinInput.value='';
+        gateText.textContent=hasPin()
+          ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
+          : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.';
+        gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
+      }
+      /* Missing details first (address / card), parent PIN last. */
+      if(window.bolkDetails){window.bolkDetails.ensure([key],openGate);}else{openGate();}
     });
   });
   document.getElementById('pinGo').addEventListener('click',function(){
     var v=pinInput.value.trim();
-    if(!/^\d{4}$/.test(v)){gateMsg.textContent='Please use exactly 4 digits.';return;}
+    if(!/^\d{4}$/.test(v)){window.bolkGateSay('Please use exactly 4 digits.','err');return;}
     try{
       var saved=localStorage.getItem('bolk_parent_pin');
-      if(!saved){localStorage.setItem('bolk_parent_pin',v);gateMsg.textContent='PIN set on this device. You can send your order request now:';}
-      else if(saved!==v){gateMsg.textContent='That PIN does not match the one set on this device.';gateAction.style.display='none';return;}
-      else{gateMsg.textContent='Welcome back. You can send your order request now:';}
-    }catch(e){gateMsg.textContent='You can send your order request now:';}
+      if(!saved){localStorage.setItem('bolk_parent_pin',v);window.bolkGateSay('✓ PIN set on this device. You can send your order request now:','ok');}
+      else if(saved!==v){window.bolkGateSay('✗ That PIN does not match the one set on this device. Try again — or tap “Forgot your PIN?” below to reset it.','err');gateAction.style.display='none';pinInput.select();return;}
+      else{window.bolkGateSay('✓ Welcome back. You can send your order request now:','ok');}
+    }catch(e){window.bolkGateSay('You can send your order request now:','ok');}
     orderMailto.href=current.href; gateAction.style.display='block';
   });
+  document.getElementById('pinForgot').addEventListener('click',function(){
+    var p=document.getElementById('pinReset');
+    p.style.display=(p.style.display==='block')?'none':'block';
+    if(p.style.display==='block')p.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  document.getElementById('pinResetCancel').addEventListener('click',function(){
+    document.getElementById('pinReset').style.display='none';
+  });
+  document.getElementById('pinResetGo').addEventListener('click',function(){
+    try{localStorage.removeItem('bolk_parent_pin');}catch(e){}
+    document.getElementById('pinReset').style.display='none';
+    gateAction.style.display='none'; pinInput.value='';
+    gateText.textContent='Your PIN was cleared. Now pick a new one — any 4 numbers you choose — and press Continue. Buying will ask for the new PIN from now on.';
+    window.bolkGateSay('✓ PIN cleared. Pick your new PIN above and press Continue.','ok');
+    pinInput.focus();
+  });
+})();
+</script>
+
+
+<div id="cartBackdrop"></div>
+<aside id="cartPanel" aria-label="Your shopping cart">
+  <div class="cp-head"><h3>🛒 Your Cart</h3><button class="cp-close" id="cartClose" type="button" aria-label="Close cart">✕</button></div>
+  <div id="cartItems"></div>
+  <div class="cp-foot">
+    <div class="cp-sub"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+    <p class="cp-note" id="cartNote" style="display:none"></p>
+    <button class="cta" id="cartCheckout" type="button">Buy — Check Out →</button>
+    <button class="cta ghostbtn" id="keepShopping" type="button">Keep shopping</button>
+  </div>
+</aside>
+<div id="cartToast" role="status">Added to your cart 🛒</div>
+
+<div id="sampleViewer" role="dialog" aria-modal="true" aria-label="Look inside the sample book">
+  <button class="v-close" id="vClose" type="button" aria-label="Close the sample book">✕</button>
+  <div class="v-head">
+    <h3>📖 Sample — Look Inside</h3>
+    <p>The first 12 pages of the 38-page book, exactly as printed. The full book comes home with buyers and members.</p>
+  </div>
+  <div class="v-stage">
+    <button class="v-nav" id="vPrev" type="button" aria-label="Previous page">‹</button>
+    <div class="v-page"><img id="vImg" src="sample-pages/page-01.jpg" alt="Sample book page"></div>
+    <button class="v-nav" id="vNext" type="button" aria-label="Next page">›</button>
+  </div>
+  <div class="v-count" id="vCount">Page 1 of 12 · Sample</div>
+</div>
+<script>
+(function(){
+  var PAGES=[]; for(var i=1;i<=12;i++){PAGES.push('sample-pages/page-'+(i<10?'0':'')+i+'.jpg');}
+  var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
+      count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
+      next=document.getElementById('vNext'),cur=0;
+  function show(n){cur=Math.max(0,Math.min(PAGES.length-1,n));img.src=PAGES[cur];
+    img.alt='Sample book page '+(cur+1)+' of '+PAGES.length;
+    count.textContent='Page '+(cur+1)+' of '+PAGES.length+' · Sample';
+    prev.disabled=(cur===0); next.disabled=(cur===PAGES.length-1);}
+  function open(n){show(n||0);v.classList.add('open');document.body.style.overflow='hidden';}
+  function close(){v.classList.remove('open');document.body.style.overflow='';}
+  var btn=document.getElementById('lookInsideBtn'); if(btn)btn.addEventListener('click',function(){open(0);});
+  prev.addEventListener('click',function(){show(cur-1);});
+  next.addEventListener('click',function(){show(cur+1);});
+  document.getElementById('vClose').addEventListener('click',close);
+  v.addEventListener('click',function(e){if(e.target===v)close();});
+  document.addEventListener('keydown',function(e){if(!v.classList.contains('open'))return;
+    if(e.key==='Escape')close(); if(e.key==='ArrowLeft')show(cur-1); if(e.key==='ArrowRight')show(cur+1);});
+  var tx=null;
+  v.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;},{passive:true});
+  v.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
+    if(d<-40)show(cur+1); if(d>40)show(cur-1); tx=null;},{passive:true});
+})();
+</script>
+<script>
+/* ===== CHECKOUT DETAILS (2026-12-19, Serg-approved flow) =====
+   Ask for the least at the beginning; ask for what's needed at the
+   moment it's needed, by name - never before, never twice.
+   Order is fixed: missing details FIRST, parent PIN LAST, then done.
+   What a purchase needs: a printed/shipped item -> a card on file +
+   the shipping address; a digital-only purchase -> nothing more.
+   The card is collected ONLY through Stripe's own form (this site
+   never sees or stores a number); completing the card step here
+   records that the buyer will add their card with Stripe - the same
+   state the account's card step uses. The address saves to the
+   account profile when signed in, with a copy on this device.
+   Walking away mid-step: no charge, cart untouched, and ONE gentle
+   "finish setting up" state (the banner) - never a nag. */
+window.bolkDetails=(function(){
+  var KIND={'haazinu-little':'printed','haazinu-little-extended':'printed',
+    'month-package':'printed','birthday-month':'printed',
+    'home-mezuzah-case':'physical','home-floral-tray':'physical','home-hamsa-tray':'physical'};
+  var ADDR_KEY='bolk_ship_address', CARD_KEY='bolk_card_ready', PEND_KEY='bolk_setup_pending';
+  function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function setLs(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function delLs(k){try{localStorage.removeItem(k);}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  var cardEl=$('detailsStep'), titleEl=$('detailsTitle'),
+      addrForm=$('addrForm'), cardForm=$('cardForm'), noteEl=$('detailsNote'),
+      banner=$('setupBanner'), bannerStep=$('setupBannerStep');
+  var profile=null, profileTried=false, pendingKeys=[], onReadyCb=null;
+
+  function getAddr(){
+    try{var a=JSON.parse(ls(ADDR_KEY)||'null');
+      return (a&&a.name&&a.street&&a.city&&a.zip)?a:null;}catch(e){return null;}
+  }
+  function cardReady(){
+    if(profile&&(profile.card_state==='connected'||profile.card_state==='exempt'))return true;
+    return ls(CARD_KEY)==='1';
+  }
+  function needsFor(keys){
+    var ship=false;
+    keys.forEach(function(k){var kind=KIND[k]; if(kind==='printed'||kind==='physical')ship=true;});
+    return {address: ship&&!getAddr(), card: ship&&!cardReady()};
+  }
+  function loadProfile(done){
+    if(profileTried){done();return;}
+    profileTried=true;
+    var finished=false;
+    function fin(){if(!finished){finished=true;done();}}
+    try{
+      if(window.BOLK&&BOLK.getProfile){
+        BOLK.getProfile().then(function(p){
+          profile=p||null;
+          if(profile&&profile.shipping_address&&!getAddr()){
+            try{setLs(ADDR_KEY,JSON.stringify(profile.shipping_address));}catch(e){}
+          }
+          fin();
+        }).catch(fin);
+        setTimeout(fin,1600);
+        return;
+      }
+    }catch(e){}
+    fin();
+  }
+  function saveToAccount(patch){
+    try{
+      if(window.BOLK&&BOLK.client){
+        BOLK.client.auth.getSession().then(function(r){
+          var s=r&&r.data&&r.data.session;
+          if(s&&s.user){
+            BOLK.client.from('profiles').update(patch).eq('id',s.user.id)
+              .then(function(){},function(){});
+          }
+        }).catch(function(){});
+      }
+    }catch(e){}
+  }
+  function say(el,msg,kind){
+    el.textContent=msg; el.style.display='block';
+    if(kind==='err'){el.style.background='#fdecea';el.style.border='2px solid #c0392b';el.style.color='#7b1d12';}
+    else{el.style.background='#eaf7e6';el.style.border='2px solid #4a6b1f';el.style.color='#2f4d0e';}
+  }
+  function stepName(step){return step==='address'?'the address it ships to':'a card on file';}
+  function showStep(step){
+    setLs(PEND_KEY,step);
+    cardEl.style.display='block';
+    noteEl.style.display='none';
+    if(step==='address'){
+      titleEl.textContent='One thing missing before your order can come to you: the address it ships to.';
+      addrForm.style.display='block'; cardForm.style.display='none';
+      var a=getAddr();
+      if(a){$('dfName').value=a.name||'';$('dfStreet').value=a.street||'';$('dfApt').value=a.apt||'';
+        $('dfCity').value=a.city||'';$('dfState').value=a.state||'';$('dfZip').value=a.zip||'';}
+    }else{
+      titleEl.textContent='One thing missing before we can finish: a card on file for payment.';
+      cardForm.style.display='block'; addrForm.style.display='none';
+    }
+    cardEl.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function advance(){
+    var n=needsFor(pendingKeys);
+    if(n.address){showStep('address');return;}
+    if(n.card){showStep('card');return;}
+    delLs(PEND_KEY);
+    cardEl.style.display='none';
+    hideBanner();
+    var cb=onReadyCb; onReadyCb=null;
+    if(cb)cb();
+  }
+  function ensure(keys,onReady){
+    pendingKeys=keys.slice(); onReadyCb=onReady;
+    loadProfile(function(){
+      var n=needsFor(pendingKeys);
+      if(!n.address&&!n.card){delLs(PEND_KEY);var cb=onReadyCb;onReadyCb=null;if(cb)cb();return;}
+      showStep(n.address?'address':'card');
+    });
+  }
+  $('addrSave').addEventListener('click',function(){
+    var a={name:$('dfName').value.trim(),street:$('dfStreet').value.trim(),
+      apt:$('dfApt').value.trim(),city:$('dfCity').value.trim(),
+      state:$('dfState').value.trim(),zip:$('dfZip').value.trim()};
+    var missing=!a.name?'your name':(!a.street?'the street address':(!a.city?'the city':(!a.state?'the state':(!a.zip?'the ZIP code':''))));
+    if(missing){say($('addrMsg'),'One more thing: '+missing+' is still empty.','err');return;}
+    if(!/^\d{5}(-\d{4})?$/.test(a.zip)){say($('addrMsg'),'Please check the ZIP code — it should be 5 numbers.','err');return;}
+    setLs(ADDR_KEY,JSON.stringify(a));
+    saveToAccount({shipping_address:a});
+    say($('addrMsg'),'\u2713 Address saved — thank you!','ok');
+    setTimeout(advance,650);
+  });
+  $('cardGo').addEventListener('click',function(){
+    setLs(CARD_KEY,'1');
+    saveToAccount({card_step_completed_at:new Date().toISOString()});
+    say($('cardMsg'),'\u2713 You\u2019re set — Stripe\u2019s secure form will collect your card when payment opens. Nothing is charged today.','ok');
+    setTimeout(advance,900);
+  });
+  $('detailsLater').addEventListener('click',function(){
+    cardEl.style.display='none';
+    renderBanner();
+    var shop=document.getElementById('shop');
+    if(shop)shop.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  function cartCount(){
+    try{var c=JSON.parse(ls('bolk_cart')||'{}');var t=0;for(var k in c)t+=c[k]||0;return t;}catch(e){return 0;}
+  }
+  function renderBanner(){
+    var step=ls(PEND_KEY);
+    if(!step||!banner)return;
+    var dismissed=false;
+    try{dismissed=sessionStorage.getItem('bolk_setup_banner_dismissed')==='1';}catch(e){}
+    if(cartCount()>0&&!dismissed){
+      bannerStep.textContent=stepName(step);
+      banner.style.display='block';
+    }else{
+      banner.style.display='none';
+    }
+  }
+  function hideBanner(){if(banner)banner.style.display='none';}
+  if(banner){
+    $('setupResume').addEventListener('click',function(){
+      hideBanner();
+      var btn=$('cartCheckout');
+      if(btn)btn.click();
+    });
+    $('setupDismiss').addEventListener('click',function(){
+      try{sessionStorage.setItem('bolk_setup_banner_dismissed','1');}catch(e){}
+      hideBanner();
+    });
+    renderBanner();
+  }
+  return {
+    ensure:ensure,
+    state:function(){return {addr:getAddr(),cardReady:cardReady()};}
+  };
+})();
+</script>
+<script>
+/* ===== CART (2026-12-19) =====
+   Amazon-style cart: Add to Cart on every product, a cart button with a
+   live count in the top corner, a slide-over cart with quantities and a
+   subtotal, and checkout that passes through the SAME parent-PIN gate
+   above. Completing checkout sends one order request through the shop's
+   order-request email (the flow this shop has always used): priced home
+   pieces are listed with their prices and total, books are listed as
+   "price announced at launch", and the buyer's "save my card" choice is
+   written into the request as a preference. No card is charged here -
+   card payment arrives with the Stripe wiring, and the page never
+   claims otherwise. The cart lives in localStorage ('bolk_cart'), so it
+   remembers the shopper between visits on this device. */
+(function(){
+  var CATALOG={
+    'haazinu-little':{kind:'printed',name:"Parshas Ha'azinu — Little Ones, Standard Edition (38 pages)",price:null,img:"images/haazinu-cover.jpg",emoji:"📖"},
+    'haazinu-little-extended':{kind:'printed',name:"Parshas Ha'azinu — Little Ones, Extended Edition (50 pages)",price:null,img:"images/haazinu-cover.jpg",emoji:"📖"},
+    'month-package':{kind:'printed',name:"The Month Package — Four Books",price:null,img:null,emoji:"🎁"},
+    'birthday-month':{kind:'printed',name:"Gift a Birthday Month — Four Books, Personalized",price:null,img:null,emoji:"🎂"},
+    'home-mezuzah-case':{kind:'physical',name:"Handmade Resin Mezuzah Case",price:77,img:"images/home-mezuzah-case.webp",emoji:"🪬"},
+    'home-floral-tray':{kind:'physical',name:"Handmade Resin Floral Tray (Small)",price:99,img:"images/home-floral-tray.webp",emoji:"🌸"},
+    'home-hamsa-tray':{kind:'physical',name:"Hamsa Resin Tray",price:35,img:"images/home-hamsa-tray.webp",emoji:"✋"}
+  };
+  var CART_KEY='bolk_cart';
+  function load(){try{var c=JSON.parse(localStorage.getItem(CART_KEY)||'{}');return (c&&typeof c==='object'&&!Array.isArray(c))?c:{};}catch(e){return{};}}
+  function save(c){try{localStorage.setItem(CART_KEY,JSON.stringify(c));}catch(e){}}
+  function money(n){return '$'+n.toFixed(2);}
+  function count(c){var t=0;for(var k in c){if(CATALOG[k])t+=c[k];}return t;}
+  function totals(c){var sub=0,unpriced=0;for(var k in c){if(!CATALOG[k])continue;if(CATALOG[k].price===null)unpriced+=c[k];else sub+=CATALOG[k].price*c[k];}return{sub:sub,unpriced:unpriced};}
+  function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
+  var badge=document.getElementById('cartCount'),panel=document.getElementById('cartPanel'),
+      backdrop=document.getElementById('cartBackdrop'),itemsEl=document.getElementById('cartItems'),
+      subEl=document.getElementById('cartSubtotal'),noteEl=document.getElementById('cartNote'),
+      checkoutBtn=document.getElementById('cartCheckout'),toast=document.getElementById('cartToast'),
+      gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
+      gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
+      gateText=document.getElementById('gateText'),payStep=document.getElementById('payStep');
+  var checkoutMode=false, toastTimer=null;
+  function renderBadge(bump){
+    var n=count(load()); badge.textContent=n; badge.classList.toggle('show',n>0);
+    if(bump&&n>0){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump');}
+  }
+  function renderCart(){
+    var c=load(),keys=Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;});
+    if(!keys.length){
+      itemsEl.innerHTML='<div class="cp-empty">Your cart is empty —<br>the shelves are full, though! 🛒</div>';
+    } else {
+      itemsEl.innerHTML=keys.map(function(k){
+        var p=CATALOG[k],q=c[k];
+        var thumb=p.img?'<img src="'+p.img+'" alt="">':'<span aria-hidden="true">'+p.emoji+'</span>';
+        var priceLine=p.price===null?'Price announced at launch':money(p.price)+' each';
+        var line=p.price===null?'—':money(p.price*q);
+        return '<div class="cp-item" data-key="'+k+'">'+
+          '<div class="cp-thumb">'+thumb+'</div>'+
+          '<div><div class="cp-name">'+p.name+'</div>'+
+          '<div class="cp-price">'+priceLine+'</div>'+
+          '<div class="cp-row2"><span class="qtyctl"><button type="button" class="qminus" aria-label="One less">−</button><span class="qv">'+q+'</span><button type="button" class="qplus" aria-label="One more">+</button></span>'+
+          '<span class="cp-line">'+line+'</span></div>'+
+          '<button type="button" class="cp-remove">Remove</button></div></div>';
+      }).join('');
+    }
+    var t=totals(c);
+    subEl.textContent=money(t.sub);
+    if(t.unpriced>0){noteEl.style.display='block';noteEl.textContent='Books with prices announced at launch are not in the subtotal — we\u2019ll email you the moment their prices are set.';}
+    else{noteEl.style.display='none';}
+    checkoutBtn.disabled=!keys.length;
+    itemsEl.querySelectorAll('.cp-item').forEach(function(row){
+      var k=row.getAttribute('data-key');
+      row.querySelector('.qplus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)+1;save(cc);renderBadge(false);renderCart();});
+      row.querySelector('.qminus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)-1;if(cc[k]<=0)delete cc[k];save(cc);renderBadge(false);renderCart();});
+      row.querySelector('.cp-remove').addEventListener('click',function(){var cc=load();delete cc[k];save(cc);renderBadge(false);renderCart();});
+    });
+  }
+  function openCart(){renderCart();panel.classList.add('open');backdrop.classList.add('open');}
+  function closeCart(){panel.classList.remove('open');backdrop.classList.remove('open');}
+  document.getElementById('cartBtn').addEventListener('click',openCart);
+  document.getElementById('cartClose').addEventListener('click',closeCart);
+  document.getElementById('keepShopping').addEventListener('click',closeCart);
+  backdrop.addEventListener('click',closeCart);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCart();});
+  document.querySelectorAll('.add-cart-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-product'),c=load();c[k]=(c[k]||0)+1;save(c);renderBadge(true);
+      toast.classList.add('show');clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove('show');},1700);
+    });
+  });
+  document.querySelectorAll('.buy-btn').forEach(function(b){
+    b.addEventListener('click',function(){checkoutMode=false;payStep.style.display='none';});
+  });
+  function openPinGate(){
+    payStep.style.display='none'; gateAction.style.display='none'; if(window.bolkGateClear)window.bolkGateClear(); pinInput.value='';
+    gateText.textContent=hasPin()
+      ? 'Checking out is a grown-up\u2019s job here. Enter your parent PIN to continue.'
+      : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and checking out will ask for those same 4 numbers every time, so no child can buy by accident.';
+    gate.style.display='block';
+    gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
+  }
+  checkoutBtn.addEventListener('click',function(){
+    if(!count(load()))return;
+    checkoutMode=true; closeCart();
+    var keys=Object.keys(load()).filter(function(k){return CATALOG[k]&&load()[k]>0;});
+    /* Missing details first (address / card), parent PIN last. */
+    if(window.bolkDetails){window.bolkDetails.ensure(keys,openPinGate);}else{openPinGate();}
+  });
+  /* The gate's own Continue handler (earlier script) runs first and keeps
+     its exact single-product behavior; this second listener only takes
+     over when the shopper arrived via the cart's Check Out button. */
+  document.getElementById('pinGo').addEventListener('click',function(){
+    if(!checkoutMode)return;
+    var v=pinInput.value.trim();
+    if(!/^\d{4}$/.test(v))return;
+    var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
+    if(saved&&saved!==v){payStep.style.display='none';return;}
+    if(window.bolkGateSay)window.bolkGateSay('✓ PIN confirmed — your order request is just below.','ok');
+    showOrderStep();
+  });
+  function cartNeedsShip(){var c=load();return Object.keys(c).some(function(k){return CATALOG[k]&&c[k]>0&&(CATALOG[k].kind==='printed'||CATALOG[k].kind==='physical');});}
+  function cartLines(){
+    var c=load();
+    return Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;}).map(function(k){
+      var p=CATALOG[k];
+      return {name:p.name,qty:c[k],price:p.price,line:(p.price===null?null:p.price*c[k])};
+    });
+  }
+  function showOrderStep(){
+    var lines=cartLines(),t=totals(load());
+    gateAction.style.display='none';
+    document.getElementById('payDone').style.display='none';
+    document.getElementById('orderStep').style.display='block';
+    document.getElementById('orderLines').innerHTML=lines.map(function(l){
+      return '<div class="ol-row"><span>'+l.name+' \u00d7 '+l.qty+'</span><span>'+(l.line===null?'Price announced at launch':money(l.line))+'</span></div>';
+    }).join('');
+    document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
+    document.getElementById('orderNote').textContent=t.unpriced>0
+      ? 'The books in your cart don\u2019t have their prices yet — they\u2019re announced at launch. Send this request and we\u2019ll write right back the moment ordering opens.'
+      : 'Send this request and we\u2019ll write right back to confirm your order.';
+    var dst=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
+    var shipEl=document.getElementById('orderShip');
+    if(dst.addr&&cartNeedsShip()){
+      shipEl.style.display='block';
+      shipEl.textContent='\uD83D\uDCE6 Ships to: '+dst.addr.name+', '+dst.addr.street+(dst.addr.apt?', '+dst.addr.apt:'')+', '+dst.addr.city+', '+dst.addr.state+' '+dst.addr.zip;
+    }else{shipEl.style.display='none';}
+    var sc=document.querySelector('#payStep .savecard');
+    if(sc)sc.style.display=dst.cardReady?'none':'block';
+    payStep.style.display='block';
+    payStep.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('orderSend').addEventListener('click',function(){
+    var lines=cartLines(),t=totals(load());
+    var bodyLines=['Hello Book of Life Kids family,','','We would like to order:'];
+    lines.forEach(function(l){
+      bodyLines.push('- '+l.name+' x '+l.qty+(l.line===null?' — price announced at launch':' — '+money(l.line)));
+    });
+    if(t.sub>0)bodyLines.push('Total for the priced pieces: '+money(t.sub));
+    var dst2=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
+    if(dst2.addr&&cartNeedsShip()){
+      bodyLines.push('Ship to: '+dst2.addr.name+', '+dst2.addr.street+(dst2.addr.apt?', '+dst2.addr.apt:'')+', '+dst2.addr.city+', '+dst2.addr.state+' '+dst2.addr.zip);
+    }
+    if(dst2.cardReady){
+      bodyLines.push('Card: ready — please collect it through Stripe\u2019s secure form when payment opens.');
+    }else if(document.getElementById('saveCardPref').checked){
+      bodyLines.push('Card preference: please save my card for one-tap checkout when card payment opens.');
+    }
+    bodyLines.push('','Our name: ');
+    this.href='mailto:hello@bookoflifekids.com?subject='+encodeURIComponent('Order request — Book of Life Kids cart')+
+      '&body='+encodeURIComponent(bodyLines.join('\n'));
+    document.getElementById('payDoneText').textContent='Your order request opened in your email app — just press send there, and we\u2019ll write right back.'+
+      (t.unpriced>0?' We\u2019ll also email you the moment the books\u2019 prices are announced.':'');
+    document.getElementById('orderStep').style.display='none';
+    document.getElementById('payDone').style.display='block';
+    checkoutMode=false;
+  });
+  renderBadge(false);
 })();
 </script>
 
@@ -235,11 +995,11 @@
   shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
   ========================================================================== -->
 <style>
-  #bolk-auth-root{position:fixed;top:.7rem;right:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
-  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;background:#ffffff;border:none;color:#3a2a18;padding:.6rem 1.25rem;border-radius:999px;font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(58,42,24,.20)}
-  .bolk-corner-btn:hover{box-shadow:0 10px 28px rgba(58,42,24,.28)}
-  .bolk-panel{position:absolute;top:calc(100% + .6rem);right:0;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
+  .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
+  .bolk-panel{position:absolute;top:calc(100% + .6rem);left:0;right:auto;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
   .bolk-panel[hidden]{display:none}
   .bolk-panel h3{font-size:1.45rem;font-weight:900;margin:.15rem 0 1rem;text-align:center;letter-spacing:-.01em}
   .bolk-panel .sun{text-align:center;font-size:1.6rem;line-height:1.2}
@@ -278,7 +1038,7 @@
 </style>
 
 <div id="bolk-auth-root">
-  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">☀️ Log in</button>
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">📖 Log in</button>
 
   <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
 

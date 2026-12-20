@@ -60,10 +60,22 @@
   footer a{color:#8a6d3b}
   h1,h2,h3{font-weight:800}
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
+
+  /* — The family journey: four stops on one path — */
+  .journey{position:relative;margin:1.4rem auto .4rem;max-width:760px}
+  .journey::before{content:"";position:absolute;left:27px;top:14px;bottom:14px;width:4px;border-radius:4px;background:repeating-linear-gradient(180deg,var(--gold) 0 10px,transparent 10px 20px);opacity:.55}
+  .stop{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem 1.35rem 1.25rem 4.6rem;margin-bottom:1.15rem;box-shadow:0 6px 24px rgba(120,85,20,.12)}
+  .stop .medal{position:absolute;left:8px;top:1.05rem;width:42px;height:42px;border-radius:50%;background:#fffdf4;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 3px 10px rgba(120,85,20,.25)}
+  .stop h3{font-size:1.3rem;margin-bottom:.15rem}
+  .stop .point{font-size:1.12rem;font-weight:800;color:#7a4a12;line-height:1.45;margin-bottom:.45rem}
+  .stop ul.points{margin:.2rem 0 .2rem 1.15rem}
+  .price-slot{display:inline-block;margin-top:.55rem;border:2px dashed var(--gold);color:#7a4a12;background:rgba(255,248,225,.75);border-radius:999px;padding:.32rem .95rem;font-weight:700;font-size:.95rem}
+  .next-line{text-align:center;color:#7a4a12;font-weight:700;margin:.1rem 0 1.15rem;font-size:1.02rem}
+  .stop.plus{border-color:var(--gold);box-shadow:0 8px 28px rgba(184,134,11,.22)}
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem 9rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -85,59 +97,74 @@
 
   <section id="membership">
     <div class="kicker">Membership</div>
-    <h2>One Membership Opens the Whole House</h2>
-    <p class="lede">You're not buying a book at a time — you're joining the house. One family membership opens everything we make, for every child in your family, each at their own level.</p>
-    <div class="card">
-      <p>Here is what membership means:</p>
-      <ul class="points">
-        <li>A <strong>personalized monthly box for each child</strong> — that month's Parshas with your child's name on the cover, at their level. When a child outgrows a level, the books level up automatically. No re-signing up, no gap — every child has their weekly Parsha.</li>
-        <li>The <strong>full digital side</strong>: every listen page for every book you own, the movie library, and the play room — kosher games, drawing, picture puzzles, saved work, stars and ranks.</li>
-        <li><strong>Updates and notifications</strong> — when you're subscribed, you're involved: new books, new videos, and what's happening in the network reach you first.</li>
-        <li>The <strong>connection</strong>: your child learns the same Parsha the same week as children everywhere — and the books are just the door in.</li>
-      </ul>
-    </div>
-  </section>
+    <h2>One Family, One Journey</h2>
+    <p class="lede">Book of Life Kids is one connected house, and every family walks the same path through it — start free, open everything when you're ready, hold the real books in your hands if you love them — and every step of it can be one family's kindness to another. Here is the whole journey, stop by stop:</p>
 
-  <section id="doors">
-    <div class="kicker">Two Doors In</div>
-    <h2>Choose How Your Family Joins</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>💻 Digital Membership <span class="badge soon">Opening soon</span></h3>
-        <p>The whole digital house, open:</p>
+    <div class="journey">
+
+      <div class="stop">
+        <div class="medal" aria-hidden="true">🌿</div>
+        <h3>Start Free <span class="badge">Open now</span></h3>
+        <p class="point">Come in, look around, and read — this is where every family starts.</p>
         <ul class="points">
-          <li>Every listen page — every book, read aloud page by page, in your choice of narrator voice.</li>
-          <li>The movie library — a short movie for every Parsha.</li>
-          <li>The play room: kosher games, drawing, and picture puzzles that grow with your child.</li>
-          <li>Saved work, stars, achievements, and ranks for each child.</li>
-          <li>Updates and notifications — you're involved from the first week.</li>
+          <li>Create a free account and <strong>read this week's Parsha scroll</strong> — the whole scroll, with the reader who reads it aloud word by word.</li>
+          <li><strong>Look inside the books</strong> — the first pages of every book, free.</li>
+          <li>Watch and listen to <strong>previews</strong> of the movies and read-alouds, plus a few full listens every week.</li>
+          <li><strong>Try the games</strong> in the play room, and find your child's Bar or Bat Mitzvah Parsha.</li>
         </ul>
+        <span class="price-slot">Free — always</span>
       </div>
-      <div class="card">
-        <h3>📦 Full Box Membership <span class="badge soon">Opening soon</span></h3>
-        <p>Everything in Digital, plus the books themselves, made for your children:</p>
+
+      <p class="next-line">When your family is ready for the whole house… ☀️</p>
+
+      <div class="stop">
+        <div class="medal" aria-hidden="true">⭐</div>
+        <h3>Member <span class="badge soon">Opening soon</span></h3>
+        <p class="point">Everything digital opens — for the whole family, every child included.</p>
         <ul class="points">
-          <li>A personalized box for <strong>each child</strong>, every month — that month's Parshas, your child's name on the cover, at their level.</li>
-          <li>The Parsha Scroll spread inside every book — pages made to color, date, sign, and keep.</li>
-          <li>Automatic level-up as each child grows — the subscription grows with them.</li>
-          <li>The full digital side for the whole family, included.</li>
+          <li><strong>Every book, open in full</strong> — and a new Parsha book every single week, at each child's own level.</li>
+          <li><strong>Every movie, in full</strong> — the whole library, not just previews.</li>
+          <li><strong>Unlimited listening</strong> — every read-aloud page, as many times as your children ask (and they will ask).</li>
+          <li><strong>All the games</strong>, the drawing pages, and the practice room — read along word by word until the Parsha is theirs.</li>
+          <li>Saved work, stars, and ranks for <strong>every child in the family</strong> — one membership covers them all.</li>
         </ul>
+        <span class="price-slot">Price announced at launch</span>
       </div>
+
+      <p class="next-line">And if your family loves the real book in your hands… ☀️</p>
+
+      <div class="stop plus">
+        <div class="medal" aria-hidden="true">📦</div>
+        <h3>Member Plus <span class="badge soon">Opening soon</span></h3>
+        <p class="point">Everything in Member — plus the printed books, delivered to your door.</p>
+        <ul class="points">
+          <li>The month's <strong>printed books arrive at your door</strong> — for <strong>each child</strong>, with their name on the cover, at their level. When a child outgrows a level, the books level up with them.</li>
+          <li><strong>Print more copies at home</strong> whenever you need them — a page got loved to pieces? Print it again.</li>
+          <li>The full digital house is included, exactly as in Member — the books and the screen tell the same week's story together.</li>
+        </ul>
+        <span class="price-slot">Price announced at launch</span>
+      </div>
+
+      <p class="next-line">And nobody walks this path alone… ☀️</p>
+
+      <div class="stop">
+        <div class="medal" aria-hidden="true">💛</div>
+        <h3>Sponsored <span class="badge soon">Opens with membership</span></h3>
+        <p class="point">One family's membership, covered by another family's kindness.</p>
+        <ul class="points">
+          <li>A sponsored family receives the <strong>very same membership</strong> — everything opens for them in exactly the same way.</li>
+          <li>Sponsorships are pooled together as a community, private and dignified in both directions: <strong>no names pass between the families, and no one is singled out</strong> — a family simply knows their membership arrived with love.</li>
+          <li>And one day, that child grows up — and does the same for someone else.</li>
+        </ul>
+        <p style="margin-top:.6rem"><a href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20sponsor%20a%20family&amp;body=Hello%2C%0A%0AI%20would%20like%20to%20ask%20about%20sponsoring%20a%20family%20with%20Book%20of%20Life%20Kids.%0A%0AMy%20name%3A%20">Write to us</a> if your family would like to be first in line to help.</p>
+      </div>
+
     </div>
-    <p class="lede" style="margin-top:1.2rem">Membership pricing is being set now and will be announced when membership opens — no surprises, and joining the launch list costs nothing.</p>
+
+    <p class="lede" style="margin-top:1.2rem">Prices are being set now and will be announced when membership opens — no surprises, and joining the launch list costs nothing.</p>
     <div class="center">
       <a class="cta" href="join.html">Tell us about your children →</a>
       <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list&amp;body=Hi!%0A%0APlease%20add%20me%20to%20the%20Book%20of%20Life%20Kids%20launch%20list.%0A%0AMy%20name%3A%20">Join the launch list</a>
-    </div>
-  </section>
-
-  <section id="sponsor">
-    <div class="kicker">The Heart of It</div>
-    <h2>Sponsor a Family</h2>
-    <div class="card">
-      <p>A member can <strong>sponsor a family's membership</strong>, so a child whose family can't afford it learns the same Torah the same week, with the very same membership — never a second-class version.</p>
-      <p style="margin-top:.6rem">It is private and dignified in both directions: sponsors give together as a community, and no names pass between the sponsoring side and the helped family — a family simply knows their membership was sponsored with love by a community member. And one day, the helped child grows up — and does the same for someone else.</p>
-      <p style="margin-top:.6rem">Sponsoring opens together with membership. <a href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20sponsor%20a%20family&amp;body=Hello%2C%0A%0AI%20would%20like%20to%20ask%20about%20sponsoring%20a%20family%20with%20Book%20of%20Life%20Kids.%0A%0AMy%20name%3A%20">Write to us</a> if your family would like to be first in line to help.</p>
     </div>
   </section>
 
@@ -162,11 +189,11 @@
   shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
   ========================================================================== -->
 <style>
-  #bolk-auth-root{position:fixed;top:.7rem;right:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
-  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.45rem;min-height:48px;background:#ffffff;border:none;color:#3a2a18;padding:.6rem 1.25rem;border-radius:999px;font-size:1rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(58,42,24,.20)}
-  .bolk-corner-btn:hover{box-shadow:0 10px 28px rgba(58,42,24,.28)}
-  .bolk-panel{position:absolute;top:calc(100% + .6rem);right:0;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
+  .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
+  .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
+  .bolk-panel{position:absolute;top:calc(100% + .6rem);left:0;right:auto;width:min(92vw,400px);max-height:84vh;overflow:auto;background:#ffffff;border:none;border-radius:24px;box-shadow:0 24px 64px rgba(58,42,24,.28);padding:1.6rem 1.6rem 1.4rem}
   .bolk-panel[hidden]{display:none}
   .bolk-panel h3{font-size:1.45rem;font-weight:900;margin:.15rem 0 1rem;text-align:center;letter-spacing:-.01em}
   .bolk-panel .sun{text-align:center;font-size:1.6rem;line-height:1.2}
@@ -205,7 +232,7 @@
 </style>
 
 <div id="bolk-auth-root">
-  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">☀️ Log in</button>
+  <button class="bolk-corner-btn" id="bolk-corner-btn" aria-haspopup="true" aria-expanded="false">📖 Log in</button>
 
   <div class="bolk-panel" id="bolk-panel" hidden role="dialog" aria-label="Your Book of Life Kids account">
 
