@@ -1015,7 +1015,7 @@ window.bolkDetails=(function(){
     } else {
       itemsEl.innerHTML=keys.map(function(k){
         var p=CATALOG[k],q=c[k];
-        var thumb=p.img?'<img src="'+p.img+'" alt="">':'<span aria-hidden="true">'+p.emoji+'</span>';
+        var thumb=p.img?'<img src="'+p.img+'" alt="'+p.name+'">':'<span aria-hidden="true">'+p.emoji+'</span>';
         var priceLine=p.price===null?'Price announced at launch':money(p.price)+' each';
         var line=p.price===null?'—':money(p.price*q);
         return '<div class="cp-item" data-key="'+k+'">'+
