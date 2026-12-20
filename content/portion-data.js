@@ -1,7 +1,7 @@
 // Book of Life Kids - "Read the Portion" scroll data (item 20)
 // ORDER: oldest week FIRST, newest week LAST. The scroll opens on the entry
-// marked "current": true (Vayigash, this week); the arrows step one week
-// back (Miketz) or one week forward (Vayechi) - a three-week window only.
+// marked "current": true (Vayechi, this week); the arrows step one week
+// back (Vayigash) or one week forward - a three-week window only.
 // TEXT SOURCE (T1, source-exact - never generated or typed from memory):
 //  - Vayigash Gen 44:18-47:10: Sefaria-sourced daily pages at
 //    baruch-hashem-el-elohe-yisrael.live (SOURCE TEXT: SEFARIA.ORG;
@@ -961,7 +961,7 @@ window.PORTIONS = [
   "nameHe": "וַיִּגַּשׁ",
   "range": "Genesis 44:18–47:27",
   "hebrewDate": "9 Tevet 5787",
-  "current": true,
+  "current": false,
   "aliyot": [
    {
     "n": 1,
@@ -1649,6 +1649,7 @@ window.PORTIONS = [
   "nameHe": "וַיְחִי",
   "range": "Genesis 47:28–50:26",
   "hebrewDate": "16 Tevet 5787",
+  "current": true,
   "aliyot": [
    {
     "n": 1,
