@@ -204,7 +204,7 @@
     curEl.textContent = identity ? ("Learning as: " + identity.name) : "";
     renderChips();
   }
-  window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+  window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate, lane: (store.profiles[identity.key] || {}).lane || '' } : null; };
   /* One switcher, everywhere (Serg, 2026-12-21): the parent is a
      first-class profile (key 'parent'); tapping any profile — his own
      or a child's — makes it the active one for the whole session on
