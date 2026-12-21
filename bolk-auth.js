@@ -92,27 +92,29 @@
   });
 
   /* ---------- the guest preview funnel (Serg's model, 2026-12-21) ----
-     A visitor tastes the site with NO signup: GUEST_PREVIEW_LIMIT
-     progress moments (a finished Classroom activity, a finished Words
-     row, a finished game). When the preview runs out, a small warm
-     pop-up invites them to a FREE membership — a real account with a
-     verified email — which unlocks unlimited use, exactly like Serg
-     specified: "you've used the free preview; if you like it, get a
-     free membership subscription and use it all you want."
-     Signed-in accounts and Golden Key kids are NEVER gated. The budget
-     lives on this device only. GUEST_PREVIEW_LIMIT is the tune-point:
+     A visitor tastes the site with NO signup for a few HOURS — Serg's
+     ruling: the preview is measured in HOURS ("Hours to enforce"),
+     not clicks. The clock starts at the guest's first progress moment
+     on this device; inside the window, use is unlimited. When the
+     window runs out, the next progress moment is refused and a small
+     warm pop-up invites them to a FREE membership — a real account
+     with a verified email — which unlocks unlimited use: "you've used
+     the free preview; if you like it, get a free membership
+     subscription and use it all you want."
+     Signed-in accounts and Golden Key kids are NEVER gated. The clock
+     lives on this device only. GUEST_PREVIEW_HOURS is the tune-point:
      change the number and the whole funnel follows. */
-  var GUEST_PREVIEW_LIMIT = 5;
+  var GUEST_PREVIEW_HOURS = 3;
   var GUEST_KEY = 'bolk_guest_preview';
   function guestIsGuest() {
     if (state.user) return false;
     try { if (sessionStorage.getItem('bolkKid')) return false; } catch (e) {}
     return true;
   }
-  function guestUsed() {
+  function guestStarted() {
     try {
       var v = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
-      return (v && typeof v.used === 'number') ? v.used : 0;
+      return (v && typeof v.started === 'number') ? v.started : 0;
     } catch (e) { return 0; }
   }
   function guestPopup() {
@@ -151,14 +153,17 @@
   }
   function guestSpend() {
     if (!guestIsGuest()) return true;
-    var used = guestUsed();
-    if (used >= GUEST_PREVIEW_LIMIT) { guestPopup(); return false; }
-    used++;
-    try { localStorage.setItem(GUEST_KEY, JSON.stringify({ used: used })); } catch (e) {}
-    if (used >= GUEST_PREVIEW_LIMIT) setTimeout(guestPopup, 700);
-    return true;
+    var started = guestStarted();
+    var now = Date.now();
+    if (!started) {
+      try { localStorage.setItem(GUEST_KEY, JSON.stringify({ started: now })); } catch (e) {}
+      return true;
+    }
+    if (now - started < GUEST_PREVIEW_HOURS * 3600000) return true;
+    guestPopup();
+    return false;
   }
-  window.BOLK_GUEST = { spend: guestSpend, isGuest: guestIsGuest, limit: GUEST_PREVIEW_LIMIT };
+  window.BOLK_GUEST = { spend: guestSpend, isGuest: guestIsGuest, hours: GUEST_PREVIEW_HOURS };
 
   /* Any "start free / create your account" door on any page opens the
      one signup (membership.html's Free stop is the first user). */
