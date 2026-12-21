@@ -517,7 +517,12 @@
           var key = (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '');
           var gt = totals[key];
           if (gt) line += '<br>🏆 ' + gt.points + ' game points · ' + gt.games + (gt.games === 1 ? ' game' : ' games') + ' played';
-          return '<div class="bolk-child"><span class="nm">' + line + '</span></div>';
+          /* Friendly avatar disc with her initial (the modern look;
+             presentation only — the switcher spirit of B-44). */
+          var nm = (k.name || '?').trim();
+          var h = 0; for (var ci = 0; ci < nm.length; ci++) h += nm.charCodeAt(ci);
+          var av = '<span class="bolk-avatar bolk-av' + (h % 5) + '" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase() || '?') + '</span>';
+          return '<div class="bolk-child">' + av + '<span class="nm">' + line + '</span></div>';
         }).join('');
       });
   }
@@ -790,5 +795,49 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
     else enhance();
+  })();
+
+  /* ---------- the modern look (Serg, 2026-12-20: "I don't want it
+     to look like 1980s") ----------
+     The panel's base styles live in every page's own <style>; this
+     layer is injected from the one shared script so ONE pass
+     restyles the account box on all pages at once: soft layered
+     shadow, a gentle drop-and-fade entrance, pill buttons with soft
+     shadows (the hard offset "3D press" shadow is gone), quiet
+     focus rings, friendly avatar rows for the children — the
+     Netflix-picker spirit the B-44 child switcher will live in.
+     Presentation only: no behavior changes. */
+  (function modernPanel() {
+    if (document.getElementById('bolk-modern-style')) return;
+    var css = ''
+      + '@keyframes bolkPanelIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}'
+      + '#bolk-auth-root .bolk-corner-btn{background:#fffdf6;border:1px solid rgba(58,42,24,.10);box-shadow:0 4px 14px rgba(58,42,24,.13);text-shadow:none;padding:.45rem .85rem;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}'
+      + '#bolk-auth-root .bolk-corner-btn:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(58,42,24,.17);text-decoration:none}'
+      + '#bolk-auth-root .bolk-corner-btn[aria-expanded="true"]{background:#fff3da}'
+      + '#bolk-auth-root .bolk-panel{border:1px solid rgba(58,42,24,.07);border-radius:26px;box-shadow:0 30px 80px rgba(58,42,24,.25),0 6px 20px rgba(58,42,24,.12);padding:1.7rem 1.6rem 1.5rem;animation:bolkPanelIn .22s cubic-bezier(.21,.9,.3,1.12);transform-origin:top left}'
+      + '#bolk-auth-root .bolk-panel .sun{width:56px;height:56px;margin:0 auto .45rem;background:radial-gradient(circle at 50% 38%,#fff8e2,#ffeab8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.65rem;box-shadow:inset 0 0 0 1px rgba(184,134,11,.16)}'
+      + '#bolk-auth-root .bolk-panel h3{font-size:1.5rem;margin-bottom:.9rem}'
+      + '#bolk-auth-root .bolk-panel input[type="email"],#bolk-auth-root .bolk-panel input[type="password"],#bolk-auth-root .bolk-panel input[type="text"],#bolk-auth-root .bolk-panel input[type="date"],#bolk-auth-root .bolk-panel select{border:1.5px solid #e8dfc6;background:#ffffff;transition:border-color .15s ease,box-shadow .15s ease}'
+      + '#bolk-auth-root .bolk-panel input:focus,#bolk-auth-root .bolk-panel select:focus{border-color:#e07b2a;background:#ffffff;box-shadow:0 0 0 4px rgba(224,123,42,.14);outline:none}'
+      + '#bolk-auth-root .bolk-btn{border-radius:999px;box-shadow:0 8px 20px rgba(224,123,42,.30);transition:transform .15s ease,box-shadow .15s ease,background .15s ease}'
+      + '#bolk-auth-root .bolk-btn:hover{transform:translateY(-1px);box-shadow:0 11px 26px rgba(224,123,42,.36)}'
+      + '#bolk-auth-root .bolk-btn:active{transform:translateY(0);box-shadow:0 4px 12px rgba(224,123,42,.28)}'
+      + '#bolk-auth-root .bolk-btn.ghost{border:1.5px solid #e7dcc0;box-shadow:none}'
+      + '#bolk-auth-root .bolk-btn.ghost:hover{box-shadow:0 4px 12px rgba(58,42,24,.08)}'
+      + '#bolk-auth-root .bolk-link{border-radius:999px;padding:.45rem .6rem;transition:background .15s ease}'
+      + '#bolk-auth-root .bolk-link:hover{background:#fbf3df;text-decoration:none}'
+      + '#bolk-auth-root .bolk-row{padding:.65rem .1rem;border-bottom:1px solid #f2ead3;font-size:1rem}'
+      + '#bolk-auth-root .bolk-panel label.bolk-choice{border:1.5px solid #efe7d3;border-radius:18px;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}'
+      + '#bolk-auth-root .bolk-panel label.bolk-choice:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(58,42,24,.09)}'
+      + '#bolk-auth-root .bolk-choice:has(input:checked){box-shadow:0 0 0 3px rgba(224,123,42,.18)}'
+      + '#bolk-auth-root .bolk-child{display:flex;gap:.75rem;align-items:flex-start;border:1px solid #eee3c6;background:linear-gradient(180deg,#fffdf6,#fbf6e7);border-radius:18px;padding:.8rem .9rem;box-shadow:0 2px 8px rgba(58,42,24,.05)}'
+      + '#bolk-auth-root .bolk-child .nm{line-height:1.5}'
+      + '#bolk-auth-root .bolk-avatar{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;color:#fff;margin-top:.1rem;box-shadow:0 3px 8px rgba(58,42,24,.18)}'
+      + '#bolk-auth-root .bolk-av0{background:#1d5c46}#bolk-auth-root .bolk-av1{background:#b8860b}#bolk-auth-root .bolk-av2{background:#e07b2a}#bolk-auth-root .bolk-av3{background:#7a4a8c}#bolk-auth-root .bolk-av4{background:#2e6f8e}'
+      + '@media (prefers-reduced-motion: reduce){#bolk-auth-root .bolk-panel{animation:none}#bolk-auth-root .bolk-corner-btn,#bolk-auth-root .bolk-btn,#bolk-auth-root .bolk-link,#bolk-auth-root .bolk-panel label.bolk-choice{transition:none}}';
+    var st = document.createElement('style');
+    st.id = 'bolk-modern-style';
+    st.textContent = css;
+    document.head.appendChild(st);
   })();
 })();
