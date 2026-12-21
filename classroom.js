@@ -149,7 +149,14 @@
      key the server uses) so the picker can be hidden entirely. */
   window.BOLK_setProfileByKey = function (key) {
     var rec = store.profiles[key];
-    if (!rec) return false;
+    if (!rec) {
+      /* Fresh device: the key itself carries name|birthdate — open her
+         ledger page under that same key so her stars have a home. */
+      var cut = (key || "").lastIndexOf("|");
+      if (cut <= 0) return false;
+      rec = { name: key.slice(0, cut), birthDate: key.slice(cut + 1), done: {} };
+      store.profiles[key] = rec;
+    }
     setIdentity(rec.name, rec.birthDate);
     return true;
   };
