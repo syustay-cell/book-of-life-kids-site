@@ -119,8 +119,26 @@ const LS_KEY = "yeshivaLoopV1.v1";
 let store = {};
 try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e) { store = {}; }
 if (!store.profiles) store.profiles = {};
-let profile = store.lastProfile || "";
-function save(){ store.lastProfile = profile; try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch(e){} }
+/* Privacy gate (2026-12-21): the Classroom's rule — no verified
+   session, no child data. A signed-out visitor's yeshiva store is
+   wiped and memory-only; the public Torah content still shows. */
+function bolkSessionActiveY() {
+  try { if (sessionStorage.getItem("bolkKid")) return true; } catch (e) {}
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > 0) {
+        var v = JSON.parse(localStorage.getItem(k) || "null");
+        if (v && v.access_token && (!v.expires_at || v.expires_at * 1000 > Date.now())) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+const GUEST_LOCK_Y = !bolkSessionActiveY();
+if (GUEST_LOCK_Y) { try { localStorage.removeItem(LS_KEY); } catch(e){} store = { profiles: {} }; }
+let profile = GUEST_LOCK_Y ? "" : (store.lastProfile || "");
+function save(){ if (GUEST_LOCK_Y) return; store.lastProfile = profile; try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch(e){} }
 function prof(){ if(!profile) return null; if(!store.profiles[profile]) store.profiles[profile] = {kids:{}, adult:{}, little:{heard:{}}}; return store.profiles[profile]; }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function skillLevel(rec){
