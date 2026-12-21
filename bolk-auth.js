@@ -132,8 +132,14 @@
         '<button type="button" id="bolk-guest-join" style="display:block;width:100%;margin-top:1.1rem;font:inherit;font-weight:900;font-size:1.08rem;color:#fff;background:linear-gradient(180deg,#f09a3e,#e07b2a);border:none;border-radius:999px;padding:.8rem 1.2rem;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)">Get my free membership</button>' +
         '<button type="button" id="bolk-guest-later" style="display:block;width:100%;margin-top:.55rem;font:inherit;font-weight:800;font-size:.98rem;color:#265233;background:transparent;border:none;padding:.5rem;cursor:pointer">Keep looking around</button>' +
         '</div>';
-      document.body.appendChild(pop);
-      pop.querySelector('#bolk-guest-join').addEventListener('click', function () {
+      /* The pop-up lives INSIDE the auth root: the panel's
+         click-outside-to-close listener would otherwise close the
+         signup panel in the very same tap that opens it (found live,
+         2026-12-21: the join button closed the pop-up and nothing
+         appeared). */
+      (root || document.body).appendChild(pop);
+      pop.querySelector('#bolk-guest-join').addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
         pop.style.display = 'none';
         show('signup');
       });
@@ -183,6 +189,7 @@
       '<p class="bolk-note">You can always add children later from your account — it takes a minute.</p>';
     panel.appendChild(pitch);
     function markSeen() {
+      state.kidsPitchDone = true;
       var p = state.profile;
       if (!p) return Promise.resolve();
       var survey = {};
@@ -229,9 +236,11 @@
        each child gets their own scoreboard, and the parent can follow
        each child's progression — with two doors: add now, or later.
        Shown once (the choice is remembered on the profile). */
-    if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && state.kidsPitchChecked !== state.user.id) {
-      state.kidsPitchChecked = state.user.id;
+    if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && !state.kidsPitchDone && !state.kidsPitchPending) {
+      state.kidsPitchPending = true;
       sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).limit(1).then(function (r) {
+        state.kidsPitchPending = false;
+        state.kidsPitchDone = true;
         if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
       });
       return;
@@ -1002,7 +1011,17 @@
 
   $('bolk-logout').addEventListener('click', function () {
     sb.auth.signOut().then(function () {
-      state.user = null; state.profile = null; setCorner(); closePanel();
+      state.user = null; state.profile = null;
+      state.kidsPitchDone = false; state.kidsPitchPending = false;
+      /* No learner survives a logout (privacy rule): wipe the
+         classroom/words device stores, and on the Classroom page
+         reload so the picker falls straight to the login gate. */
+      try {
+        localStorage.removeItem('bolkClassroomSite.v2');
+        localStorage.removeItem('bolkClassroomWords.v1');
+      } catch (e) {}
+      setCorner(); closePanel();
+      if (/classroom\.html/.test(window.location.pathname)) window.location.reload();
     });
   });
 
@@ -1015,7 +1034,7 @@
   sb.auth.onAuthStateChange(function (event, session) {
     state.user = session ? session.user : null;
     if (event === 'PASSWORD_RECOVERY') { show('reset'); return; }
-    if (state.user) { loadProfile().then(setCorner); } else { state.profile = null; setCorner(); }
+    if (state.user) { loadProfile().then(setCorner); } else { state.profile = null; state.kidsPitchDone = false; state.kidsPitchPending = false; setCorner(); }
   });
 
   /* ---------- public hooks for the listen/play pages (later wiring) ------
