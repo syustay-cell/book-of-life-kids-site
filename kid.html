@@ -99,14 +99,7 @@
        hear it, tap the same speaker again to stop it. The governor
        (bolk-audio.js) owns the one-voice-at-a-time rule and the
        .bolk-speaking glow on the button that is playing. */
-    if (window.BOLK_AUDIO) { window.BOLK_AUDIO.speakToggle(btn || null, text); return; }
-    try {
-      if (!window.speechSynthesis) return;
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = 0.95;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
+    window.BOLK_AUDIO.speakToggle(btn || null, text);
   };
 
   var token = new URLSearchParams(location.search).get('t') || '';
