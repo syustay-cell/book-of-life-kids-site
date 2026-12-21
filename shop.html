@@ -583,7 +583,7 @@
     </div>
 
 <div class="card" id="payStep" style="display:none;margin-top:1.2rem">
-      <h3>🧾 Pay for your order</h3>
+      <h3 id="payStepTitle">💳 Pay on Stripe</h3>
       <div id="orderStep">
         <div id="orderLines"></div>
         <p class="pay-amount" id="orderTotal" style="margin-top:.6rem"></p>
@@ -733,15 +733,15 @@
       else if(saved!==v){window.bolkGateSay('✗ That PIN does not match the one set on this device. Try again — or tap “Forgot your PIN?” below to reset it.','err');gateAction.style.display='none';pinInput.select();return;}
       else{window.bolkGateSay('✓ Welcome back. You can send your order request now:','ok');}
     }catch(e){window.bolkGateSay('You can send your order request now:','ok');}
-    if(current){
+    if(current && !window.bolkCheckoutMode){
       gateAction.style.display='block';
       var stripeBtn=document.getElementById('orderStripe');
       if(current.stripe){
-        stripeBtn.href=current.stripe; stripeBtn.style.display='inline-block';
-        orderMailto.href=current.href;
-        orderMailto.textContent='✉️ or send an order request by email instead';
-        orderMailto.className='pin-forgot'; orderMailto.style.fontSize='1rem'; orderMailto.style.display='block'; orderMailto.style.marginTop='.5rem';
-        window.bolkGateSay('\u2713 PIN confirmed. One step left \u2014 pay on Stripe\u2019s secure page. Your card is entered there, never on this site:','ok');
+        /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
+           everything connects to Stripe; email is backup only). */
+        window.bolkGateSay('\u2713 PIN confirmed \u2014 taking you to Stripe\u2019s secure page to pay. Your card is entered there, never on this site:','ok');
+        window.location.href=current.stripe;
+        return;
       }else{
         stripeBtn.style.display='none';
         orderMailto.href=current.href;
@@ -1100,7 +1100,7 @@ window.bolkDetails=(function(){
     });
   });
   document.querySelectorAll('.buy-btn').forEach(function(b){
-    b.addEventListener('click',function(){checkoutMode=false;payStep.style.display='none';});
+    b.addEventListener('click',function(){checkoutMode=false;window.bolkCheckoutMode=false;payStep.style.display='none';});
   });
   function openPinGate(){
     payStep.style.display='none'; gateAction.style.display='none'; if(window.bolkGateClear)window.bolkGateClear(); pinInput.value='';
@@ -1112,7 +1112,7 @@ window.bolkDetails=(function(){
   }
   checkoutBtn.addEventListener('click',function(){
     if(!count(load()))return;
-    checkoutMode=true; closeCart();
+    checkoutMode=true; window.bolkCheckoutMode=true; closeCart();
     var keys=Object.keys(load()).filter(function(k){return CATALOG[k]&&load()[k]>0;});
     /* Missing details first (address / card), parent PIN last. */
     if(window.bolkDetails){window.bolkDetails.ensure(keys,openPinGate);}else{openPinGate();}
@@ -1126,7 +1126,18 @@ window.bolkDetails=(function(){
     if(!/^\d{4}$/.test(v))return;
     var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
     if(saved&&saved!==v){payStep.style.display='none';return;}
-    if(window.bolkGateSay)window.bolkGateSay('✓ PIN confirmed — your order request is just below.','ok');
+    /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
+       everything connects to Stripe; email is backup only). A cart with
+       exactly one Stripe-payable line goes straight to that checkout.
+       A mixed or multi-line cart shows the payment step below — Stripe
+       buttons first, the email request demoted to a quiet backup link. */
+    var _lines=cartLines(), _stripe=_lines.filter(function(l){return l.stripe;});
+    if(_lines.length===1&&_stripe.length===1){
+      if(window.bolkGateSay)window.bolkGateSay('✓ PIN confirmed — taking you to Stripe to pay…','ok');
+      window.location.href=_stripe[0].stripe;
+      return;
+    }
+    if(window.bolkGateSay)window.bolkGateSay(_stripe.length?'✓ PIN confirmed — pay on Stripe just below.':'✓ PIN confirmed — your order request is just below.','ok');
     showOrderStep();
   });
   function cartNeedsShip(){var c=load();return Object.keys(c).some(function(k){return CATALOG[k]&&c[k]>0&&(CATALOG[k].kind==='printed'||CATALOG[k].kind==='physical');});}
@@ -1161,13 +1172,17 @@ window.bolkDetails=(function(){
       }
       return '<p class="center" style="margin-top:.55rem"><a class="cta" target="_blank" rel="noopener" href="'+l.stripe+'">💳 Pay for '+PAYNAME[l.key]+' — '+money(l.line)+' on Stripe →</a></p>'+note;
     }).join('');
+    document.getElementById('payStepTitle').textContent=stripeLines.length?'💳 Pay on Stripe — secure checkout':'🧾 Your order request';
     var sendBtn=document.getElementById('orderSend'), sendHelp=document.getElementById('orderSendHelp');
     if(stripeLines.length){
-      sendBtn.className='cta ghostbtn';
-      sendBtn.textContent='✉️ Send everything as an email request instead';
+      /* Stripe is the checkout; email is the quiet backup link only. */
+      sendBtn.className='';
+      sendBtn.style.cssText='font-size:.95rem;color:#6b4f26;text-decoration:underline;font-weight:700';
+      sendBtn.textContent='✉️ or send everything as an email request instead (backup)';
       if(sendHelp)sendHelp.textContent='Only if paying on Stripe doesn\u2019t work for you. (Crystal\u2019s handmade pieces are ordered by email, as always.)';
     }else{
       sendBtn.className='cta';
+      sendBtn.style.cssText='';
       sendBtn.textContent='✉️ Send the order request';
       if(sendHelp)sendHelp.textContent='Your email app opens with everything filled in — just press send there, and we\u2019ll write right back.';
     }
