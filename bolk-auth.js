@@ -591,9 +591,10 @@
     var jobs = [];
     var summary = { membership: 'Free account', listens: null, tokens: null };
 
-    jobs.push(sb.from('memberships').select('status').eq('profile_id', state.user.id).maybeSingle()
+    jobs.push(sb.from('memberships').select('status,tier').eq('profile_id', state.user.id).maybeSingle()
       .then(function (r) {
-        if (r.data && r.data.status === 'active') summary.membership = 'Member — everything is open';
+        if (p && p.role === 'owner') summary.membership = 'Owner — everything is open';
+        else if (r.data && r.data.status === 'active') summary.membership = (r.data.tier === 'plus' ? 'Member Plus' : 'Member') + ' — everything is open';
       }));
     jobs.push(sb.from('listens').select('count').eq('profile_id', state.user.id)
       .eq('week_start', mondayOf(new Date())).maybeSingle()
@@ -1337,6 +1338,27 @@
               .eq('profile_id', user.id).maybeSingle()
               .then(function (r) {
                 if (!r.data || r.data.status !== 'active') return false;
+                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
+              }, function () { return false; });
+          }, function () { return false; });
+      }, function () { return false; });
+    },
+    /* Top tier = Member Plus, or the owner (who stands above every
+       tier). The Tier Law (Serg, 2026-12-21): the $10 Member tier gets
+       SAMPLES; the top tier gets PRINTED + DIGITAL in full. Book
+       surfaces gate their full book on this — never on hasFullAccess,
+       which any active membership passes. */
+    hasTopTier: function () {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) return false;
+        return sb.from('profiles').select('role').eq('id', user.id).maybeSingle()
+          .then(function (pr) {
+            if (pr.data && pr.data.role === 'owner') return true;
+            return sb.from('memberships').select('status,tier,current_period_end')
+              .eq('profile_id', user.id).maybeSingle()
+              .then(function (r) {
+                if (!r.data || r.data.status !== 'active' || r.data.tier !== 'plus') return false;
                 return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
               }, function () { return false; });
           }, function () { return false; });
