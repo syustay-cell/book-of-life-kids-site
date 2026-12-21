@@ -137,6 +137,24 @@
 
   function probe() {
     if (!token) { dead('This key does not look right. Ask a grown-up to make you a new Golden Key. 💛'); return; }
+    /* Returning within a live session (e.g., the "My Room" button on a
+       room page): the grant in this tab re-opens her room directly —
+       no PIN again. The PIN is for a fresh door, not every doorway. */
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('bolkKid') || 'null'); } catch (e) {}
+    if (saved && saved.token === token && saved.grant) {
+      sb.rpc('kid_check', { p_token: token, p_grant: saved.grant }).then(function (r) {
+        var d = (r && r.data) || {};
+        if (!r.error && d.status === 'ok') { enterRoom(d); return; }
+        try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
+        probeStatus();
+      });
+      return;
+    }
+    probeStatus();
+  }
+
+  function probeStatus() {
     sb.rpc('kid_status', { p_token: token }).then(function (r) {
       var d = (r && r.data) || {};
       if (r.error || d.status === 'notfound') dead('This key does not look right. Ask a grown-up to make you a new Golden Key. 💛');
