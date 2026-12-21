@@ -404,7 +404,11 @@
       if(window.BOLK&&BOLK.recordListen){
         BOLK.recordListen().then(function(r){
           if(r&&r.allowed===false){ auStop(); auPaint();
-            alert('You have used all '+(r.limit||3)+' free listens for this week. Members listen without limits. 💛');
+            var note=document.getElementById('bolkListenNote');
+            if(!note){ note=document.createElement('p'); note.id='bolkListenNote';
+              note.setAttribute('style','margin:.6rem 0 0;font-weight:700;color:#8a5a12');
+              speakBtn.parentNode.insertBefore(note,speakBtn.nextSibling); }
+            note.textContent='💛 You have used all '+(r.limit||3)+' free listens for this week. Members listen without limits.';
           }
         }).catch(function(){});
       }
