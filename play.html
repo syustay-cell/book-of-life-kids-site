@@ -67,6 +67,20 @@
   .game-head h3{font-size:clamp(1.3rem,4vw,1.6rem);margin:.45rem 0 .2rem}
   .badge.ages{background:#7a5a1e}
   .badge.preview{background:var(--flame)}
+  /* Play Room lobby (Serg, 2026-12-20): the games are NOT one long
+     scroll — grouped shelves of door cards, one stage. */
+  .shelf-head{font-size:clamp(1.25rem,3.5vw,1.55rem);margin:1.6rem 0 .2rem;text-align:left}
+  .shelf-sub{margin:.1rem 0 .9rem;color:var(--dim,#6b5a43);font-weight:700;text-align:left}
+  .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem}
+  .door{background:#fffdf6;border:2px solid #efe3c8;border-radius:18px;padding:1rem 1rem .9rem;text-align:left;box-shadow:0 3px 0 #e7dcc0}
+  .door h4{margin:.5rem 0 .3rem;font-size:1.08rem;line-height:1.25}
+  .door .goal{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:.2rem 0 .7rem;font-size:.95rem}
+  .door .cta{width:100%}
+  .door .taste{display:inline-block;margin-top:.45rem;font-weight:800;font-size:.85rem;color:#7a5a1e}
+  #stage{margin-top:1.4rem}
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+  .stage-bar h3{margin:0;font-size:clamp(1.2rem,3.5vw,1.5rem)}
+  #vault{position:absolute;left:-100000px;top:0;width:min(880px,92vw)}
   .goal{text-align:center;font-style:italic;color:#6b4f26;max-width:600px;margin:0 auto .5rem}
   .howto{text-align:center;font-size:.95rem;color:#6b4f26;margin-bottom:.9rem}
   .status{text-align:center;min-height:1.6em;font-weight:bold;margin:.75rem 0 .15rem}
@@ -222,6 +236,13 @@
     <h2>The Play Room</h2>
     <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. Every game marked Free preview is open for everyone, right here on this page — and the members’ shelf stands right beside it. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
     <noscript><p class="lede">These games need JavaScript turned on to play.</p></noscript>
+
+    <div id="lobby"></div>
+    <div id="stage" hidden>
+      <div class="stage-bar"><h3 id="stage-title"></h3><button class="cta" id="stage-close" type="button">✕ All games</button></div>
+      <div id="stage-body"></div>
+    </div>
+    <div id="vault" aria-hidden="true"></div>
 
     <div class="card game" id="game-picture-match">
       <div class="game-head">
@@ -1582,6 +1603,68 @@ var el=document.getElementById('bolkVisitorCount'),box=document.getElementById('
 if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';}
 }}).catch(function(){});
 }catch(e){}})();
+</script>
+<script>
+/* Play Room lobby — reorganizes the built game cards into grouped
+   shelves of door cards with a single stage (Serg, 2026-12-20: the
+   games page is organized, not one long scroll). Runs after the game
+   builders: every card is moved, built and intact, into an offscreen
+   vault that keeps its real width, so boards keep their geometry;
+   tapping a door moves its card into the stage; closing returns it.
+   One game open at a time; its place in the room never changes. */
+(function(){
+  var lobby=document.getElementById('lobby'), stage=document.getElementById('stage'),
+      stageBody=document.getElementById('stage-body'), stageTitle=document.getElementById('stage-title'),
+      vault=document.getElementById('vault'), closeBtn=document.getElementById('stage-close');
+  if(!lobby||!stage||!vault)return;
+  var cards=Array.prototype.slice.call(document.querySelectorAll('#play .card.game'));
+  var shelves=[
+    {head:'🎁 Free Previews', sub:'Open for everyone — tap a door and play.', doors:[]},
+    {head:'⭐ Members Games', sub:'Free accounts taste every game. Members get the whole game.', doors:[]}
+  ];
+  var openCard=null;
+  function closeStage(){
+    if(openCard){ vault.appendChild(openCard); openCard=null; }
+    stage.hidden=true; stageTitle.textContent='';
+  }
+  closeBtn.addEventListener('click',function(){ closeStage(); lobby.scrollIntoView({behavior:'smooth',block:'start'}); });
+  cards.forEach(function(card){
+    var h3=card.querySelector('h3');
+    var title=h3?h3.textContent:'Game';
+    var isMember=!!card.querySelector('.badge.member');
+    var ages=card.querySelector('.badge.ages');
+    var goal=card.querySelector('.goal');
+    var shelf=isMember?shelves[1]:shelves[0];
+    var door=document.createElement('div'); door.className='door';
+    var badges='';
+    if(ages)badges+='<span class="badge ages"></span> ';
+    badges+= isMember? '<span class="badge member">⭐ Members</span>' : '<span class="badge preview">Free preview</span>';
+    door.innerHTML=badges+'<h4></h4><p class="goal"></p>';
+    if(ages)door.querySelector('.badge.ages').textContent=ages.textContent;
+    door.querySelector('h4').textContent=title;
+    door.querySelector('.goal').textContent=goal?goal.textContent:'';
+    var btn=document.createElement('button'); btn.type='button'; btn.className='cta';
+    btn.textContent= isMember? '▶ Taste it free' : '▶ Play';
+    btn.addEventListener('click',function(){
+      closeStage();
+      openCard=card; stageBody.appendChild(card);
+      stageTitle.textContent=title; stage.hidden=false;
+      stage.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    door.appendChild(btn);
+    if(isMember){ var t=document.createElement('span'); t.className='taste'; t.textContent='🍬 Free taste included'; door.appendChild(t); }
+    shelf.doors.push(door);
+    vault.appendChild(card);
+  });
+  shelves.forEach(function(s){
+    if(!s.doors.length)return;
+    var h=document.createElement('h3'); h.className='shelf-head'; h.textContent=s.head;
+    var sub=document.createElement('p'); sub.className='shelf-sub'; sub.textContent=s.sub;
+    var grid=document.createElement('div'); grid.className='lobby-grid';
+    s.doors.forEach(function(d){ grid.appendChild(d); });
+    lobby.appendChild(h); lobby.appendChild(sub); lobby.appendChild(grid);
+  });
+})();
 </script>
 </body>
 </html>
