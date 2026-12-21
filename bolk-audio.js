@@ -119,6 +119,49 @@
     } catch (e) { release(key); }
   }
 
+  /* ----- chained clips: a short sequence under ONE toggle -----
+     For spoken lines built from more than one recording (a question
+     lead + a letter's name, say). Same law as everything else here:
+     tap the button to play, tap the SAME button to stop mid-chain,
+     starting anything else stops the chain. A clip that fails to
+     load is skipped, never a silent hole that hangs the chain. It
+     has its own player because the shared player's ended handler
+     releases per single clip. */
+  var chainClip = null;
+  function playChain(btn, urls) {
+    var key = 'chain';
+    if (isCurrent(key, btn)) { stopCurrent(); return; }
+    if (!urls || !urls.length) return;
+    if (!chainClip) chainClip = new Audio();
+    var p = chainClip;
+    var i = 0, dead = false;
+    claim(key, btn, function () {
+      dead = true;
+      try { p.pause(); p.currentTime = 0; } catch (e) {}
+    });
+    function step() {
+      if (dead) return;
+      if (i >= urls.length) { release(key); return; }
+      var url = urls[i++];
+      var settled = false;
+      function fin() {
+        if (settled) return;
+        settled = true;
+        p.removeEventListener('ended', fin);
+        p.removeEventListener('error', fin);
+        step();
+      }
+      p.addEventListener('ended', fin);
+      p.addEventListener('error', fin);
+      try {
+        p.src = url;
+        var pr = p.play();
+        if (pr && pr.catch) pr.catch(fin);
+      } catch (e) { fin(); }
+    }
+    step();
+  }
+
   window.BOLK_AUDIO = {
     claim: claim,
     release: release,
@@ -127,6 +170,7 @@
     stopAll: stopCurrent,
     clipToggle: clipToggle,
     playClip: playClip,
+    playChain: playChain,
     speakToggle: speakToggle
   };
 
