@@ -75,14 +75,17 @@
     </div>
 
     <div class="picker">
-      <label for="pname">Who is learning?</label>
-      <input id="pname" type="text" placeholder="Child's name…" autocomplete="off">
-      <label for="pbirth">Birthdate</label>
-      <input id="pbirth" type="date">
-      <button class="btn accent" id="useProfile" type="button">Use this child</button>
-      <select id="savedLearners" aria-label="Saved learners"></select>
       <span id="curProfile" aria-live="polite"></span>
       <p class="standin">Progress is recorded in your family account, so every star follows the right child on every device.</p>
+    </div>
+
+    <div class="card menachem-card" id="menachemCard">
+      <div class="menachem-av" aria-hidden="true">מ</div>
+      <div class="menachem-body">
+        <div class="menachem-name">Menachem the Helper</div>
+        <p class="menachem-line" id="menachemLine"></p>
+      </div>
+      <button type="button" class="spk menachem-spk" id="menachemSpeak" aria-label="Hear Menachem">🔊</button>
     </div>
 
     <div class="card" style="margin-top:1.2rem">
@@ -206,19 +209,19 @@
   }catch(e){}
 })();
 </script>
-<script src="letters-data.js"></script>
-<script src="yeshiva.js"></script>
-<script src="classroom.js"></script>
-<script src="words-data.js"></script>
-<script src="words.js"></script>
+<script src="letters-data.js?v=20261221b"></script>
+<script src="yeshiva.js?v=20261221b"></script>
+<script src="classroom.js?v=20261221b"></script>
+<script src="words-data.js?v=20261221b"></script>
+<script src="words.js?v=20261221b"></script>
 <!-- ============================================================================
   Book of Life Kids — corner login panel (HTML + CSS snippet)
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js"></script>
-<script src="bolk-auth.js"></script>
+      <script src="bolk-audio.js?v=20261221b"></script>
+<script src="bolk-auth.js?v=20261221b"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -411,8 +414,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js"></script>
-<script src="bolk-kid.js"></script>
+<script src="bolk-auth.js?v=20261221b"></script>
+<script src="bolk-kid.js?v=20261221b"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "10cc35f0f1014411abef370a2178202f"}'></script><!-- End Cloudflare Web Analytics -->
 <script>
 (function(){try{
