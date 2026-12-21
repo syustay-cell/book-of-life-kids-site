@@ -54,6 +54,10 @@
         return;
       }
       sess.rooms = d.rooms || {}; sess.full_access = !!d.full_access;
+      if (sess.rooms.speakers === false) {
+        var oldSpk = document.getElementById('bolkKidSpk');
+        if (oldSpk) oldSpk.remove();
+      }
       sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane;
       save();
       if (!sess.rooms[room]) location.replace('kid.html?t=' + encodeURIComponent(sess.token));
@@ -138,7 +142,10 @@
     home.textContent = '🏠 My Room';
     home.style.cssText = 'font-weight:900;color:#3a2a18;text-decoration:none;background:linear-gradient(180deg,#f6dd8f,#e8c96a);border-radius:999px;padding:.5rem .95rem';
     var spk = document.createElement('button');
-    spk.type = 'button'; spk.textContent = '🔊 Hear this page';
+    spk.type = 'button'; spk.id = 'bolkKidSpk'; spk.textContent = '🔊 Hear this page';
+    /* The parent's speaker choice on her Golden Key: readers who
+       don't need read-aloud don't get the speaker at all. */
+    if (rooms.speakers === false) spk.style.display = 'none';
     spk.style.cssText = 'font-weight:800;color:#265233;background:#eef7ee;border:1.5px solid rgba(38,82,51,.35);border-radius:999px;padding:.5rem .9rem;cursor:pointer;font-family:inherit';
     spk.addEventListener('click', function () {
       var bits = [];
