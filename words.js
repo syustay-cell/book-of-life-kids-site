@@ -1284,6 +1284,50 @@
 
   /* ---------- hooks for classroom.js ---------- */
   window.BOLK_wordStarCount = function () { return profile() ? summarize().wordStars : 0; };
+  /* The DATES this child's word stars landed on (period cards,
+     2026-12-20): a star lands the day its lesson completed — explorer:
+     one per word (all five beats); little: one per completed set of
+     three (meet/hear/play) — plus one per Friday test, on its day.
+     Mirrors summarize()'s star rules exactly, with dates attached. */
+  window.BOLK_wordStarDates = function () {
+    var p = profile(); if (!p) return [];
+    var r = rec(); if (!r) return [];
+    var lane = laneOf(p.birthDate);
+    var beats = {};
+    r.rows.forEach(function (row) {
+      if (!beats[row.w]) beats[row.w] = {};
+      if (!beats[row.w][row.b] || row.d < beats[row.w][row.b]) beats[row.w][row.b] = row.d;
+    });
+    var need = lane === "little" ? ["meet", "hear", "play"] : BEAT_KEYS;
+    function completionDate(id) {
+      var b = beats[id]; if (!b) return null;
+      var ds = [];
+      for (var i = 0; i < need.length; i++) {
+        if (!b[need[i]]) return null;
+        ds.push(b[need[i]]);
+      }
+      ds.sort();
+      return ds[ds.length - 1];
+    }
+    var dates = [];
+    if (lane === "explorer") {
+      ALL.forEach(function (w) {
+        var d = completionDate(w.id);
+        if (d) dates.push(d);
+      });
+    } else {
+      for (var i = 0; i < ALL.length; i += 3) {
+        var chunk = ALL.slice(i, i + 3), ds = [], ok = true;
+        chunk.forEach(function (w) {
+          var d = completionDate(w.id);
+          if (!d) ok = false; else ds.push(d);
+        });
+        if (ok && ds.length) { ds.sort(); dates.push(ds[ds.length - 1]); }
+      }
+    }
+    (r.tests || []).forEach(function (t) { if (t.d) dates.push(t.d); });
+    return dates;
+  };
   window.BOLK_wordBadgeInfo = function () {
     var earned = profile() ? summarize().badges : [];
     return Object.keys(WBADGES).map(function (k) {
