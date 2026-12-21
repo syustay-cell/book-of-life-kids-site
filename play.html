@@ -1287,16 +1287,39 @@
       again:document.getElementById(cfg.prefix+'-again')
     };
     if(!els.mount)return;
-    var reset=null;
-    if(cfg.kind==='wordsearch')reset=buildWS(cfg,els);
-    else if(cfg.kind==='scramble')reset=buildSC(cfg,els);
-    else if(cfg.kind==='maze')reset=buildMZ(cfg,els);
-    else if(cfg.kind==='crossword')reset=buildCW(cfg,els);
-    else if(cfg.kind==='memory')reset=buildMM(cfg,els);
-    else if(cfg.kind==='jigsaw')reset=buildJG(cfg,els);
-    if(reset)els.again.addEventListener('click',function(){
-      els.status.textContent='';els.stars.textContent='';els.again.classList.remove('show');reset();
-    });
+    function buildGame(){
+      var reset=null;
+      if(cfg.kind==='wordsearch')reset=buildWS(cfg,els);
+      else if(cfg.kind==='scramble')reset=buildSC(cfg,els);
+      else if(cfg.kind==='maze')reset=buildMZ(cfg,els);
+      else if(cfg.kind==='crossword')reset=buildCW(cfg,els);
+      else if(cfg.kind==='memory')reset=buildMM(cfg,els);
+      else if(cfg.kind==='jigsaw')reset=buildJG(cfg,els);
+      if(reset)els.again.addEventListener('click',function(){
+        els.status.textContent='';els.stars.textContent='';els.again.classList.remove('show');reset();
+      });
+    }
+    if(cfg.access!=='member'){ buildGame(); return; }
+    /* Members games are locked FOR REAL (owner walk N2, 2026-12-20):
+       the board is built only when the account layer confirms full
+       access — the owner, or an active membership. Everyone else gets
+       the lock note, never the game. */
+    els.mount.innerHTML='<p style="font-weight:800;padding:1rem .5rem">⭐ Members game — checking your account…</p>';
+    var lockNote='<p style="font-weight:800;padding:1rem .5rem">⭐ This is a Members game. <a href="membership.html">Members play every game</a>. 💛</p>';
+    var tries=0;
+    var wait=setInterval(function(){
+      tries++;
+      if(window.BOLK&&BOLK.hasFullAccess){
+        clearInterval(wait);
+        BOLK.hasFullAccess().then(function(ok){
+          if(ok){ els.mount.innerHTML=''; buildGame(); }
+          else{ els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none'; }
+        });
+      } else if(tries>60){
+        clearInterval(wait);
+        els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
+      }
+    },100);
   });
 })();
 

@@ -484,10 +484,28 @@
       render();
     }).catch(function(){/* no audio for this portion yet - no button, no fake */});
   }
+  // Count a listen once per page view through the account layer
+  // (BOLK.recordListen -> the record_listen RPC: free accounts are capped
+  // weekly in the database; members and the owner are unlimited). If the
+  // cap is hit, playback stops and the family is told kindly. Signed-out
+  // visitors are not counted. Added 2026-12-20, parked session (walk N3).
+  var bolkListenCounted=false;
+  function bolkCountListen(){
+    if(bolkListenCounted)return; bolkListenCounted=true;
+    try{
+      if(window.BOLK&&BOLK.recordListen){
+        BOLK.recordListen().then(function(r){
+          if(r&&r.allowed===false){ auStop(); auPaint();
+            alert('You have used all '+(r.limit||3)+' free listens for this week. Members listen without limits. 💛');
+          }
+        }).catch(function(){});
+      }
+    }catch(e){}
+  }
   speakBtn.addEventListener('click',function(){
     if(!AU.audio||!AU.map)return;
     if(AU.audio.paused){
-      var pr=AU.audio.play();
+      var pr=AU.audio.play(); bolkCountListen();
       speakBtn.textContent='⏸️ Pause'; AU.raf=requestAnimationFrame(auTick);
       if(pr&&pr.catch)pr.catch(function(){ /* playback refused - reset the button, stay silent */
         cancelAnimationFrame(AU.raf); speakBtn.textContent='🔊 Listen to Moses read';

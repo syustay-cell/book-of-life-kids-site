@@ -345,6 +345,54 @@
     }
   }
 
+  /* Progress comes from the ONE ledger — the same store the Classroom
+     writes (localStorage "bolkClassroomSite.v2", keyed name|birthDate),
+     unioned with the migration seed (ledger-seed.js) so a device that has
+     not opened the Classroom yet still shows the family's real numbers.
+     Stars are DERIVED (1 per completed letter activity; a letter with all
+     5 activities is mastered) — never read from the children.stars column,
+     which nothing writes. Added 2026-12-20, parked account-wiring session
+     (owner-walk findings P4/N4; Serg's rule: progress must be sent to
+     where it needs to be sent). */
+  function ledgerProgress(name, birthDate) {
+    var key = (name || '').trim().toLowerCase() + '|' + (birthDate || '');
+    var done = {};
+    function absorb(completions) {
+      (completions || []).forEach(function (c) {
+        if (!done[c.letterOrder]) done[c.letterOrder] = {};
+        done[c.letterOrder][c.activity] = true;
+      });
+    }
+    try {
+      if (window.BOLK_LEDGER_SEED && window.BOLK_LEDGER_SEED.children) {
+        window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
+          var k2 = (kid.name || '').trim().toLowerCase() + '|' + (kid.birthDate || '');
+          if (k2 === key) absorb(kid.completions);
+        });
+      }
+      var raw = localStorage.getItem('bolkClassroomSite.v2');
+      if (raw) {
+        var store = JSON.parse(raw);
+        var rec = store && store.profiles && store.profiles[key];
+        if (rec && rec.done) {
+          Object.keys(rec.done).forEach(function (ord) {
+            (rec.done[ord] || []).forEach(function (act) {
+              if (!done[ord]) done[ord] = {};
+              done[ord][act] = true;
+            });
+          });
+        }
+      }
+    } catch (e) { /* ledger unreadable — fall through with what we have */ }
+    var stars = 0, mastered = 0;
+    Object.keys(done).forEach(function (ord) {
+      var n = Object.keys(done[ord]).length;
+      stars += n;
+      if (n >= 5) mastered += 1;
+    });
+    return { stars: stars, mastered: mastered };
+  }
+
   function renderChildren() {
     sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at')
       .then(function (r) {
@@ -355,7 +403,9 @@
           var line = esc(k.name) + ' · level ' + esc(k.lane);
           if (k.hebrew_date_text) line += '<br>Hebrew birthday: ' + esc(k.hebrew_date_text);
           if (k.birth_parsha) line += '<br>Birth Parsha: ' + esc(k.birth_parsha);
-          line += '<br>⭐ ' + (k.stars || 0) + ' stars';
+          var prog = ledgerProgress(k.name, k.birth_date);
+          line += '<br>⭐ ' + prog.stars + ' stars';
+          if (prog.mastered) line += ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered';
           return '<div class="bolk-child"><span class="nm">' + line + '</span></div>';
         }).join('');
       });
@@ -419,6 +469,26 @@
         if (r.error) throw r.error;
         return r.data;
       });
+    },
+    /* Full access = the owner, or an active membership whose paid period
+       is actually running (the same rule record_listen uses). The Play
+       page gates its Members games on this — for real, not as a badge.
+       Added 2026-12-20, parked session (walk N2). */
+    hasFullAccess: function () {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) return false;
+        return sb.from('profiles').select('role').eq('id', user.id).maybeSingle()
+          .then(function (pr) {
+            if (pr.data && pr.data.role === 'owner') return true;
+            return sb.from('memberships').select('status,current_period_end')
+              .eq('profile_id', user.id).maybeSingle()
+              .then(function (r) {
+                if (!r.data || r.data.status !== 'active') return false;
+                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
+              }, function () { return false; });
+          }, function () { return false; });
+      }, function () { return false; });
     }
   };
 })();

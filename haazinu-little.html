@@ -697,7 +697,30 @@
     audios.forEach(function (a) { a.setAttribute('src', srcFor(a, voice)); });
 
 
+    // Count a listen once per page view through the account layer
+    // (BOLK.recordListen -> the record_listen RPC: free accounts are
+    // capped weekly in the database; members and the owner are
+    // unlimited). If the cap is hit, playback stops and the family is
+    // told kindly. Signed-out visitors are not counted.
+    // Added 2026-12-20, parked account-wiring session (walk N3).
+    var bolkListenCounted = false;
+    function bolkCountListen() {
+      if (bolkListenCounted) return;
+      bolkListenCounted = true;
+      try {
+        if (window.BOLK && BOLK.recordListen) {
+          BOLK.recordListen().then(function (r) {
+            if (r && r.allowed === false) {
+              audios.forEach(function (x) { x.pause(); });
+              alert('You have used all ' + (r.limit || 3) + ' free listens for this week. Members listen without limits. 💛');
+            }
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+
     function playSafe(a) {
+      bolkCountListen();
       var p = a.play();
       if (p && p.catch) p.catch(function () {});
     }
