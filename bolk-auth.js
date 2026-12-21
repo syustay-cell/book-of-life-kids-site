@@ -305,6 +305,88 @@
 
     renderRoleExtra(p);
     renderChildren();
+    renderFamily();
+  }
+
+  /* ----- Family score cards (Games System, Phase 2) -----
+     The panel's family shelf: my children's score cards, the cards of
+     families linked to mine, pending invitations (mine to accept,
+     mine sent), and the invite form. Links are parent-approved on
+     both sides; either side can remove a link. */
+  function renderFamily() {
+    var view = $('bolk-account-summary') ? $('bolk-account-summary').parentNode : null;
+    if (!view || !state.user) return;
+    var box = $('bolk-family');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'bolk-family';
+      view.appendChild(box);
+    }
+    var myEmail = ((state.profile && state.profile.email) || state.user.email || '').toLowerCase();
+    var myId = state.user.id;
+    Promise.all([window.BOLK.familyCards(), window.BOLK.familyLinks()]).then(function (res) {
+      var cards = res[0], links = res[1];
+      var html = '<h3 style="margin-top:1rem">👨‍👩‍👧 Family score cards</h3>';
+      var mine = cards.filter(function (c) { return c.profile_id === myId; });
+      var theirs = cards.filter(function (c) { return c.profile_id !== myId; });
+      function cardLine(c, own) {
+        var who = c.child_name ? esc(c.child_name) : 'A Book of Life Kids player';
+        return '<div class="bolk-row"><span>' + (own ? '' : '💌 ') + who + ' · ' + esc(c.game_name) +
+          '</span><strong>🏆 ' + esc(c.points) + '</strong></div>';
+      }
+      if (mine.length) mine.forEach(function (c) { html += cardLine(c, true); });
+      if (theirs.length) {
+        html += '<p class="bolk-note" style="text-align:left;margin-top:.5rem">From your family circle:</p>';
+        theirs.forEach(function (c) { html += cardLine(c, false); });
+      }
+      if (!mine.length && !theirs.length) {
+        html += '<p class="bolk-note" style="text-align:left">No score cards yet — set a high score in the Play Room and share it with the family. 💛</p>';
+      }
+      var toAccept = links.filter(function (l) {
+        return l.status === 'pending' && l.inviter_id !== myId &&
+          (l.invitee_id === myId || (l.invitee_email || '').toLowerCase() === myEmail);
+      });
+      var connected = links.filter(function (l) { return l.status === 'accepted'; });
+      var sent = links.filter(function (l) { return l.status === 'pending' && l.inviter_id === myId; });
+      toAccept.forEach(function (l) {
+        html += '<div class="bolk-row"><span>💌 A family wants to link score cards with you</span>' +
+          '<button type="button" class="bolk-btn" data-fam-accept="' + esc(l.id) + '">Accept</button></div>';
+      });
+      connected.forEach(function (l) {
+        html += '<div class="bolk-row"><span>🔗 Family link is on</span>' +
+          '<button type="button" class="bolk-btn" data-fam-remove="' + esc(l.id) + '">Remove</button></div>';
+      });
+      sent.forEach(function (l) {
+        html += '<div class="bolk-row"><span>Invitation sent to ' + esc(l.invitee_email) + ' — waiting</span>' +
+          '<button type="button" class="bolk-btn" data-fam-remove="' + esc(l.id) + '">Cancel</button></div>';
+      });
+      html += '<div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">' +
+        '<input type="email" id="bolk-fam-email" placeholder="Family member\u2019s account email" ' +
+        'style="flex:1;min-width:200px;padding:.5rem .7rem;border:2px solid #e7dcc0;border-radius:10px;font:inherit">' +
+        '<button type="button" class="bolk-btn" id="bolk-fam-invite">Invite family</button></div>' +
+        '<p class="bolk-note" id="bolk-fam-msg" style="text-align:left"></p>';
+      box.innerHTML = html;
+      var inv = $('bolk-fam-invite');
+      if (inv) inv.addEventListener('click', function () {
+        var em = $('bolk-fam-email').value;
+        var m = $('bolk-fam-msg');
+        if (!em || em.indexOf('@') < 0) { m.textContent = 'Type the email on their Book of Life Kids account.'; return; }
+        window.BOLK.inviteFamily(em).then(function () {
+          m.textContent = 'Invitation sent — they accept it in their own account panel. 💛';
+          renderFamily();
+        }, function () { m.textContent = 'That invitation could not be sent — maybe it is already sent.'; });
+      });
+      box.querySelectorAll('[data-fam-accept]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          window.BOLK.acceptFamilyLink(b.getAttribute('data-fam-accept')).then(renderFamily, renderFamily);
+        });
+      });
+      box.querySelectorAll('[data-fam-remove]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          window.BOLK.removeFamilyLink(b.getAttribute('data-fam-remove')).then(renderFamily, renderFamily);
+        });
+      });
+    });
   }
 
   function renderRoleExtra(p) {
@@ -399,8 +481,17 @@
   }
 
   function renderChildren() {
-    sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at')
-      .then(function (r) {
+    Promise.all([
+      sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
+      sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id)
+    ]).then(function (res) {
+        var r = res[0], scores = (res[1] && res[1].data) || [];
+        var totals = {};
+        scores.forEach(function (s) {
+          if (!totals[s.child_key]) totals[s.child_key] = { points: 0, games: 0 };
+          totals[s.child_key].points += s.best_points;
+          totals[s.child_key].games += 1;
+        });
         var list = $('bolk-children-list');
         if (r.error) { list.innerHTML = ''; return; }
         if (!r.data.length) { list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>'; return; }
@@ -411,6 +502,9 @@
           var prog = ledgerProgress(k.name, k.birth_date);
           line += '<br>⭐ ' + prog.stars + ' stars';
           if (prog.mastered) line += ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered';
+          var key = (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '');
+          var gt = totals[key];
+          if (gt) line += '<br>🏆 ' + gt.points + ' game points · ' + gt.games + (gt.games === 1 ? ' game' : ' games') + ' played';
           return '<div class="bolk-child"><span class="nm">' + line + '</span></div>';
         }).join('');
       });
@@ -494,6 +588,108 @@
               }, function () { return false; });
           }, function () { return false; });
       }, function () { return false; });
+    },
+    /* ----- The Games System (Serg's GO, 2026-12-20 night) -----
+       One score store for every game: points and per-game bests on the
+       account, score cards, and family links. Design:
+       files/GAME-SCORES-SYSTEM-DESIGN-2026-12-20.md                */
+    /* The child currently playing, from the Classroom's own identity
+       (bolkClassroomSite.v2 -> lastKey). Returns {key, name} or null
+       when the account holder is playing. */
+    activeChild: function () {
+      try {
+        var raw = localStorage.getItem('bolkClassroomSite.v2');
+        if (!raw) return null;
+        var store = JSON.parse(raw);
+        if (store && store.lastKey && store.profiles && store.profiles[store.lastKey]) {
+          var rec = store.profiles[store.lastKey];
+          return { key: store.lastKey, name: rec.name || '' };
+        }
+      } catch (e) {}
+      return null;
+    },
+    /* Report a finished game. The database upserts the per-game best
+       and returns { best, new_best, total, games } — total is the sum
+       of per-game bests for this player: the headline high score. */
+    reportScore: function (gameId, points, stars) {
+      var child = window.BOLK.activeChild();
+      return sb.rpc('record_game_score', {
+        p_game: gameId, p_points: points, p_stars: stars || 0,
+        p_child: child ? child.key : ''
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    },
+    /* All my game_scores rows (the panel + the Play chip read these). */
+    myScores: function () {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) return [];
+        return sb.from('game_scores').select('child_key,game_id,best_points,best_stars,plays')
+          .eq('profile_id', user.id)
+          .then(function (r) { return r.data || []; }, function () { return []; });
+      }, function () { return []; });
+    },
+    /* Save a score card (the Family share destination). */
+    saveScoreCard: function (card) {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) throw new Error('sign-in required');
+        var child = window.BOLK.activeChild();
+        return sb.from('score_cards').insert({
+          profile_id: user.id,
+          child_key: child ? child.key : '',
+          child_name: card.childName || '',
+          game_id: card.gameId, game_name: card.gameName, points: card.points
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          return true;
+        });
+      });
+    },
+    /* Score cards I can see: mine + accepted family links' (RLS). */
+    familyCards: function () {
+      return sb.from('score_cards')
+        .select('profile_id,child_name,game_name,points,created_at')
+        .order('created_at', { ascending: false }).limit(12)
+        .then(function (r) { return r.data || []; }, function () { return []; });
+    },
+    familyLinks: function () {
+      return sb.from('family_links')
+        .select('id,inviter_id,invitee_id,invitee_email,status')
+        .then(function (r) { return r.data || []; }, function () { return []; });
+    },
+    inviteFamily: function (email) {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) throw new Error('sign-in required');
+        return sb.from('family_links').insert({
+          inviter_id: user.id, invitee_email: String(email || '').trim().toLowerCase()
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          return true;
+        });
+      });
+    },
+    acceptFamilyLink: function (id) {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) throw new Error('sign-in required');
+        return sb.from('family_links')
+          .update({ status: 'accepted', invitee_id: user.id }).eq('id', id)
+          .then(function (r) {
+            if (r.error) throw r.error;
+            return true;
+          });
+      });
+    },
+    removeFamilyLink: function (id) {
+      return sb.from('family_links').delete().eq('id', id)
+        .then(function (r) {
+          if (r.error) throw r.error;
+          return true;
+        });
     }
   };
 })();
