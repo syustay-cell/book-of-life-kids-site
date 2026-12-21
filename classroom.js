@@ -386,7 +386,20 @@
       var card = $("menachemCard");
       if (card) card.addEventListener("click", function () { armStall(); });
     }
-    return { say: say, greetIfNeeded: greetIfNeeded, reactComplete: reactComplete, reactWord: reactWord, onLessonRender: onLessonRender, updateRedo: updateRedo, init: init };
+    /* The letter quiz speaks its questions (Serg, 2026-12-21): in
+       Menachem's voice, through the governor's chain player — his
+       question lead, then the letter's own recorded name / sound /
+       word clip. Same switches as everything of his: his voice
+       toggle, the room's speaker choice, and the Golden Key
+       speakers-off wins over all of it. A lead that is not recorded
+       yet is skipped by the chain — the letter clip still speaks. */
+    function quizSpeakersOff() { return kidSpeakersOff(); }
+    function quizAsk(round, btn) {
+      if (!round || !round.speak || !round.speak.length) return;
+      if (!voiceOn || !speakersOn() || kidSpeakersOff()) return;
+      if (window.BOLK_AUDIO) { try { window.BOLK_AUDIO.playChain(btn || null, round.speak); } catch (e) {} }
+    }
+    return { say: say, greetIfNeeded: greetIfNeeded, reactComplete: reactComplete, reactWord: reactWord, onLessonRender: onLessonRender, updateRedo: updateRedo, init: init, quizAsk: quizAsk, quizSpeakersOff: quizSpeakersOff };
   })();
   window.BOLK_menachem = function (kind, data) { if (kind === "word") Menachem.reactWord(data); };
 
@@ -746,28 +759,54 @@
     });
   }
 
-  /* ----- Play (the space's 5-round letter game; its spoken prompts are
-     shown as text here — this page never uses the device speech voice) ----- */
+  /* ----- Play (the letter quiz — Serg's rules, 2026-12-21) -----
+     Five rounds, DIFFERENT every play: the question types rotate
+     (a shuffled draw from the pool below), the targets move between
+     this letter and its neighbors, and the answer buttons shuffle.
+     Every question SPEAKS in Menachem's voice (his lead clip + the
+     letter's own recorded clip, chained by the governor) for kids
+     who cannot read yet — under the same speaker law as the rest of
+     the site. The Content lane's engine runs the identical pool and
+     rotation, so the space and the site never drift apart. */
   function buildRounds(L) {
     function wrap(n) { return ((n - 1 + 22) % 22) + 1; }
-    function mk(prompt, targetOrder, offsets) {
-      var target = letterByOrder(targetOrder);
-      var seen = {}, opts = [target];
-      offsets.forEach(function (o) {
-        var c = letterByOrder(wrap(targetOrder + o));
-        if (c.order !== targetOrder && !seen[c.order]) { seen[c.order] = 1; opts.push(c); }
-      });
-      opts.sort(function (a, b) { return ((a.order * 7 + L.order * 3) % 5) - ((b.order * 7 + L.order * 3) % 5); });
-      return { prompt: prompt, options: opts, answerName: target.name };
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
     }
-    var next = wrap(L.order + 1), prev = wrap(L.order - 1);
-    return [
-      mk("Tap the letter " + L.name + "!", L.order, [1, 3]),
-      mk("Which letter is this?", L.order, [2, 5]),
-      mk("What comes right after " + L.name + "?", next, [1, 4]),
-      mk("Tap the letter " + letterByOrder(next).name + "!", next, [2, 6]),
-      mk("What comes right before " + L.name + "?", prev, [1, 3])
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function mk(type, prompt, targetOrder, speak, showGlyph) {
+      var target = letterByOrder(targetOrder);
+      var pool = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter(function (o) { return wrap(targetOrder + o) !== targetOrder; }));
+      var opts = [target];
+      for (var i = 0; i < pool.length && opts.length < 3; i++) {
+        var c = letterByOrder(wrap(targetOrder + pool[i]));
+        if (opts.indexOf(c) === -1) opts.push(c);
+      }
+      return { type: type, prompt: prompt, options: shuffle(opts), answerName: target.name, speak: speak, showGlyph: !!showGlyph };
+    }
+    function lead(key) { return "audio/menachem/" + key + ".mp3"; }
+    function clip(L2, kind) { return CLIP_BASE + L2.clips[kind]; }
+    var next = letterByOrder(wrap(L.order + 1)), prev = letterByOrder(wrap(L.order - 1));
+    var near = [L, next, prev];
+    var makers = [
+      function () { var t = pick(near); return mk("tap", "Tap the letter " + t.name + "!", t.order, [lead("quiz_tap"), clip(t, "name")], false); },
+      function () { return mk("which", "Which letter is this?", L.order, [lead("quiz_which")], true); },
+      function () { return mk("after", "What comes right after " + L.name + "?", next.order, [lead("quiz_after"), clip(L, "name")], false); },
+      function () { return mk("before", "What comes right before " + L.name + "?", prev.order, [lead("quiz_before"), clip(L, "name")], false); },
+      function () { var t = pick(near); return mk("sound", "Tap the letter that says “" + t.clips.soundLabel + "”!", t.order, [lead("quiz_says"), clip(t, "sound")], false); },
+      function () { var t = pick(near); return mk("word", "Which letter does " + t.wordTranslit + " start with?", t.order, [lead("quiz_starts"), clip(t, "word")], false); }
     ];
+    /* The signature question (name the glyph) always plays; the other
+       four rounds are a shuffled draw from the rest of the pool, and
+       the five take the stage in shuffled order. */
+    var rest = shuffle(makers.slice());
+    var which = rest.splice(rest.findIndex(function (f) { return f === makers[1]; }), 1)[0];
+    var rounds = [which()].concat(rest.slice(0, 4).map(function (f) { return f(); }));
+    return shuffle(rounds);
   }
   function gameHTML(L) {
     return '<div class="panel"><div id="gameBody"></div></div>';
@@ -775,7 +814,7 @@
   function wireGame(L, alreadyDone) {
     var body = document.getElementById("gameBody");
     var rounds = buildRounds(L);
-    var idx = 0, picked = null, score = 0;
+    var idx = 0, picked = null, score = 0, autoAsked = -1;
     function render() {
       if (idx >= rounds.length) {
         body.innerHTML = '<p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
@@ -787,9 +826,10 @@
         return;
       }
       var r = rounds[idx];
-      var isNameQ = r.prompt.indexOf("Which letter") === 0;
+      var isNameQ = !!r.showGlyph;
       var h = '<p class="game-meta">Round ' + (idx + 1) + " of " + rounds.length + " · Score: " + score + ' ⭐</p>' +
-        '<p class="game-q">' + r.prompt + "</p>";
+        '<p class="game-q">' + r.prompt +
+        (Menachem.quizSpeakersOff() ? "" : ' <button type="button" class="spk" id="gameAsk" aria-label="Hear the question">🔊</button>') + "</p>";
       if (isNameQ) h += '<p class="game-glyph hebrew" lang="he" style="color:' + L.color + '">' + L.glyph + "</p>";
       h += '<div class="game-opts">';
       r.options.forEach(function (o) {
@@ -807,6 +847,14 @@
         (picked ? (picked === r.answerName ? "🎉 That's right!" : "Not quite — that was " + r.answerName + ". You'll get it next time!") : "") + "</p>";
       if (picked) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
       body.innerHTML = h;
+      var askBtn = document.getElementById("gameAsk");
+      if (askBtn) askBtn.addEventListener("click", function () { Menachem.quizAsk(r, askBtn); });
+      /* A fresh round speaks its question on its own (speakers on);
+         the same 🔊 stops it, and replays it when tapped again. */
+      if (!picked && autoAsked !== idx) {
+        autoAsked = idx;
+        Menachem.quizAsk(r, askBtn);
+      }
       body.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (picked) return;
