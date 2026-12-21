@@ -459,7 +459,7 @@
      which nothing writes. Added 2026-12-20, parked account-wiring session
      (owner-walk findings P4/N4; Serg's rule: progress must be sent to
      where it needs to be sent). */
-  function ledgerProgress(name, birthDate) {
+  function ledgerProgress(name, birthDate, serverItems) {
     var key = (name || '').trim().toLowerCase() + '|' + (birthDate || '');
     var done = {};
     function absorb(completions) {
@@ -489,6 +489,15 @@
         }
       }
     } catch (e) { /* ledger unreadable — fall through with what we have */ }
+    /* The server ledger (classroom_progress) — the source that makes
+       the parent's numbers match the child's side even when she
+       learned in a different browser or on a different device. */
+    (serverItems || []).forEach(function (r) {
+      var m = /^L:(\d+):(.+)$/.exec(r.item || '');
+      if (!m) return;
+      if (!done[m[1]]) done[m[1]] = {};
+      done[m[1]][m[2]] = true;
+    });
     var stars = 0, mastered = 0;
     Object.keys(done).forEach(function (ord) {
       var n = Object.keys(done[ord]).length;
@@ -502,9 +511,16 @@
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
       sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id),
-      sb.from('child_links').select('id,child_id,revoked,last_used_at,rooms,pin_hash').eq('parent_id', state.user.id)
+      sb.from('child_links').select('id,child_id,revoked,last_used_at,rooms,pin_hash').eq('parent_id', state.user.id),
+      sb.rpc('classroom_pull_all').then(function (x) { return x; }, function () { return { data: null }; })
     ]).then(function (res) {
         var r = res[0], scores = (res[1] && res[1].data) || [];
+        var cpRows = (res[3] && res[3].data) || [];
+        var cpByChild = {};
+        cpRows.forEach(function (row) {
+          if (!cpByChild[row.child_key]) cpByChild[row.child_key] = [];
+          cpByChild[row.child_key].push(row);
+        });
         var links = (res[2] && res[2].data) || [];
         var linkByChild = {};
         links.forEach(function (L) { linkByChild[L.child_id] = L; });
@@ -535,7 +551,7 @@
           var line = esc(k.name) + ' · level ' + esc(k.lane);
           if (k.hebrew_date_text) line += '<br>Hebrew birthday: ' + esc(k.hebrew_date_text);
           if (k.birth_parsha) line += '<br>Birth Parsha: ' + esc(k.birth_parsha);
-          var prog = ledgerProgress(k.name, k.birth_date);
+          var prog = ledgerProgress(k.name, k.birth_date, cpByChild[(k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')]);
           line += '<br>⭐ ' + prog.stars + ' stars';
           if (prog.mastered) line += ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered';
           var key = (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '');
@@ -771,6 +787,21 @@
     getProfile: function () { return state.profile; },
     recordListen: function () {
       return sb.rpc('record_listen').then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    },
+    /* Classroom progress sync (2026-12-21): the shared ledger of
+       record. classroom.js calls these; the kid shim in bolk-kid.js
+       provides the same two functions inside a Golden Key session. */
+    classroomPullAll: function () {
+      return sb.rpc('classroom_pull_all').then(function (r) {
+        if (r.error) throw r.error;
+        return r.data || [];
+      });
+    },
+    classroomPush: function (childKey, items) {
+      return sb.rpc('classroom_push', { p_child_key: childKey, p_items: items || [] }).then(function (r) {
         if (r.error) throw r.error;
         return r.data;
       });
