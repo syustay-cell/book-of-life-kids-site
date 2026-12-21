@@ -690,6 +690,44 @@
           if (r.error) throw r.error;
           return true;
         });
+    },
+    /* Period stars for the WEEKLY / MONTHLY share cards: the active
+       child's stars inside the current week (the database's UTC week,
+       the same window as the listen cap) and the current month,
+       across games (dated events, server) + classroom letters
+       (doneDates) + classroom words (BOLK_wordStarDates). Stars from
+       before dating began count all-time only — never invented into
+       a period. Returns { week, month }. */
+    periodStars: function () {
+      var child = window.BOLK.activeChild();
+      var key = child ? child.key : '';
+      var wk = mondayOf(new Date());
+      var now = new Date();
+      var mo = now.getUTCFullYear() + '-' + String(now.getUTCMonth() + 1).padStart(2, '0') + '-01';
+      var out = { week: 0, month: 0 };
+      function bump(d) { if (!d) return; if (d >= wk) out.week++; if (d >= mo) out.month++; }
+      try {
+        var raw = localStorage.getItem('bolkClassroomSite.v2');
+        var store = raw ? JSON.parse(raw) : null;
+        var rec = store && store.profiles && store.profiles[key];
+        if (rec && rec.doneDates) Object.keys(rec.doneDates).forEach(function (k) { bump(rec.doneDates[k]); });
+      } catch (e) {}
+      try {
+        if (window.BOLK_wordStarDates) window.BOLK_wordStarDates().forEach(bump);
+      } catch (e) {}
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) return out;
+        return sb.from('game_star_events').select('stars,created_at')
+          .eq('profile_id', user.id).eq('child_key', key)
+          .then(function (r) {
+            (r.data || []).forEach(function (ev) {
+              var d = (ev.created_at || '').slice(0, 10);
+              for (var i = 0; i < (ev.stars || 0); i++) bump(d);
+            });
+            return out;
+          }, function () { return out; });
+      }, function () { return out; });
     }
   };
 })();
