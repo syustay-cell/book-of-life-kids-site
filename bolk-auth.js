@@ -384,16 +384,29 @@
       .then(function (r) { state.profile = r.data || null; return state.profile; });
   }
 
+  /* The active learner's name (Serg's switch rule, 2026-12-21): one
+     tap on a profile switches EVERYTHING together — the corner, the
+     panel greeting, the family-top card, the teacher, the progress.
+     activeName is set by the switcher and by the family-top render;
+     the corner and the greeting both read it first. */
+  var activeName = '';
+  function firstNameOf(n) { return (n || '').trim().split(/\s+/)[0] || ''; }
   function setCorner() {
     if (state.user && state.user.email_confirmed_at) {
       // Compact corner label (Serg, 2026-12-19): book icon + first name
       // only - never the full email; the email lives inside the panel.
-      var dn = (state.profile && state.profile.display_name) || '';
+      // The name is the ACTIVE learner's (the switch rule above).
+      var dn = activeName || (state.profile && state.profile.display_name) || '';
       var short = dn ? dn.split(/\s+/)[0] : 'Account';
       cornerBtn.innerHTML = '📖 ' + esc(short);
     } else {
       cornerBtn.innerHTML = '📖 Log in';
     }
+  }
+  function syncChrome() {
+    setCorner();
+    var t = $('bolk-account-title');
+    if (t && state.user) t.textContent = 'Shalom, ' + (firstNameOf(activeName) || (state.profile && state.profile.display_name) || 'friend');
   }
 
   /* ---------- log in ---------- */
@@ -550,7 +563,7 @@
 
   function renderAccount() {
     var p = state.profile;
-    $('bolk-account-title').textContent = 'Shalom, ' + ((p && p.display_name) || 'friend');
+    $('bolk-account-title').textContent = 'Shalom, ' + (firstNameOf(activeName) || (p && p.display_name) || 'friend');
     var jobs = [];
     var summary = { membership: 'Free account', listens: null, tokens: null };
 
@@ -782,7 +795,7 @@
         var rec = store.profiles[key];
         if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
         rec.name = k.name || rec.name;
-        if (!k.is_parent) rec.birthDate = k.birth_date || '';
+        if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
       });
       /* One Sergey, not two (Serg's phone, 2026-12-21): a legacy
          form-made record carrying the parent's own name is the same
@@ -812,6 +825,7 @@
   /* Switch the active profile for the whole site session on this
      device — no PIN, no re-login: the parent session is already
      verified. The Classroom (if on the page) switches live. */
+  var lastLinkByChild = {}, lastKidRows = [], lastParentRow = null;
   function setActiveProfile(key, name, birthDate) {
     try {
       var raw = localStorage.getItem('bolkClassroomSite.v2');
@@ -825,6 +839,18 @@
     document.querySelectorAll('[data-switch]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-switch') === key);
     });
+    /* Everything switches together (Serg, 2026-12-21): the corner,
+       the greeting and the family-top card follow the same tap, and
+       a profile whose Golden Key has no PIN yet offers its
+       set-your-PIN screen — one PIN per child, the same PIN as her
+       key, set once and saved. */
+    activeName = name || '';
+    syncChrome();
+    renderChildren();
+    var row = null;
+    if (key === 'parent') row = lastParentRow;
+    else lastKidRows.forEach(function (k) { if (((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')) === key) row = k; });
+    if (row) maybePinPrompt(lastLinkByChild[row.id] || null, firstNameOf(row.name), key === 'parent');
   }
 
   /* The family top (Serg, 2026-12-21): the profile switcher and the
@@ -857,18 +883,32 @@
       + (parentRow ? chipFor('parent', parentRow.name, '') : '')
       + kidRows.map(function (k) { return chipFor((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''), k.name, k.birth_date); }).join('')
       + '</div>';
-    if (parentRow) {
-      var nm = (parentRow.name || '?').trim();
+    /* The card under the chips belongs to the ACTIVE profile (Serg's
+       switch rule, 2026-12-21): whoever was tapped is who shows —
+       name, stars, letters, game points — and the parent's own
+       Golden Key box rides along only while the parent is active
+       (a child's key box lives in her own row below). */
+    var activeRow = null, activeIsParent = false;
+    if (parentRow && active === 'parent') { activeRow = parentRow; activeIsParent = true; }
+    if (!activeRow) {
+      kidRows.forEach(function (k) { if (((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')) === active) activeRow = k; });
+    }
+    if (!activeRow && parentRow) { activeRow = parentRow; activeIsParent = true; }
+    if (activeRow) {
+      var nm = (activeRow.name || '?').trim();
       var h = 0; for (var ci = 0; ci < nm.length; ci++) h += nm.charCodeAt(ci);
       var av = '<span class="bolk-avatar bolk-av' + (h % 5) + '" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase() || '?') + '</span>';
-      var prog = ledgerProgress(parentRow.name, '', cpByChild['parent'], 'parent');
-      var line = esc(parentRow.name) + ' · your profile';
+      var akey = activeIsParent ? 'parent' : active;
+      var prog = ledgerProgress(activeRow.name, activeIsParent ? '' : (activeRow.birth_date || ''), cpByChild[akey], akey);
+      var line = esc(activeRow.name) + (activeIsParent ? ' · your profile' : ' · learning now');
       line += '<br>⭐ ' + prog.stars + ' stars';
       if (prog.mastered) line += ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered';
-      var gt = totals['parent'];
+      var gt = totals[akey];
       if (gt) line += '<br>🏆 ' + gt.points + ' game points · ' + gt.games + (gt.games === 1 ? ' game' : ' games') + ' played';
-      html += '<div class="bolk-child bolk-parent" id="bolk-child-' + parentRow.id + '">' + av + '<span class="nm">' + line + '</span></div>'
-        + kidKeyBox(parentRow, linkByChild[parentRow.id] || null, true);
+      html += '<div class="bolk-child' + (activeIsParent ? ' bolk-parent' : '') + '" id="bolk-active-card">' + av + '<span class="nm">' + line + '</span></div>'
+        + (activeIsParent ? kidKeyBox(parentRow, linkByChild[parentRow.id] || null, true) : '');
+      activeName = activeRow.name || activeName;
+      setCorner();
     }
     top.innerHTML = html;
   }
@@ -890,6 +930,7 @@
         var links = (res[2] && res[2].data) || [];
         var linkByChild = {};
         links.forEach(function (L) { linkByChild[L.child_id] = L; });
+        lastLinkByChild = linkByChild;
         var totals = {};
         scores.forEach(function (s) {
           if (!totals[s.child_key]) totals[s.child_key] = { points: 0, games: 0 };
@@ -899,6 +940,7 @@
         var list = $('bolk-children-list');
         var parentRow = null, kidRows = [];
         (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
+        lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
         if (r.error || !kidRows.length) {
           /* A load that failed — or raced the session restore (e.g.
@@ -980,6 +1022,7 @@
         + '<label><input type="checkbox" data-room="speakers" data-link="' + L.id + '"' + ((!L.rooms || L.rooms.speakers !== false) ? ' checked' : '') + (L.revoked ? ' disabled' : '') + '> 🔊 Speakers</label>'
         + '</div>';
       h += '<div class="kb-actions">'
+        + (!L.pin_hash && !L.revoked ? '<button type="button" data-keyact="setpin" data-link="' + L.id + '">Set ' + herObj + ' PIN</button>' : '')
         + '<button type="button" data-keyact="reissue" data-link="' + L.id + '" data-child="' + k.id + '">' + (L.revoked ? 'Turn on — make a new key' : 'Show a new key (QR)') + '</button>'
         + (L.revoked ? '' : '<button type="button" data-keyact="resetpin" data-link="' + L.id + '">Reset ' + herObj + ' PIN</button>'
         + '<button type="button" class="warn" data-keyact="revoke" data-link="' + L.id + '">Turn the key off</button>')
@@ -1015,6 +1058,51 @@
       sb.rpc('kid_create_link', { p_child_id: childId, p_rooms: rooms }).then(function (r) {
         if (r.error) { alert('Could not make the key: ' + r.error.message); return; }
         showKeyPop(firstName, r.data.token, isSelf);
+        renderChildren();
+      });
+    });
+  }
+
+  /* One PIN per child (Serg, 2026-12-21): the PIN set here IS her
+     Golden Key PIN — the same 4 numbers open her key, and there is
+     never a second one. The screen appears the first time a profile
+     whose key has no PIN yet is opened from the switcher, and from
+     the "Set her PIN" button in her key box. Forgot it? The parent
+     resets it from the same box (kid_reset_pin) and a fresh one is
+     set here — no lockout on the reset path. */
+  var pinPromptSeen = {};
+  function maybePinPrompt(link, first, isSelf) {
+    if (!link || !link.id || link.pin_hash || link.revoked || pinPromptSeen[link.id]) return;
+    pinPromptSeen[link.id] = true;
+    showPinPop(link, first, isSelf);
+  }
+  function showPinPop(link, first, isSelf) {
+    closeKeyPop();
+    var pop = document.createElement('div');
+    pop.id = 'bolk-key-pop';
+    pop.innerHTML = '<div class="kp-card">'
+      + '<div style="font-size:2rem">🔢</div>'
+      + '<h3 style="font-weight:900;margin:.3rem 0">Set ' + (isSelf ? 'your' : esc(first || 'her') + '’s') + ' PIN</h3>'
+      + '<p style="line-height:1.55">One PIN for ' + (isSelf ? 'you' : esc(first || 'her')) + ' — the same 4 numbers open ' + (isSelf ? 'your' : 'her') + ' Golden Key every time. Choose them together, and ' + (isSelf ? 'you are' : 'she is') + ' set — no second PIN anywhere.</p>'
+      + '<div style="display:grid;gap:.55rem;max-width:260px;margin:.8rem auto;text-align:left">'
+      + '<label style="font-weight:700">Choose 4 numbers<input id="kpPin1" inputmode="numeric" autocomplete="off" maxlength="4" style="width:100%;margin-top:.25rem;padding:.55rem .7rem;border:1.5px solid rgba(184,134,11,.45);border-radius:10px;font-size:1.15rem;letter-spacing:.35em;text-align:center"></label>'
+      + '<label style="font-weight:700">Type them again<input id="kpPin2" inputmode="numeric" autocomplete="off" maxlength="4" style="width:100%;margin-top:.25rem;padding:.55rem .7rem;border:1.5px solid rgba(184,134,11,.45);border-radius:10px;font-size:1.15rem;letter-spacing:.35em;text-align:center"></label>'
+      + '</div>'
+      + '<p id="kpPinMsg" role="status" style="min-height:1.3em;font-weight:700"></p>'
+      + '<p style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap"><button type="button" class="bolk-btn" id="kpPinSave">Save the PIN</button>'
+      + '<button type="button" class="bolk-btn ghost" id="kpPinCancel">Not now</button></p>'
+      + '</div>';
+    document.body.appendChild(pop);
+    $('kpPinCancel').addEventListener('click', closeKeyPop);
+    pop.addEventListener('click', function (ev) { if (ev.target === pop) closeKeyPop(); });
+    $('kpPinSave').addEventListener('click', function () {
+      var p1 = ($('kpPin1').value || '').trim(), p2 = ($('kpPin2').value || '').trim();
+      if (!/^\d{4}$/.test(p1)) { $('kpPinMsg').textContent = 'The PIN is exactly 4 numbers.'; return; }
+      if (p1 !== p2) { $('kpPinMsg').textContent = 'The two tries do not match — type them again.'; return; }
+      $('kpPinMsg').textContent = 'Saving…';
+      sb.rpc('kid_set_pin', { p_link_id: link.id, p_pin: p1 }).then(function (r) {
+        if (r.error) { $('kpPinMsg').textContent = 'Could not save the PIN: ' + r.error.message; return; }
+        closeKeyPop();
         renderChildren();
       });
     });
@@ -1093,6 +1181,9 @@
           showKeyPop(kb2 ? kb2.getAttribute('data-firstname') : 'Your child', r.data.token, !!(kb2 && kb2.getAttribute('data-self')));
           renderChildren();
         });
+      } else if (act === 'setpin') {
+        var kb3 = b.closest('.bolk-keybox');
+        showPinPop({ id: b.getAttribute('data-link') }, kb3 ? kb3.getAttribute('data-firstname') : 'Your child', !!(kb3 && kb3.getAttribute('data-self')));
       } else if (act === 'resetpin') {
         sb.rpc('kid_reset_pin', { p_link_id: b.getAttribute('data-link') }).then(function (r) {
           if (r.error) { alert('Could not reset the PIN: ' + r.error.message); return; }
@@ -1164,6 +1255,12 @@
   sb.auth.onAuthStateChange(function (event, session) {
     state.user = session ? session.user : null;
     if (event === 'PASSWORD_RECOVERY') { show('reset'); return; }
+    /* Signed in on a page the guest lock froze at load (the Classroom):
+       reload once so the whole page binds to the real profiles —
+       Menachem, the picker and the progress all wake up together
+       instead of half the page still saying "log in" (drive-proven
+       defect, 2026-12-21). Only pages that set the flag reload. */
+    if (event === 'SIGNED_IN' && window.BOLK_GUEST_LOCK) { location.reload(); return; }
     if (state.user) { loadProfile().then(setCorner); } else { state.profile = null; state.kidsPitchDone = false; state.kidsPitchPending = false; setCorner(); }
   });
 
