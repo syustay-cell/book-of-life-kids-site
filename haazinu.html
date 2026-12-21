@@ -81,6 +81,48 @@
   nav a:hover{border-color:var(--gold)}
   .bh-mark{align-self:stretch;margin-right:-1.25rem}
 </style>
+<style>
+  /* ---- Modern pass (2026-12-21): the same standard as the membership
+     page, the account panel and the Play Room — soft layered shadows,
+     big friendly radii, pill controls with a gentle glow, hover lift,
+     a soft entrance. Presentation only: no content, audio, listen
+     hooks or caps are touched. ---- */
+  body{background:radial-gradient(ellipse at 50% 16%,#fffbe9 0%,var(--parchment) 52%,#ecd9a8 100%)}
+  body::before{opacity:.12}
+  @keyframes bolkRiseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  nav,.intro,.card{animation:bolkRiseIn .5s ease both}
+  nav a{background:rgba(255,253,246,.92);border-color:rgba(217,190,127,.6);box-shadow:0 3px 10px rgba(120,85,20,.08);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  nav a:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 8px 18px rgba(120,85,20,.13)}
+  .card{background:rgba(255,253,246,.95);border:1px solid rgba(217,190,127,.55);border-radius:24px;padding:1.35rem 1.45rem;box-shadow:0 18px 40px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08);transition:transform .22s ease,box-shadow .22s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 24px 48px rgba(120,85,20,.16),0 4px 12px rgba(120,85,20,.09)}
+  .card h2{font-size:1.14rem;letter-spacing:.05em}
+  .num{width:2.55rem;height:2.55rem;background:radial-gradient(circle at 32% 30%,#f6dd8f,#d9a92f);color:#3a2a18;box-shadow:0 6px 14px rgba(184,134,11,.35);font-weight:800}
+  .v-btn,.p-btn{border-radius:18px;border:1.5px solid rgba(184,134,11,.45);background:#fffef9;box-shadow:0 4px 14px rgba(120,85,20,.10);transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+  .v-btn:hover,.p-btn:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(120,85,20,.15)}
+  .v-btn[aria-pressed="true"]{background:linear-gradient(160deg,#265233,#173a21);color:#fdf6dd;border-color:#173a21;box-shadow:0 10px 22px rgba(23,58,33,.35)}
+  .whole{background:linear-gradient(160deg,#265233,#173a21);border:1px solid rgba(232,201,106,.5);border-radius:26px;box-shadow:0 26px 54px rgba(23,58,33,.35),0 4px 14px rgba(23,58,33,.25)}
+  .whole .p-btn{background:rgba(253,246,221,.12);color:#fdf6dd;border-color:rgba(232,201,106,.65);box-shadow:none}
+  .whole .p-btn:hover{background:rgba(253,246,221,.2)}
+  .upsell{border:1.5px solid rgba(184,134,11,.55);box-shadow:0 0 0 4px rgba(184,134,11,.14),0 18px 40px rgba(120,85,20,.13)}
+  .cta{background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;box-shadow:0 12px 26px rgba(224,123,42,.35);font-weight:800;transition:transform .16s ease,box-shadow .16s ease}
+  .cta:hover{background:linear-gradient(180deg,#f08a3c,#e07b2a);transform:translateY(-2px);box-shadow:0 16px 32px rgba(224,123,42,.42)}
+  .flame{filter:drop-shadow(0 0 20px rgba(224,123,42,.5))}
+  @media (prefers-reduced-motion: reduce){nav,.intro,.card{animation:none}.card,.cta,nav a,.v-btn,.p-btn{transition:none}}
+
+  /* ---- The Listen Together stage (2026-12-21, Option A) ---- */
+  .v-btn{display:flex;align-items:center;justify-content:center;gap:.55rem}
+  .v-ic{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;background:radial-gradient(circle at 32% 30%,#f6dd8f,#d9a92f);color:#3a2a18;display:inline-flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 10px rgba(184,134,11,.35)}
+  .v-btn[aria-pressed="true"] .v-ic{background:radial-gradient(circle at 32% 30%,#ffe9a8,#e8c96a)}
+  .stage{padding:1.4rem 1.2rem .6rem}
+  .stage>h2{margin-bottom:.3rem}
+  .stage-where{text-align:center;font-weight:800;color:#7a5a17;margin-bottom:.6rem}
+  .card.chapter{background:transparent;border:none;border-bottom:1px dashed rgba(184,134,11,.35);border-radius:18px;box-shadow:none;margin-bottom:0;padding:.95rem .55rem;max-width:none;animation:none;transition:background .25s ease}
+  .card.chapter:last-child{border-bottom:none}
+  .card.chapter:hover{transform:none;box-shadow:none}
+  .card.chapter.active{background:linear-gradient(180deg,rgba(246,221,143,.35),rgba(246,221,143,.12));box-shadow:inset 0 0 0 1.5px rgba(184,134,11,.45)}
+  .car{background:linear-gradient(160deg,#fff8e2,#fdf6dd)}
+  .upsell-cover{width:150px;max-width:55%;border-radius:16px;box-shadow:0 14px 30px rgba(120,85,20,.25);margin-bottom:.8rem}
+</style>
 </head>
 <body>
 <div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
@@ -101,14 +143,15 @@
   <a href="sponsor.html">💛 Sponsor</a>
 </nav>
 
+  <p id="bolkListenNote" style="display:none;max-width:620px;width:100%;background:#fff3f3;border:1.5px solid #d9534f;border-radius:14px;padding:.8rem 1rem;font-weight:700;margin-bottom:1rem"></p>
   <p class="intro">You scanned the song! 🎵 This is <strong>Moshe's Song</strong> — the song at the heart of your Ha'azinu book — read aloud in nine parts. Press play, listen together, and follow along in the scroll. One part at a time, or the whole song from beginning to end.</p>
   <div class="card voices" role="group" aria-labelledby="voice-h">
     <h2 id="voice-h">🎙️ Narrator Voice</h2>
     <p>Choose who reads aloud — every player on this page will use the voice you pick.</p>
     <div class="v-row">
-      <button type="button" class="v-btn" data-voice="moses" aria-pressed="true">Moses — the wise elder</button>
-      <button type="button" class="v-btn" data-voice="aria" aria-pressed="false">The gentle reader</button>
-      <button type="button" class="v-btn" data-voice="warm" aria-pressed="false">The warm storyteller</button>
+      <button type="button" class="v-btn" data-voice="moses" aria-pressed="true"><span class="v-ic">M</span>Moses — the wise elder</button>
+      <button type="button" class="v-btn" data-voice="aria" aria-pressed="false"><span class="v-ic">G</span>The gentle reader</button>
+      <button type="button" class="v-btn" data-voice="warm" aria-pressed="false"><span class="v-ic">W</span>The warm storyteller</button>
     </div>
   </div>
 
@@ -119,7 +162,10 @@
     <audio preload="metadata" data-set="audio" data-file="haazinu-full-song.mp3" src="audio-moses/haazinu-full-song.mp3"></audio>
   </div>
 
-  <div class="card">
+  <section class="card stage" aria-label="Listen Together — the nine parts">
+    <h2>🎧 LISTEN TOGETHER — PART BY PART</h2>
+    <p id="stageWhere" class="stage-where">Tap any part — when it ends, the next part begins, all the way through the song. 💛</p>
+  <div class="card chapter" data-part="1">
     <div class="track">
       <div class="num">1</div>
       <div class="track-body">
@@ -130,7 +176,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="2">
     <div class="track">
       <div class="num">2</div>
       <div class="track-body">
@@ -141,7 +187,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="3">
     <div class="track">
       <div class="num">3</div>
       <div class="track-body">
@@ -152,7 +198,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="4">
     <div class="track">
       <div class="num">4</div>
       <div class="track-body">
@@ -163,7 +209,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="5">
     <div class="track">
       <div class="num">5</div>
       <div class="track-body">
@@ -174,7 +220,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="6">
     <div class="track">
       <div class="num">6</div>
       <div class="track-body">
@@ -185,7 +231,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="7">
     <div class="track">
       <div class="num">7</div>
       <div class="track-body">
@@ -196,7 +242,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="8">
     <div class="track">
       <div class="num">8</div>
       <div class="track-body">
@@ -207,7 +253,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="9">
     <div class="track">
       <div class="num">9</div>
       <div class="track-body">
@@ -218,21 +264,47 @@
     </div>
   </div>
 
-  <div class="card">
+  </section>
+
+  <div class="card car">
     <h2>🚗 FOR THE CAR — THE FULL EPISODE</h2>
     <p>The whole song plus the story pages, back to back — made for listening on a drive.</p>
     <audio preload="metadata" data-set="audio" data-file="haazinu-full-episode.mp3" src="audio-moses/haazinu-full-episode.mp3"></audio>
   </div>
 
   <div class="card upsell">
+    <img class="upsell-cover" src="images/haazinu-cover.jpg" alt="The Ha'azinu book cover">
     <div class="big">Make your next Parsha custom</div>
     <div class="sub">Subscribe for custom — a new book every week, made for your child, with their name on the cover.</div>
-    <a class="cta" href="/">Visit Book of Life Kids</a>
+    <a class="cta" href="membership.html">⭐ See Membership</a>
   </div>
 
   <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a> · 📸 Follow us on Instagram — <a href="https://www.instagram.com/bookoflifekids/">@bookoflifekids</a><div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 
+<script>
+  // Listen Together stage: light the part that is playing and keep the
+  // "Part N of 9" line current. Presentation only — the player script
+  // below is untouched; this listens to the same audio elements.
+  (function () {
+    "use strict";
+    var where = document.getElementById('stageWhere');
+    var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
+    var parts = Array.prototype.slice.call(document.querySelectorAll('audio[data-seq="scroll"]'));
+    function titleOf(ch) { var t = ch.querySelector('.track-title'); return t ? t.textContent.trim() : ''; }
+    parts.forEach(function (a, i) {
+      a.addEventListener('play', function () {
+        chapters.forEach(function (c) { c.classList.remove('active'); });
+        var ch = a.closest ? a.closest('.chapter') : null;
+        if (ch) { ch.classList.add('active'); if (ch.scrollIntoView) ch.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (where) where.textContent = '▶ Part ' + (i + 1) + ' of 9 — ' + (ch ? titleOf(ch) : '');
+      });
+      a.addEventListener('ended', function () {
+        if (i === parts.length - 1 && where) where.textContent = '💛 You heard the whole song — Kol Hakavod!';
+      });
+    });
+  })();
+</script>
 <script>
   // Book of Life Kids custom player — Serg's control spec:
   // Play/Pause toggle · Replay · Rewind (1 press = -15s, 2 presses = previous track/page)
@@ -276,7 +348,8 @@
           BOLK.recordListen().then(function (r) {
             if (r && r.allowed === false) {
               audios.forEach(function (x) { x.pause(); });
-              alert('You have used all ' + (r.limit || 3) + ' free listens for this week. Members listen without limits. 💛');
+              var note = document.getElementById('bolkListenNote');
+              if (note) { note.textContent = '💛 You have used all ' + (r.limit || 3) + ' free listens for this week. Members listen without limits.'; note.style.display = 'block'; note.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             }
           }).catch(function () {});
         }
