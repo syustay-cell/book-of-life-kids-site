@@ -232,10 +232,10 @@
     }
     function letterByOrder(o) { for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].order === o) return LETTERS[i]; return null; }
     function memory() {
-      var d = doneSet(), rec = prof();
+      var rec = prof();
       var mastered = [], inProgress = null, lastText = "", lastDate = "";
       LETTERS.forEach(function (L) {
-        var c = ACT_KEYS.filter(function (k) { return d.has(L.order + ":" + k); }).length;
+        var c = ACT_KEYS.filter(function (k) { return doneSet(L.order).has(k); }).length;
         if (c === ACT_KEYS.length) mastered.push(L);
         else if (c > 0 && !inProgress) inProgress = L;
       });
@@ -249,8 +249,9 @@
       });
       var missing = {};
       LETTERS.forEach(function (L) {
-        var any = ACT_KEYS.some(function (k) { return d.has(L.order + ":" + k); });
-        if (any) ACT_KEYS.forEach(function (k) { if (!d.has(L.order + ":" + k)) missing[k] = (missing[k] || 0) + 1; });
+        var ds = doneSet(L.order);
+        var any = ACT_KEYS.some(function (k) { return ds.has(k); });
+        if (any) ACT_KEYS.forEach(function (k) { if (!ds.has(k)) missing[k] = (missing[k] || 0) + 1; });
       });
       var tricky = null, mx = 0;
       Object.keys(missing).forEach(function (k) { if (missing[k] > mx) { mx = missing[k]; tricky = k; } });
@@ -293,8 +294,8 @@
       var t = "Shalom, " + first + "! Welcome back.";
       if (m.lastText) t += " Last time you finished " + m.lastText + ".";
       if (m.inProgress) {
-        var d = doneSet();
-        var nextAct = ACT_KEYS.find(function (k) { return !d.has(m.inProgress.order + ":" + k); });
+        var ds2 = doneSet(m.inProgress.order);
+        var nextAct = ACT_KEYS.find(function (k) { return !ds2.has(k); });
         t += " " + m.inProgress.name + " is waiting for you — " + (LABEL[nextAct] || "the next step") + " is next.";
       } else if (m.mastered.length === LETTERS.length) {
         t += " You've walked the whole Aleph-Bet path — beautiful work!";
@@ -307,13 +308,13 @@
       var first = (identity.name || "").split(/\s+/)[0];
       var L = letterByOrder(order); if (!L) return;
       if (!wasNew) { say("Fresh from zero, " + first + " — and your stars stay right where they belong. Nice work.", "praise"); updateRedo(); return; }
-      var d = doneSet();
-      var letterDone = ACT_KEYS.every(function (k) { return d.has(order + ":" + k); });
+      var d = doneSet(order);
+      var letterDone = ACT_KEYS.every(function (k) { return d.has(k); });
       if (letterDone) {
         var nx = letterByOrder(order + 1);
         say("⭐ " + L.name + " is yours, " + first + " — every star! " + (nx ? ("Next up: " + nx.name + ". Tap it when you're ready.") : "That was the last letter — the whole Aleph-Bet!"), "celebrate");
       } else {
-        var nextAct = ACT_KEYS.find(function (k) { return !d.has(order + ":" + k); });
+        var nextAct = ACT_KEYS.find(function (k) { return !d.has(k); });
         say("You did it, " + first + "! You " + (PAST[act] || "finished") + " " + L.name + "." + (nextAct ? (" Next, let's do " + (LABEL[nextAct] || "the next step") + ".") : ""), "praise");
       }
       if (freshBadges && freshBadges.length) say($("menachemLine").textContent + " And you earned a new badge!", "celebrate");
@@ -328,19 +329,22 @@
         say("Yes! You read " + (data.word ? "“" + data.word + "” " : "") + "beautifully, " + first + ".", "praise");
       }
     }
+    var lastRemark = "";
     function onLessonRender() {
-      if (!identity || !currentOrder) { updateRedo(); return; }
-      var m = memory();
-      var d = doneSet();
-      if (m.tricky && currentTab === m.tricky && greetedKey === identity.key) {
-        /* only remark when he hasn't just spoken the greeting */
-      }
       updateRedo();
       armStall();
+      if (!identity || !currentOrder) return;
+      var m = memory();
+      var rk = currentOrder + ":" + currentTab;
+      if (m.tricky && currentTab === m.tricky && rk !== lastRemark && !doneSet(currentOrder).has(currentTab)) {
+        lastRemark = rk;
+        var first = (identity.name || "").split(/\s+/)[0];
+        say("This is the part that was tricky last time — take your time, " + first + ". I'm right here with you.", "comfort");
+      }
     }
     function updateRedo() {
       var row = $("menachemRedo"); if (!row) return;
-      var show = !!(identity && currentOrder && doneSet().has(currentOrder + ":" + currentTab));
+      var show = !!(identity && currentOrder && doneSet(currentOrder).has(currentTab));
       row.style.display = show ? "" : "none";
       if (show) {
         var tx = $("menachemRedoText");
