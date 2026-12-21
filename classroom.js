@@ -137,13 +137,38 @@
     curEl.textContent = "Add the child's name and birthdate above first, so the stars are saved under the right child.";
     nameInput.focus();
   }
-  function setIdentity(name, birthDate) {
-    identity = { name: name, birthDate: birthDate, key: keyOf(name, birthDate) };
+  function setIdentity(name, birthDate, keyOverride) {
+    identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
     prof(); save();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
     syncWhenReady(0);
+  }
+  var chipsEl = null;
+  function renderChips() {
+    var pk = document.querySelector(".picker");
+    if (!pk) return;
+    if (!chipsEl) {
+      chipsEl = document.createElement("div");
+      chipsEl.className = "picker-chips";
+      chipsEl.setAttribute("aria-label", "Who is learning — tap to switch");
+      pk.insertBefore(chipsEl, pk.firstChild);
+    }
+    var keys = Object.keys(store.profiles);
+    keys.sort(function (a, b) { return a === "parent" ? -1 : (b === "parent" ? 1 : 0); });
+    if (!keys.length) { chipsEl.innerHTML = ""; return; }
+    chipsEl.innerHTML = '<span class="pc-label">Who’s learning?</span>' + keys.map(function (k) {
+      var r = store.profiles[k];
+      var nm = (r.name || "?").trim();
+      var on = identity && identity.key === k;
+      return '<button type="button" class="pchip' + (on ? " on" : "") + '" data-pchip="' + k + '">'
+        + '<span class="pchip-av">' + nm.charAt(0).toUpperCase() + '</span>'
+        + (k === "parent" ? "⭐ " : "") + nm.split(/\s+/)[0] + (k === "parent" ? " (you)" : "") + '</button>';
+    }).join("");
+    chipsEl.querySelectorAll("[data-pchip]").forEach(function (b) {
+      b.addEventListener("click", function () { window.BOLK_setActiveProfile(b.getAttribute("data-pchip")); });
+    });
   }
   function renderPicker() {
     if (GUEST_LOCK) {
@@ -161,6 +186,7 @@
       html += '<option value="' + k + '"' + (identity && identity.key === k ? " selected" : "") + ">" + r.name + " · b. " + r.birthDate + "</option>";
     });
     savedSel.innerHTML = html;
+    renderChips();
   }
   document.getElementById("useProfile").addEventListener("click", function () {
     var v = nameInput.value.trim();
@@ -173,6 +199,17 @@
     if (rec) setIdentity(rec.name, rec.birthDate);
   });
   window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+  /* One switcher, everywhere (Serg, 2026-12-21): the parent is a
+     first-class profile (key 'parent'); tapping any profile — his own
+     or a child's — makes it the active one for the whole session on
+     this device, and every star follows the active profile. */
+  window.BOLK_setActiveProfile = function (key, name, birthDate) {
+    if (!key) return false;
+    if (!store.profiles[key]) store.profiles[key] = { name: name || "", birthDate: birthDate || "", done: {} };
+    var rec = store.profiles[key];
+    setIdentity(rec.name || name || "", rec.birthDate != null ? rec.birthDate : (birthDate || ""), key);
+    return true;
+  };
 
   /* ---------- server sync: the shared ledger of record (2026-12-21) ----------
      Serg's rule: progress is recorded ONCE and every side shows the
