@@ -469,26 +469,45 @@
       (e.correctDates.length > 0 ? " · " + e.correctDates.length + " day" + (e.correctDates.length > 1 ? "s" : "") : "") + "</span>";
   }
 
-  /* Tap letter tiles in reading order to assemble the word. A wrong tile
-     gets a gentle shake, no penalty, try again. */
+  /* Build the word from its letter tiles — the engine's TileBuilder
+     behavior (ported 2026-12-21): tiles shuffled fresh each visit;
+     drag a tile (it follows the finger) or tap it; a tile is
+     accepted ONLY as the next chunk in reading order, and an
+     accepted tile plays that letter's sound in the form this word
+     gives it. A wrong tile is never placed (gentle shake). Two
+     misses in a row at the same spot and Menachem's lantern lights
+     the needed tile — he never places it for her. When the word is
+     whole it acts out its meaning: it celebrates, reads itself
+     aloud, and says what it means; the beat records ~1.1s later. */
+  function chunkForm(ref, chunk) {
+    if (!FORM_ORDERS[ref.order] || ref.sofit) return null;
+    if (ref.order === 21) return (chunk || "").indexOf("ׂ") >= 0 ? "soft" : "hard";
+    return (chunk || "").indexOf("ּ") >= 0 ? "hard" : "soft";
+  }
   function mountTileBuilder(elm, word, onDone) {
     var chunks = tileChunks(word);
     var ordered = chunks.map(function (c, i) { return { chunk: c.chunk, ref: c.ref, id: i }; });
-    var tiles = deterministicOrder(ordered, word.id.length * 13 + chunks.length);
-    if (tiles.length > 1 && tiles.every(function (t, i) { return t.id === i; })) {
+    var tiles = ordered.slice();
+    for (var i = tiles.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = tiles[i]; tiles[i] = tiles[j]; tiles[j] = t;
+    }
+    if (tiles.length > 1 && tiles.every(function (t2, i2) { return t2.id === i2; })) {
       tiles = tiles.slice(1).concat([tiles[0]]);
     }
     var picked = [], wrongId = null, done = false;
+    var consecMisses = 0, lantern = false, suppressClickUntil = 0;
     function render() {
       var assembled = picked.map(function (id) { return chunks[id].chunk; }).join("");
       var h = '<div class="w-assembled" aria-live="polite" aria-label="Building the word ' + word.translit + '">';
       h += picked.length === 0
-        ? '<span class="w-dim-note">Tap the letters in reading order…</span>'
-        : '<span class="hebrew w-assembled-word" dir="rtl" lang="he">' + assembled + "</span>";
+        ? '<span class="w-dim-note">Drag or tap the letters in reading order…</span>'
+        : '<span class="hebrew w-assembled-word' + (done ? " actout" : "") + '" dir="rtl" lang="he">' + assembled + "</span>";
       h += '</div><div class="w-tiles" dir="rtl">';
       tiles.forEach(function (tile) {
         var used = picked.indexOf(tile.id) !== -1;
         h += '<button type="button" class="w-tile' + (used ? " used" : "") + (wrongId === tile.id ? " wrong" : "") +
+          (lantern && tile.id === picked.length ? " lantern" : "") +
           '" data-tile="' + tile.id + '"' + (used ? " disabled" : "") +
           ' aria-label="Letter tile ' + letterName(tile.ref) + '">' +
           '<span class="hebrew w-tile-glyph">' + tile.chunk + '</span>' +
@@ -496,25 +515,71 @@
       });
       h += "</div>";
       if (done) h += doneBanner("You built " + word.translit + "!");
+      else if (lantern) h += '<p class="w-note" role="status">Menachem is lighting the tile you need ✨ — you place it!</p>';
       else if (wrongId !== null) h += '<p class="w-note" role="status">Not that one yet — look at the word and try the next letter.</p>';
       elm.innerHTML = h;
       elm.querySelectorAll("[data-tile]").forEach(function (btn) {
-        btn.addEventListener("click", function () { tap(Number(btn.getAttribute("data-tile"))); });
+        btn.addEventListener("click", function () {
+          if (Date.now() < suppressClickUntil) return;
+          tap(Number(btn.getAttribute("data-tile")));
+        });
+        wireTileDrag(btn);
       });
+    }
+    function wireTileDrag(btn) {
+      var drag = null;
+      btn.addEventListener("pointerdown", function (ev) {
+        if (done) return;
+        drag = { x0: ev.clientX, y0: ev.clientY, clone: null, id: Number(btn.getAttribute("data-tile")) };
+        try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      btn.addEventListener("pointermove", function (ev) {
+        if (!drag) return;
+        if (!drag.clone && Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 10) {
+          drag.clone = document.createElement("div");
+          drag.clone.className = "w-drag";
+          drag.clone.innerHTML = btn.innerHTML;
+          document.body.appendChild(drag.clone);
+        }
+        if (drag.clone) { drag.clone.style.left = ev.clientX + "px"; drag.clone.style.top = ev.clientY + "px"; }
+      });
+      function endDrag(ev) {
+        if (!drag) return;
+        var wasDrag = !!drag.clone;
+        if (drag.clone) drag.clone.remove();
+        var id = drag.id;
+        drag = null;
+        if (wasDrag) {
+          suppressClickUntil = Date.now() + 350;
+          tap(id);
+        }
+      }
+      btn.addEventListener("pointerup", endDrag);
+      btn.addEventListener("pointercancel", function () { if (drag && drag.clone) drag.clone.remove(); drag = null; });
     }
     function tap(tileId) {
       if (done || picked.indexOf(tileId) !== -1) return;
       if (tileId === picked.length) {
         picked.push(tileId);
+        consecMisses = 0;
+        lantern = false;
+        var c = chunks[tileId];
+        try { playSound(c.ref, chunkForm(c.ref, c.chunk)); } catch (e) {}
         if (picked.length === chunks.length) {
           done = true;
           render();
-          setTimeout(onDone, 650);
+          try { playWordSaid(word); } catch (e) {}
+          setTimeout(onDone, 1100);
           return;
         }
         render();
       } else {
         wrongId = tileId;
+        consecMisses++;
+        if (consecMisses >= 2 && !lantern) {
+          lantern = true;
+          if (window.BOLK_menachem) window.BOLK_menachem("word", { correct: false, word: word.translit });
+        }
         render();
         setTimeout(function () { wrongId = null; if (!done) render(); }, 450);
       }
@@ -840,7 +905,7 @@
   }
   function buildHTML(word, done) {
     var h = '<div class="panel"><p class="w-panel-title">Build ' + word.translit + ' 🧩</p>' +
-      '<p class="w-instr">Tap the letter tiles in reading order to build the word. Look at the word up top if you need a peek!</p>' +
+      '<p class="w-instr">Drag or tap the letter tiles in reading order to build the word. Look at the word up top if you need a peek!</p>' +
       '<div id="wBuilder" style="margin-top:1rem"></div>';
     if (done) h += doneBanner("You built " + word.translit + "!");
     return h + "</div>";
