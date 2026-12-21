@@ -24,7 +24,7 @@
      parts-only, so the answer is never given away.
    Progress lives in a per-child word ledger (localStorage stand-in until
    the account wiring lands), keyed by the same name + birthdate identity
-   as the Letters ledger (classroom.js), seeded from ledger-seed.js's word
+   as the Letters ledger (classroom.js), formerly seeded from the deleted migration seed's word
    baseline (verified zero for the family), and its stars join the same
    summary total the Letters classroom shows. Mastery mirrors the space:
    a word is mastered when a read / play / test answer is correct on two
@@ -78,28 +78,19 @@
   }
 
   /* ---------- store (per-child word ledger) ---------- */
+  /* Same privacy gate as the Classroom (2026-12-21): no verified
+     session, no child data — the word ledger is wiped and memory-only. */
+  var GUEST_LOCK = (typeof window !== "undefined" && window.BOLK_GUEST_LOCK) || false;
   var store = {};
-  try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
-  if (!store.profiles) store.profiles = {};
-  /* One-time seed: merge the migration baseline's word fields
-     (ledger-seed.js) into the ledger — union, never overwriting local work. */
-  if (!store.seededWords && window.BOLK_LEDGER_SEED) {
-    window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
-      var key = keyOf(kid.name, kid.birthDate);
-      if (!store.profiles[key]) store.profiles[key] = { name: kid.name, birthDate: kid.birthDate, rows: [], tests: [] };
-      var rec = store.profiles[key];
-      (kid.wordCompletions || []).forEach(function (c) {
-        var dup = rec.rows.some(function (r) { return r.w === c.wordId && r.b === c.beat && r.d === c.date; });
-        if (!dup) rec.rows.push({ w: c.wordId, b: c.beat, d: c.date, c: c.correct === true ? 1 : (c.correct === false ? 0 : null) });
-      });
-      (kid.wordTests || []).forEach(function (t) {
-        var dup = rec.tests.some(function (x) { return x.week === t.weekSlug && x.d === t.date; });
-        if (!dup) rec.tests.push({ week: t.weekSlug, d: t.date, decode: t.decodeWordId, passed: !!t.decodePassed });
-      });
-    });
-    store.seededWords = true;
+  if (GUEST_LOCK) {
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    store = { profiles: {} };
+  } else {
+    try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
+    if (!store.profiles) store.profiles = {};
   }
   function saveStore() {
+    if (GUEST_LOCK) return false; /* guests write nothing */
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(store));
       var raw = localStorage.getItem(LS_KEY);
