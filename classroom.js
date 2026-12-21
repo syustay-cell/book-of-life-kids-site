@@ -124,18 +124,19 @@
     return fresh;
   }
 
-  /* ---------- picker (identity = name + birthdate) ---------- */
-  var nameInput = document.getElementById("pname");
-  var birthInput = document.getElementById("pbirth");
-  var savedSel = document.getElementById("savedLearners");
+  /* ---------- the switcher (2026-12-21): one tap on a chip switches
+     the active profile immediately. The old name/birthdate form, its
+     confirm button and the saved-learners dropdown are DELETED —
+     Serg's no-parallel-tracks rule: one switcher, one track. ------- */
   var curEl = document.getElementById("curProfile");
   function showPickerNudge() {
     if (GUEST_LOCK) {
       curEl.textContent = "🔑 Log in (top corner) to save stars under your child — guests can look around, but nothing is saved.";
       return;
     }
-    curEl.textContent = "Add the child's name and birthdate above first, so the stars are saved under the right child.";
-    nameInput.focus();
+    curEl.textContent = "Tap a name above to choose who's learning — the stars are saved under the right profile.";
+    var pk = document.querySelector(".picker");
+    if (pk) { pk.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
   function setIdentity(name, birthDate, keyOverride) {
     identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
@@ -155,7 +156,12 @@
       chipsEl.setAttribute("aria-label", "Who is learning — tap to switch");
       pk.insertBefore(chipsEl, pk.firstChild);
     }
-    var keys = Object.keys(store.profiles);
+    var parentRec = store.profiles["parent"];
+    var parentName = parentRec ? (parentRec.name || "").trim().toLowerCase() : "";
+    var keys = Object.keys(store.profiles).filter(function (k) {
+      if (k === "parent" || !parentName) return true;
+      return (store.profiles[k].name || "").trim().toLowerCase() !== parentName;
+    });
     keys.sort(function (a, b) { return a === "parent" ? -1 : (b === "parent" ? 1 : 0); });
     if (!keys.length) { chipsEl.innerHTML = ""; return; }
     chipsEl.innerHTML = '<span class="pc-label">Who’s learning?</span>' + keys.map(function (k) {
@@ -174,30 +180,12 @@
     if (GUEST_LOCK) {
       curEl.textContent = "🔑 This classroom keeps each child's own progress — log in (top corner) to open your child's classroom. You can look around the letters freely.";
       var pk = curEl.closest ? curEl.closest(".picker") : null;
-      if (pk) pk.querySelectorAll("label, input, select, button, .standin").forEach(function (el) { el.style.display = "none"; });
-      savedSel.innerHTML = '<option value="">Saved learners…</option>';
+      if (pk) pk.querySelectorAll("button, .standin").forEach(function (el) { el.style.display = "none"; });
       return;
     }
-    curEl.textContent = identity ? ("Learning as: " + identity.name + " · b. " + identity.birthDate) : "No child picked yet — lessons work, and saving begins when you pick a child.";
-    if (identity) { nameInput.value = identity.name; birthInput.value = identity.birthDate; }
-    var html = '<option value="">Saved learners…</option>';
-    Object.keys(store.profiles).forEach(function (k) {
-      var r = store.profiles[k];
-      html += '<option value="' + k + '"' + (identity && identity.key === k ? " selected" : "") + ">" + r.name + " · b. " + r.birthDate + "</option>";
-    });
-    savedSel.innerHTML = html;
+    curEl.textContent = identity ? ("Learning as: " + identity.name) : "";
     renderChips();
   }
-  document.getElementById("useProfile").addEventListener("click", function () {
-    var v = nameInput.value.trim();
-    var b = birthInput.value;
-    if (!v || !b) { showPickerNudge(); return; }
-    setIdentity(v, b);
-  });
-  savedSel.addEventListener("change", function () {
-    var rec = store.profiles[savedSel.value];
-    if (rec) setIdentity(rec.name, rec.birthDate);
-  });
   window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
   /* One switcher, everywhere (Serg, 2026-12-21): the parent is a
      first-class profile (key 'parent'); tapping any profile — his own
@@ -210,6 +198,43 @@
     setIdentity(rec.name || name || "", rec.birthDate != null ? rec.birthDate : (birthDate || ""), key);
     return true;
   };
+
+  /* ---------- Menachem the Helper (live-site presence, 2026-12-21):
+     greets the ACTIVE profile by name and points at today's next
+     step on the letter path. His deeper coaching (memory of the
+     child, Parsha notes, wrap-up) is the Content lane's build; this
+     is his face and voice in the parent-facing Classroom. ---------- */
+  var menachemText = "";
+  function renderMenachem() {
+    var line = document.getElementById("menachemLine");
+    if (!line) return;
+    var t;
+    if (GUEST_LOCK) {
+      t = "Shalom! I'm Menachem, the Helper. Log in, and I'll walk with your child through the Aleph-Bet, letter by letter.";
+    } else if (!identity) {
+      t = "Shalom! I'm Menachem, the Helper. Tap a name above to choose who's learning, and we'll start together.";
+    } else {
+      var first = (identity.name || "").split(/\s+/)[0];
+      var d = doneSet();
+      var next = null;
+      for (var i = 0; i < LETTERS.length && !next; i++) {
+        for (var a = 0; a < ACTIVITIES.length; a++) {
+          if (!d.has(LETTERS[i].order + ":" + ACTIVITIES[a].key)) { next = { l: LETTERS[i], a: ACTIVITIES[a] }; break; }
+        }
+      }
+      var verbs = { meet: "meet", hear: "listen to", say: "say", trace: "trace", color: "color" };
+      t = "Shalom, " + first + "! I'm Menachem, your Helper. " + (next
+        ? ("Today, let's " + (verbs[next.a.key] || "meet") + " the letter " + next.l.name + " together.")
+        : "You've walked the whole Aleph-Bet path — beautiful work! Pick any letter to play again.");
+    }
+    menachemText = t;
+    line.textContent = t;
+  }
+
+  var mSpk = document.getElementById("menachemSpeak");
+  if (mSpk) mSpk.addEventListener("click", function () {
+    if (window.BOLK_audio) window.BOLK_audio.speakToggle(mSpk, menachemText);
+  });
 
   /* ---------- server sync: the shared ledger of record (2026-12-21) ----------
      Serg's rule: progress is recorded ONCE and every side shows the
@@ -278,6 +303,7 @@
 
   /* ---------- summary ---------- */
   function renderSummary() {
+    renderMenachem();
     var rows = allRows();
     /* Word stars (Words classroom, words.js) join the same per-child total. */
     var stars = rows.length + (window.BOLK_wordStarCount ? window.BOLK_wordStarCount() : 0);
