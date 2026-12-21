@@ -62,7 +62,6 @@
   @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
 </style>
 
-<link rel="stylesheet" href="bolk-modern.css?v=1">
 </head>
 <body>
 <div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
@@ -130,7 +129,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-auth.js"></script>
+      <script src="bolk-audio.js"></script>
+<script src="bolk-auth.js"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -350,5 +350,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
+<link rel="stylesheet" href="bolk-modern.css?v=2">
 </body>
 </html>
