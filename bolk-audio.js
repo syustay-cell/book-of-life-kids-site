@@ -101,6 +101,24 @@
     } catch (e) { release(key); }
   }
 
+  /* Menachem speaks as he writes: play a recorded clip through the
+     governor with no button involved. Same shared player, same
+     one-voice rule — anything else starting stops him, and his line
+     starting stops anything else. */
+  function playClip(url) {
+    var key = 'clip:' + url;
+    var p = clipPlayer();
+    claim(key, null, function () {
+      try { p.pause(); p.currentTime = 0; } catch (e) {}
+    });
+    p._key = key;
+    try {
+      p.src = url;
+      var pr = p.play();
+      if (pr && pr.catch) pr.catch(function () { release(key); });
+    } catch (e) { release(key); }
+  }
+
   window.BOLK_AUDIO = {
     claim: claim,
     release: release,
@@ -108,6 +126,7 @@
     stopCurrent: stopCurrent,
     stopAll: stopCurrent,
     clipToggle: clipToggle,
+    playClip: playClip,
     speakToggle: speakToggle
   };
 
