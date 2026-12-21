@@ -54,6 +54,18 @@
     var lr = store.profiles[store.lastKey];
     identity = { name: lr.name, birthDate: lr.birthDate, key: store.lastKey };
   }
+  /* A guest gets a memory-only stand-in profile (2026-12-21): with no
+     profile at all, completeActivity exited at its first line and the
+     guest funnel's spend() check was never reached — no completion
+     could register and the preview pop-up could never fire (found by
+     two live drives). The stand-in lets a guest's completions land
+     in-session (the picker still shows the login gate, save() still
+     writes nothing, and the ledger push is skipped below), so the
+     preview tastes real and the hours gate can actually speak. */
+  if (GUEST_LOCK) {
+    identity = { name: "Guest friend", birthDate: "", key: "__guest__" };
+    store.profiles["__guest__"] = { name: "Guest friend", birthDate: "", done: {} };
+  }
 
 
   function save() {
@@ -119,7 +131,7 @@
       p.doneDates[order + '|' + act] = new Date().toISOString().slice(0, 10);
       /* Record it in the shared ledger too (2026-12-21): the parent
          side reads the server copy, so a star earned here shows there. */
-      if (window.BOLK && window.BOLK.classroomPush && identity) {
+      if (!GUEST_LOCK && window.BOLK && window.BOLK.classroomPush && identity) {
         try { window.BOLK.classroomPush(identity.key, [{ item: 'L:' + order + ':' + act, done_on: p.doneDates[order + '|' + act] }]); } catch (e) {}
       }
     }
@@ -399,7 +411,16 @@
       if (!voiceOn || !speakersOn() || kidSpeakersOff()) return;
       if (window.BOLK_AUDIO) { try { window.BOLK_AUDIO.playChain(btn || null, round.speak); } catch (e) {} }
     }
-    return { say: say, greetIfNeeded: greetIfNeeded, reactComplete: reactComplete, reactWord: reactWord, onLessonRender: onLessonRender, updateRedo: updateRedo, init: init, quizAsk: quizAsk, quizSpeakersOff: quizSpeakersOff };
+    /* His in-the-round voice (engine behavior, ported 2026-12-21):
+       a right pick earns his praise, a miss earns his comfort, and
+       the second miss in a row lights his lantern on the answer —
+       he never answers it for her. */
+    function quizReact(kind, answerName) {
+      if (kind === "praise") say("🎉 Yes — that's " + answerName + "! Beautiful work.", "praise");
+      else if (kind === "lantern") say("Look — I'm lighting the right one for you. You tap it!", "nudge");
+      else say("Keep going — you'll find it. I'm right here with you.", "comfort");
+    }
+    return { say: say, greetIfNeeded: greetIfNeeded, reactComplete: reactComplete, reactWord: reactWord, onLessonRender: onLessonRender, updateRedo: updateRedo, init: init, quizAsk: quizAsk, quizSpeakersOff: quizSpeakersOff, quizReact: quizReact };
   })();
   window.BOLK_menachem = function (kind, data) { if (kind === "word") Menachem.reactWord(data); };
 
@@ -818,7 +839,14 @@
   function wireGame(L, alreadyDone) {
     var body = document.getElementById("gameBody");
     var rounds = buildRounds(L);
-    var idx = 0, picked = null, score = 0, autoAsked = -1;
+    var idx = 0, score = 0, autoAsked = -1;
+    /* Engine round flow (ported 2026-12-21): a round stays open
+       until the right tile is tapped. A miss earns Menachem's
+       comfort and that tile steps aside; a second miss in a row
+       lights his lantern on the answer tile — he never taps it for
+       her. The point is for a first-try right answer; the star is
+       for finishing all five rounds, whatever the score. */
+    var wrongs = {}, misses = 0, doneOK = false, firstTry = true;
     function render() {
       if (idx >= rounds.length) {
         body.innerHTML = '<p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
@@ -838,37 +866,50 @@
       h += '<div class="game-opts">';
       r.options.forEach(function (o) {
         var cls = "game-opt";
-        if (picked) {
-          if (o.name === r.answerName) cls += " right";
-          else if (picked === o.name) cls += " wrong";
-        }
-        h += '<button type="button" class="' + cls + '" data-opt="' + o.name + '"' + (picked ? " disabled" : "") + ">" +
+        var dis = "";
+        if (doneOK) { if (o.name === r.answerName) cls += " right"; dis = " disabled"; }
+        else if (wrongs[o.name]) { cls += " wrong"; dis = " disabled"; }
+        else if (misses >= 2 && o.name === r.answerName) cls += " lantern";
+        h += '<button type="button" class="' + cls + '" data-opt="' + o.name + '"' + dis + ">" +
           (isNameQ ? '<span class="on2">' + o.name + "</span>"
-                   : '<span class="og hebrew" lang="he">' + o.glyph + "</span>" + (picked ? '<span class="on2">' + o.name + "</span>" : "")) +
+                   : '<span class="og hebrew" lang="he">' + o.glyph + "</span>" + (doneOK ? '<span class="on2">' + o.name + "</span>" : "")) +
           "</button>";
       });
-      h += '</div><p class="game-fb" role="status" id="gameFb">' +
-        (picked ? (picked === r.answerName ? "🎉 That's right!" : "Not quite — that was " + r.answerName + ". You'll get it next time!") : "") + "</p>";
-      if (picked) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
+      var fb = "";
+      if (doneOK) fb = "🎉 That's right!";
+      else if (misses >= 2) fb = "Menachem lit the right one for you ✨ — tap it!";
+      else if (misses === 1) fb = "Not quite — try another one!";
+      h += '</div><p class="game-fb" role="status" id="gameFb">' + fb + "</p>";
+      if (doneOK) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
       body.innerHTML = h;
       var askBtn = document.getElementById("gameAsk");
       if (askBtn) askBtn.addEventListener("click", function () { Menachem.quizAsk(r, askBtn); });
       /* A fresh round speaks its question on its own (speakers on);
          the same 🔊 stops it, and replays it when tapped again. */
-      if (!picked && autoAsked !== idx) {
+      if (!doneOK && misses === 0 && autoAsked !== idx) {
         autoAsked = idx;
         Menachem.quizAsk(r, askBtn);
       }
       body.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
-          if (picked) return;
-          picked = b.getAttribute("data-opt");
-          if (picked === r.answerName) score++;
+          if (doneOK) return;
+          var name = b.getAttribute("data-opt");
+          if (wrongs[name]) return;
+          if (name === r.answerName) {
+            doneOK = true;
+            if (firstTry) score++;
+            Menachem.quizReact("praise", r.answerName);
+          } else {
+            wrongs[name] = true;
+            misses++;
+            firstTry = false;
+            Menachem.quizReact(misses >= 2 ? "lantern" : "comfort", r.answerName);
+          }
           render();
         });
       });
       var nb = document.getElementById("gameNext");
-      if (nb) nb.addEventListener("click", function () { idx++; picked = null; render(); });
+      if (nb) nb.addEventListener("click", function () { idx++; wrongs = {}; misses = 0; doneOK = false; firstTry = true; render(); });
     }
     render();
   }
