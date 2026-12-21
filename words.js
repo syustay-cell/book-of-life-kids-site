@@ -204,6 +204,9 @@
       var after = summarize().badges;
       lastNewBadges = after.filter(function (k) { return before.indexOf(k) === -1; });
       if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+      var finalRow = null;
+      r.rows.forEach(function (row) { if (row.w === args.wordId && row.b === args.beat && row.d === today) finalRow = row; });
+      if (finalRow) wPush([{ item: wRowItem(finalRow), done_on: today }]);
     }
     return Promise.resolve(saved);
   }
@@ -231,6 +234,9 @@
       var after = summarize().badges;
       lastNewBadges = after.filter(function (k) { return before.indexOf(k) === -1; });
       if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+      var finalTest = null;
+      r.tests.forEach(function (t) { if (t.week === args.weekSlug && t.d === today) finalTest = t; });
+      if (finalTest) wPush([{ item: wTestItem(finalTest), done_on: today }]);
     }
     return Promise.resolve(saved);
   }
@@ -270,6 +276,35 @@
     });
   }
   function gap(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Speaker toggle (Serg's rule, 2026-12-21): a play button starts
+     the sound; tapping the SAME button while it plays stops it at
+     once. Buttons never disable themselves against the child, the
+     playing button glows (.bolk-speaking), and the audio governor
+     keeps one voice at a time across the whole page. onDone runs
+     only when the sound finishes on its own. */
+  var wBusy = {};
+  function wToggle(btn, key, startFn, idleText, onDone) {
+    if (wBusy[key]) {
+      stopAudio();
+      if (window.BOLK_AUDIO) window.BOLK_AUDIO.release(key);
+      delete wBusy[key];
+      if (btn) { btn.classList.remove("bolk-speaking"); if (idleText) btn.textContent = idleText; }
+      return;
+    }
+    stopAudio();
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.claim(key, btn, function () { stopAudio(); });
+    wBusy[key] = true;
+    if (btn) { btn.classList.add("bolk-speaking"); btn.textContent = "⏹ Stop"; }
+    Promise.resolve(startFn()).then(function () {
+      if (wBusy[key]) {
+        delete wBusy[key];
+        if (window.BOLK_AUDIO) window.BOLK_AUDIO.release(key);
+        if (btn) { btn.classList.remove("bolk-speaking"); if (idleText) btn.textContent = idleText; }
+        if (onDone) onDone();
+      }
+    });
+  }
   /* The quiet pause between a word and its English translation:
      about three quarters of a second of silence, nothing spoken. */
   var MEANING_PAUSE_MS = 750;
@@ -463,20 +498,36 @@
       });
     }
     btn.addEventListener("click", function () {
-      if (playing) return;
+      /* Play/stop toggle (Serg's rule, 2026-12-21): tapping the
+         button while the reader is going stops it on the spot. */
+      if (playing) {
+        stopAudio();
+        if (window.BOLK_AUDIO) window.BOLK_AUDIO.release("words:syl:" + word.id);
+        playing = false;
+        setActive(-1);
+        btn.classList.remove("bolk-speaking");
+        btn.textContent = "🔊 Hear it syllable by syllable";
+        return;
+      }
+      stopAudio();
+      var myEpoch = audioEpoch;
       playing = true;
-      btn.disabled = true;
-      btn.textContent = "🔊 Listen…";
+      if (window.BOLK_AUDIO) window.BOLK_AUDIO.claim("words:syl:" + word.id, btn, function () { stopAudio(); });
+      btn.classList.add("bolk-speaking");
+      btn.textContent = "⏹ Stop";
       var i = 0;
       function next() {
+        if (!playing || audioEpoch !== myEpoch) return;
         if (i >= word.syllables.length) {
           setActive(-1);
           /* Then the whole word, and after the quiet pause its
              English translation — the same ending the Classroom
              space's reader has. */
           playWordSaid(word).then(function () {
+            if (!playing || audioEpoch !== myEpoch) return;
             playing = false;
-            btn.disabled = false;
+            if (window.BOLK_AUDIO) window.BOLK_AUDIO.release("words:syl:" + word.id);
+            btn.classList.remove("bolk-speaking");
             btn.textContent = "🔊 Hear it syllable by syllable";
           });
           return;
@@ -672,14 +723,8 @@
     el("wDoneNote").textContent = doneBeats.size >= BEATS.length ? "Word lesson done! ⭐" : "";
     var sayBtn = el("wSayWord");
     if (sayBtn) sayBtn.addEventListener("click", function () {
-      if (sayBtn.disabled) return;
       var label = "🔊 Hear " + word.translit + " — then what it means";
-      sayBtn.disabled = true;
-      sayBtn.textContent = "🔊 Listening…";
-      playWordSaid(word).then(function () {
-        var b = el("wSayWord");
-        if (b) { b.disabled = false; b.textContent = label; }
-      });
+      wToggle(sayBtn, "words:said:" + word.id, function () { return playWordSaid(word); }, label);
     });
   }
   function renderWordPanel() {
@@ -727,19 +772,14 @@
     return h + "</div>";
   }
   function wireHear(word) {
-    var listened = false, playing = false;
+    var listened = false;
     var playBtn = el("wHearPlay");
     var panel = el("wPanel");
     var cb = panel.querySelector("[data-wcomplete]");
+    var origLabel = playBtn.textContent;
     playBtn.addEventListener("click", function () {
-      if (playing) return;
-      playing = true;
-      playBtn.disabled = true;
-      playBtn.textContent = "🔊 Listening…";
-      playWordHear(word).then(function () {
-        playing = false;
+      wToggle(playBtn, "words:hear:" + word.id, function () { return playWordHear(word); }, origLabel, function () {
         listened = true;
-        playBtn.disabled = false;
         playBtn.textContent = "🔊 Hear it again";
         if (cb) cb.disabled = false;
       });
@@ -875,7 +915,8 @@
       }
       body.innerHTML = h;
       if (round.type === "hear") {
-        el("wPlayParts").addEventListener("click", function () { playWordParts(round.target); });
+        var wpp = el("wPlayParts");
+        if (wpp) wpp.addEventListener("click", function () { wToggle(wpp, "words:parts:" + round.target.id, function () { return playWordParts(round.target); }, wpp.textContent); });
       }
       if (round.type === "build") {
         mountTileBuilder(el("wPlayBuilder"), round.target, function () {
@@ -1021,7 +1062,8 @@
       if (tap) tap.addEventListener("click", function () { st.phase = "tap"; renderSet(); });
     } else if (!st.tapDone) {
       var target2 = setWords[st.tapIdx];
-      el("wTapParts").addEventListener("click", function () { playWordParts(target2); });
+      var wtp = el("wTapParts");
+      if (wtp) wtp.addEventListener("click", function () { wToggle(wtp, "words:parts:" + target2.id, function () { return playWordParts(target2); }, wtp.textContent); });
       BODY.querySelectorAll("[data-tap]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var optId = btn.getAttribute("data-tap");
@@ -1212,7 +1254,7 @@
     });
     BODY.querySelectorAll(".w-reader").forEach(function (r) { wireSyllableReader(r, item.word); });
     var parts = el("wDecodeParts");
-    if (parts) parts.addEventListener("click", function () { playWordParts(item.word); });
+    if (parts) parts.addEventListener("click", function () { wToggle(parts, "words:parts:" + item.word.id, function () { return playWordParts(item.word); }, parts.textContent); });
     if (item.kind === "build") {
       mountTileBuilder(el("wTestBuilder"), item.word, function () {
         if (st.solved) return;
@@ -1334,11 +1376,65 @@
       return { key: k, icon: WBADGES[k].icon, name: WBADGES[k].name, blurb: WBADGES[k].blurb, earned: earned.indexOf(k) !== -1 };
     });
   };
+  /* ---------- server sync: word facts join the shared ledger (2026-12-21) ----------
+     Same rule as the letters: a word beat finished in any browser is
+     recorded once, in Supabase, and every side reads the same truth.
+     Facts are tuples — WROW:<word>:<beat>:<date>:<c> and
+     WTEST:<week>:<date>:<decode>:<passed> — merged by union. */
+  function wPush(items) {
+    var p = profile();
+    if (!p || !window.BOLK || !window.BOLK.classroomPush || !items.length) return;
+    try { window.BOLK.classroomPush(keyOf(p.name, p.birthDate), items); } catch (e) {}
+  }
+  function wRowItem(row) { return 'WROW:' + row.w + ':' + row.b + ':' + row.d + ':' + (row.c === null || row.c === undefined ? '' : row.c); }
+  function wTestItem(t) { return 'WTEST:' + t.week + ':' + t.d + ':' + (t.decode || '') + ':' + (t.passed ? 1 : 0); }
+  var wSyncBusy = false;
+  function syncWords() {
+    var p = profile();
+    if (!p || wSyncBusy) return;
+    if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
+    var r = rec(); if (!r) return;
+    wSyncBusy = true;
+    var doneSync = function () { wSyncBusy = false; };
+    window.BOLK.classroomPullAll().then(function (rows) {
+      var key = keyOf(p.name, p.birthDate);
+      var serverHas = {};
+      (rows || []).forEach(function (row) {
+        if (row.child_key !== key) return;
+        serverHas[row.item] = true;
+        var parts = (row.item || '').split(':');
+        if (parts[0] === 'WROW' && parts.length >= 5) {
+          var nr = { w: parts[1], b: parts[2], d: parts[3], c: parts[4] === '' ? null : parseInt(parts[4], 10) };
+          var found = null;
+          r.rows.forEach(function (x) { if (x.w === nr.w && x.b === nr.b && x.d === nr.d) found = x; });
+          if (found) { if (nr.c === 1) found.c = 1; }
+          else r.rows.push(nr);
+        } else if (parts[0] === 'WTEST' && parts.length >= 5) {
+          var nt = { week: parts[1], d: parts[2], decode: parts[3] || null, passed: parts[4] === '1' };
+          var tf = null;
+          r.tests.forEach(function (x) { if (x.week === nt.week && x.d === nt.d) tf = x; });
+          if (!tf) r.tests.push(nt);
+        }
+      });
+      saveStore();
+      var push = [];
+      r.rows.forEach(function (x) { var it = wRowItem(x); if (!serverHas[it]) push.push({ item: it, done_on: x.d }); });
+      r.tests.forEach(function (x) { var it = wTestItem(x); if (!serverHas[it]) push.push({ item: it, done_on: x.d }); });
+      if (push.length) wPush(push);
+      if (window.BOLK_refreshSummary) window.BOLK_refreshSummary();
+    }).then(doneSync, doneSync);
+  }
+  function syncWordsWhenReady(tries) {
+    if (window.BOLK && window.BOLK.classroomPullAll) { syncWords(); return; }
+    if ((tries || 0) < 12) setTimeout(function () { syncWordsWhenReady((tries || 0) + 1); }, 700);
+  }
+
   window.BOLK_onProfileChange = function () {
     view = { name: "home" };
     lastNewBadges = [];
     stopAudio();
     renderHome();
+    syncWordsWhenReady(0);
   };
 
   /* ---------- init ---------- */
