@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Golden Key — Book of Life Kids</title>
+<meta name="description" content="A child's own golden key to her Book of Life Kids room — her classroom, games, books and songs.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--green:#265233;--green-d:#173a21}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(ellipse at 50% 16%,#fffbe9 0%,var(--parchment) 52%,#ecd9a8 100%);color:var(--ink);font-family:'Nunito',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.2rem 1.25rem 3rem}
+  .bh-mark{align-self:stretch;text-align:right;font-size:.85rem;color:#6b4f26}
+  .sun{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(224,123,42,.5))}
+  @keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .brand{font-size:.95rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-top:.3rem;font-weight:800}
+  h1{font-size:clamp(1.7rem,6vw,2.5rem);font-weight:900;margin:.3rem 0 .4rem}
+  .sub{max-width:520px;font-size:1.08rem;line-height:1.6;margin-bottom:1.2rem}
+  .card{background:rgba(255,253,246,.96);border:1px solid rgba(217,190,127,.55);border-radius:26px;padding:1.5rem 1.4rem;max-width:560px;width:100%;box-shadow:0 18px 40px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08)}
+  .key-visual{font-size:3.2rem;line-height:1}
+  .dots{display:flex;gap:.7rem;justify-content:center;margin:1rem 0 1.1rem}
+  .dot{width:1.35rem;height:1.35rem;border-radius:50%;border:3px solid var(--gold);background:transparent;transition:background .15s}
+  .dot.on{background:radial-gradient(circle at 32% 30%,#f6dd8f,#d9a92f)}
+  .pad{display:grid;grid-template-columns:repeat(3,4.6rem);gap:.6rem;justify-content:center}
+  .pad button{height:4.6rem;border-radius:20px;border:1.5px solid rgba(184,134,11,.45);background:#fffef9;font-family:inherit;font-size:1.7rem;font-weight:900;color:var(--ink);cursor:pointer;box-shadow:0 4px 14px rgba(120,85,20,.10)}
+  .pad button:active{transform:scale(.96)}
+  .pad button.util{font-size:1.05rem}
+  .msg{min-height:1.6rem;font-weight:800;margin-top:1rem;font-size:1.05rem}
+  .msg.err{color:#b03a2e}
+  .msg.ok{color:var(--green)}
+  .go{margin-top:.9rem;display:inline-block;background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;border:none;font-family:inherit;font-weight:900;font-size:1.15rem;padding:.85rem 2.2rem;border-radius:999px;cursor:pointer;box-shadow:0 12px 26px rgba(224,123,42,.35)}
+  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1rem}
+  @media (max-width:520px){.rooms{grid-template-columns:1fr}}
+  .room{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;background:linear-gradient(180deg,#fffef9,#fdf6dd);border:1.5px solid rgba(184,134,11,.4);border-radius:22px;padding:1.1rem .8rem 1rem;text-decoration:none;color:var(--ink);box-shadow:0 8px 20px rgba(120,85,20,.10)}
+  .room .ic{font-size:2.2rem}
+  .room .nm{font-weight:900;font-size:1.12rem}
+  .room .ds{font-size:.92rem;line-height:1.45}
+  .spk{position:absolute;top:.5rem;right:.5rem;width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid rgba(38,82,51,.4);background:#eef7ee;font-size:1.25rem;cursor:pointer}
+  .welcome{font-size:1.25rem;font-weight:900;color:var(--green)}
+  .menachem{background:#eef7ee;border:1.5px solid rgba(38,82,51,.3);border-radius:18px;padding:.8rem 1rem;margin-top:1rem;font-size:1.02rem;line-height:1.55;text-align:left}
+  .done-btn{margin-top:1.3rem;background:none;border:none;font-family:inherit;font-weight:800;font-size:1rem;color:#7b1d12;text-decoration:underline;cursor:pointer}
+  footer{margin-top:1.8rem;font-size:.85rem;color:#8a6d3b}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="bh-mark">ב׳ה</div>
+<div class="sun" aria-hidden="true">☀️</div>
+<div class="brand">Book of Life Kids</div>
+<h1>🔑 My Golden Key</h1>
+
+<!-- PIN pad: the ONLY thing here before the PIN (design rule) -->
+<div class="card" id="padCard">
+  <div class="key-visual" aria-hidden="true">🗝️</div>
+  <p class="sub" id="padText" style="margin-left:auto;margin-right:auto">Type your 4-number PIN to open your room.</p>
+  <div class="dots" id="dots" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div class="pad" id="pad" role="group" aria-label="PIN pad">
+    <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button>
+    <button type="button" data-d="4">4</button><button type="button" data-d="5">5</button><button type="button" data-d="6">6</button>
+    <button type="button" data-d="7">7</button><button type="button" data-d="8">8</button><button type="button" data-d="9">9</button>
+    <button type="button" class="util" data-d="clr">Clear</button><button type="button" data-d="0">0</button><button type="button" class="util" data-d="del">⌫</button>
+  </div>
+  <p class="msg" id="padMsg" role="status"></p>
+  <button type="button" class="go" id="padGo" hidden>Open my room →</button>
+</div>
+
+<!-- Her room -->
+<div class="card" id="roomCard" hidden>
+  <p class="welcome" id="welcomeLine"></p>
+  <div class="menachem" id="menachemLine"></div>
+  <div class="rooms" id="rooms"></div>
+  <button type="button" class="done-btn" id="doneBtn">I'm done — close my room</button>
+</div>
+
+<p class="sub" id="deadText" hidden style="margin-top:1rem"></p>
+
+<footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  /* The speaker: one swap-point for the voice. Today it reads English
+     room labels aloud so a child who can't read yet can still find her
+     way; when Menachem's recorded sentences exist, this is the single
+     function to point at them. Hebrew and Torah text never go through
+     here — those are the real recordings, as always. */
+  window.BOLK_speak = function (text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var padCard = document.getElementById('padCard'),
+      roomCard = document.getElementById('roomCard'),
+      padText = document.getElementById('padText'),
+      padMsg = document.getElementById('padMsg'),
+      padGo = document.getElementById('padGo'),
+      dots = document.getElementById('dots').children,
+      deadText = document.getElementById('deadText');
+  var pin = '', mode = 'enter', busy = false;
+
+  function say(t, cls) { padMsg.textContent = t; padMsg.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function drawDots() { for (var i = 0; i < 4; i++) dots[i].className = 'dot' + (i < pin.length ? ' on' : ''); }
+  function setPin(v) { pin = v.slice(0, 4); drawDots(); padGo.hidden = pin.length !== 4; }
+
+  document.getElementById('pad').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || busy) return;
+    var d = b.getAttribute('data-d');
+    if (d === 'clr') setPin('');
+    else if (d === 'del') setPin(pin.slice(0, -1));
+    else if (pin.length < 4) { setPin(pin + d); say(''); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (roomCard.hidden === false) return;
+    if (/^\d$/.test(ev.key) && pin.length < 4) { setPin(pin + ev.key); say(''); }
+    else if (ev.key === 'Backspace') setPin(pin.slice(0, -1));
+    else if (ev.key === 'Enter' && pin.length === 4) submit();
+  });
+
+  function dead(text) {
+    padCard.hidden = true; roomCard.hidden = true;
+    deadText.hidden = false; deadText.textContent = text;
+  }
+
+  function probe() {
+    if (!token) { dead('This key does not look right. Ask a grown-up to make you a new Golden Key. 💛'); return; }
+    sb.rpc('kid_status', { p_token: token }).then(function (r) {
+      var d = (r && r.data) || {};
+      if (r.error || d.status === 'notfound') dead('This key does not look right. Ask a grown-up to make you a new Golden Key. 💛');
+      else if (d.status === 'revoked') dead('This key is turned off. Ask a grown-up about it. 💛');
+      else if (d.status === 'locked') { mode = 'enter'; padText.textContent = 'Too many tries — your key is resting. Ask a grown-up, and try again in a little while.'; }
+      else if (d.status === 'unclaimed') { mode = 'claim1'; padText.textContent = 'Welcome! Choose your very own 4-number PIN — a secret number only you know.'; }
+      else { mode = 'enter'; padText.textContent = 'Type your 4-number PIN to open your room.'; }
+    });
+  }
+
+  function submit() {
+    if (busy || pin.length !== 4) return;
+    if (mode === 'claim1') {
+      mode = 'claim2';
+      padText.textContent = 'One more time — type the same 4 numbers again, so we know you remember them.';
+      window._claimPin = pin; setPin(''); say('');
+      return;
+    }
+    if (mode === 'claim2' && pin !== window._claimPin) {
+      mode = 'claim1'; window._claimPin = '';
+      padText.textContent = 'Those two tries were different. Let\u2019s choose your PIN again — type 4 numbers.';
+      setPin(''); say('Try again, slowly. 💛', 'err'); return;
+    }
+    busy = true; say('Opening your room…');
+    sb.rpc('kid_enter', { p_token: token, p_pin: pin }).then(function (r) {
+      busy = false;
+      var d = (r && r.data) || {};
+      if (r.error) { say('Something went wrong — try again.', 'err'); return; }
+      if (d.status === 'ok') { enterRoom(d); return; }
+      setPin('');
+      if (d.status === 'wrong') say('That\u2019s not your number. ' + (d.tries_left != null ? d.tries_left + ' tries left — think slowly. 💛' : 'Try again. 💛'), 'err');
+      else if (d.status === 'locked') say('Too many tries — your key is resting now. Ask a grown-up. 💛', 'err');
+      else if (d.status === 'revoked') dead('This key is turned off. Ask a grown-up about it. 💛');
+      else say('Hmm — try again. 💛', 'err');
+    });
+  }
+  padGo.addEventListener('click', submit);
+
+  var ROOMS = [
+    { key: 'classroom', ic: '✏️', nm: 'My Classroom', ds: 'Letters, words and your Aleph-Bet path.', href: 'classroom.html' },
+    { key: 'games', ic: '🧩', nm: 'Games', ds: 'Play the games and win stars.', href: 'play.html' },
+    { key: 'coloring', ic: '🎨', nm: 'Coloring', ds: 'Color the book\u2019s pages, right here.', href: 'classroom.html#color' },
+    { key: 'birthday', ic: '🎂', nm: 'My Birthday Door', ds: 'Your Hebrew birthday and your birth Parsha.', href: 'birthday.html' },
+    { key: 'listen', ic: '🎧', nm: 'Listen & Watch', ds: 'Songs, stories and the movie.', href: 'listen.html' },
+    { key: 'books', ic: '📚', nm: 'My Books', ds: 'Your family\u2019s bookshelf.', href: 'books.html' },
+    { key: 'scroll', ic: '📜', nm: 'This Week\u2019s Parsha', ds: 'Read and hear this week\u2019s Parsha.', href: 'vayechi.html' },
+    { key: 'growth', ic: '🌟', nm: 'My Stars', ds: 'See how much you have grown.', href: '#growth' },
+    { key: 'barmitzvah', ic: '🕎', nm: 'Bar Mitzvah Room', ds: 'Your scroll and your practice.', href: 'bar-mitzvah.html', older: true }
+  ];
+
+  function enterRoom(d) {
+    try {
+      sessionStorage.setItem('bolkKid', JSON.stringify({
+        token: token, grant: d.grant, first_name: d.first_name,
+        child_key: d.child_key, lane: d.lane, rooms: d.rooms || {},
+        full_access: !!d.full_access
+      }));
+    } catch (e) {}
+    padCard.hidden = true; roomCard.hidden = false;
+    document.getElementById('welcomeLine').textContent = 'Shalom, ' + (d.first_name || 'friend') + '! 💛';
+    document.getElementById('menachemLine').innerHTML =
+      '<strong>Menachem says:</strong> Welcome to your room! Everything here is yours — tap a door to start. ' +
+      'Tap the little speaker 🔊 on any door and I will read it to you.';
+    var rooms = d.rooms || {}, box = document.getElementById('rooms');
+    box.innerHTML = '';
+    ROOMS.forEach(function (rm) {
+      if (!rooms[rm.key]) return;
+      if (rm.older && d.lane !== '12+') return;
+      var a = document.createElement('a');
+      a.className = 'room'; a.href = rm.href;
+      a.innerHTML = '<span class="ic">' + rm.ic + '</span><span class="nm">' + rm.nm + '</span><span class="ds">' + rm.ds + '</span>';
+      var spk = document.createElement('button');
+      spk.type = 'button'; spk.className = 'spk'; spk.textContent = '🔊';
+      spk.setAttribute('aria-label', 'Hear this door read aloud');
+      spk.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        window.BOLK_speak(rm.nm + '. ' + rm.ds);
+      });
+      a.appendChild(spk);
+      if (rm.key === 'growth') {
+        a.addEventListener('click', function (ev) { ev.preventDefault(); showGrowth(d); });
+      }
+      box.appendChild(a);
+    });
+    if (!box.children.length) {
+      box.innerHTML = '<p class="sub">Your grown-up has not opened any doors on this key yet. Ask them about it. 💛</p>';
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showGrowth(d) {
+    var stars = 0, mastered = 0;
+    try {
+      var raw = localStorage.getItem('bolkClassroomSite.v2');
+      if (raw) {
+        var store = JSON.parse(raw), key = (d.child_key || '').toLowerCase();
+        var profiles = store.profiles || {};
+        Object.keys(profiles).forEach(function (k) {
+          if (k.toLowerCase() !== key) return;
+          var done = (profiles[k] && profiles[k].done) || {};
+          Object.keys(done).forEach(function (ord) {
+            var n = (done[ord] || []).length;
+            stars += n; if (n >= 5) mastered += 1;
+          });
+        });
+      }
+    } catch (e) {}
+    document.getElementById('menachemLine').innerHTML =
+      '<strong>Menachem says:</strong> ' + (d.first_name || 'Friend') + ', you have ⭐ ' + stars +
+      ' stars on this device' + (mastered ? ' and ' + mastered + (mastered === 1 ? ' letter' : ' letters') + ' mastered' : '') +
+      '! Every star is a step you climbed. Keep going! 💛';
+  }
+
+  document.getElementById('doneBtn').addEventListener('click', function () {
+    try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
+    if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+    roomCard.hidden = true; padCard.hidden = false;
+    mode = 'enter'; setPin('');
+    padText.textContent = 'Your room is closed. Type your PIN when you want to come back. 💛';
+    say('');
+  });
+
+  probe();
+})();
+</script>
+</body>
+</html>
