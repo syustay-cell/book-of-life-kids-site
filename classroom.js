@@ -144,6 +144,15 @@
     if (rec) setIdentity(rec.name, rec.birthDate);
   });
   window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+  /* Golden Key kid mode: the key already says who is learning. Resolve
+     the classroom identity from the child's key (same name|birthdate
+     key the server uses) so the picker can be hidden entirely. */
+  window.BOLK_setProfileByKey = function (key) {
+    var rec = store.profiles[key];
+    if (!rec) return false;
+    setIdentity(rec.name, rec.birthDate);
+    return true;
+  };
   window.BOLK_refreshSummary = renderSummary;
 
   /* ---------- summary ---------- */
