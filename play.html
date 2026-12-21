@@ -235,6 +235,7 @@
   @media (prefers-reduced-motion: reduce){.mz-cell.me{transition:none}}
 </style>
 
+<link rel="stylesheet" href="bolk-modern.css?v=1">
 </head>
 <body>
 <div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
@@ -1442,7 +1443,48 @@
   Book of Life Kids — corner login panel (HTML + CSS snippet)
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
 
-  Paste this whole block ONCE per page, just before </body>, followed by:
+  Paste this whole block ONCE per page, just before <script>
+/* Game-kit integration (2026-12-21): the shared feel for every game.
+   - a game opening into the stage pops softly and the hint hand
+     points at the first piece to touch (it leaves on first touch);
+   - when a game's status announces its points (a finish), the card
+     celebrates — win sound + gold sparkles;
+   - touching a piece ticks softly. Delegated + throttled, and it
+     never touches game logic. */
+(function(){
+  if(!window.BOLK_PLAY)return;
+  var stageBody=document.getElementById('stage-body')||document.getElementById('stage');
+  var lastTick=0, celebrated={};
+  if(stageBody){
+    new MutationObserver(function(){
+      var card=stageBody.querySelector('.card.game');
+      if(card&&card!==stageBody._bolkKitCard){
+        stageBody._bolkKitCard=card;
+        BOLK_PLAY.pop();
+        setTimeout(function(){BOLK_PLAY.hintHand(card);},350);
+        var status=card.querySelector('.status');
+        if(status&&!status._bolkKitSeen){
+          status._bolkKitSeen=true;
+          new MutationObserver(function(){
+            var t=status.textContent||'';
+            var m=/⭐\s*(\d+)\s*points/.exec(t);
+            if(m){
+              var key=card.id+'|'+t;
+              if(!celebrated[key]){celebrated[key]=1;BOLK_PLAY.celebrate(card);}
+            }
+          }).observe(status,{childList:true,characterData:true,subtree:true});
+        }
+      }
+    }).observe(stageBody,{childList:true});
+    stageBody.addEventListener('pointerdown',function(e){
+      if(e.target.closest('.mem-card,.jig-tile,.ws-cell,.mz-cell,.sc-tile,.tile,[draggable="true"]')){
+        var now=Date.now(); if(now-lastTick>70){lastTick=now;BOLK_PLAY.tick();}
+      }
+    });
+  }
+})();
+</script>
+</body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="bolk-auth.js"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
@@ -1639,6 +1681,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js"></script>
 <script src="bolk-kid.js"></script>
+<script src="bolk-play.js"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
