@@ -1176,6 +1176,8 @@
       + '#bolk-auth-root .bolk-switch-label{font-weight:900;color:#7a4d12;align-self:center;margin-right:.15rem}'
       + '#bolk-family-top{margin:0 0 .2rem}'
       + '#bolk-auth-root .bolk-parent{border-color:rgba(184,134,11,.55);background:linear-gradient(180deg,#fffbe9,#fdf3d3)}'
+      + '#bolk-auth-root a{color:#265233;font-weight:700;text-decoration-color:rgba(184,134,11,.45);text-underline-offset:2px}'
+      + '#bolk-auth-root input[type="checkbox"],#bolk-auth-root input[type="radio"]{accent-color:#b8860b;width:1.15em;height:1.15em}'
       + '#bolk-auth-root .bolk-chips button{display:flex;align-items:center;gap:.45rem;font-family:inherit;font-weight:800;font-size:.92rem;border:1.5px solid rgba(184,134,11,.4);background:#fffef9;border-radius:999px;padding:.3rem .8rem .3rem .35rem;cursor:pointer}'
       + '#bolk-auth-root .bolk-chips .bolk-avatar{width:30px;height:30px;font-size:.95rem;margin:0}'
       + '#bolk-key-pop{position:fixed;inset:0;z-index:10001;background:rgba(38,32,18,.55);display:flex;align-items:center;justify-content:center;padding:1rem}'
