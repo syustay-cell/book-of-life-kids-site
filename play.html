@@ -67,11 +67,14 @@
   .game-head h3{font-size:clamp(1.3rem,4vw,1.6rem);margin:.45rem 0 .2rem}
   .badge.ages{background:#7a5a1e}
   .badge.preview{background:var(--flame)}
-  /* Play Room lobby (Serg, 2026-12-20): the games are NOT one long
-     scroll — grouped shelves of door cards, one stage. */
-  .shelf-head{font-size:clamp(1.25rem,3.5vw,1.55rem);margin:1.6rem 0 .2rem;text-align:left}
-  .shelf-sub{margin:.1rem 0 .9rem;color:var(--dim,#6b5a43);font-weight:700;text-align:left}
-  .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem}
+  /* Play Room (Serg's design, 2026-12-20): icon filter buttons on top,
+     one grid of door cards, one stage — never a long scroll. */
+  #filters{position:sticky;top:.4rem;z-index:40;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.6rem .4rem;background:rgba(255,250,238,.94);border:2px solid #efe3c8;border-radius:999px;box-shadow:0 4px 14px rgba(58,42,24,.10);margin-top:1rem}
+  .filter-btn{font-family:inherit;font-weight:900;font-size:.98rem;padding:.55rem 1.05rem;border-radius:999px;border:2px solid #e7dcc0;background:#fffdf6;color:var(--ink);cursor:pointer}
+  .filter-btn:hover{border-color:var(--gold)}
+  .filter-btn.active{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 3px 0 #bd5f13}
+  .filter-btn .n{opacity:.75;font-size:.85em}
+  .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem;margin-top:1rem}
   .door{background:#fffdf6;border:2px solid #efe3c8;border-radius:18px;padding:1rem 1rem .9rem;text-align:left;box-shadow:0 3px 0 #e7dcc0}
   .door h4{margin:.5rem 0 .3rem;font-size:1.08rem;line-height:1.25}
   .door .goal{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:.2rem 0 .7rem;font-size:.95rem}
@@ -132,7 +135,11 @@
   .jig-cell.over{border-color:var(--flame);background:rgba(224,123,42,.14)}
   .jig-side{display:grid;gap:.9rem;justify-items:center;width:100%}
   .jig-tray{display:flex;flex-wrap:wrap;gap:.55rem;justify-content:center;max-width:330px;min-height:60px}
-  .jig-tile{width:calc((100% - 1.1rem)/3);max-width:104px;aspect-ratio:1;border-radius:6px;border:2px solid var(--line);background-size:300% 300%;cursor:grab;touch-action:none;padding:0}
+  /* Jigsaw pieces NEVER shrink (research spec, Serg 2026-12-20): tile
+     size is fixed from the viewport, never a % of the tray — the old
+     calc((100% …)/3) made every remaining tray piece ~17% smaller the
+     moment one piece was placed (live-measured 2026-12-20). */
+  .jig-tile{width:min(104px,28vw);aspect-ratio:1;border-radius:6px;border:2px solid var(--line);background-size:300% 300%;cursor:grab;touch-action:none;padding:0}
   .jig-tile.sel{border-color:var(--flame);box-shadow:0 0 0 3px rgba(224,123,42,.4)}
   .jig-tile.locked{position:absolute;inset:0;width:100%;height:100%;max-width:none;border:none;border-radius:0;cursor:default}
   .jig-drag{position:fixed;z-index:60;pointer-events:none;border-radius:6px;border:2px solid var(--gold);background-size:300% 300%;box-shadow:0 10px 24px rgba(58,42,24,.35)}
@@ -145,7 +152,7 @@
   /* — Shelf additions (2026-12-19 staging): word search, scramble, maze, crossword, memory boards — */
   .badge.member{background:var(--gold)}
   /* jigsaw (generic shelf renderer) */
-  .jig-tray.t4 .jig-tile{width:calc((100% - 1.65rem)/4);max-width:78px}
+  .jig-tray.t4 .jig-tile{width:min(78px,21vw)}
   .jig-ghost.crop{transform:scale(2)}
   .jig-ref .jig-cropbox{display:block;width:132px;height:132px;overflow:hidden;border-radius:8px;border:1px solid var(--line);background:#fffdf4}
   .jig-ref .jig-cropbox img{width:100%;height:100%;max-width:none;border:none;border-radius:0;transform:scale(2)}
@@ -237,6 +244,15 @@
     <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. Every game marked Free preview is open for everyone, right here on this page — and the members’ shelf stands right beside it. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
     <noscript><p class="lede">These games need JavaScript turned on to play.</p></noscript>
 
+    <div id="filters" role="group" aria-label="Game types">
+      <button type="button" class="filter-btn active" data-filter="all">⭐ All Games</button>
+      <button type="button" class="filter-btn" data-filter="jigsaw">🧩 Puzzles</button>
+      <button type="button" class="filter-btn" data-filter="memory">🃏 Memory &amp; Matching</button>
+      <button type="button" class="filter-btn" data-filter="words">🔤 Word Games</button>
+      <button type="button" class="filter-btn" data-filter="maze">🌀 Mazes</button>
+      <button type="button" class="filter-btn" data-filter="crossword">✏️ Crosswords</button>
+    </div>
+    <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games include a free taste — members get the whole game.</p>
     <div id="lobby"></div>
     <div id="stage" hidden>
       <div class="stage-bar"><h3 id="stage-title"></h3><button class="cta" id="stage-close" type="button">✕ All games</button></div>
@@ -1605,23 +1621,33 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }catch(e){}})();
 </script>
 <script>
-/* Play Room lobby — reorganizes the built game cards into grouped
-   shelves of door cards with a single stage (Serg, 2026-12-20: the
-   games page is organized, not one long scroll). Runs after the game
-   builders: every card is moved, built and intact, into an offscreen
-   vault that keeps its real width, so boards keep their geometry;
-   tapping a door moves its card into the stage; closing returns it.
-   One game open at a time; its place in the room never changes. */
+/* Play Room — Serg's design (2026-12-20): icon filter buttons by game
+   type at the top; below them, one grid of door cards; one stage.
+   Click a type → only those games show, instantly. All Games shows
+   everything. No scrolling down a long list to reach the last game.
+   Runs after the game builders: every card is moved, built and
+   intact, into an offscreen vault that keeps its real width, so
+   boards keep their geometry; tapping a door moves its card into
+   the stage; closing returns it. Free / Members / taste states stay
+   on the cards themselves. */
 (function(){
   var lobby=document.getElementById('lobby'), stage=document.getElementById('stage'),
       stageBody=document.getElementById('stage-body'), stageTitle=document.getElementById('stage-title'),
       vault=document.getElementById('vault'), closeBtn=document.getElementById('stage-close');
   if(!lobby||!stage||!vault)return;
+  var KIND={
+    'game-picture-match':'memory','game-memory':'memory','game-jigsaw':'jigsaw',
+    'game-ws1':'words','game-ws2':'words','game-hw1':'words','game-hw2':'words',
+    'game-sc1':'words','game-sc2':'words','game-sc3':'words','game-sc4':'words',
+    'game-mm1':'memory','game-mm2':'memory',
+    'game-mz1':'maze','game-mz2':'maze',
+    'game-jg1':'jigsaw','game-jg2':'jigsaw',
+    'game-cw1':'crossword','game-cw2':'crossword'
+  };
   var cards=Array.prototype.slice.call(document.querySelectorAll('#play .card.game'));
-  var shelves=[
-    {head:'🎁 Free Previews', sub:'Open for everyone — tap a door and play.', doors:[]},
-    {head:'⭐ Members Games', sub:'Free accounts taste every game. Members get the whole game.', doors:[]}
-  ];
+  var grid=document.createElement('div'); grid.className='lobby-grid';
+  lobby.appendChild(grid);
+  var counts={all:0};
   var openCard=null;
   function closeStage(){
     if(openCard){ vault.appendChild(openCard); openCard=null; }
@@ -1634,8 +1660,9 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
     var isMember=!!card.querySelector('.badge.member');
     var ages=card.querySelector('.badge.ages');
     var goal=card.querySelector('.goal');
-    var shelf=isMember?shelves[1]:shelves[0];
-    var door=document.createElement('div'); door.className='door';
+    var kind=KIND[card.id]||'words';
+    counts.all++; counts[kind]=(counts[kind]||0)+1;
+    var door=document.createElement('div'); door.className='door'; door.dataset.kind=kind;
     var badges='';
     if(ages)badges+='<span class="badge ages"></span> ';
     badges+= isMember? '<span class="badge member">⭐ Members</span>' : '<span class="badge preview">Free preview</span>';
@@ -1653,16 +1680,23 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
     });
     door.appendChild(btn);
     if(isMember){ var t=document.createElement('span'); t.className='taste'; t.textContent='🍬 Free taste included'; door.appendChild(t); }
-    shelf.doors.push(door);
+    grid.appendChild(door);
     vault.appendChild(card);
   });
-  shelves.forEach(function(s){
-    if(!s.doors.length)return;
-    var h=document.createElement('h3'); h.className='shelf-head'; h.textContent=s.head;
-    var sub=document.createElement('p'); sub.className='shelf-sub'; sub.textContent=s.sub;
-    var grid=document.createElement('div'); grid.className='lobby-grid';
-    s.doors.forEach(function(d){ grid.appendChild(d); });
-    lobby.appendChild(h); lobby.appendChild(sub); lobby.appendChild(grid);
+  var filterBtns=Array.prototype.slice.call(document.querySelectorAll('#filters .filter-btn'));
+  filterBtns.forEach(function(b){
+    var f=b.getAttribute('data-filter');
+    var n=counts[f]||0;
+    if(n)b.innerHTML+=' <span class="n">('+n+')</span>';
+    b.addEventListener('click',function(){
+      filterBtns.forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+      closeStage();
+      Array.prototype.forEach.call(grid.children,function(door){
+        door.style.display=(f==='all'||door.dataset.kind===f)?'':'none';
+      });
+      lobby.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   });
 })();
 </script>
