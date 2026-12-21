@@ -223,28 +223,30 @@
   <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a> · 📸 Follow us on Instagram — <a href="https://www.instagram.com/bookoflifekids/">@bookoflifekids</a><div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 
-<div id="sampleViewer" role="dialog" aria-modal="true" aria-label="Look inside the sample book">
-  <button class="v-close" id="vClose" type="button" aria-label="Close the sample book">✕</button>
+<div id="sampleViewer" role="dialog" aria-modal="true" aria-label="Look inside the book">
+  <button class="v-close" id="vClose" type="button" aria-label="Close the book viewer">✕</button>
   <div class="v-head">
-    <h3>📖 Sample — Look Inside</h3>
-    <p>The first 12 pages of the 40-page book, exactly as printed. The full book comes home with buyers and members.</p>
+    <h3 id="vTitle">📖 Sample — Look Inside</h3>
+    <p id="vSub">The first 12 pages of the 40-page book, exactly as printed. The full book comes home with buyers and members.</p>
+    <p id="vPrint" style="display:none;margin-top:.5rem"><a class="cta" href="books/vayechi-5-12-full.pdf" target="_blank" rel="noopener">🖨️ Print / download the full book (PDF)</a></p>
   </div>
   <div class="v-stage">
     <button class="v-nav" id="vPrev" type="button" aria-label="Previous page">‹</button>
-    <div class="v-page"><img id="vImg" src="sample-pages-vayechi/page-01.jpg" alt="Sample book page"></div>
+    <div class="v-page"><img id="vImg" src="sample-pages-vayechi/page-01.jpg" alt="Book page"></div>
     <button class="v-nav" id="vNext" type="button" aria-label="Next page">›</button>
   </div>
   <div class="v-count" id="vCount">Page 1 of 12 · Sample</div>
 </div>
 <script>
 (function(){
+  var FULL=false;
   var PAGES=[]; for(var i=1;i<=12;i++){PAGES.push('sample-pages-vayechi/page-'+(i<10?'0':'')+i+'.jpg');}
   var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
       count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
       next=document.getElementById('vNext'),cur=0;
   function show(n){cur=Math.max(0,Math.min(PAGES.length-1,n));img.src=PAGES[cur];
-    img.alt='Sample book page '+(cur+1)+' of '+PAGES.length;
-    count.textContent='Page '+(cur+1)+' of '+PAGES.length+' · Sample';
+    img.alt='Book page '+(cur+1)+' of '+PAGES.length;
+    count.textContent='Page '+(cur+1)+' of '+PAGES.length+(FULL?' · Full book':' · Sample');
     prev.disabled=(cur===0); next.disabled=(cur===PAGES.length-1);}
   function open(n){show(n||0);v.classList.add('open');document.body.style.overflow='hidden';}
   function close(){v.classList.remove('open');document.body.style.overflow='';}
@@ -260,8 +262,28 @@
   v.addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX;},{passive:true});
   v.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
     if(d<-40)show(cur+1); if(d>40)show(cur-1); tx=null;},{passive:true});
+  /* The digital comes with the printed (Serg, 2026-12-21): the owner and
+     members with full access get the WHOLE book here — all 40 pages and
+     the print file — never the sample shelf. Everyone else keeps the
+     12-page sample. Decided by BOLK.hasTopTier (the owner, or Member
+     Plus) — the Tier Law: $10 members get the samples. */
+  function tryFull(tries){
+    if (window.BOLK && BOLK.hasTopTier) {
+      BOLK.hasTopTier().then(function(ok){
+        if (!ok || FULL) return;
+        FULL=true;
+        PAGES=[]; for(var i=1;i<=40;i++){PAGES.push('book-vayechi-5-12/page-'+(i<10?'0':'')+i+'.jpg');}
+        document.getElementById('vTitle').textContent='📖 The Full Book — Look Inside';
+        document.getElementById('vSub').textContent='All 40 pages, exactly as printed — the digital comes with the printed.';
+        document.getElementById('vPrint').style.display='block';
+        if (v.classList.contains('open')) show(cur);
+      }).catch(function(){});
+    } else if (tries>0) { setTimeout(function(){tryFull(tries-1);},300); }
+  }
+  tryFull(10);
 })();
 </script>
+
 
 <div class="scroll-overlay" id="scrollOverlay" role="dialog" aria-modal="true" aria-label="Read Parashat Vayechi">
   <div class="scroll-sheet">
@@ -298,7 +320,7 @@
   </div>
 </div>
 
-<script src="content/portion-data.js?v=20261221d"></script>
+<script src="content/portion-data.js?v=20261221e"></script>
 <script>
 (function(){
   var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
@@ -531,8 +553,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221d"></script>
-<script src="bolk-auth.js?v=20261221d"></script>
+      <script src="bolk-audio.js?v=20261221e"></script>
+<script src="bolk-auth.js?v=20261221e"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -725,8 +747,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221d"></script>
-<script src="bolk-kid.js?v=20261221d"></script>
+<script src="bolk-auth.js?v=20261221e"></script>
+<script src="bolk-kid.js?v=20261221e"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
