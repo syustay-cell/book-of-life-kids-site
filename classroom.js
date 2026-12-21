@@ -107,6 +107,10 @@
     var before = new Set(earnedBadges());
     if (!p.done[order]) p.done[order] = [];
     var wasNew = p.done[order].indexOf(act) === -1;
+    /* Guest preview funnel (2026-12-21): a new completion spends one
+       preview moment; when the preview is used up, the star is not
+       awarded and the free-membership pop-up explains why. */
+    if (wasNew && window.BOLK_GUEST && !window.BOLK_GUEST.spend()) return [];
     if (wasNew) {
       p.done[order].push(act);
       /* Date every star from tonight forward (2026-12-20): the period
