@@ -231,7 +231,7 @@
        Shown once (the choice is remembered on the profile). */
     if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && state.kidsPitchChecked !== state.user.id) {
       state.kidsPitchChecked = state.user.id;
-      sb.from('children').select('id').eq('parent_id', state.user.id).limit(1).then(function (r) {
+      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).limit(1).then(function (r) {
         if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
       });
       return;
