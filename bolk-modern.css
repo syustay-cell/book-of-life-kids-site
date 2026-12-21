@@ -74,7 +74,7 @@ footer a{ color:var(--green); font-weight:700; }
 }
 
 /* ---------- buttons: one language everywhere ---------- */
-.cta, .btn, .buy-btn, .add-cart-btn, .bolk-btn,
+.cta, .btn, .buy-btn, .add-cart-btn, .bolk-btn, .bigbtn,
 button.cta, a.cta, input[type="submit"]{
   background:linear-gradient(180deg,#f08a3c,#e07b2a) !important;
   color:#fff !important;
@@ -143,3 +143,15 @@ hr{ border:none; border-top:1.5px solid var(--card-line); }
   .cta, .btn, .buy-btn, .add-cart-btn, .bolk-btn{ transition:none; }
   .flame{ animation:none; }
 }
+
+/* ---------- speaker buttons: the playing one glows ---------- */
+.bolk-speaking{
+  background:#ffe1a8 !important;
+  box-shadow:0 0 0 4px rgba(224,123,42,.28), var(--cta-shadow) !important;
+  animation:bolkspk 1s ease-in-out infinite;
+}
+@keyframes bolkspk{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); } }
+@media (prefers-reduced-motion: reduce){ .bolk-speaking{ animation:none; } }
+
+/* ---------- play score chip: its login link wears the site green ---------- */
+#score-chip a{ color:var(--green-d); font-weight:900; }
