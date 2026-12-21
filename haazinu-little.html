@@ -38,7 +38,7 @@
   .card h2{font-size:1.15rem;color:var(--gold);letter-spacing:.04em;margin-bottom:.45rem;text-align:center}
   .card p{line-height:1.65;font-size:1.02rem}
   audio{width:100%;margin-top:.7rem;height:56px;min-height:56px}
-  audio:focus-visible,.cta:focus-visible,a:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  audio:focus-visible,.cta:focus-visible,a:focus-visible{outline:4px solid #b8860b;outline-offset:2px}
   .track{display:flex;gap:.95rem;align-items:flex-start}
   .num{flex:0 0 auto;width:3rem;height:3rem;border-radius:50%;background:var(--ink);color:var(--parchment);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:bold;margin-top:.15rem}
   .track-body{flex:1;min-width:0}
@@ -63,7 +63,7 @@
   .v-row{display:flex;gap:.55rem;flex-wrap:wrap}
   .v-btn{flex:1 1 30%;min-width:150px;min-height:56px;border-radius:12px;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-family:inherit;font-size:1rem;font-weight:bold;cursor:pointer;padding:.55rem .4rem;line-height:1.25}
   .v-btn[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:var(--ink)}
-  .v-btn:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .v-btn:focus-visible{outline:4px solid #b8860b;outline-offset:2px}
   .v-btn:active{transform:scale(.98)}
 
   /* ---- Book of Life Kids custom player controls (Serg's spec) ---- */
@@ -71,9 +71,9 @@
   .player{margin-top:.65rem}
   .p-row{display:flex;gap:.55rem;flex-wrap:wrap}
   .p-btn{flex:1 1 0;min-width:64px;min-height:56px;height:56px;border-radius:12px;border:2px solid var(--gold);background:#fffdf4;color:var(--ink);font-family:inherit;font-size:.98rem;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;line-height:1.1;padding:.3rem .2rem}
-  .p-btn .p-ic{font-size:1.3rem;line-height:1}
+  .p-btn .p-ic{font-size:1.15rem;line-height:1;color:#e07b2a;letter-spacing:.05em}
   .p-btn:active{transform:scale(.97)}
-  .p-btn:focus-visible,.p-seek:focus-visible{outline:4px solid #1a56db;outline-offset:2px}
+  .p-btn:focus-visible,.p-seek:focus-visible{outline:4px solid #b8860b;outline-offset:2px}
   .whole .p-btn{background:#57401f;color:var(--parchment);border-color:#e8c96a}
   .p-prog{display:flex;align-items:center;gap:.7rem;margin-top:.55rem}
   .p-seek{flex:1;min-width:0;height:32px;accent-color:var(--gold);cursor:pointer;background:transparent}
@@ -924,9 +924,9 @@
       wrap.setAttribute('aria-label', labelFor(a));
       wrap.innerHTML =
         '<div class="p-row">' +
-          '<button type="button" class="p-btn p-rew" aria-label="Back ' + SKIP + ' seconds. Press twice to go back one ' + unit + '."><span class="p-ic" aria-hidden="true">⏪</span><span>Back</span></button>' +
+          '<button type="button" class="p-btn p-rew" aria-label="Back ' + SKIP + ' seconds. Press twice to go back one ' + unit + '."><span class="p-ic" aria-hidden="true">◀◀</span><span>Back</span></button>' +
           '<button type="button" class="p-btn p-play" aria-label="Play"><span class="p-ic" aria-hidden="true">▶</span><span>Play</span></button>' +
-          '<button type="button" class="p-btn p-fwd" aria-label="Forward ' + SKIP + ' seconds. Press twice to go forward one ' + unit + '."><span class="p-ic" aria-hidden="true">⏩</span><span>Forward</span></button>' +
+          '<button type="button" class="p-btn p-fwd" aria-label="Forward ' + SKIP + ' seconds. Press twice to go forward one ' + unit + '."><span class="p-ic" aria-hidden="true">▶▶</span><span>Forward</span></button>' +
           '<button type="button" class="p-btn p-rep" aria-label="Replay this ' + unit + ' from the beginning"><span class="p-ic" aria-hidden="true">↺</span><span>Replay</span></button>' +
         '</div>' +
         '<div class="p-prog">' +
@@ -1262,6 +1262,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=2">
+<link rel="stylesheet" href="bolk-modern.css?v=3">
 </body>
 </html>
