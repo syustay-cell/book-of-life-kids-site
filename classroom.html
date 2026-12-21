@@ -86,6 +86,10 @@
         <p class="menachem-line" id="menachemLine"></p>
       </div>
       <button type="button" class="spk menachem-spk" id="menachemSpeak" aria-label="Hear Menachem">🔊</button>
+      <div class="menachem-redo" id="menachemRedo" style="display:none">
+        <span id="menachemRedoText"></span>
+        <button type="button" class="btn small" id="menachemRedoBtn">↻ Play it fresh</button>
+      </div>
     </div>
 
     <div class="card" style="margin-top:1.2rem">
@@ -209,6 +213,7 @@
   }catch(e){}
 })();
 </script>
+<script src="bolk-audio.js?v=20261221b"></script>
 <script src="letters-data.js?v=20261221b"></script>
 <script src="yeshiva.js?v=20261221b"></script>
 <script src="classroom.js?v=20261221b"></script>
@@ -220,8 +225,7 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221b"></script>
-<script src="bolk-auth.js?v=20261221b"></script>
+      <script src="bolk-auth.js?v=20261221b"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
