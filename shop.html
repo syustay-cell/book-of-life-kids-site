@@ -570,6 +570,9 @@
         <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Pick any 4 numbers" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
         <button class="cta" id="pinGo" type="button" style="margin-top:0">Continue →</button>
       </p>
+      <p id="pinActiveChip" style="display:none;margin-top:.6rem;font-weight:800">🟢 <span id="pinActiveLabel"></span> · PIN active
+        <button id="pinOffBtn" type="button" style="margin-left:.6rem;font-size:.92rem;font-weight:700;color:#7b1d12;background:none;border:none;text-decoration:underline;cursor:pointer">Turn PIN off</button>
+      </p>
       <p id="gateMsg" role="alert" style="display:none;margin-top:.7rem;padding:.7rem 1rem;border-radius:12px;font-weight:800;font-size:1.05rem;text-align:center"></p>
       <p class="center" style="margin-top:.5rem"><button class="pin-forgot" id="pinForgot" type="button" style="font-size:1rem;font-weight:800">Forgot your PIN?</button></p>
       <div id="pinReset" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.95rem 1.05rem;text-align:left">
@@ -734,6 +737,22 @@
   /* On PIN success, before anything proceeds: if the PIN has no name yet,
      take the typed one (asking once if it's empty). Returns false while
      the name is still missing. */
+  /* The PIN's ON/OFF state (Serg, 2026-12-21): a successful PIN turns the
+     parent ON for this tab's session — the green dot shows who is active —
+     and the parent can turn it OFF when handing the device to a child.
+     The PIN and its name stay saved on the device; only the active state
+     toggles, and it dies with the tab. */
+  window.bolkPinIsActive=function(){try{return !!sessionStorage.getItem('bolk_pin_active');}catch(e){return false;}};
+  window.bolkPinLabel=function(){var n=window.bolkParentName();if(n)return n;try{var p=(window.BOLK&&window.BOLK.getProfile)?window.BOLK.getProfile():null;if(p&&p.email)return p.email;}catch(e){}return '';};
+  window.bolkShowPinActive=function(){var chip=document.getElementById('pinActiveChip'),lab=document.getElementById('pinActiveLabel');if(!chip)return;if(window.bolkPinIsActive()){if(lab)lab.textContent=window.bolkPinLabel()||'Parent';chip.style.display='block';}else{chip.style.display='none';}};
+  window.bolkPinActivate=function(){try{sessionStorage.setItem('bolk_pin_active',window.bolkPinLabel()||'parent');}catch(e){}window.bolkShowPinActive();};
+  window.bolkPinOff=function(){
+    try{sessionStorage.removeItem('bolk_pin_active');}catch(e){}
+    window.bolkShowPinActive();
+    var ps=document.getElementById('payStep');if(ps)ps.style.display='none';
+    var ga=document.getElementById('gateAction');if(ga)ga.style.display='none';
+    window.bolkGateSay('PIN is off \u2014 buying is locked again. Enter your PIN to turn it back on.','ok');
+  };
   window.bolkParentCapture=function(){
     if(window.bolkParentName())return true;
     var inp=document.getElementById('pinNameInput'),row=document.getElementById('pinNameRow');
@@ -742,6 +761,8 @@
     try{localStorage.setItem('bolk_parent_name',v);}catch(e){}
     return true;
   };
+  var _pob=document.getElementById('pinOffBtn');
+  if(_pob)_pob.addEventListener('click',function(){window.bolkPinOff();});
   document.querySelectorAll('.buy-btn').forEach(function(b){
     b.addEventListener('click',function(){
       var key=b.getAttribute('data-product');
@@ -754,6 +775,10 @@
           ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
           : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.';
         if(window.bolkParentPrep)window.bolkParentPrep();
+        if(window.bolkShowPinActive)window.bolkShowPinActive();
+        if(window.bolkPinIsActive&&window.bolkPinIsActive()){
+          gateText.textContent='🟢 '+(window.bolkPinLabel()||'Parent')+' \u2014 your PIN is ON on this device. Press Continue to go ahead as this parent, or turn the PIN off.';
+        }
         gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
       }
       /* Missing details first (address / card), parent PIN last. */
@@ -762,14 +787,17 @@
   });
   document.getElementById('pinGo').addEventListener('click',function(){
     var v=pinInput.value.trim();
-    if(!/^\d{4}$/.test(v)){window.bolkGateSay('Please use exactly 4 digits.','err');return;}
-    try{
+    var viaActive=window.bolkPinIsActive()&&!/^\d{4}$/.test(v);
+    if(!viaActive&&!/^\d{4}$/.test(v)){window.bolkGateSay('Please use exactly 4 digits.','err');return;}
+    if(viaActive){window.bolkGateSay('\u2713 Your PIN is on \u2014 going ahead as '+(window.bolkPinLabel()||'the parent')+'.','ok');}
+    else try{
       var saved=localStorage.getItem('bolk_parent_pin');
       if(!saved){localStorage.setItem('bolk_parent_pin',v);window.bolkGateSay('✓ PIN set on this device. You can send your order request now:','ok');}
       else if(saved!==v){window.bolkGateSay('✗ That PIN does not match the one set on this device. Try again — or tap “Forgot your PIN?” below to reset it.','err');gateAction.style.display='none';pinInput.select();return;}
       else{window.bolkGateSay('✓ Welcome back. You can send your order request now:','ok');}
     }catch(e){window.bolkGateSay('You can send your order request now:','ok');}
     if(!window.bolkParentCapture()){gateAction.style.display='none';return;}
+    window.bolkPinActivate();
     if(current && !window.bolkCheckoutMode){
       gateAction.style.display='block';
       var stripeBtn=document.getElementById('orderStripe');
@@ -1149,6 +1177,10 @@ window.bolkDetails=(function(){
       : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and checking out will ask for those same 4 numbers every time, so no child can buy by accident.';
     gate.style.display='block';
     if(window.bolkParentPrep)window.bolkParentPrep();
+    if(window.bolkShowPinActive)window.bolkShowPinActive();
+    if(window.bolkPinIsActive&&window.bolkPinIsActive()){
+      gateText.textContent='🟢 '+(window.bolkPinLabel()||'Parent')+' \u2014 your PIN is ON on this device. Press Continue to check out as this parent, or turn the PIN off.';
+    }
     gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
   }
   checkoutBtn.addEventListener('click',function(){
@@ -1164,10 +1196,14 @@ window.bolkDetails=(function(){
   document.getElementById('pinGo').addEventListener('click',function(){
     if(!checkoutMode)return;
     var v=pinInput.value.trim();
-    if(!/^\d{4}$/.test(v))return;
-    var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
-    if(saved&&saved!==v){payStep.style.display='none';return;}
+    var viaActiveC=window.bolkPinIsActive&&window.bolkPinIsActive()&&!/^\d{4}$/.test(v);
+    if(!viaActiveC){
+      if(!/^\d{4}$/.test(v))return;
+      var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
+      if(saved&&saved!==v){payStep.style.display='none';return;}
+    }
     if(window.bolkParentCapture&&!window.bolkParentCapture())return;
+    if(window.bolkPinActivate)window.bolkPinActivate();
     /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
        everything connects to Stripe; email is backup only). A cart with
        exactly one Stripe-payable line goes straight to that checkout.
@@ -1202,7 +1238,7 @@ window.bolkDetails=(function(){
     }).join('');
     document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
     var asEl=document.getElementById('orderAsName'), asName=window.bolkParentName?window.bolkParentName():'';
-    if(asName){asEl.style.display='block';asEl.textContent='👋 This order is under the name: '+asName;}
+    if(asName){asEl.style.display='block';asEl.textContent='🟢 '+asName+' · PIN active — this order is under this name.';}
     else{asEl.style.display='none';}
     var stripeLines=lines.filter(function(l){return l.stripe;});
     document.getElementById('orderNote').textContent=stripeLines.length
