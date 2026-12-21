@@ -60,7 +60,7 @@
   var cornerBtn = document.getElementById('bolk-corner-btn');
   var panel = document.getElementById('bolk-panel');
   if (panel) panel.hidden = true; /* never trust a restored DOM: start put away */
-  var state = { user: null, profile: null };
+  var state = { user: null, profile: null, membership: null };
 
   function $(id) { return document.getElementById(id); }
   function show(view) {
@@ -381,7 +381,28 @@
 
   function loadProfile() {
     return sb.from('profiles').select('*').eq('id', state.user.id).single()
-      .then(function (r) { state.profile = r.data || null; return state.profile; });
+      .then(function (r) {
+        state.profile = r.data || null;
+        return sb.from('memberships').select('status,tier,current_period_end').eq('profile_id', state.user.id).maybeSingle()
+          .then(function (m) { state.membership = m.data || null; }, function () { state.membership = null; });
+      })
+      .then(function () { return state.profile; });
+  }
+  /* Tier emblems (Serg, 2026-12-21): the corner identity block shows
+     the SIGNED-IN account's tier emblem next to the active name —
+     owner Torah, Member Torah-by-the-name (its card carries the
+     star), Plus the books, Free the leaf. The emblem is the
+     account's; the name follows the switcher. */
+  function tierOf() {
+    if (state.profile && state.profile.role === 'owner') return 'owner';
+    var m = state.membership;
+    if (m && m.status === 'active' && (!m.current_period_end || new Date(m.current_period_end) > new Date())) {
+      return m.tier === 'plus' ? 'plus' : 'member';
+    }
+    return 'free';
+  }
+  function emblemFor(tier) {
+    return tier === 'plus' ? '📚' : tier === 'free' ? '🌿' : '📜';
   }
 
   /* The active learner's name (Serg's switch rule, 2026-12-21): one
@@ -393,12 +414,15 @@
   function firstNameOf(n) { return (n || '').trim().split(/\s+/)[0] || ''; }
   function setCorner() {
     if (state.user && state.user.email_confirmed_at) {
-      // Compact corner label (Serg, 2026-12-19): book icon + first name
-      // only - never the full email; the email lives inside the panel.
-      // The name is the ACTIVE learner's (the switch rule above).
+      // Compact corner label (Serg, 2026-12-19): first name only -
+      // never the full email; the email lives inside the panel.
+      // The name is the ACTIVE learner's (the switch rule above);
+      // the emblem is the signed-in account's tier emblem (Serg,
+      // 2026-12-21): Torah for the owner, books for Plus, leaf for
+      // Free — one corner, one identity block.
       var dn = activeName || (state.profile && state.profile.display_name) || '';
       var short = dn ? dn.split(/\s+/)[0] : 'Account';
-      cornerBtn.innerHTML = '📖 ' + esc(short);
+      cornerBtn.innerHTML = emblemFor(tierOf()) + ' ' + esc(short);
     } else {
       cornerBtn.innerHTML = '📖 Log in';
     }
