@@ -25,6 +25,11 @@
   label{display:block;font-weight:800;margin:.9rem 0 .3rem}
   input[type="password"],input[type="email"]{width:100%;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:14px;background:#fffdf6;color:var(--ink)}
   input:focus{outline:3px solid rgba(184,134,11,.45);border-color:var(--gold)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:2.2rem}
+  .pw-eye{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);background:none;border:none;padding:.2rem;cursor:pointer;font-size:.92rem;line-height:1;opacity:.45;color:#6b4f26}
+  .pw-eye:hover{opacity:.75}
+  .pw-eye.on{opacity:.85}
   .cta{display:block;width:100%;margin-top:1.2rem;font:inherit;font-weight:900;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#f09a3e,#e07b2a);border:none;border-radius:999px;padding:.85rem 1.4rem;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35);text-align:center;text-decoration:none}
   .cta:hover{filter:brightness(1.05)}
   .msg{margin-top:.9rem;text-align:center;font-weight:700;min-height:1.4em}
@@ -60,9 +65,15 @@
              right account, so the phone/browser offers to save it. -->
         <input type="text" id="usernameField" name="username" autocomplete="username" hidden readonly>
         <label for="np1">New password</label>
-        <input type="password" id="np1" name="new-password" autocomplete="new-password" required minlength="6">
+        <div class="pw-wrap">
+          <input type="password" id="np1" name="new-password" autocomplete="new-password" required minlength="6">
+          <button type="button" class="pw-eye" data-for="np1" aria-label="Show password" title="Show password">👁</button>
+        </div>
         <label for="np2">Confirm new password</label>
-        <input type="password" id="np2" name="confirm-password" autocomplete="new-password" required minlength="6">
+        <div class="pw-wrap">
+          <input type="password" id="np2" name="confirm-password" autocomplete="new-password" required minlength="6">
+          <button type="button" class="pw-eye" data-for="np2" aria-label="Show password" title="Show password">👁</button>
+        </div>
         <button class="cta" type="submit">Save my new password</button>
         <p class="msg" id="formMsg" role="status"></p>
       </form>
@@ -140,6 +151,21 @@
     if (s && s.user) openForm(s.user);
   }).catch(function () {});
   setTimeout(openBad, 3500);
+
+  /* The little eye in each password box (Serg's spec, 2026-12-21):
+     small and subtle — tap toggles just that box, hidden ↔ visible. */
+  document.querySelectorAll('.pw-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('data-for'));
+      if (!input) return;
+      var showIt = input.type === 'password';
+      input.type = showIt ? 'text' : 'password';
+      btn.classList.toggle('on', showIt);
+      btn.setAttribute('aria-label', showIt ? 'Hide password' : 'Show password');
+      btn.title = showIt ? 'Hide password' : 'Show password';
+      input.focus();
+    });
+  });
 
   document.getElementById('resetForm').addEventListener('submit', function (e) {
     e.preventDefault();
