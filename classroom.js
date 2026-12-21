@@ -627,6 +627,10 @@
       '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">Tap the buttons and listen. Say each one out loud along with the voice!</p><div class="hear-list">' +
       hearRow("name", "The letter's name", L.name, L.glyph, L.clips.name) +
       hearRow("sound", "The letter's sound", L.clips.soundLabel + " — " + L.sound, L.clips.soundText, L.clips.sound) +
+      /* The soft form gets its own speaker (Content lane's call,
+         2026-12-21): the lesson text teaches "soft without its dot",
+         so the soft sound is hearable right here, not only in words. */
+      (L.clips.soft ? hearRow("soft", "Its soft sound", L.clips.softLabel + " — " + (L.sound.split(";")[1] || "").trim(), L.clips.softText, L.clips.soft) : "") +
       hearRow("word", L.wordTranslit + " — " + L.wordMeaning, "A word that starts with " + L.name, L.word, L.clips.word);
     if (L.final) {
       h += hearRow("finalName", L.final.name + " — the end-of-word shape", "Its name", L.final.glyph, L.final.nameClip) +
