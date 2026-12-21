@@ -104,7 +104,7 @@
      Signed-in accounts and Golden Key kids are NEVER gated. The clock
      lives on this device only. GUEST_PREVIEW_HOURS is the tune-point:
      change the number and the whole funnel follows. */
-  var GUEST_PREVIEW_HOURS = 0.05; /* TEMP TEST VALUE — restore to 3 after the funnel drive */
+  var GUEST_PREVIEW_HOURS = 3;
   var GUEST_KEY = 'bolk_guest_preview';
   function guestIsGuest() {
     if (state.user) return false;
