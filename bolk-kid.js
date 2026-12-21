@@ -74,6 +74,19 @@
       }).then(function (r) { if (r.error) throw r.error; return r.data; });
     };
     window.BOLK.hasFullAccess = function () { return Promise.resolve(!!sess.full_access); };
+    /* Classroom progress sync (2026-12-21): inside her key, her
+       completions write to the same server ledger the parent reads. */
+    window.BOLK.classroomPullAll = function () {
+      return sb.rpc('kid_classroom_pull', { p_token: sess.token, p_grant: sess.grant })
+        .then(function (r) {
+          if (r.error) throw r.error;
+          return (r.data || []).map(function (x) { return { child_key: sess.child_key, item: x.item, done_on: x.done_on }; });
+        });
+    };
+    window.BOLK.classroomPush = function (childKey, items) {
+      return sb.rpc('kid_classroom_push', { p_token: sess.token, p_grant: sess.grant, p_items: items || [] })
+        .then(function (r) { if (r.error) throw r.error; return r.data; });
+    };
     window.BOLK.activeChild = function () {
       return { key: sess.child_key, name: sess.first_name || '' };
     };
@@ -134,7 +147,10 @@
       var p = document.querySelector('.intro, .section-sub, main p, .card p');
       if (p) bits.push(p.textContent.trim());
       var text = bits.join('. ');
-      if (text && window.speechSynthesis) {
+      /* Play/stop toggle (Serg's rule, 2026-12-21): tap to hear the
+         page, tap the same speaker again to stop it. */
+      if (text && window.BOLK_AUDIO) window.BOLK_AUDIO.speakToggle(spk, text);
+      else if (text && window.speechSynthesis) {
         try {
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(text);
