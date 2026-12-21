@@ -245,8 +245,13 @@
 
   /* ---------- member state ---------- */
   function mondayOf(d) {
-    var x = new Date(d); var day = (x.getDay() + 6) % 7; // Monday = 0
-    x.setDate(x.getDate() - day);
+    // MUST match the database: record_listen() buckets listens by
+    // date_trunc('week', current_date) and the database clock is UTC —
+    // so the panel reads the UTC Monday. (The local-Monday version made
+    // the panel show 0 while the cap was already hit, every evening and
+    // all day Sunday in US time. Found in the 2026-12-20 closing battery.)
+    var x = new Date(d); var day = (x.getUTCDay() + 6) % 7; // Monday = 0
+    x.setUTCDate(x.getUTCDate() - day);
     return x.toISOString().slice(0, 10);
   }
   function monthStart() {
