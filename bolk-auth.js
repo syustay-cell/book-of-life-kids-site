@@ -605,7 +605,9 @@
         + kidRoomsFor(k.lane).map(function (rm) {
             var on = !L.rooms || L.rooms[rm[0]] !== false;
             return '<label><input type="checkbox" data-room="' + rm[0] + '" data-link="' + L.id + '"' + (on ? ' checked' : '') + (L.revoked ? ' disabled' : '') + '> ' + rm[1] + '</label>';
-          }).join('') + '</div>';
+          }).join('')
+        + '<label><input type="checkbox" data-room="speakers" data-link="' + L.id + '"' + ((!L.rooms || L.rooms.speakers !== false) ? ' checked' : '') + (L.revoked ? ' disabled' : '') + '> 🔊 Speakers</label>'
+        + '</div>';
       h += '<div class="kb-actions">'
         + '<button type="button" data-keyact="reissue" data-link="' + L.id + '" data-child="' + k.id + '">' + (L.revoked ? 'Turn on — make a new key' : 'Show a new key (QR)') + '</button>'
         + (L.revoked ? '' : '<button type="button" data-keyact="resetpin" data-link="' + L.id + '">Reset her PIN</button>'
@@ -628,6 +630,7 @@
       + kidRoomsFor(lane).map(function (rm) {
           return '<label style="font-weight:700;display:flex;gap:.35rem;align-items:center"><input type="checkbox" data-setup-room="' + rm[0] + '" checked> ' + rm[1] + '</label>';
         }).join('')
+      + '<label style="font-weight:700;display:flex;gap:.35rem;align-items:center;margin-top:.55rem"><input type="checkbox" data-setup-room="speakers" checked> 🔊 Speaker buttons — read labels aloud (turn off if she reads on her own)</label>'
       + '</div>'
       + '<p style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap"><button type="button" class="bolk-btn" id="kpCreate">🔑 Create the key</button>'
       + '<button type="button" class="bolk-btn ghost" id="kpCancel">Not now</button></p>'
