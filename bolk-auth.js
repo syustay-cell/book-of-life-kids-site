@@ -198,7 +198,7 @@
   $('bolk-forgot-form').addEventListener('submit', function (e) {
     e.preventDefault();
     sb.auth.resetPasswordForEmail($('bolk-forgot-email').value.trim(), {
-      redirectTo: SITE + '/#reset-password'
+      redirectTo: SITE + '/reset.html'
     }).then(function (r) {
       msg('bolk-forgot-msg', r.error ? r.error.message : 'Reset link sent — check your email.', r.error ? 'err' : 'ok');
     });
