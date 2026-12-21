@@ -312,6 +312,12 @@
       rows += '<div class="bolk-row"><span>Listens used this week</span><strong>' + esc(summary.listens == null ? '—' : summary.listens) + '</strong></div>';
       rows += '<div class="bolk-row"><span>AI tokens this month</span><strong>' + esc(summary.tokens == null ? '—' : summary.tokens) + '</strong></div>';
       rows += '<p style="margin-top:.7rem"><a class="bolk-btn" href="index.html" style="text-decoration:none">🏠 Home — roam the whole site</a></p>';
+      /* Manage membership — Stripe's own customer portal (turned on
+         2026-12-21): the parent enters their email on Stripe's portal
+         login page and Stripe sends them their personal management
+         link — update a card, see invoices, pause or cancel. */
+      rows += '<p style="margin-top:.55rem"><a class="bolk-btn ghost" href="https://billing.stripe.com/p/login/bJe4gAeer4LI6QO2G2eIw00" target="_blank" rel="noopener" style="text-decoration:none">💳 Manage membership</a></p>'
+        + '<p class="bolk-note" style="margin-top:.35rem">On Stripe’s secure page, enter your email and Stripe sends you your own management link.</p>';
       $('bolk-account-summary').innerHTML = rows;
     });
 
