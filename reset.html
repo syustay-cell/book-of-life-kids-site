@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set a New Password · Book of Life Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<meta name="description" content="Set a new password for your Book of Life Kids account.">
+<link rel="canonical" href="https://bookoflifekids.com/reset.html">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.88);--line:#d9be7f}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6;min-height:100vh}
+  .wrap{max-width:640px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.2rem 1.25rem .6rem}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(1.9rem,6vw,2.8rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.15rem);color:#6b4f26;margin-top:.4rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:1.6rem 1.6rem 1.4rem;box-shadow:0 14px 34px rgba(120,85,20,.14);margin:1.4rem auto 2rem}
+  .who{text-align:center;font-size:1.05rem;margin-bottom:1.1rem}
+  .who .email{display:block;font-weight:900;font-size:1.25rem;color:#265233;word-break:break-all;margin-top:.15rem}
+  label{display:block;font-weight:800;margin:.9rem 0 .3rem}
+  input[type="password"],input[type="email"]{width:100%;font:inherit;font-size:1.05rem;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:14px;background:#fffdf6;color:var(--ink)}
+  input:focus{outline:3px solid rgba(184,134,11,.45);border-color:var(--gold)}
+  .cta{display:block;width:100%;margin-top:1.2rem;font:inherit;font-weight:900;font-size:1.1rem;color:#fff;background:linear-gradient(180deg,#f09a3e,#e07b2a);border:none;border-radius:999px;padding:.85rem 1.4rem;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35);text-align:center;text-decoration:none}
+  .cta:hover{filter:brightness(1.05)}
+  .msg{margin-top:.9rem;text-align:center;font-weight:700;min-height:1.4em}
+  .msg.err{color:#a4262c}
+  .msg.ok{color:#265233}
+  .note{text-align:center;color:#6b4f26;font-size:.95rem;margin-top:.6rem}
+  .big-check{font-size:2.6rem;text-align:center}
+  footer{text-align:center;padding:1rem 1.25rem 2.2rem;color:#6b4f26;font-size:.92rem}
+  footer a{color:#265233}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<header>
+  <div class="flame" aria-hidden="true">🕯️</div>
+  <h1>Set a New Password</h1>
+  <p class="tagline">One quick step, and you're back in.</p>
+</header>
+<main class="wrap">
+  <div class="card">
+    <div id="stateLoading">
+      <p class="who">Checking your reset link…</p>
+      <p class="note">Just a moment.</p>
+    </div>
+
+    <div id="stateForm" hidden>
+      <p class="who">You're setting a new password for
+        <span class="email" id="accountEmail"></span>
+      </p>
+      <form id="resetForm" method="post" action="#" autocomplete="on">
+        <!-- The hidden username field pairs the new password with the
+             right account, so the phone/browser offers to save it. -->
+        <input type="text" id="usernameField" name="username" autocomplete="username" hidden readonly>
+        <label for="np1">New password</label>
+        <input type="password" id="np1" name="new-password" autocomplete="new-password" required minlength="6">
+        <label for="np2">Confirm new password</label>
+        <input type="password" id="np2" name="confirm-password" autocomplete="new-password" required minlength="6">
+        <button class="cta" type="submit">Save my new password</button>
+        <p class="msg" id="formMsg" role="status"></p>
+      </form>
+    </div>
+
+    <div id="stateDone" hidden>
+      <div class="big-check" aria-hidden="true">✅</div>
+      <p class="who">Your password is set.</p>
+      <p class="note">You can now sign in with your new password. If your phone or browser asks to save it, say yes — that's your key, kept safe.</p>
+      <a class="cta" href="index.html">Go to sign in</a>
+    </div>
+
+    <div id="stateBad" hidden>
+      <p class="who">This reset link has expired, or was already used.</p>
+      <p class="note">No harm done — send yourself a fresh one:</p>
+      <form id="againForm" method="post" action="#">
+        <label for="againEmail">Your account email</label>
+        <input type="email" id="againEmail" autocomplete="email" required>
+        <button class="cta" type="submit">Email me a new reset link</button>
+        <p class="msg" id="againMsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</main>
+<footer>
+  Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com">hello@bookoflifekids.com</a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  var SITE = 'https://bookoflifekids.com';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  var states = ['stateLoading', 'stateForm', 'stateDone', 'stateBad'];
+  function show(id) {
+    for (var i = 0; i < states.length; i++) {
+      document.getElementById(states[i]).hidden = states[i] !== id;
+    }
+  }
+  function msg(id, text, kind) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  var settled = false;
+  function openForm(user) {
+    if (settled) return;
+    settled = true;
+    var email = (user && user.email) || '';
+    document.getElementById('accountEmail').textContent = email;
+    document.getElementById('usernameField').value = email;
+    show('stateForm');
+    document.getElementById('np1').focus();
+  }
+  function openBad() {
+    if (settled) return;
+    settled = true;
+    show('stateBad');
+  }
+
+  /* An expired/used link arrives with the error in the URL — honor it
+     immediately instead of waiting for the timeout. */
+  var urlText = (location.hash || '') + '&' + (location.search || '');
+  if (/error=|error_code=|error_description=/.test(urlText)) openBad();
+
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (event === 'PASSWORD_RECOVERY' && session && session.user) openForm(session.user);
+  });
+  sb.auth.getSession().then(function (r) {
+    var s = r && r.data && r.data.session;
+    if (s && s.user) openForm(s.user);
+  }).catch(function () {});
+  setTimeout(openBad, 3500);
+
+  document.getElementById('resetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p1 = document.getElementById('np1').value;
+    var p2 = document.getElementById('np2').value;
+    if (p1 !== p2) { msg('formMsg', "The two passwords don't match — check them and try again.", 'err'); return; }
+    if (p1.length < 6) { msg('formMsg', 'Please use at least 6 characters.', 'err'); return; }
+    msg('formMsg', 'Saving…', '');
+    sb.auth.updateUser({ password: p1 }).then(function (r) {
+      if (r.error) { msg('formMsg', r.error.message, 'err'); return; }
+      /* End the recovery session: the next sign-in is a real one, with
+         the new password — and the browser's save prompt pairs the two. */
+      sb.auth.signOut().then(function () { show('stateDone'); });
+    });
+  });
+
+  document.getElementById('againForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('againEmail').value.trim();
+    sb.auth.resetPasswordForEmail(email, { redirectTo: SITE + '/reset.html' }).then(function (r) {
+      msg('againMsg', r.error ? r.error.message : 'New link sent — check your email, and tap the link right away.', r.error ? 'err' : 'ok');
+    });
+  });
+})();
+</script>
+<link rel="stylesheet" href="bolk-modern.css?v=3">
+</body>
+</html>
