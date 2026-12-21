@@ -104,7 +104,7 @@
      Signed-in accounts and Golden Key kids are NEVER gated. The clock
      lives on this device only. GUEST_PREVIEW_HOURS is the tune-point:
      change the number and the whole funnel follows. */
-  var GUEST_PREVIEW_HOURS = 3;
+  var GUEST_PREVIEW_HOURS = 0.05; /* TEMP TEST VALUE — restore to 3 after the funnel drive */
   var GUEST_KEY = 'bolk_guest_preview';
   function guestIsGuest() {
     if (state.user) return false;
@@ -176,6 +176,129 @@
   document.addEventListener('click', function (e) {
     if (!panel.hidden && !root.contains(e.target)) closePanel();
   });
+
+  /* The Parent Mirror (Serg, 2026-12-21): one click from the account
+     opens each child's progress — what they've earned, where they
+     are, and (when the trophy snaps land) their pictures. This view
+     reads the SAME ledger the child side writes (classroom_progress,
+     via classroom_pull_all) plus the game score table — it keeps no
+     copy of its own, so the parent's window can never drift from the
+     child's. Nothing here renders before login: the panel itself is
+     login-gated and every pull runs under the parent's own session,
+     so a parent only ever sees their own children. */
+  (function buildProgressView() {
+    if (!panel || panel.querySelector('[data-view="progress"]')) return;
+    var view = document.createElement('div');
+    view.className = 'bolk-view';
+    view.setAttribute('data-view', 'progress');
+    view.hidden = true;
+    view.innerHTML =
+      '<h3>📈 My children\'s progress</h3>' +
+      '<div id="bolk-progress-body"><p class="bolk-note" style="text-align:left">Loading progress…</p></div>' +
+      '<button class="bolk-btn ghost" id="bolk-progress-back" type="button">← Back to my account</button>';
+    panel.appendChild(view);
+    view.querySelector('#bolk-progress-back').addEventListener('click', function () { show('account'); });
+  })();
+
+  var _lettersPromise = null;
+  function lettersData() {
+    if (window.BOLK_CLASSROOM_DATA) return Promise.resolve(window.BOLK_CLASSROOM_DATA);
+    if (!_lettersPromise) {
+      _lettersPromise = new Promise(function (res) {
+        var s = document.createElement('script');
+        s.src = 'letters-data.js';
+        s.onload = function () { res(window.BOLK_CLASSROOM_DATA || null); };
+        s.onerror = function () { res(null); };
+        document.head.appendChild(s);
+      });
+    }
+    return _lettersPromise;
+  }
+
+  function loadProgress() {
+    var body = $('bolk-progress-body');
+    if (!body || !state.user) return;
+    body.innerHTML = '<p class="bolk-note" style="text-align:left">Loading progress…</p>';
+    Promise.all([
+      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).order('created_at'),
+      sb.rpc('classroom_pull_all'),
+      window.BOLK.myScores(),
+      lettersData()
+    ]).then(function (res) {
+      var kids = ((res[0] && res[0].data) || []).filter(function (k) { return !k.is_parent; });
+      var rows = (res[1] && res[1].data) || [];
+      var scores = res[2] || [];
+      var DATA = res[3];
+      var letters = ((DATA && DATA.letters) || []).slice().sort(function (a, c) { return a.order - c.order; });
+      var actLabels = {};
+      ((DATA && DATA.activities) || []).forEach(function (a) { actLabels[a.key] = a.label; });
+      var byKey = {};
+      rows.forEach(function (r) {
+        if (!byKey[r.child_key]) byKey[r.child_key] = { L: {}, words: 0, last: '' };
+        var b = byKey[r.child_key];
+        var m = /^L:(\d+):(.+)$/.exec(r.item || '');
+        if (m) { if (!b.L[m[1]]) b.L[m[1]] = {}; b.L[m[1]][m[2]] = true; }
+        else if (/^W:/.test(r.item || '')) b.words++;
+        if ((r.done_on || '') > b.last) b.last = r.done_on || '';
+      });
+      var gameBy = {};
+      scores.forEach(function (s) {
+        if (!gameBy[s.child_key]) gameBy[s.child_key] = { points: 0, stars: 0, games: 0 };
+        gameBy[s.child_key].points += s.best_points || 0;
+        gameBy[s.child_key].stars += s.best_stars || 0;
+        gameBy[s.child_key].games += 1;
+      });
+      if (!kids.length) {
+        body.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet — add your children in your account and their progress will live here.</p>';
+        return;
+      }
+      body.innerHTML = kids.map(function (k) {
+        var key = (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '');
+        var b = byKey[key] || { L: {}, words: 0, last: '' };
+        var stars = 0, mastered = 0;
+        Object.keys(b.L).forEach(function (o) { var n = Object.keys(b.L[o]).length; stars += n; if (n >= 5) mastered++; });
+        var inProg = null, fresh = null;
+        letters.forEach(function (Lt) {
+          var n = Object.keys(b.L[Lt.order] || {}).length;
+          if (n > 0 && n < 5 && !inProg) inProg = { L: Lt };
+          if (n === 0 && !fresh) fresh = Lt;
+        });
+        var where = 'Ready to begin the Aleph-Bet';
+        if (letters.length && mastered >= letters.length) where = 'Finished the whole Aleph-Bet 🎉';
+        else if (inProg) {
+          var missing = ['meet', 'hear', 'trace', 'color', 'game'].filter(function (a) { return !(b.L[inProg.L.order] || {})[a]; });
+          where = 'In the middle of ' + inProg.L.name + ' — next: ' + (actLabels[missing[0]] || missing[0]);
+        } else if (fresh) where = 'Ready to start ' + fresh.name;
+        var g = gameBy[key];
+        var grid = letters.map(function (Lt) {
+          var n = Object.keys(b.L[Lt.order] || {}).length;
+          var st = n >= 5 ? 'background:#f7c948;color:#5b4300' : n > 0 ? 'background:#bfe3c0;color:#265233' : 'background:#f3ead8;color:#a08c5a';
+          return '<span title="' + esc(Lt.name) + ' — ' + n + ' of 5" style="display:inline-block;min-width:2rem;padding:.22rem .1rem;margin:.14rem;border-radius:.6rem;text-align:center;font-weight:800;' + st + '"><span class="hebrew" lang="he">' + esc(Lt.glyph) + '</span><span style="display:block;font-size:.58rem;font-weight:700">' + n + '/5</span></span>';
+        }).join('');
+        return '<div class="bolk-child" style="display:block;text-align:left"><span class="nm" style="display:block">' +
+          '<strong>' + esc(k.name) + '</strong> · level ' + esc(k.lane) + '<br>' +
+          '⭐ ' + stars + ' stars · ' + mastered + ' of ' + (letters.length || 22) + ' letters mastered' +
+          (b.words ? '<br>📖 ' + b.words + (b.words === 1 ? ' word' : ' words') + ' read in Words' : '') +
+          (g ? '<br>🏆 ' + g.points + ' game points · ' + g.games + (g.games === 1 ? ' game' : ' games') + ' played' : '') +
+          '<br>📍 ' + esc(where) +
+          (b.last ? '<br>🗓️ Last learned: ' + esc(b.last) : '') +
+          '</span>' +
+          (grid ? '<div style="margin-top:.5rem">' + grid + '</div>' : '') +
+          '<div style="margin-top:.55rem"><span class="bolk-note">📸 Pictures of their triumphs will appear here.</span></div>' +
+          '</div>';
+      }).join('');
+    }, function () {
+      body.innerHTML = '<p class="bolk-note" style="text-align:left">⚠️ We could not load progress just now — please try again in a moment.</p>';
+    });
+  }
+
+  function progressDoorHTML() {
+    return '<p style="margin-top:.7rem;text-align:left"><button type="button" class="bolk-btn" id="bolk-progress-door" style="width:auto;padding:.55rem 1.1rem">📈 See my children\'s progress</button></p>';
+  }
+  function wireProgressDoor() {
+    var pd = $('bolk-progress-door');
+    if (pd) pd.addEventListener('click', function () { show('progress'); loadProgress(); });
+  }
 
   /* The kids-pitch view is injected here (one place, every page) rather
      than copied into each page's panel markup. */
@@ -791,9 +914,10 @@
             if (rb) rb.addEventListener('click', function () { renderChildren(); });
             return;
           }
-          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>';
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML();
           renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
           wireKidKeys();
+          wireProgressDoor();
           return;
         }
         list.innerHTML = kidRows.map(function (k) {
@@ -813,8 +937,9 @@
           var av = '<span class="bolk-avatar bolk-av' + (h % 5) + '" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase() || '?') + '</span>';
           return '<div class="bolk-child" id="bolk-child-' + k.id + '">' + av + '<span class="nm">' + line + '</span></div>'
             + kidKeyBox(k, linkByChild[k.id] || null);
-        }).join('');
+        }).join('') + progressDoorHTML();
         wireKidKeys();
+        wireProgressDoor();
         renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
       });
   }
