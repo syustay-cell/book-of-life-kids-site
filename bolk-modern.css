@@ -1,43 +1,145 @@
-/* Book of Life Kids — SHARED MODERN LAYER (bolk-modern.css, 2026-12-21).
- * Serg's standard: "modern — everything is supposed to be modern, or it
- * doesn't ship." Every page loads this file LAST, so the whole site
- * shares one modern design language — the same one approved on the
- * membership page, the account box, and the Ha'azinu Listen Together
- * stage: warm orange pill buttons with a soft glow, white cards with
- * big rounded corners and soft layered shadows, quiet gold focus
- * rings. Page layouts and page-specific styles are untouched; this
- * layer only modernizes the shared pieces (buttons, cards, inputs,
- * badges) so no page can drift back to the old look. */
-.cta:not(.ghostbtn){
-  background:linear-gradient(180deg,#f5a83f,#e07b2a);
-  color:#fff;font-weight:800;border:none;
-  box-shadow:0 10px 22px rgba(224,123,42,.35),inset 0 1px 0 rgba(255,255,255,.35);
-  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;
+/* Book of Life Kids — SHARED MODERN DESIGN SYSTEM (bolk-modern.css v2,
+ * 2026-12-21). Serg's standard: "modern — everything is supposed to be
+ * modern, or it doesn't ship."
+ *
+ * THE STANDARD is the Golden Key room (kid.html), the design Serg has
+ * seen and approved: warm parchment light, cream cards with gold-tinted
+ * edges and soft warm shadows, flame-orange pill buttons, deep-green
+ * accents, Nunito throughout. This file carries that language to EVERY
+ * page and EVERY shared element — not a garnish on top of the old look.
+ *
+ * It is linked LAST on every page (just before </body>) so it wins
+ * every tie against the pages' own older style blocks. It deliberately
+ * does NOT touch: #bolk-auth-root (the account panel has its own modern
+ * layer), the Stripe pricing tables, or game internals beyond their
+ * outer cards and shared buttons.
+ */
+
+:root{
+  --parchment:#f7ecd2; --ink:#3a2a18; --gold:#b8860b; --gold-soft:rgba(184,134,11,.45);
+  --flame:#e07b2a; --green:#265233; --green-d:#173a21;
+  --card-bg:rgba(255,253,246,.96); --card-line:rgba(217,190,127,.55);
+  --warm-shadow:0 18px 40px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08);
+  --cta-shadow:0 12px 26px rgba(224,123,42,.35);
 }
-.cta:not(.ghostbtn):hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 14px 26px rgba(224,123,42,.4),inset 0 1px 0 rgba(255,255,255,.35)}
-.cta:not(.ghostbtn):active{transform:translateY(1px);box-shadow:0 5px 12px rgba(224,123,42,.3)}
-.cta.ghostbtn{
-  border-radius:999px;border:1.5px solid #d9c491;background:#fffdf6;color:#4a2f1d;font-weight:800;
-  transition:transform .15s ease,box-shadow .15s ease;
+
+/* ---------- the page itself ---------- */
+html{ background:#f7ecd2; }
+body{
+  background:radial-gradient(ellipse at 50% 16%,#fffbe9 0%,#f7ecd2 52%,#ecd9a8 100%) fixed !important;
+  color:var(--ink);
+  font-family:'Nunito',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 }
-.cta.ghostbtn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(120,85,20,.14)}
-button{font-family:inherit}
-.card{
-  border-radius:24px;border:1px solid #f0e2c4;
-  box-shadow:0 2px 6px rgba(120,85,20,.06),0 14px 34px rgba(120,85,20,.09);
+::selection{ background:#f6dd8f; color:var(--ink); }
+a,button{ -webkit-tap-highlight-color:transparent; }
+
+/* ---------- type ---------- */
+h1{ font-weight:900; letter-spacing:-.015em; color:var(--ink); }
+h2{ font-weight:900; letter-spacing:-.01em; color:var(--ink); }
+h3{ font-weight:800; color:var(--ink); }
+.kicker{
+  color:var(--gold) !important; font-weight:800;
+  letter-spacing:.22em; text-transform:uppercase;
 }
-input[type="text"],input[type="email"],input[type="password"],input[type="tel"],input[type="number"],input[type="date"],select,textarea{
-  border-radius:14px;border:1.5px solid #e3d3a8;background:#fffef9;
-  transition:border-color .15s ease,box-shadow .15s ease;
+.lede{ line-height:1.65; }
+a{ color:var(--green); }
+a:hover{ color:var(--green-d); }
+:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:6px; }
+
+/* ---------- header / nav / footer ---------- */
+header, .topbar{
+  background:rgba(255,253,246,.85);
+  border-bottom:1.5px solid var(--card-line);
 }
-input:focus,select:focus,textarea:focus{
-  outline:none;border-color:#d9a92f;box-shadow:0 0 0 4px rgba(217,169,47,.18);
+footer{
+  background:transparent; color:#6b4f26;
+  border-top:1.5px solid var(--card-line);
 }
-.badge{border-radius:999px;box-shadow:0 2px 6px rgba(120,85,20,.12)}
-h1{letter-spacing:-.01em}
-::selection{background:#ffe9a8}
-a,button{-webkit-tap-highlight-color:transparent}
+footer a{ color:var(--green); font-weight:700; }
+
+/* ---------- cards and panels (the shared surfaces) ---------- */
+.card, .shelf-board, .product, .door, .stage, .track, .game,
+.howto, .inside, .preview, .member, .goal{
+  background:var(--card-bg) !important;
+  border:1.5px solid var(--card-line) !important;
+  border-radius:24px !important;
+  box-shadow:var(--warm-shadow) !important;
+}
+.badge, .tag, .chip, .ages, .status, .mini{
+  border-radius:999px !important;
+  border:1.5px solid var(--gold-soft) !important;
+  background:#fff8e1 !important;
+  color:#6b4f26 !important;
+  font-weight:800;
+}
+
+/* ---------- buttons: one language everywhere ---------- */
+.cta, .btn, .buy-btn, .add-cart-btn, .bolk-btn,
+button.cta, a.cta, input[type="submit"]{
+  background:linear-gradient(180deg,#f08a3c,#e07b2a) !important;
+  color:#fff !important;
+  border:none !important;
+  border-radius:999px !important;
+  font-weight:900 !important;
+  font-family:inherit;
+  box-shadow:var(--cta-shadow) !important;
+  text-decoration:none !important;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+.cta:hover, .btn:hover, .buy-btn:hover, .add-cart-btn:hover, .bolk-btn:hover,
+input[type="submit"]:hover{ filter:brightness(1.05); transform:translateY(-1px); }
+.cta:active, .btn:active, .buy-btn:active, .add-cart-btn:active, .bolk-btn:active{
+  transform:translateY(1px) scale(.99);
+}
+.cta.ghostbtn, .btn.ghost, .ghost{
+  background:#fffef9 !important; color:var(--green) !important;
+  border:1.5px solid rgba(38,82,51,.4) !important;
+  box-shadow:0 6px 16px rgba(120,85,20,.10) !important;
+}
+.btnrow{ gap:.6rem; }
+
+/* ---------- forms (outside the account panel) ---------- */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="tel"], input[type="date"], input[type="number"],
+input[type="search"], select, textarea{
+  border:2px solid #efe7d3; border-radius:14px;
+  background:#fbf9f3; color:var(--ink);
+  font-family:inherit; font-weight:700;
+}
+input:focus, select:focus, textarea:focus{
+  border-color:var(--flame); background:#fff; outline:none;
+  box-shadow:0 0 0 3px rgba(224,123,42,.18);
+}
+
+/* ---------- tables ---------- */
+table{ border-collapse:separate; border-spacing:0; }
+th{
+  background:#fdf6dd; color:#6b4f26; font-weight:900;
+  border-bottom:2px solid var(--card-line);
+}
+td{ border-bottom:1px solid rgba(217,190,127,.35); }
+hr{ border:none; border-top:1.5px solid var(--card-line); }
+
+/* ---------- shop / books surfaces ---------- */
+.price, .price-line{ color:var(--ink); font-weight:900; }
+.pages-line, .meta{ color:#8a6d3b; }
+
+/* ---------- listen tracks ---------- */
+.track{ padding:1rem 1.1rem; }
+.track-title{ font-weight:900; }
+.chapter .num{ color:var(--gold); font-weight:900; }
+
+/* ---------- play surfaces (outer cards only; game internals keep
+   their own rules) ---------- */
+.game-head{ font-weight:900; }
+.points, .stars{ font-weight:900; color:#6b4f26; }
+
+/* ---------- brand marks ---------- */
+.bh-mark{ color:#6b4f26; }
+.hebrew-date{ color:#8a6d3b; font-weight:700; }
+.flame{ filter:drop-shadow(0 0 14px rgba(224,123,42,.45)); }
+
 @media (prefers-reduced-motion: reduce){
-  .flame{animation:none}
-  .cta,.card,input,select,textarea{transition:none}
+  .cta, .btn, .buy-btn, .add-cart-btn, .bolk-btn{ transition:none; }
+  .flame{ animation:none; }
 }
