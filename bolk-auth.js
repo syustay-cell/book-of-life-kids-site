@@ -90,9 +90,119 @@
   cornerBtn.addEventListener('click', function () {
     if (panel.hidden) { route(); } else { closePanel(); }
   });
+
+  /* ---------- the guest preview funnel (Serg's model, 2026-12-21) ----
+     A visitor tastes the site with NO signup: GUEST_PREVIEW_LIMIT
+     progress moments (a finished Classroom activity, a finished Words
+     row, a finished game). When the preview runs out, a small warm
+     pop-up invites them to a FREE membership — a real account with a
+     verified email — which unlocks unlimited use, exactly like Serg
+     specified: "you've used the free preview; if you like it, get a
+     free membership subscription and use it all you want."
+     Signed-in accounts and Golden Key kids are NEVER gated. The budget
+     lives on this device only. GUEST_PREVIEW_LIMIT is the tune-point:
+     change the number and the whole funnel follows. */
+  var GUEST_PREVIEW_LIMIT = 5;
+  var GUEST_KEY = 'bolk_guest_preview';
+  function guestIsGuest() {
+    if (state.user) return false;
+    try { if (sessionStorage.getItem('bolkKid')) return false; } catch (e) {}
+    return true;
+  }
+  function guestUsed() {
+    try {
+      var v = JSON.parse(localStorage.getItem(GUEST_KEY) || 'null');
+      return (v && typeof v.used === 'number') ? v.used : 0;
+    } catch (e) { return 0; }
+  }
+  function guestPopup() {
+    var pop = document.getElementById('bolk-guest-popup');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'bolk-guest-popup';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-modal', 'true');
+      pop.style.cssText = 'position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(58,42,24,.45);padding:1rem';
+      pop.innerHTML =
+        '<div style="background:#fffdf4;border:1.5px solid #d9be7f;border-radius:24px;max-width:430px;width:100%;padding:1.5rem 1.5rem 1.3rem;box-shadow:0 24px 60px rgba(58,42,24,.35);font-family:Nunito,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif;color:#3a2a18">' +
+        '<div style="text-align:right;font-size:.85rem;color:#6b4f26">ב׳ה</div>' +
+        '<div style="font-size:2.2rem;text-align:center" aria-hidden="true">💛</div>' +
+        '<h3 style="text-align:center;font-size:1.45rem;margin:.3rem 0 .5rem">You\'ve had a good look around!</h3>' +
+        '<p style="text-align:center;font-size:1.02rem;line-height:1.55">Hey! You\'ve used up the free preview. If you like it here, you can get a <strong>free membership subscription</strong> — free forever — and use it all you want now.</p>' +
+        '<button type="button" id="bolk-guest-join" style="display:block;width:100%;margin-top:1.1rem;font:inherit;font-weight:900;font-size:1.08rem;color:#fff;background:linear-gradient(180deg,#f09a3e,#e07b2a);border:none;border-radius:999px;padding:.8rem 1.2rem;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)">Get my free membership</button>' +
+        '<button type="button" id="bolk-guest-later" style="display:block;width:100%;margin-top:.55rem;font:inherit;font-weight:800;font-size:.98rem;color:#265233;background:transparent;border:none;padding:.5rem;cursor:pointer">Keep looking around</button>' +
+        '</div>';
+      document.body.appendChild(pop);
+      pop.querySelector('#bolk-guest-join').addEventListener('click', function () {
+        pop.style.display = 'none';
+        show('signup');
+      });
+      pop.querySelector('#bolk-guest-later').addEventListener('click', function () {
+        pop.style.display = 'none';
+      });
+    }
+    pop.style.display = 'flex';
+  }
+  function guestSpend() {
+    if (!guestIsGuest()) return true;
+    var used = guestUsed();
+    if (used >= GUEST_PREVIEW_LIMIT) { guestPopup(); return false; }
+    used++;
+    try { localStorage.setItem(GUEST_KEY, JSON.stringify({ used: used })); } catch (e) {}
+    if (used >= GUEST_PREVIEW_LIMIT) setTimeout(guestPopup, 700);
+    return true;
+  }
+  window.BOLK_GUEST = { spend: guestSpend, isGuest: guestIsGuest, limit: GUEST_PREVIEW_LIMIT };
+
+  /* Any "start free / create your account" door on any page opens the
+     one signup (membership.html's Free stop is the first user). */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.bolk-signup-open') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (state.user) { route(); } else { show('signup'); }
+  });
   document.addEventListener('click', function (e) {
     if (!panel.hidden && !root.contains(e.target)) closePanel();
   });
+
+  /* The kids-pitch view is injected here (one place, every page) rather
+     than copied into each page's panel markup. */
+  (function buildKidsPitch() {
+    if (!panel || panel.querySelector('[data-view="kids-pitch"]')) return;
+    var pitch = document.createElement('div');
+    pitch.className = 'bolk-view';
+    pitch.setAttribute('data-view', 'kids-pitch');
+    pitch.hidden = true;
+    pitch.innerHTML =
+      '<div class="sun" aria-hidden="true">⭐</div>' +
+      '<h3>Give each child their own scoreboard</h3>' +
+      '<p class="bolk-note" style="text-align:left">Every child learns at their own pace. Add your children now, and each one gets their own scoreboard — their stars, their finished books, their next step — growing week by week. And in your account, you can follow each child\'s journey at a glance.</p>' +
+      '<button class="bolk-btn" id="bolk-pitch-add" type="button">Add my children</button>' +
+      '<button class="bolk-btn ghost" id="bolk-pitch-later" type="button">I\'ll do it later</button>' +
+      '<p class="bolk-note">You can always add children later from your account — it takes a minute.</p>';
+    panel.appendChild(pitch);
+    function markSeen() {
+      var p = state.profile;
+      if (!p) return Promise.resolve();
+      var survey = {};
+      try { survey = JSON.parse(JSON.stringify(p.survey || {})); } catch (e) { survey = {}; }
+      survey.kids_pitch_seen = true;
+      p.survey = survey;
+      return sb.from('profiles').update({ survey: survey }).eq('id', state.user.id);
+    }
+    pitch.querySelector('#bolk-pitch-add').addEventListener('click', function () {
+      markSeen().then(function () {
+        renderAccount();
+        show('account');
+        var nameInput = $('bolk-child-name');
+        if (nameInput) { try { nameInput.focus(); } catch (e) {} }
+      });
+    });
+    pitch.querySelector('#bolk-pitch-later').addEventListener('click', function () {
+      markSeen().then(route);
+    });
+  })();
   /* A page restored from the back/forward cache (iOS swipe-back)
      comes back with the DOM as it was — panel open included. A
      restored page always starts with the panel put away. */
@@ -114,6 +224,18 @@
     if (!state.profile) { loadProfile().then(route); return; }
     var p = state.profile;
     if (p.role !== 'owner' && !p.survey_completed_at) { show('survey'); return; }
+    /* The add-children PITCH (Serg, 2026-12-21): right after signup,
+       before anything else, a parent with no children yet hears WHY —
+       each child gets their own scoreboard, and the parent can follow
+       each child's progression — with two doors: add now, or later.
+       Shown once (the choice is remembered on the profile). */
+    if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && state.kidsPitchChecked !== state.user.id) {
+      state.kidsPitchChecked = state.user.id;
+      sb.from('children').select('id').eq('parent_id', state.user.id).limit(1).then(function (r) {
+        if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
+      });
+      return;
+    }
     if (p.role !== 'owner' && p.card_state !== 'exempt' && !p.card_step_completed_at) { show('card'); return; }
     if (p.card_state === 'skipped' && !p.limited_notice_dismissed) { show('notice'); return; }
     renderAccount();
