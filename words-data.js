@@ -20,7 +20,7 @@ window.BOLK_WORDS_DATA = {
     {
      "id": "berachah",
      "hebrew": "בְּרָכָה",
-     "translit": "Berachah",
+     "translit": "Berakhah",
      "meaning": "Blessing",
      "spokenMeaning": "Blessing",
      "source": "parsha",
@@ -178,7 +178,7 @@ window.BOLK_WORDS_DATA = {
     {
      "id": "chesed",
      "hebrew": "חֶסֶד",
-     "translit": "Chesed",
+     "translit": "Khesed",
      "meaning": "Kindness",
      "spokenMeaning": "Kindness",
      "source": "parsha",
@@ -533,7 +533,7 @@ window.BOLK_WORDS_DATA = {
     {
      "id": "lechem",
      "hebrew": "לֶחֶם",
-     "translit": "Lechem",
+     "translit": "Lekhem",
      "meaning": "Bread",
      "spokenMeaning": "Bread",
      "source": "home",
@@ -679,7 +679,7 @@ window.BOLK_WORDS_DATA = {
   {
    "id": "decode-melech",
    "hebrew": "מֶלֶךְ",
-   "translit": "Melech",
+   "translit": "Melekh",
    "meaning": "A king",
    "spokenMeaning": "King",
    "source": "home",
