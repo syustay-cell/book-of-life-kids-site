@@ -249,30 +249,74 @@
     audioEpoch++;
     try { player.pause(); } catch (e) {}
   }
-  function clipUrl(ref, kind) {
+  function clipUrl(ref, kind, form) {
     var letter = LETTERS[ref.order - 1];
     var nn = String(ref.order).padStart(2, "0");
     var slug = letter.name.toLowerCase();
+    /* The soft form of a Beged-Kefet letter (Vet, Khaf, Fey — and Sin
+       for Shin) has its own recording: <nn>-<slug>-soft-sound.mp3.
+       Serg's catch, 2026-12-21: Berachah's Kaf has no dot, so it must
+       sound "khah" — the base clip (the dotted "Ka") is wrong there. */
+    if (kind === "sound" && form === "soft" && !ref.sofit) {
+      return CLIP_BASE + nn + "-" + slug + "-soft-sound.mp3";
+    }
     return CLIP_BASE + nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3";
+  }
+  /* Which form does this letter take in THIS syllable? The pointed
+     syllable text carries the truth: pair its grapheme clusters with
+     the letter refs in reading order, then read the marks — no dot
+     (dagesh) on Bet/Kaf/Pe means the soft sound; a left dot on Shin
+     means Sin. Sofit forms are already soft by nature and route to
+     their own clips. */
+  var FORM_ORDERS = { 2: true, 11: true, 17: true, 21: true };
+  function syllableForms(syl) {
+    var clusters = hebrewGraphemes(syl.hebrew || "");
+    return (syl.letters || []).map(function (ref, i) {
+      if (!FORM_ORDERS[ref.order] || ref.sofit) return null;
+      var c = clusters[i] || "";
+      if (ref.order === 21) return c.indexOf("ׂ") >= 0 ? "soft" : "hard";
+      return c.indexOf("ּ") >= 0 ? "hard" : "soft";
+    });
   }
   function playClip(url) {
     return new Promise(function (resolve) {
       var settled = false;
-      function fin() {
+      function fin(ok) {
         if (settled) return;
         settled = true;
-        player.removeEventListener("ended", fin);
-        player.removeEventListener("error", fin);
-        resolve();
+        player.removeEventListener("ended", onEnd);
+        player.removeEventListener("error", onErr);
+        resolve(!!ok);
       }
+      function onEnd() { fin(true); }
+      function onErr() { fin(false); }
       try {
-        player.addEventListener("ended", fin);
-        player.addEventListener("error", fin);
+        player.addEventListener("ended", onEnd);
+        player.addEventListener("error", onErr);
         player.src = url;
         var p = player.play();
-        if (p && p.catch) p.catch(fin);
-        setTimeout(fin, 20000);
-      } catch (e) { fin(); }
+        if (p && p.catch) p.catch(function () { fin(false); });
+        setTimeout(function () { fin(false); }, 20000);
+      } catch (e) { fin(false); }
+    });
+  }
+  /* Play a letter's sound in the form this syllable needs. If the
+     soft recording is not on the site yet, fall back to the base
+     sound rather than leaving a silent hole in the word. */
+  function playSound(ref, form) {
+    if (form === "soft") {
+      return playClip(clipUrl(ref, "sound", "soft")).then(function (ok) {
+        if (!ok) return playClip(clipUrl(ref, "sound", null));
+      });
+    }
+    return playClip(clipUrl(ref, "sound", null));
+  }
+  /* Walk a word's letters WITH their syllables, so every letter keeps
+     the form its own syllable gives it. fn(ref, form) per letter. */
+  function eachLetterForm(word, fn) {
+    (word.syllables || []).forEach(function (syl) {
+      var forms = syllableForms(syl);
+      (syl.letters || []).forEach(function (ref, i) { fn(ref, forms[i]); });
     });
   }
   function gap(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -327,10 +371,10 @@
   function playWordHear(word) {
     var epoch = audioEpoch;
     var chain = Promise.resolve();
-    wordLetters(word).forEach(function (ref) {
+    eachLetterForm(word, function (ref, form) {
       chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
         .then(function () { return gap(120); })
-        .then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+        .then(function () { if (epoch === audioEpoch) return playSound(ref, form); })
         .then(function () { return gap(160); });
     });
     chain = chain.then(function () { return gap(200); })
@@ -341,9 +385,10 @@
     var epoch = audioEpoch;
     var syllable = word.syllables[syllableIndex];
     if (!syllable) return Promise.resolve();
+    var forms = syllableForms(syllable);
     var chain = Promise.resolve();
-    syllable.letters.forEach(function (ref) {
-      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+    syllable.letters.forEach(function (ref, i) {
+      chain = chain.then(function () { if (epoch === audioEpoch) return playSound(ref, forms[i]); })
         .then(function () { return gap(120); });
     });
     return chain;
@@ -351,10 +396,10 @@
   function playWordParts(word) {
     var epoch = audioEpoch;
     var chain = Promise.resolve();
-    wordLetters(word).forEach(function (ref) {
+    eachLetterForm(word, function (ref, form) {
       chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
         .then(function () { return gap(120); })
-        .then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "sound")); })
+        .then(function () { if (epoch === audioEpoch) return playSound(ref, form); })
         .then(function () { return gap(160); });
     });
     return chain;
