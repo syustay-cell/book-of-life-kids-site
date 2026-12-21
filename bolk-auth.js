@@ -458,8 +458,8 @@
      ships in a site file. Stars are DERIVED (1 per completed letter
      activity; a letter with all 5 activities is mastered) — never read
      from the children.stars column, which nothing writes. */
-  function ledgerProgress(name, birthDate, serverItems) {
-    var key = (name || '').trim().toLowerCase() + '|' + (birthDate || '');
+  function ledgerProgress(name, birthDate, serverItems, keyOverride) {
+    var key = keyOverride || ((name || '').trim().toLowerCase() + '|' + (birthDate || ''));
     var done = {};
     try {
       var raw = localStorage.getItem('bolkClassroomSite.v2');
@@ -494,7 +494,112 @@
     return { stars: stars, mastered: mastered };
   }
 
+  var _parentEnsured = false;
   function renderChildren(retry) {
+    if (!_parentEnsured) {
+      _parentEnsured = true;
+      /* The parent is a first-class profile (Serg, 2026-12-21): every
+         account owns a special child row flagged is_parent, created
+         here on first sight; its ledger key is the literal 'parent'. */
+      sb.rpc('ensure_parent_profile').then(
+        function () { renderChildrenNow(retry); },
+        function () { renderChildrenNow(retry); });
+      return;
+    }
+    renderChildrenNow(retry);
+  }
+
+  /* Bind the account's profiles (parent + children) into the device
+     Classroom store, so the Classroom's switcher and the panel's
+     switcher are the same list, keyed the same way. Existing local
+     progress records are preserved; only identity fields refresh. */
+  function bindProfilesToStore(rows) {
+    try {
+      var raw = localStorage.getItem('bolkClassroomSite.v2');
+      var store = raw ? JSON.parse(raw) : {};
+      if (!store.profiles) store.profiles = {};
+      rows.forEach(function (k) {
+        var key = k.is_parent ? 'parent' : ((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''));
+        var rec = store.profiles[key];
+        if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
+        rec.name = k.name || rec.name;
+        if (!k.is_parent) rec.birthDate = k.birth_date || '';
+      });
+      if (!store.lastKey || !store.profiles[store.lastKey]) store.lastKey = 'parent';
+      localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
+    } catch (e) {}
+  }
+  function activeProfileKey() {
+    try {
+      var store = JSON.parse(localStorage.getItem('bolkClassroomSite.v2') || '{}');
+      return (store && store.lastKey) || 'parent';
+    } catch (e) { return 'parent'; }
+  }
+  /* Switch the active profile for the whole site session on this
+     device — no PIN, no re-login: the parent session is already
+     verified. The Classroom (if on the page) switches live. */
+  function setActiveProfile(key, name, birthDate) {
+    try {
+      var raw = localStorage.getItem('bolkClassroomSite.v2');
+      var store = raw ? JSON.parse(raw) : {};
+      if (!store.profiles) store.profiles = {};
+      if (!store.profiles[key]) store.profiles[key] = { name: name || '', birthDate: birthDate || '', done: {} };
+      store.lastKey = key;
+      localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
+    } catch (e) {}
+    if (window.BOLK_setActiveProfile) { try { window.BOLK_setActiveProfile(key, name, birthDate); } catch (e) {} }
+    document.querySelectorAll('[data-switch]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-switch') === key);
+    });
+  }
+
+  /* The family top (Serg, 2026-12-21): the profile switcher and the
+     parent's own profile block, rendered ABOVE the "My children"
+     heading — his name first, his initial icon like the kids', his own
+     progress report, and his own Golden Key box beneath his name. */
+  function renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild) {
+    var list = $('bolk-children-list');
+    if (!list) return;
+    var top = $('bolk-family-top');
+    if (!top) {
+      top = document.createElement('div');
+      top.id = 'bolk-family-top';
+      var root = list.closest ? (list.closest('#bolk-auth-root') || list.parentElement) : list.parentElement;
+      var h3 = null;
+      if (root) root.querySelectorAll('h3').forEach(function (x) { if (!h3 && x.textContent.trim() === 'My children') h3 = x; });
+      if (h3 && h3.parentElement) h3.parentElement.insertBefore(top, h3);
+      else list.parentElement.insertBefore(top, list);
+    }
+    var active = activeProfileKey();
+    function chipFor(key, name, birth) {
+      var nm = (name || '?').trim();
+      var h = 0; for (var i = 0; i < nm.length; i++) h += nm.charCodeAt(i);
+      return '<button type="button" data-switch="' + key + '" data-name="' + esc(nm) + '" data-birth="' + esc(birth || '') + '" class="' + (active === key ? 'on' : '') + '">'
+        + '<span class="bolk-avatar bolk-av' + (h % 5) + '">' + esc(nm.charAt(0).toUpperCase() || '?') + '</span>'
+        + esc(nm.split(/\s+/)[0]) + (key === 'parent' ? ' (you)' : '') + '</button>';
+    }
+    var html = '<div class="bolk-chips bolk-switch" aria-label="Who is learning — tap to switch">'
+      + '<span class="bolk-switch-label">Who’s learning?</span>'
+      + (parentRow ? chipFor('parent', parentRow.name, '') : '')
+      + kidRows.map(function (k) { return chipFor((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''), k.name, k.birth_date); }).join('')
+      + '</div>';
+    if (parentRow) {
+      var nm = (parentRow.name || '?').trim();
+      var h = 0; for (var ci = 0; ci < nm.length; ci++) h += nm.charCodeAt(ci);
+      var av = '<span class="bolk-avatar bolk-av' + (h % 5) + '" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase() || '?') + '</span>';
+      var prog = ledgerProgress(parentRow.name, '', cpByChild['parent'], 'parent');
+      var line = esc(parentRow.name) + ' · your profile';
+      line += '<br>⭐ ' + prog.stars + ' stars';
+      if (prog.mastered) line += ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered';
+      var gt = totals['parent'];
+      if (gt) line += '<br>🏆 ' + gt.points + ' game points · ' + gt.games + (gt.games === 1 ? ' game' : ' games') + ' played';
+      html += '<div class="bolk-child bolk-parent" id="bolk-child-' + parentRow.id + '">' + av + '<span class="nm">' + line + '</span></div>'
+        + kidKeyBox(parentRow, linkByChild[parentRow.id] || null, true);
+    }
+    top.innerHTML = html;
+  }
+
+  function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
       sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id),
@@ -518,7 +623,10 @@
           totals[s.child_key].games += 1;
         });
         var list = $('bolk-children-list');
-        if (r.error || !r.data.length) {
+        var parentRow = null, kidRows = [];
+        (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
+        if (!r.error && r.data) bindProfilesToStore(r.data);
+        if (r.error || !kidRows.length) {
           /* A load that failed — or raced the session restore (e.g.
              right after a password-reset return) — must never pose as
              an empty family. Retry once quietly; only a second empty
@@ -532,9 +640,12 @@
             if (rb) rb.addEventListener('click', function () { renderChildren(); });
             return;
           }
-          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>'; return;
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>';
+          renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
+          wireKidKeys();
+          return;
         }
-        list.innerHTML = r.data.map(function (k) {
+        list.innerHTML = kidRows.map(function (k) {
           var line = esc(k.name) + ' · level ' + esc(k.lane);
           if (k.hebrew_date_text) line += '<br>Hebrew birthday: ' + esc(k.hebrew_date_text);
           if (k.birth_parsha) line += '<br>Birth Parsha: ' + esc(k.birth_parsha);
@@ -553,13 +664,7 @@
             + kidKeyBox(k, linkByChild[k.id] || null);
         }).join('');
         wireKidKeys();
-        var chips = '<div class="bolk-chips" aria-label="Jump to a child">'
-          + r.data.map(function (k) {
-              var nm2 = (k.name || '?').trim(); var h2 = 0;
-              for (var ci2 = 0; ci2 < nm2.length; ci2++) h2 += nm2.charCodeAt(ci2);
-              return '<button type="button" data-chip="' + k.id + '"><span class="bolk-avatar bolk-av' + (h2 % 5) + '">' + esc(nm2.charAt(0).toUpperCase() || '?') + '</span>' + esc(nm2.split(/\s+/)[0]) + '</button>';
-            }).join('') + '</div>';
-        list.insertAdjacentHTML('afterbegin', chips);
+        renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
       });
   }
 
@@ -576,16 +681,19 @@
   function kidRoomsFor(lane) {
     return KID_ROOMS.filter(function (rm) { return rm[0] !== 'barmitzvah' || lane === '12+'; });
   }
-  function kidKeyBox(k, L) {
+  function kidKeyBox(k, L, isSelf) {
     var first = esc((k.name || '').split(/\s+/)[0] || 'Your child');
-    var h = '<div class="bolk-keybox" data-keybox="' + k.id + '" data-firstname="' + first + '">';
-    h += '<div class="kb-title">🔑 ' + first + '’s Golden Key</div>';
+    var poss = isSelf ? 'Your' : first + '’s';
+    var she = isSelf ? 'you' : 'she';
+    var herObj = isSelf ? 'your' : 'her';
+    var h = '<div class="bolk-keybox" data-keybox="' + k.id + '" data-firstname="' + first + '"' + (isSelf ? ' data-self="1"' : '') + '>';
+    h += '<div class="kb-title">🔑 ' + poss + ' Golden Key</div>';
     if (!L) {
-      h += '<div class="kb-state">No key yet. Make one and ' + first + ' gets her own door — her rooms only, opened by her own PIN.</div>';
-      h += '<div class="kb-actions"><button type="button" data-keyact="make" data-child="' + k.id + '" data-lane="' + esc(k.lane || '') + '">🔑 Make her Golden Key</button></div>';
+      h += '<div class="kb-state">No key yet. Make one and ' + (isSelf ? 'you get your own door — your rooms only, opened by your own PIN.' : first + ' gets her own door — her rooms only, opened by her own PIN.') + '</div>';
+      h += '<div class="kb-actions"><button type="button" data-keyact="make" data-child="' + k.id + '" data-lane="' + esc(k.lane || '') + '">🔑 Make ' + herObj + ' Golden Key</button></div>';
     } else {
       var st = L.revoked ? 'Off — the key does not open anything.'
-        : ('On · PIN: ' + (L.pin_hash ? 'set by ' + first : 'not set yet — she chooses it on first open')
+        : ('On · PIN: ' + (L.pin_hash ? 'set by ' + (isSelf ? 'you' : first) : 'not set yet — ' + she + ' choose' + (isSelf ? '' : 's') + ' it on first open')
            + ' · Last used: ' + (L.last_used_at ? new Date(L.last_used_at).toLocaleDateString() : 'never'));
       h += '<div class="kb-state">' + st + '</div>';
       h += '<div class="kb-rooms" role="group" aria-label="Her rooms">'
@@ -597,27 +705,27 @@
         + '</div>';
       h += '<div class="kb-actions">'
         + '<button type="button" data-keyact="reissue" data-link="' + L.id + '" data-child="' + k.id + '">' + (L.revoked ? 'Turn on — make a new key' : 'Show a new key (QR)') + '</button>'
-        + (L.revoked ? '' : '<button type="button" data-keyact="resetpin" data-link="' + L.id + '">Reset her PIN</button>'
+        + (L.revoked ? '' : '<button type="button" data-keyact="resetpin" data-link="' + L.id + '">Reset ' + herObj + ' PIN</button>'
         + '<button type="button" class="warn" data-keyact="revoke" data-link="' + L.id + '">Turn the key off</button>')
         + '</div>';
-      h += '<div class="kb-state" style="margin-top:.35rem">A new key replaces the old one — the old QR/link stops working. Her PIN stays the same unless you reset it.</div>';
+      h += '<div class="kb-state" style="margin-top:.35rem">A new key replaces the old one — the old QR/link stops working. ' + (isSelf ? 'Your' : 'Her') + ' PIN stays the same unless you reset it.</div>';
     }
     return h + '</div>';
   }
 
-  function showKeySetup(childId, firstName, lane) {
+  function showKeySetup(childId, firstName, lane, isSelf) {
     closeKeyPop();
     var pop = document.createElement('div');
     pop.id = 'bolk-key-pop';
     pop.innerHTML = '<div class="kp-card">'
       + '<div style="font-size:2rem">🔑</div>'
-      + '<h3 style="font-weight:900;margin:.3rem 0">Make ' + esc(firstName) + '’s Golden Key</h3>'
-      + '<p style="line-height:1.55">Choose her rooms — only these doors will exist on her key. You can change them any time from her panel.</p>'
+      + '<h3 style="font-weight:900;margin:.3rem 0">Make ' + (isSelf ? 'your' : esc(firstName) + '’s') + ' Golden Key</h3>'
+      + '<p style="line-height:1.55">Choose ' + (isSelf ? 'your' : 'her') + ' rooms — only these doors will exist on ' + (isSelf ? 'your' : 'her') + ' key. You can change them any time from ' + (isSelf ? 'your' : 'her') + ' panel.</p>'
       + '<div style="text-align:left;margin:.8rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.4rem .8rem">'
       + kidRoomsFor(lane).map(function (rm) {
           return '<label style="font-weight:700;display:flex;gap:.35rem;align-items:center"><input type="checkbox" data-setup-room="' + rm[0] + '" checked> ' + rm[1] + '</label>';
         }).join('')
-      + '<label style="font-weight:700;display:flex;gap:.35rem;align-items:center;margin-top:.55rem"><input type="checkbox" data-setup-room="speakers" checked> 🔊 Speaker buttons — read labels aloud (turn off if she reads on her own)</label>'
+      + '<label style="font-weight:700;display:flex;gap:.35rem;align-items:center;margin-top:.55rem"><input type="checkbox" data-setup-room="speakers" checked> 🔊 Speaker buttons — read labels aloud (turn off if ' + (isSelf ? 'you read' : 'she reads') + ' on ' + (isSelf ? 'your' : 'her') + ' own)</label>'
       + '</div>'
       + '<p style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap"><button type="button" class="bolk-btn" id="kpCreate">🔑 Create the key</button>'
       + '<button type="button" class="bolk-btn ghost" id="kpCancel">Not now</button></p>'
@@ -630,7 +738,7 @@
       pop.querySelectorAll('[data-setup-room]').forEach(function (x) { rooms[x.getAttribute('data-setup-room')] = x.checked; });
       sb.rpc('kid_create_link', { p_child_id: childId, p_rooms: rooms }).then(function (r) {
         if (r.error) { alert('Could not make the key: ' + r.error.message); return; }
-        showKeyPop(firstName, r.data.token);
+        showKeyPop(firstName, r.data.token, isSelf);
         renderChildren();
       });
     });
@@ -646,20 +754,20 @@
     document.head.appendChild(sc);
   }
   function closeKeyPop() { var p = $('bolk-key-pop'); if (p) p.remove(); }
-  function showKeyPop(childName, token) {
+  function showKeyPop(childName, token, isSelf) {
     closeKeyPop();
     var url = 'https://bookoflifekids.com/kid.html?t=' + token;
     var pop = document.createElement('div');
     pop.id = 'bolk-key-pop';
     pop.innerHTML = '<div class="kp-card">'
       + '<div style="font-size:2rem">🔑</div>'
-      + '<h3 style="font-weight:900;margin:.3rem 0">' + esc(childName) + '’s Golden Key</h3>'
-      + '<p style="line-height:1.55">Hold her phone or tablet up to this code — it opens her PIN pad. First time, she chooses her own 4-number PIN with you beside her.</p>'
+      + '<h3 style="font-weight:900;margin:.3rem 0">' + (isSelf ? 'Your' : esc(childName) + '’s') + ' Golden Key</h3>'
+      + '<p style="line-height:1.55">' + (isSelf ? 'Hold your phone or tablet up to this code — it opens your PIN pad. First time, you choose your own 4-number PIN.' : 'Hold her phone or tablet up to this code — it opens her PIN pad. First time, she chooses her own 4-number PIN with you beside her.') + '</p>'
       + '<div class="kp-qr" id="kpQr"></div>'
       + '<div class="kp-link">' + esc(url) + '</div>'
       + '<p style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap"><button type="button" class="bolk-btn" id="kpCopy">📋 Copy the link</button>'
       + '<button type="button" class="bolk-btn ghost" id="kpDone">Done</button></p>'
-      + '<p class="bolk-note">This key is shown once — if you lose it, make a new one from her panel (the old one stops working).</p>'
+      + '<p class="bolk-note">This key is shown once — if you lose it, make a new one from ' + (isSelf ? 'your' : 'her') + ' panel (the old one stops working).</p>'
       + '</div>';
     document.body.appendChild(pop);
     loadQR(function () {
@@ -685,6 +793,11 @@
   function wireKidKeys() {
     if (_kidWired) return; _kidWired = true;
     document.addEventListener('click', function (ev) {
+      var sw = ev.target.closest ? ev.target.closest('[data-switch]') : null;
+      if (sw) {
+        setActiveProfile(sw.getAttribute('data-switch'), sw.getAttribute('data-name'), sw.getAttribute('data-birth'));
+        return;
+      }
       var chip = ev.target.closest ? ev.target.closest('[data-chip]') : null;
       if (chip) {
         var row = document.getElementById('bolk-child-' + chip.getAttribute('data-chip'));
@@ -696,12 +809,12 @@
       var act = b.getAttribute('data-keyact');
       if (act === 'make') {
         var kb = b.closest('.bolk-keybox');
-        showKeySetup(b.getAttribute('data-child'), kb ? kb.getAttribute('data-firstname') : 'Your child', b.getAttribute('data-lane') || '');
+        showKeySetup(b.getAttribute('data-child'), kb ? kb.getAttribute('data-firstname') : 'Your child', b.getAttribute('data-lane') || '', !!(kb && kb.getAttribute('data-self')));
       } else if (act === 'reissue') {
         var kb2 = b.closest('.bolk-keybox');
         sb.rpc('kid_reissue', { p_link_id: b.getAttribute('data-link') }).then(function (r) {
           if (r.error) { alert('Could not make a new key: ' + r.error.message); return; }
-          showKeyPop(kb2 ? kb2.getAttribute('data-firstname') : 'Your child', r.data.token);
+          showKeyPop(kb2 ? kb2.getAttribute('data-firstname') : 'Your child', r.data.token, !!(kb2 && kb2.getAttribute('data-self')));
           renderChildren();
         });
       } else if (act === 'resetpin') {
@@ -1059,6 +1172,10 @@
       + '#bolk-auth-root .bolk-keybox .kb-actions button{font-family:inherit;font-weight:800;font-size:.88rem;border-radius:999px;padding:.42rem .85rem;cursor:pointer;border:1.5px solid rgba(38,82,51,.4);background:#eef7ee;color:#265233}'
       + '#bolk-auth-root .bolk-keybox .kb-actions button.warn{border-color:rgba(123,29,18,.4);background:#fdf0ee;color:#7b1d12}'
       + '#bolk-auth-root .bolk-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .8rem}'
+      + '#bolk-auth-root .bolk-chips button.on{background:linear-gradient(180deg,#ffb03a,#f08c1a);color:#fff;border-color:#d87f16;box-shadow:0 3px 10px rgba(240,140,26,.35)}'
+      + '#bolk-auth-root .bolk-switch-label{font-weight:900;color:#7a4d12;align-self:center;margin-right:.15rem}'
+      + '#bolk-family-top{margin:0 0 .2rem}'
+      + '#bolk-auth-root .bolk-parent{border-color:rgba(184,134,11,.55);background:linear-gradient(180deg,#fffbe9,#fdf3d3)}'
       + '#bolk-auth-root .bolk-chips button{display:flex;align-items:center;gap:.45rem;font-family:inherit;font-weight:800;font-size:.92rem;border:1.5px solid rgba(184,134,11,.4);background:#fffef9;border-radius:999px;padding:.3rem .8rem .3rem .35rem;cursor:pointer}'
       + '#bolk-auth-root .bolk-chips .bolk-avatar{width:30px;height:30px;font-size:.95rem;margin:0}'
       + '#bolk-key-pop{position:fixed;inset:0;z-index:10001;background:rgba(38,32,18,.55);display:flex;align-items:center;justify-content:center;padding:1rem}'
