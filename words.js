@@ -64,7 +64,14 @@
     if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
     return age < 0 ? 0 : age;
   }
-  function laneOf(birthDate) { return ageFromBirthDate(birthDate) < 6 ? "little" : "explorer"; }
+  /* The parent's chosen lane rules (Serg's switch rule, 2026-12-21):
+     the lane saved on the child's record is the truth everywhere —
+     the age guess only fills in when no lane was ever chosen. */
+  function laneOf(birthDate) {
+    var p = profile();
+    if (p && p.lane) return p.lane === "0-5" ? "little" : "explorer";
+    return ageFromBirthDate(birthDate) < 6 ? "little" : "explorer";
+  }
   function wordById(id) {
     for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i];
     for (var j = 0; j < DECODE.length; j++) if (DECODE[j].id === id) return DECODE[j];
