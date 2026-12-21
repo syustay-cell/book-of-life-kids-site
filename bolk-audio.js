@@ -65,6 +65,10 @@
     }
     return clip;
   }
+  /* Menachem's say-clips play at 0.92×, pitch preserved — the voice
+     standard Serg accepted (2026-12-21), identical to the Muse-side
+     Classroom. Letter and word clips play at natural speed. */
+  function rateFor(url) { return /audio\/menachem\//.test(url || '') ? 0.92 : 1; }
   function clipToggle(btn, url) {
     var key = 'clip:' + url;
     if (isCurrent(key, btn)) { stopCurrent(); return; }
@@ -74,6 +78,8 @@
     });
     p._key = key;
     try {
+      p.playbackRate = rateFor(url);
+      try { p.preservesPitch = true; } catch (e) {}
       p.src = url;
       var pr = p.play();
       if (pr && pr.catch) pr.catch(function () { release(key); });
@@ -113,6 +119,8 @@
     });
     p._key = key;
     try {
+      p.playbackRate = rateFor(url);
+      try { p.preservesPitch = true; } catch (e) {}
       p.src = url;
       var pr = p.play();
       if (pr && pr.catch) pr.catch(function () { release(key); });
@@ -154,6 +162,8 @@
       p.addEventListener('ended', fin);
       p.addEventListener('error', fin);
       try {
+        p.playbackRate = rateFor(url);
+        try { p.preservesPitch = true; } catch (e) {}
         p.src = url;
         var pr = p.play();
         if (pr && pr.catch) pr.catch(fin);
