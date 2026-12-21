@@ -1,0 +1,116 @@
+/* Book of Life Kids — THE AUDIO GOVERNOR (bolk-audio.js, 2026-12-21).
+ *
+ * Serg's rule: every speaker button is a play/stop TOGGLE. Tap to
+ * play; tap the SAME button while it plays and it stops at once.
+ * One voice at a time across the whole site: starting any speaker
+ * stops whatever is playing. A playing button wears .bolk-speaking
+ * so a child can SEE which one to tap to stop it. Audio must never
+ * play unstoppably, and buttons never disable themselves against
+ * the child.
+ *
+ * Every audio path routes through here: Menachem's read-aloud
+ * (speakToggle — the BOLK_speak swap-point), recorded clips
+ * (clipToggle — one shared player), and chained lessons (words.js
+ * claims the floor with its own stop function). Hebrew and Torah
+ * audio is ALWAYS the real recorded clips via clipToggle/chains —
+ * speakToggle exists only for English UI labels, as before.
+ */
+(function () {
+  if (window.BOLK_AUDIO) return;
+
+  var current = null; /* {key, btn, stop} */
+
+  function mark(btn, on) {
+    if (!btn) return;
+    try {
+      btn.classList.toggle('bolk-speaking', !!on);
+      if (on) btn.setAttribute('aria-pressed', 'true');
+      else btn.removeAttribute('aria-pressed');
+    } catch (e) {}
+  }
+
+  function stopCurrent() {
+    if (!current) return;
+    var c = current;
+    current = null;
+    mark(c.btn, false);
+    try { c.stop(); } catch (e) {}
+  }
+
+  function claim(key, btn, stopFn) {
+    stopCurrent();
+    current = { key: key, btn: btn || null, stop: stopFn };
+    mark(btn, true);
+  }
+
+  function release(key) {
+    if (current && current.key === key) {
+      var btn = current.btn;
+      current = null;
+      mark(btn, false);
+    }
+  }
+
+  function isCurrent(key, btn) {
+    return !!current && current.key === key && current.btn === (btn || null);
+  }
+
+  /* ----- recorded clips: one shared player ----- */
+  var clip = null;
+  function clipPlayer() {
+    if (!clip) {
+      clip = new Audio();
+      clip.addEventListener('ended', function () { release(clip._key); });
+      clip.addEventListener('error', function () { release(clip._key); });
+    }
+    return clip;
+  }
+  function clipToggle(btn, url) {
+    var key = 'clip:' + url;
+    if (isCurrent(key, btn)) { stopCurrent(); return; }
+    var p = clipPlayer();
+    claim(key, btn, function () {
+      try { p.pause(); p.currentTime = 0; } catch (e) {}
+    });
+    p._key = key;
+    try {
+      p.src = url;
+      var pr = p.play();
+      if (pr && pr.catch) pr.catch(function () { release(key); });
+    } catch (e) { release(key); }
+  }
+
+  /* ----- read-aloud labels (English UI text only) ----- */
+  function speakToggle(btn, text) {
+    var key = 'speak';
+    if (current && current.key === key && current.btn === (btn || null)) {
+      stopCurrent();
+      return;
+    }
+    stopCurrent();
+    if (!('speechSynthesis' in window) || !text) return;
+    try {
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.rate = 0.95;
+      claim(key, btn, function () {
+        try { speechSynthesis.cancel(); } catch (e) {}
+      });
+      u.onend = function () { release(key); };
+      u.onerror = function () { release(key); };
+      speechSynthesis.speak(u);
+    } catch (e) { release(key); }
+  }
+
+  window.BOLK_AUDIO = {
+    claim: claim,
+    release: release,
+    isCurrent: isCurrent,
+    stopCurrent: stopCurrent,
+    stopAll: stopCurrent,
+    clipToggle: clipToggle,
+    speakToggle: speakToggle
+  };
+
+  /* Leaving the page silences everything. */
+  window.addEventListener('pagehide', stopCurrent);
+})();
