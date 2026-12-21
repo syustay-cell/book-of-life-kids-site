@@ -114,6 +114,10 @@
   var player = null;
   function say(url) {
     if (!url) return;
+    /* Through the governor when present (2026-12-21): one voice at a
+       time site-wide, and asking for the same clip again stops it —
+       every speaker is a play/stop toggle. */
+    if (window.BOLK_AUDIO) { window.BOLK_AUDIO.clipToggle(null, url); return; }
     if (!player) player = new Audio();
     try { player.pause(); player.src = url; player.play(); } catch (e) {}
   }
