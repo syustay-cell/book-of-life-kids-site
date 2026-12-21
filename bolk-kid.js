@@ -107,6 +107,11 @@
     var picker = document.querySelector('.picker');
     if (!picker) return;
     var trySet = function () {
+      if (sess.child_key === 'parent' && window.BOLK_setActiveProfile) {
+        window.BOLK_setActiveProfile('parent', sess.first_name || 'Parent', '');
+        picker.style.display = 'none';
+        return true;
+      }
       if (sess.child_key && window.BOLK_setProfileByKey && window.BOLK_setProfileByKey(sess.child_key)) {
         picker.style.display = 'none';
         return true;
