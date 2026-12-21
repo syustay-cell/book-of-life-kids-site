@@ -220,7 +220,8 @@
     <a class="cta" href="books.html">📚 See all the books</a>
   </div>
 
-  <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a> · 📸 Follow us on Instagram — <a href="https://www.instagram.com/bookoflifekids/">@bookoflifekids</a></footer>
+  <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a> · 📸 Follow us on Instagram — <a href="https://www.instagram.com/bookoflifekids/">@bookoflifekids</a><div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
+</footer>
 
 <div id="sampleViewer" role="dialog" aria-modal="true" aria-label="Look inside the sample book">
   <button class="v-close" id="vClose" type="button" aria-label="Close the sample book">✕</button>
@@ -713,6 +714,19 @@
       radios[i].addEventListener('change', function () { hidden.value = this.value; });
     }
   })();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "10cc35f0f1014411abef370a2178202f"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+(function(){try{
+var counted=sessionStorage.getItem('bolk-counted');
+var url='https://abacus.jasoncameron.dev/'+(counted?'get':'hit')+'/bookoflifekids-com/visits';
+fetch(url).then(function(r){return r.json();}).then(function(d){
+if(d&&typeof d.value==='number'){
+if(!counted){try{sessionStorage.setItem('bolk-counted','1');}catch(e){}}
+var el=document.getElementById('bolkVisitorCount'),box=document.getElementById('bolkVisitorCounter');
+if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';}
+}}).catch(function(){});
+}catch(e){}})();
 </script>
 </body>
 </html>
