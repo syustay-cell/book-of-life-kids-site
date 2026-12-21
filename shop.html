@@ -574,7 +574,7 @@
         <button id="pinOffBtn" type="button" style="margin-left:.6rem;font-size:.92rem;font-weight:700;color:#7b1d12;background:none;border:none;text-decoration:underline;cursor:pointer">Turn PIN off</button>
       </p>
       <p id="gateMsg" role="alert" style="display:none;margin-top:.7rem;padding:.7rem 1rem;border-radius:12px;font-weight:800;font-size:1.05rem;text-align:center"></p>
-      <p class="center" style="margin-top:.5rem"><button class="pin-forgot" id="pinForgot" type="button" style="font-size:1rem;font-weight:800">Forgot your PIN?</button></p>
+      <p class="center" style="margin-top:.5rem"><button class="pin-forgot" id="pinForgot" type="button" style="font-size:1rem;font-weight:800;border:1.5px solid rgba(123,29,18,.45);background:#fdf0ee;color:#7b1d12;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer">Forgot your PIN? — Reset it</button></p>
       <div id="pinReset" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.95rem 1.05rem;text-align:left">
         <p><strong>Reset your PIN on this device</strong></p>
         <p style="margin-top:.35rem">Your PIN lives only on this device — it was never sent to us or stored anywhere else. Resetting clears it here, and then you pick a new one. (When your account is connected, a forgotten PIN is reset through the email on your account instead.)</p>
@@ -847,6 +847,7 @@
     <p class="cp-note" id="cartNote" style="display:none"></p>
     <button class="cta" id="cartCheckout" type="button">Buy — Check Out →</button>
     <button class="cta ghostbtn" id="keepShopping" type="button">Keep shopping</button>
+    <button class="cta ghostbtn" id="cartReset" type="button" style="color:#7b1d12;border-color:rgba(123,29,18,.35)">↺ Reset cart — start over</button>
   </div>
 </aside>
 <div id="cartToast" role="status">Added to your cart 🛒</div>
@@ -1146,6 +1147,8 @@ window.bolkDetails=(function(){
     if(notes.length){noteEl.style.display='block';noteEl.textContent=notes.join(' ');}
     else{noteEl.style.display='none';}
     checkoutBtn.disabled=!keys.length;
+    var resetBtn=document.getElementById('cartReset');
+    if(resetBtn)resetBtn.disabled=!keys.length;
     itemsEl.querySelectorAll('.cp-item').forEach(function(row){
       var k=row.getAttribute('data-key');
       row.querySelector('.qplus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)+1;save(cc);renderBadge(false);renderCart();});
@@ -1158,6 +1161,11 @@ window.bolkDetails=(function(){
   document.getElementById('cartBtn').addEventListener('click',openCart);
   document.getElementById('cartClose').addEventListener('click',closeCart);
   document.getElementById('keepShopping').addEventListener('click',closeCart);
+  document.getElementById('cartReset').addEventListener('click',function(){
+    save({}); renderBadge(false); renderCart();
+    toast.textContent='Cart cleared — starting fresh 🛒'; toast.classList.add('show');
+    setTimeout(function(){toast.classList.remove('show');toast.textContent='Added to your cart 🛒';},1800);
+  });
   backdrop.addEventListener('click',closeCart);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCart();});
   document.querySelectorAll('.add-cart-btn').forEach(function(b){
