@@ -106,7 +106,8 @@
     if (!p) { showPickerNudge(); return []; }
     var before = new Set(earnedBadges());
     if (!p.done[order]) p.done[order] = [];
-    if (p.done[order].indexOf(act) === -1) {
+    var wasNew = p.done[order].indexOf(act) === -1;
+    if (wasNew) {
       p.done[order].push(act);
       /* Date every star from tonight forward (2026-12-20): the period
          cards (this week's / this month's stars) sum from these. */
@@ -121,6 +122,7 @@
     save();
     var fresh = earnedBadges().filter(function (k) { return !before.has(k); });
     renderSummary(); renderPath();
+    Menachem.reactComplete(order, act, wasNew, fresh);
     return fresh;
   }
 
@@ -199,42 +201,173 @@
     return true;
   };
 
-  /* ---------- Menachem the Helper (live-site presence, 2026-12-21):
-     greets the ACTIVE profile by name and points at today's next
-     step on the letter path. His deeper coaching (memory of the
-     child, Parsha notes, wrap-up) is the Content lane's build; this
-     is his face and voice in the parent-facing Classroom. ---------- */
-  var menachemText = "";
-  function renderMenachem() {
-    var line = document.getElementById("menachemLine");
-    if (!line) return;
-    var t;
-    if (GUEST_LOCK) {
-      t = "Shalom! I'm Menachem, the Helper. Log in, and I'll walk with your child through the Aleph-Bet, letter by letter.";
-    } else if (!identity) {
-      t = "Shalom! I'm Menachem, the Helper. Tap a name above to choose who's learning, and we'll start together.";
-    } else {
-      var first = (identity.name || "").split(/\s+/)[0];
-      var d = doneSet();
-      var next = null;
-      for (var i = 0; i < LETTERS.length && !next; i++) {
-        for (var a = 0; a < ACTIVITIES.length; a++) {
-          if (!d.has(LETTERS[i].order + ":" + ACTIVITIES[a].key)) { next = { l: LETTERS[i], a: ACTIVITIES[a] }; break; }
-        }
-      }
-      var verbs = { meet: "meet", hear: "listen to", say: "say", trace: "trace", color: "color" };
-      t = "Shalom, " + first + "! I'm Menachem, your Helper. " + (next
-        ? ("Today, let's " + (verbs[next.a.key] || "meet") + " the letter " + next.l.name + " together.")
-        : "You've walked the whole Aleph-Bet path — beautiful work! Pick any letter to play again.");
+  /* ---------- Menachem the Helper — ALIVE (2026-12-21, Serg's spec).
+     ONE Menachem: this engine REPLACES the static greeter that stood
+     here earlier the same day (deleted, no fallback). He plugs into
+     what already exists — the progress ledger is his memory (no
+     separate store), the speaker governor is his voice channel, the
+     profile switcher tells him who is learning.
+     Voice rule: recorded clips ONLY (MENACHEM_CLIPS, recorded by the
+     Content lane into audio/menachem/). A line with no clip yet is
+     text-only — Menachem never uses device TTS. Speaker choice: the
+     Golden Key rooms map in kid sessions; on in parent sessions. --- */
+  var MENACHEM_CLIPS = {
+    /* key: "audio/menachem/<key>.mp3" — filled as clips are recorded */
+  };
+  var Menachem = (function () {
+    var greetedKey = "__none__", stallTimer = null, currentClip = null;
+    /* His speaker is a true toggle (Serg, 2026-12-21): on = he speaks
+       as he writes; one tap stops the current clip mid-line AND turns
+       his auto-speech off until the same speaker is tapped again. */
+    var voiceOn = true;
+    function kidSpeakersOff() {
+      try { var k = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); return !!(k && k.rooms && k.rooms.speakers === false); } catch (e) { return false; }
     }
-    menachemText = t;
-    line.textContent = t;
-  }
-
-  var mSpk = document.getElementById("menachemSpeak");
-  if (mSpk) mSpk.addEventListener("click", function () {
-    if (window.BOLK_audio) window.BOLK_audio.speakToggle(mSpk, menachemText);
-  });
+    var PAST = { meet: "met", hear: "listened to", trace: "traced", color: "colored", game: "played the game with" };
+    var LABEL = {}; ACTIVITIES.forEach(function (a) { LABEL[a.key] = a.label; });
+    function $(id) { return document.getElementById(id); }
+    function speakersOn() {
+      try { var k = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); if (k && k.rooms) return k.rooms.speakers !== false; } catch (e) {}
+      return true;
+    }
+    function letterByOrder(o) { for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].order === o) return LETTERS[i]; return null; }
+    function memory() {
+      var d = doneSet(), rec = prof();
+      var mastered = [], inProgress = null, lastText = "", lastDate = "";
+      LETTERS.forEach(function (L) {
+        var c = ACT_KEYS.filter(function (k) { return d.has(L.order + ":" + k); }).length;
+        if (c === ACT_KEYS.length) mastered.push(L);
+        else if (c > 0 && !inProgress) inProgress = L;
+      });
+      if (rec && rec.doneDates) Object.keys(rec.doneDates).forEach(function (k) {
+        if (rec.doneDates[k] >= lastDate) {
+          lastDate = rec.doneDates[k];
+          var parts = k.split("|");
+          var L = letterByOrder(parseInt(parts[0], 10));
+          if (L) lastText = (LABEL[parts[1]] || parts[1]) + " with " + L.name;
+        }
+      });
+      var missing = {};
+      LETTERS.forEach(function (L) {
+        var any = ACT_KEYS.some(function (k) { return d.has(L.order + ":" + k); });
+        if (any) ACT_KEYS.forEach(function (k) { if (!d.has(L.order + ":" + k)) missing[k] = (missing[k] || 0) + 1; });
+      });
+      var tricky = null, mx = 0;
+      Object.keys(missing).forEach(function (k) { if (missing[k] > mx) { mx = missing[k]; tricky = k; } });
+      return { mastered: mastered, inProgress: inProgress, lastText: lastText, tricky: tricky };
+    }
+    function say(text, clipKey) {
+      var line = $("menachemLine"); if (!line) return;
+      line.textContent = text;
+      currentClip = clipKey && MENACHEM_CLIPS[clipKey] ? MENACHEM_CLIPS[clipKey] : null;
+      var spk = $("menachemSpeak");
+      if (spk) {
+        spk.style.display = kidSpeakersOff() ? "none" : "";
+        spk.textContent = voiceOn ? "🔊" : "🔇";
+        spk.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      }
+      if (currentClip && voiceOn && speakersOn() && window.BOLK_AUDIO) {
+        try { window.BOLK_AUDIO.playClip(currentClip); } catch (e) {}
+      }
+      armStall();
+    }
+    function armStall() {
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(function () {
+        if (!identity || !currentOrder) return;
+        say("Keep going — you're doing great. I'm right here with you.", "nudge");
+      }, 50000);
+    }
+    function greetIfNeeded() {
+      var key = GUEST_LOCK ? "__guest__" : (identity ? identity.key : "__none__");
+      if (key === greetedKey) return;
+      greetedKey = key;
+      if (GUEST_LOCK) { say("Shalom! I'm Menachem, the Helper. Log in, and I'll walk with your child through the Aleph-Bet, letter by letter.", "greeting"); return; }
+      if (!identity) { say("Shalom! I'm Menachem, the Helper. Tap a name above to choose who's learning, and we'll start together.", "greeting"); return; }
+      var first = (identity.name || "").split(/\s+/)[0];
+      var m = memory();
+      if (!m.mastered.length && !m.inProgress && !m.lastText) {
+        say("Shalom, " + first + "! I'm Menachem, your Helper. Let's meet the letter Aleph together — tap it below and we'll begin.", "greeting");
+        return;
+      }
+      var t = "Shalom, " + first + "! Welcome back.";
+      if (m.lastText) t += " Last time you finished " + m.lastText + ".";
+      if (m.inProgress) {
+        var d = doneSet();
+        var nextAct = ACT_KEYS.find(function (k) { return !d.has(m.inProgress.order + ":" + k); });
+        t += " " + m.inProgress.name + " is waiting for you — " + (LABEL[nextAct] || "the next step") + " is next.";
+      } else if (m.mastered.length === LETTERS.length) {
+        t += " You've walked the whole Aleph-Bet path — beautiful work!";
+      }
+      if (m.tricky) t += " And " + (LABEL[m.tricky] || "that part") + " can be tricky — we'll take it slow, together.";
+      say(t, "greeting_back");
+    }
+    function reactComplete(order, act, wasNew, freshBadges) {
+      if (!identity) return;
+      var first = (identity.name || "").split(/\s+/)[0];
+      var L = letterByOrder(order); if (!L) return;
+      if (!wasNew) { say("Fresh from zero, " + first + " — and your stars stay right where they belong. Nice work.", "praise"); updateRedo(); return; }
+      var d = doneSet();
+      var letterDone = ACT_KEYS.every(function (k) { return d.has(order + ":" + k); });
+      if (letterDone) {
+        var nx = letterByOrder(order + 1);
+        say("⭐ " + L.name + " is yours, " + first + " — every star! " + (nx ? ("Next up: " + nx.name + ". Tap it when you're ready.") : "That was the last letter — the whole Aleph-Bet!"), "celebrate");
+      } else {
+        var nextAct = ACT_KEYS.find(function (k) { return !d.has(order + ":" + k); });
+        say("You did it, " + first + "! You " + (PAST[act] || "finished") + " " + L.name + "." + (nextAct ? (" Next, let's do " + (LABEL[nextAct] || "the next step") + ".") : ""), "praise");
+      }
+      if (freshBadges && freshBadges.length) say($("menachemLine").textContent + " And you earned a new badge!", "celebrate");
+      updateRedo();
+    }
+    function reactWord(data) {
+      if (!identity || !data) return;
+      var first = (identity.name || "").split(/\s+/)[0];
+      if (data.correct === false) {
+        say("Don't worry about it, " + first + " — that one was tricky. You'll get back to it. Take a breath and try again when you're ready.", "comfort");
+      } else if (data.correct === true) {
+        say("Yes! You read " + (data.word ? "“" + data.word + "” " : "") + "beautifully, " + first + ".", "praise");
+      }
+    }
+    function onLessonRender() {
+      if (!identity || !currentOrder) { updateRedo(); return; }
+      var m = memory();
+      var d = doneSet();
+      if (m.tricky && currentTab === m.tricky && greetedKey === identity.key) {
+        /* only remark when he hasn't just spoken the greeting */
+      }
+      updateRedo();
+      armStall();
+    }
+    function updateRedo() {
+      var row = $("menachemRedo"); if (!row) return;
+      var show = !!(identity && currentOrder && doneSet().has(currentOrder + ":" + currentTab));
+      row.style.display = show ? "" : "none";
+      if (show) {
+        var tx = $("menachemRedoText");
+        if (tx) tx.textContent = "Want to play " + (LABEL[currentTab] || "this") + " fresh from zero? Your stars stay earned.";
+      }
+    }
+    function init() {
+      var spk = $("menachemSpeak");
+      if (spk) spk.addEventListener("click", function () {
+        if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
+        voiceOn = !voiceOn;
+        spk.textContent = voiceOn ? "🔊" : "🔇";
+        spk.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+        if (voiceOn && currentClip && window.BOLK_AUDIO) window.BOLK_AUDIO.clipToggle(spk, currentClip);
+      });
+      var rb = $("menachemRedoBtn");
+      if (rb) rb.addEventListener("click", function () {
+        if (!currentOrder) return;
+        openLesson(currentOrder);
+        say("Fresh page! Let's go from the top — I'm with you.", "redo");
+      });
+      var card = $("menachemCard");
+      if (card) card.addEventListener("click", function () { armStall(); });
+    }
+    return { say: say, greetIfNeeded: greetIfNeeded, reactComplete: reactComplete, reactWord: reactWord, onLessonRender: onLessonRender, updateRedo: updateRedo, init: init };
+  })();
+  window.BOLK_menachem = function (kind, data) { if (kind === "word") Menachem.reactWord(data); };
 
   /* ---------- server sync: the shared ledger of record (2026-12-21) ----------
      Serg's rule: progress is recorded ONCE and every side shows the
@@ -303,7 +436,7 @@
 
   /* ---------- summary ---------- */
   function renderSummary() {
-    renderMenachem();
+    Menachem.greetIfNeeded();
     var rows = allRows();
     /* Word stars (Words classroom, words.js) join the same per-child total. */
     var stars = rows.length + (window.BOLK_wordStarCount ? window.BOLK_wordStarCount() : 0);
@@ -348,14 +481,12 @@
   /* ---------- lesson ---------- */
   var lessonCard = document.getElementById("lessonCard");
   var currentOrder = null, currentTab = "meet", newBadges = [];
-  var player = new Audio();
-  player.preload = "auto";
 
   function letterByOrder(o) { return LETTERS[o - 1]; }
   function closeLesson() {
     currentOrder = null;
     lessonCard.style.display = "none";
-    player.pause();
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
   function openLesson(order) {
     currentOrder = order;
@@ -413,7 +544,7 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", currentTab === a.key ? "true" : "false");
       b.innerHTML = '<span class="ic" aria-hidden="true">' + a.icon + "</span>" + a.label + (done.has(a.key) ? " ⭐" : "");
-      b.addEventListener("click", function () { currentTab = a.key; player.pause(); if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll(); renderLesson(); });
+      b.addEventListener("click", function () { currentTab = a.key; if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll(); if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll(); renderLesson(); });
       tabs.appendChild(b);
     });
 
@@ -425,6 +556,7 @@
     else if (currentTab === "game") { panel.innerHTML = gameHTML(L); wireGame(L, done.has("game")); }
     var cb = panel.querySelector("[data-complete]");
     if (cb) cb.addEventListener("click", function () { finish(currentTab); });
+    Menachem.onLessonRender();
   }
 
   /* ----- Meet (the space's MeetPanel, word for word) ----- */
@@ -474,12 +606,7 @@
         /* Play/stop toggle (Serg's rule, 2026-12-21): the same tap
            that starts a sound stops it; the governor keeps one voice
            at a time and glows the playing button. */
-        if (window.BOLK_AUDIO) window.BOLK_AUDIO.clipToggle(btn, CLIP_BASE + btn.getAttribute("data-file"));
-        else {
-          player.src = CLIP_BASE + btn.getAttribute("data-file");
-          var p = player.play();
-          if (p && p.catch) p.catch(function () {});
-        }
+        window.BOLK_AUDIO.clipToggle(btn, CLIP_BASE + btn.getAttribute("data-file"));
         btn.classList.add("played");
         heard.add(btn.getAttribute("data-hear"));
         status.textContent = "You listened to " + heard.size + " sound" + (heard.size > 1 ? "s" : "") + "!";
@@ -668,6 +795,7 @@
   }
 
   /* ---------- init ---------- */
+  Menachem.init();
   renderPicker();
   syncWhenReady(0);
   renderSummary();
