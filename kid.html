@@ -32,12 +32,13 @@
   .msg.err{color:#b03a2e}
   .msg.ok{color:var(--green)}
   .go{margin-top:.9rem;display:inline-block;background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;border:none;font-family:inherit;font-weight:900;font-size:1.15rem;padding:.85rem 2.2rem;border-radius:999px;cursor:pointer;box-shadow:0 12px 26px rgba(224,123,42,.35)}
-  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:1rem}
-  @media (max-width:520px){.rooms{grid-template-columns:1fr}}
+  .rooms{display:grid;grid-template-columns:1fr;gap:.9rem;margin-top:1rem}
   .room{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;background:linear-gradient(180deg,#fffef9,#fdf6dd);border:1.5px solid rgba(184,134,11,.4);border-radius:22px;padding:1.1rem .8rem 1rem;text-decoration:none;color:var(--ink);box-shadow:0 8px 20px rgba(120,85,20,.10)}
   .room .ic{font-size:2.2rem}
   .room .nm{font-weight:900;font-size:1.12rem}
   .room .ds{font-size:.92rem;line-height:1.45}
+  .spk.bolk-speaking{background:#ffe1a8;border-color:var(--flame);box-shadow:0 0 0 4px rgba(224,123,42,.25);animation:spkpulse 1s ease-in-out infinite}
+  @keyframes spkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   .spk{position:absolute;top:.5rem;right:.5rem;width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid rgba(38,82,51,.4);background:#eef7ee;font-size:1.25rem;cursor:pointer}
   .welcome{font-size:1.25rem;font-weight:900;color:var(--green)}
   .menachem{background:#eef7ee;border:1.5px solid rgba(38,82,51,.3);border-radius:18px;padding:.8rem 1rem;margin-top:1rem;font-size:1.02rem;line-height:1.55;text-align:left}
@@ -80,6 +81,7 @@
 <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="bolk-audio.js"></script>
 <script>
 (function () {
   "use strict";
@@ -92,7 +94,12 @@
      way; when Menachem's recorded sentences exist, this is the single
      function to point at them. Hebrew and Torah text never go through
      here — those are the real recordings, as always. */
-  window.BOLK_speak = function (text) {
+  window.BOLK_speak = function (text, btn) {
+    /* Speaker = play/stop toggle (Serg's rule, 2026-12-21): tap to
+       hear it, tap the same speaker again to stop it. The governor
+       (bolk-audio.js) owns the one-voice-at-a-time rule and the
+       .bolk-speaking glow on the button that is playing. */
+    if (window.BOLK_AUDIO) { window.BOLK_AUDIO.speakToggle(btn || null, text); return; }
     try {
       if (!window.speechSynthesis) return;
       window.speechSynthesis.cancel();
@@ -216,8 +223,8 @@
     padCard.hidden = true; roomCard.hidden = false;
     document.getElementById('welcomeLine').textContent = 'Shalom, ' + (d.first_name || 'friend') + '! 💛';
     document.getElementById('menachemLine').innerHTML =
-      '<strong>Menachem says:</strong> Welcome to your room! Everything here is yours — tap a door to start. ' +
-      'Tap the little speaker 🔊 on any door and I will read it to you.';
+      '<strong>Menachem says:</strong> Welcome to your room! Everything here is yours — tap a door to start.' +
+      ((d.rooms || {}).speakers === false ? '' : ' Tap the little speaker 🔊 on any door and I will read it to you.');
     var rooms = d.rooms || {}, box = document.getElementById('rooms');
     box.innerHTML = '';
     ROOMS.forEach(function (rm) {
@@ -226,12 +233,16 @@
       var a = document.createElement('a');
       a.className = 'room'; a.href = rm.href;
       a.innerHTML = '<span class="ic">' + rm.ic + '</span><span class="nm">' + rm.nm + '</span><span class="ds">' + rm.ds + '</span>';
+      /* The parent's speaker choice (set on the Golden Key): if she
+         turned speakers off, this child reads on her own — no speaker
+         buttons are drawn at all. */
+      if (rooms.speakers === false) { box.appendChild(a); return; }
       var spk = document.createElement('button');
       spk.type = 'button'; spk.className = 'spk'; spk.textContent = '🔊';
       spk.setAttribute('aria-label', 'Hear this door read aloud');
       spk.addEventListener('click', function (ev) {
         ev.preventDefault(); ev.stopPropagation();
-        window.BOLK_speak(rm.nm + '. ' + rm.ds);
+        window.BOLK_speak(rm.nm + '. ' + rm.ds, spk);
       });
       a.appendChild(spk);
       if (rm.key === 'growth') {
