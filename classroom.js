@@ -94,7 +94,13 @@
     if (!p) { showPickerNudge(); return []; }
     var before = new Set(earnedBadges());
     if (!p.done[order]) p.done[order] = [];
-    if (p.done[order].indexOf(act) === -1) p.done[order].push(act);
+    if (p.done[order].indexOf(act) === -1) {
+      p.done[order].push(act);
+      /* Date every star from tonight forward (2026-12-20): the period
+         cards (this week's / this month's stars) sum from these. */
+      if (!p.doneDates) p.doneDates = {};
+      p.doneDates[order + '|' + act] = new Date().toISOString().slice(0, 10);
+    }
     save();
     var fresh = earnedBadges().filter(function (k) { return !before.has(k); });
     renderSummary(); renderPath();
