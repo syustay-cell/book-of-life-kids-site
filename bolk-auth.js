@@ -525,6 +525,21 @@
         rec.name = k.name || rec.name;
         if (!k.is_parent) rec.birthDate = k.birth_date || '';
       });
+      /* One Sergey, not two (Serg's phone, 2026-12-21): a legacy
+         form-made record carrying the parent's own name is the same
+         person as the 'parent' profile — remove the duplicate so the
+         switcher never draws him twice. */
+      var pRow = null;
+      rows.forEach(function (k) { if (k.is_parent) pRow = k; });
+      if (pRow) {
+        var pn = (pRow.name || '').trim().toLowerCase();
+        Object.keys(store.profiles).forEach(function (key) {
+          if (key !== 'parent' && pn && (store.profiles[key].name || '').trim().toLowerCase() === pn) {
+            delete store.profiles[key];
+            if (store.lastKey === key) store.lastKey = 'parent';
+          }
+        });
+      }
       if (!store.lastKey || !store.profiles[store.lastKey]) store.lastKey = 'parent';
       localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
     } catch (e) {}
@@ -1178,7 +1193,7 @@
       + '#bolk-auth-root .bolk-parent{border-color:rgba(184,134,11,.55);background:linear-gradient(180deg,#fffbe9,#fdf3d3)}'
       + '#bolk-auth-root a{color:#265233;font-weight:700;text-decoration-color:rgba(184,134,11,.45);text-underline-offset:2px}'
       + '#bolk-auth-root input[type="checkbox"],#bolk-auth-root input[type="radio"]{accent-color:#b8860b;width:1.15em;height:1.15em}'
-      + '#bolk-auth-root .bolk-chips button{display:flex;align-items:center;gap:.45rem;font-family:inherit;font-weight:800;font-size:.92rem;border:1.5px solid rgba(184,134,11,.4);background:#fffef9;border-radius:999px;padding:.3rem .8rem .3rem .35rem;cursor:pointer}'
+      + '#bolk-auth-root .bolk-chips button{display:flex;align-items:center;gap:.45rem;font-family:inherit;font-weight:800;font-size:.92rem;border:1.5px solid rgba(184,134,11,.4);background:#fffef9;border-radius:999px;padding:.3rem .8rem .3rem .35rem;cursor:pointer};color:#3a2a18}'
       + '#bolk-auth-root .bolk-chips .bolk-avatar{width:30px;height:30px;font-size:.95rem;margin:0}'
       + '#bolk-key-pop{position:fixed;inset:0;z-index:10001;background:rgba(38,32,18,.55);display:flex;align-items:center;justify-content:center;padding:1rem}'
       + '#bolk-key-pop .kp-card{background:linear-gradient(160deg,#fdf6dd,#fffef9);border:2px solid #b8860b;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.35);max-width:400px;width:100%;padding:1.5rem;text-align:center;max-height:92vh;overflow:auto}'
