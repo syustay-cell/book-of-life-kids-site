@@ -1996,8 +1996,8 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       var points=parseInt(m[1],10);
       if(!window.BOLK||!BOLK.reportScore)return;
       if(!signedIn){ /* signed-out play stays local, as designed — and
-         spends one guest-preview moment (funnel, 2026-12-21): at the
-         limit the free-membership pop-up makes the invitation. */
+         checks the guest preview window (funnel, 2026-12-21; HOURS,
+         Serg's ruling): past it, the pop-up makes the invitation. */
         if(window.BOLK_GUEST)BOLK_GUEST.spend();
         return; }
       BOLK.reportScore(gameId,points,starsOf(card)).then(function(r){
