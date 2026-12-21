@@ -730,4 +730,53 @@
       }, function () { return out; });
     }
   };
+
+  /* Password visibility (Serg, 2026-12-20 — he hit the missing eye
+     himself during a sign-in): every password field on the site gets
+     a little eye inside it. Click to view what's typed, click again
+     to hide. A real <button>, so keyboard and screen readers get it
+     too. Auth logic untouched — only the field's type flips. */
+  (function passwordEyes() {
+    var css = '.bolk-pw-wrap{position:relative;display:block;margin-bottom:.65rem}'
+      + '.bolk-pw-wrap>input{margin-bottom:0 !important;padding-right:3.4rem !important}'
+      + '.bolk-pw-wrap-inline{display:inline-block;margin-bottom:0;vertical-align:middle}'
+      + '.bolk-pw-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);'
+      + 'background:none;border:none;cursor:pointer;font-size:1.25rem;line-height:1;'
+      + 'padding:.45rem;border-radius:10px;color:#7a4d12}'
+      + '.bolk-pw-eye:hover{background:#fdf3d8}'
+      + '.bolk-pw-eye:focus-visible{outline:3px solid #c99700;outline-offset:1px}';
+    function enhance() {
+      if (!document.getElementById('bolk-pw-css')) {
+        var st = document.createElement('style');
+        st.id = 'bolk-pw-css'; st.textContent = css;
+        document.head.appendChild(st);
+      }
+      document.querySelectorAll('input[type="password"]').forEach(function (inp) {
+        if (inp.dataset.eyeDone) return;
+        inp.dataset.eyeDone = '1';
+        var inPanel = !!inp.closest('.bolk-panel');
+        var wrap = document.createElement('span');
+        wrap.className = 'bolk-pw-wrap' + (inPanel ? '' : ' bolk-pw-wrap-inline');
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(inp);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bolk-pw-eye';
+        btn.textContent = '👁️';
+        btn.setAttribute('aria-label', 'Show password');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', function () {
+          var show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          btn.textContent = show ? '🙈' : '👁️';
+          btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+          btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+          inp.focus();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
+    else enhance();
+  })();
 })();
