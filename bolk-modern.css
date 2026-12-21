@@ -182,3 +182,6 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 .menachem-name{ font-weight:900; color:#7a4d12; }
 .menachem-line{ margin:.15rem 0 0; }
 .menachem-spk{ flex:0 0 auto; }
+
+.menachem-redo{ flex-basis:100%; margin-top:.55rem; display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
+  background:#fdf6dd; border:1.5px dashed rgba(184,134,11,.5); border-radius:14px; padding:.5rem .7rem; font-weight:700; }
