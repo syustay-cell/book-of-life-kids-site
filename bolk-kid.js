@@ -81,8 +81,27 @@
   if (window.BOLK) shim();
   else document.addEventListener('DOMContentLoaded', shim);
 
+  /* ---- kid mode: the Classroom picker never renders ----
+     The Golden Key already says who is learning. Set the classroom
+     identity from the key's child_key and hide the whole picker —
+     no name/birthdate form, no switching into a sibling's profile. */
+  function applyKidClassroom() {
+    if (page !== 'classroom.html') return;
+    var picker = document.querySelector('.picker');
+    if (!picker) return;
+    var trySet = function () {
+      if (sess.child_key && window.BOLK_setProfileByKey && window.BOLK_setProfileByKey(sess.child_key)) {
+        picker.style.display = 'none';
+        return true;
+      }
+      return false;
+    };
+    if (!trySet()) { setTimeout(trySet, 900); setTimeout(trySet, 2200); }
+  }
+
   /* ---- strip commerce + account surfaces, add kid chrome ---- */
   function applyChrome() {
+    applyKidClassroom();
     var kill = ['shop.html', 'membership.html', 'sponsor.html', 'events.html'];
     document.querySelectorAll('a').forEach(function (a) {
       var h = (a.getAttribute('href') || '').toLowerCase();
