@@ -78,6 +78,10 @@
      button, and the share chooser. */
   #score-chip{margin:.9rem auto 0;max-width:560px;background:#fff8e6;border:2px solid var(--gold);border-radius:999px;padding:.45rem 1.1rem;font-weight:900;color:#7a4d12;box-shadow:0 3px 0 #e3cf9a}
   #score-chip a{color:var(--flame)}
+  #period-row{margin:.6rem auto 0;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+  #period-row[hidden]{display:none}
+  .period-btn{font:inherit;font-weight:900;padding:.55rem 1.05rem;border-radius:999px;border:2px solid var(--gold);background:#fff8e6;color:#7a4d12;cursor:pointer;box-shadow:0 3px 0 #e3cf9a}
+  .period-btn:hover{background:#ffedb8}
   .share-pop{display:inline-block;margin:.6rem 0 0 .6rem;background:var(--flame);color:#fff;border:none;font:inherit;font-weight:900;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #bd5f13;animation:bolkPop .45s cubic-bezier(.2,2.2,.4,1)}
   @keyframes bolkPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
   #share-modal{position:fixed;inset:0;z-index:200;background:rgba(43,32,18,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
@@ -271,6 +275,10 @@
     </div>
     <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games include a free taste — members get the whole game.</p>
     <div id="score-chip" hidden></div>
+    <div id="period-row" hidden>
+      <button type="button" class="period-btn" id="period-week"></button>
+      <button type="button" class="period-btn" id="period-month"></button>
+    </div>
     <div id="lobby"></div>
     <div id="stage" hidden>
       <div class="stage-bar"><h3 id="stage-title"></h3><button class="cta" id="stage-close" type="button">✕ All games</button></div>
@@ -1769,9 +1777,30 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
         var k=activeKey(), total=0;
         rows.forEach(function(r){ if(r.child_key===k)total+=r.best_points; });
         paintChip(total);
+        refreshPeriods();
       });
     },function(){ chip.hidden=true; });
   }
+  /* ---------- the period cards (weekly / monthly stars) ---------- */
+  var periodRow=document.getElementById('period-row');
+  function refreshPeriods(){
+    if(!signedIn||!window.BOLK||!BOLK.periodStars){ if(periodRow)periodRow.hidden=true; return; }
+    BOLK.periodStars().then(function(ps){
+      if(!periodRow)return;
+      periodRow.hidden=false;
+      document.getElementById('period-week').textContent='⭐ This week: '+ps.week+' stars — share 📣';
+      document.getElementById('period-month').textContent='⭐ This month: '+ps.month+' stars — share 📣';
+      periodRow._ps=ps;
+    });
+  }
+  document.getElementById('period-week').addEventListener('click',function(){
+    var ps=periodRow._ps||{week:0};
+    openShare({gameId:'stars-week',title:'This Week\u2019s Stars',points:ps.week,period:'week',cardId:''});
+  });
+  document.getElementById('period-month').addEventListener('click',function(){
+    var ps=periodRow._ps||{month:0};
+    openShare({gameId:'stars-month',title:'This Month\u2019s Stars',points:ps.month,period:'month',cardId:''});
+  });
   /* ---------- the card ---------- */
   var shareInfo=null, shareBlob=null, nameMode='me';
   function playerName(){
@@ -1816,13 +1845,13 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
         }
         x.textAlign='center';
         x.fillStyle='#1d5c46'; x.font='900 64px Georgia,serif';
-        x.fillText('🏆 NEW HIGH SCORE',540,590);
+        x.fillText(info.period?('⭐ THIS '+(info.period==='week'?'WEEK':'MONTH')+'\u2019S STARS'):'🏆 NEW HIGH SCORE',540,590);
         x.fillStyle='#c99700'; x.font='900 190px Georgia,serif';
         x.fillText(String(info.points),540,770);
         x.fillStyle='#6b4f26'; x.font='900 44px Georgia,serif';
-        x.fillText('points',540,830);
+        x.fillText(info.period?'stars':'points',540,830);
         x.fillStyle='#3a2a18'; x.font='700 40px Georgia,serif';
-        var t=info.title; if(t.length>42)t=t.slice(0,41)+'…';
+        var t=info.period?'across games and lessons':info.title; if(t.length>42)t=t.slice(0,41)+'…';
         x.fillText(t,540,895);
         var nm=playerName();
         x.fillStyle='#6b5a43'; x.font='700 36px Georgia,serif';
@@ -1925,6 +1954,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       if(!signedIn)return; /* signed-out play stays local, as designed */
       BOLK.reportScore(gameId,points,starsOf(card)).then(function(r){
         if(r&&typeof r.total==='number')paintChip(r.total);
+        refreshPeriods();
         if(r&&r.new_best){
           var old=card.querySelector('.share-pop'); if(old)old.remove();
           var b=document.createElement('button');
