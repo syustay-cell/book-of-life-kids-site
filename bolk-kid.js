@@ -84,7 +84,7 @@
   /* ---- strip commerce + account surfaces, add kid chrome ---- */
   function applyChrome() {
     var kill = ['shop.html', 'membership.html', 'sponsor.html', 'events.html'];
-    document.querySelectorAll('nav a, footer a').forEach(function (a) {
+    document.querySelectorAll('a').forEach(function (a) {
       var h = (a.getAttribute('href') || '').toLowerCase();
       if (kill.some(function (k) { return h.indexOf(k) >= 0; })) a.style.display = 'none';
     });
