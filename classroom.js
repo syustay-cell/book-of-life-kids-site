@@ -211,9 +211,21 @@
      Content lane into audio/menachem/). A line with no clip yet is
      text-only — Menachem never uses device TTS. Speaker choice: the
      Golden Key rooms map in kid sessions; on in parent sessions. --- */
-  var MENACHEM_CLIPS = {
-    /* key: "audio/menachem/<key>.mp3" — filled as clips are recorded */
-  };
+  /* His recorded lines (Content lane, 2026-12-21): 7 keys x generic +
+     named versions. Resolution: named first (mia, aurora, joshua, avi,
+     thalia; the parent profile hears the 'parent' versions), generic
+     fallback. A line whose clip is missing stays text-only. */
+  var MENACHEM_NAMES = { mia: 1, aurora: 1, joshua: 1, avi: 1, thalia: 1 };
+  function clipFor(key) {
+    if (!key) return null;
+    var tok = null;
+    if (identity && identity.key === "parent") tok = "parent";
+    else if (identity) {
+      var fn = (identity.name || "").split(/\s+/)[0].toLowerCase();
+      if (MENACHEM_NAMES[fn]) tok = fn;
+    }
+    return "audio/menachem/" + key + (tok ? "-" + tok : "") + ".mp3";
+  }
   var Menachem = (function () {
     var greetedKey = "__none__", stallTimer = null, currentClip = null;
     /* His speaker is a true toggle (Serg, 2026-12-21): on = he speaks
@@ -260,7 +272,7 @@
     function say(text, clipKey) {
       var line = $("menachemLine"); if (!line) return;
       line.textContent = text;
-      currentClip = clipKey && MENACHEM_CLIPS[clipKey] ? MENACHEM_CLIPS[clipKey] : null;
+      currentClip = clipFor(clipKey);
       var spk = $("menachemSpeak");
       if (spk) {
         spk.style.display = kidSpeakersOff() ? "none" : "";
@@ -344,7 +356,7 @@
     }
     function updateRedo() {
       var row = $("menachemRedo"); if (!row) return;
-      var show = !!(identity && currentOrder && doneSet(currentOrder).has(currentTab));
+      var show = !!(identity && currentOrder && doneSet(currentOrder).has(currentTab) && !(redoOrder === currentOrder && redoTab === currentTab));
       row.style.display = show ? "" : "none";
       if (show) {
         var tx = $("menachemRedoText");
@@ -363,7 +375,8 @@
       var rb = $("menachemRedoBtn");
       if (rb) rb.addEventListener("click", function () {
         if (!currentOrder) return;
-        openLesson(currentOrder);
+        redoOrder = currentOrder; redoTab = currentTab;
+        renderLesson();
         say("Fresh page! Let's go from the top — I'm with you.", "redo");
       });
       var card = $("menachemCard");
@@ -485,6 +498,10 @@
   /* ---------- lesson ---------- */
   var lessonCard = document.getElementById("lessonCard");
   var currentOrder = null, currentTab = "meet", newBadges = [];
+  /* Menachem's redo: a fresh attempt at an already-starred activity.
+     The star stays earned in the ledger; only the panel re-opens as
+     if unfinished, on the SAME tab the child chose to redo. */
+  var redoOrder = null, redoTab = null;
 
   function letterByOrder(o) { return LETTERS[o - 1]; }
   function closeLesson() {
@@ -510,6 +527,7 @@
 
   function finish(act) {
     newBadges = completeActivity(currentOrder, act);
+    if (redoOrder === currentOrder && redoTab === act) { redoOrder = null; redoTab = null; }
     renderLesson();
   }
   function completeBtn(label, disabled) {
@@ -553,11 +571,12 @@
     });
 
     var panel = document.getElementById("lessonPanel");
-    if (currentTab === "meet") panel.innerHTML = meetHTML(L, done.has("meet"));
-    else if (currentTab === "hear") { panel.innerHTML = hearHTML(L, done.has("hear")); wireHear(L); }
-    else if (currentTab === "trace") { panel.innerHTML = traceHTML(L, done.has("trace")); wireTrace(L); }
-    else if (currentTab === "color") { panel.innerHTML = colorHTML(L, done.has("color")); wireColor(L); }
-    else if (currentTab === "game") { panel.innerHTML = gameHTML(L); wireGame(L, done.has("game")); }
+    var tabDone = done.has(currentTab) && !(redoOrder === currentOrder && redoTab === currentTab);
+    if (currentTab === "meet") panel.innerHTML = meetHTML(L, tabDone);
+    else if (currentTab === "hear") { panel.innerHTML = hearHTML(L, tabDone); wireHear(L); }
+    else if (currentTab === "trace") { panel.innerHTML = traceHTML(L, tabDone); wireTrace(L); }
+    else if (currentTab === "color") { panel.innerHTML = colorHTML(L, tabDone); wireColor(L); }
+    else if (currentTab === "game") { panel.innerHTML = gameHTML(L); wireGame(L, tabDone); }
     var cb = panel.querySelector("[data-complete]");
     if (cb) cb.addEventListener("click", function () { finish(currentTab); });
     Menachem.onLessonRender();
