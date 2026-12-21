@@ -498,7 +498,7 @@
     return { stars: stars, mastered: mastered };
   }
 
-  function renderChildren() {
+  function renderChildren(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
       sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id),
@@ -515,8 +515,22 @@
           totals[s.child_key].games += 1;
         });
         var list = $('bolk-children-list');
-        if (r.error) { list.innerHTML = ''; return; }
-        if (!r.data.length) { list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>'; return; }
+        if (r.error || !r.data.length) {
+          /* A load that failed — or raced the session restore (e.g.
+             right after a password-reset return) — must never pose as
+             an empty family. Retry once quietly; only a second empty
+             answer may say "No children added yet", and an error gets
+             an honest message with a retry button. */
+          if (!retry) { setTimeout(function () { renderChildren(true); }, 1200); if (r.error) list.innerHTML = '<p class="bolk-note" style="text-align:left">Loading your children…</p>'; return; }
+          if (r.error) {
+            list.innerHTML = '<p class="bolk-note" style="text-align:left">⚠️ We could not load your children just now.</p>'
+              + '<p style="text-align:left"><button type="button" class="bolk-btn" id="bolk-children-retry" style="width:auto;padding:.5rem 1.1rem">↻ Try again</button></p>';
+            var rb = $('bolk-children-retry');
+            if (rb) rb.addEventListener('click', function () { renderChildren(); });
+            return;
+          }
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>'; return;
+        }
         list.innerHTML = r.data.map(function (k) {
           var line = esc(k.name) + ' · level ' + esc(k.lane);
           if (k.hebrew_date_text) line += '<br>Hebrew birthday: ' + esc(k.hebrew_date_text);
