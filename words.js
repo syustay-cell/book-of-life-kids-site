@@ -193,6 +193,10 @@
       /* A correct answer is never overwritten by a later wrong one. */
       if (needsCorrect && args.correct && existing.c !== 1) existing.c = 1;
     } else {
+      /* Guest preview funnel (2026-12-21): a new Words row spends one
+         preview moment; past the limit the row is not written and the
+         free-membership pop-up explains why. */
+      if (window.BOLK_GUEST && !window.BOLK_GUEST.spend()) return Promise.resolve(false);
       r.rows.push({ w: args.wordId, b: args.beat, d: today, c: needsCorrect ? (args.correct ? 1 : 0) : null });
     }
     var saved = saveStore();
