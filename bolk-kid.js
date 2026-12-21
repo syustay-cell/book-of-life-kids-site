@@ -165,15 +165,7 @@
       var text = bits.join('. ');
       /* Play/stop toggle (Serg's rule, 2026-12-21): tap to hear the
          page, tap the same speaker again to stop it. */
-      if (text && window.BOLK_AUDIO) window.BOLK_AUDIO.speakToggle(spk, text);
-      else if (text && window.speechSynthesis) {
-        try {
-          window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(text);
-          u.lang = 'en-US'; u.rate = 0.95;
-          window.speechSynthesis.speak(u);
-        } catch (e) {}
-      }
+      if (text) window.BOLK_AUDIO.speakToggle(spk, text);
     });
     bar.appendChild(label); bar.appendChild(home); bar.appendChild(spk);
     document.body.appendChild(bar);
