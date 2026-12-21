@@ -234,5 +234,5 @@ button.w-wordcard:hover{border-color:var(--gold)}
 .w-setbtns{display:grid;gap:.55rem;max-width:420px;margin:1.1rem auto 0}
 .w-setbtns .completebtn{margin-top:0;width:100%}
 .w-done-btn{background:var(--goodbg);color:#1c6b3c;border:1px solid var(--good)}
-.w-heard-btn{background:#38bdf8;color:#fff}
-.w-heard-btn:hover{background:#0ea5e9}
+.w-heard-btn{background:#e07b2a;color:#fff}
+.w-heard-btn:hover{background:#cf6d1f}
