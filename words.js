@@ -174,6 +174,11 @@
   /* ---------- completion (mirrors completewordactivity) ---------- */
   var lastNewBadges = [];
   function completeWord(args) {
+    if (window.BOLK_menachem && (args.beat === "read" || args.beat === "play" || args.beat === "test") && typeof args.correct === "boolean") {
+      var wObj = null;
+      try { wObj = ALL.find(function (x) { return x.id === args.wordId; }); } catch (e) {}
+      try { window.BOLK_menachem("word", { correct: args.correct, word: wObj ? (wObj.translit || "") : "" }); } catch (e) {}
+    }
     if (args.beat === "test" && args.wordId === "friday-test") return finishTestSave(args);
     var r = rec();
     if (!r) return Promise.resolve(false);
