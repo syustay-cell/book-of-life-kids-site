@@ -59,6 +59,7 @@
   if (!root) return;
   var cornerBtn = document.getElementById('bolk-corner-btn');
   var panel = document.getElementById('bolk-panel');
+  if (panel) panel.hidden = true; /* never trust a restored DOM: start put away */
   var state = { user: null, profile: null };
 
   function $(id) { return document.getElementById(id); }
@@ -91,6 +92,12 @@
   });
   document.addEventListener('click', function (e) {
     if (!panel.hidden && !root.contains(e.target)) closePanel();
+  });
+  /* A page restored from the back/forward cache (iOS swipe-back)
+     comes back with the DOM as it was — panel open included. A
+     restored page always starts with the panel put away. */
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) closePanel();
   });
 
   /* ---------- routing after any auth change ---------- */
@@ -149,7 +156,12 @@
         return;
       }
       state.user = r.data.user;
-      loadProfile().then(function () { setCorner(); route(); });
+      /* The panel does NOT open on sign-in (Serg, 2026-12-20: the
+         account panel "just pops out" while he is logged in — the
+         auto-open after login left it hanging over the page for the
+         whole session). Sign-in now just updates the corner; the
+         panel opens only when the visitor clicks it. */
+      loadProfile().then(function () { setCorner(); closePanel(); });
     });
   });
   $('bolk-to-signup').addEventListener('click', function () { show('signup'); });
@@ -197,7 +209,7 @@
       if (r.error) { msg('bolk-reset-msg', r.error.message, 'err'); return; }
       msg('bolk-reset-msg', 'Password saved. You are logged in.', 'ok');
       sb.auth.getUser().then(function (u) {
-        state.user = u.data.user; loadProfile().then(function () { setCorner(); route(); });
+        state.user = u.data.user; loadProfile().then(function () { setCorner(); closePanel(); });
       });
     });
   });
