@@ -125,7 +125,6 @@
   .card.chapter:hover{transform:none;box-shadow:none}
   .card.chapter.active{background:linear-gradient(180deg,rgba(246,221,143,.35),rgba(246,221,143,.12));box-shadow:inset 0 0 0 1.5px rgba(184,134,11,.45)}
 </style>
-<link rel="stylesheet" href="bolk-modern.css?v=1">
 </head>
 <body>
   <a class="skip" href="#whole-book">Skip to the whole book, page by page</a>
@@ -1042,7 +1041,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-auth.js"></script>
+      <script src="bolk-audio.js"></script>
+<script src="bolk-auth.js"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -1262,5 +1262,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
+<link rel="stylesheet" href="bolk-modern.css?v=2">
 </body>
 </html>
