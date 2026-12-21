@@ -74,6 +74,23 @@
   .filter-btn:hover{border-color:var(--gold)}
   .filter-btn.active{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 3px 0 #bd5f13}
   .filter-btn .n{opacity:.75;font-size:.85em}
+  /* Games System (2026-12-20): the points chip, the pop-out share
+     button, and the share chooser. */
+  #score-chip{margin:.9rem auto 0;max-width:560px;background:#fff8e6;border:2px solid var(--gold);border-radius:999px;padding:.45rem 1.1rem;font-weight:900;color:#7a4d12;box-shadow:0 3px 0 #e3cf9a}
+  #score-chip a{color:var(--flame)}
+  .share-pop{display:inline-block;margin:.6rem 0 0 .6rem;background:var(--flame);color:#fff;border:none;font:inherit;font-weight:900;padding:.55rem 1.1rem;border-radius:999px;cursor:pointer;box-shadow:0 3px 0 #bd5f13;animation:bolkPop .45s cubic-bezier(.2,2.2,.4,1)}
+  @keyframes bolkPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  #share-modal{position:fixed;inset:0;z-index:200;background:rgba(43,32,18,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+  #share-modal[hidden]{display:none}
+  .share-box{background:#fffdf4;border-radius:18px;max-width:430px;width:100%;padding:1.1rem;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);max-height:92vh;overflow:auto}
+  .share-box img{width:100%;border-radius:12px;border:2px solid #efe3c8}
+  .share-box .dest{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
+  .share-box .dest button{font:inherit;font-weight:900;padding:.55rem 1rem;border-radius:999px;border:2px solid #e7dcc0;background:#fff;cursor:pointer}
+  .share-box .dest button:hover{border-color:var(--gold)}
+  .share-box .names{display:flex;gap:.5rem;justify-content:center;margin-top:.7rem}
+  .share-box .names button{font:inherit;font-weight:700;padding:.35rem .8rem;border-radius:999px;border:2px solid #e7dcc0;background:#fff;cursor:pointer}
+  .share-box .names button.on{background:var(--gold);border-color:var(--gold);color:#fff}
+  .share-box .note{min-height:1.2em;font-weight:700;color:#8a5a12;margin-top:.6rem}
   .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem;margin-top:1rem}
   .door{background:#fffdf6;border:2px solid #efe3c8;border-radius:18px;padding:1rem 1rem .9rem;text-align:left;box-shadow:0 3px 0 #e7dcc0}
   .door h4{margin:.5rem 0 .3rem;font-size:1.08rem;line-height:1.25}
@@ -253,12 +270,30 @@
       <button type="button" class="filter-btn" data-filter="crossword">✏️ Crosswords</button>
     </div>
     <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games include a free taste — members get the whole game.</p>
+    <div id="score-chip" hidden></div>
     <div id="lobby"></div>
     <div id="stage" hidden>
       <div class="stage-bar"><h3 id="stage-title"></h3><button class="cta" id="stage-close" type="button">✕ All games</button></div>
       <div id="stage-body"></div>
     </div>
     <div id="vault" aria-hidden="true"></div>
+    <div id="share-modal" hidden>
+      <div class="share-box">
+        <img id="share-img" alt="Your high score card">
+        <div class="names">
+          <button type="button" id="share-name-me"></button>
+          <button type="button" id="share-name-anon">No name — just the score</button>
+        </div>
+        <div class="dest">
+          <button type="button" id="share-dest-family">👨‍👩‍👧 Family</button>
+          <button type="button" id="share-dest-ig">📸 Instagram</button>
+          <button type="button" id="share-dest-fb">📘 Facebook</button>
+          <button type="button" id="share-dest-dl">⬇️ Download</button>
+        </div>
+        <p class="note" id="share-note"></p>
+        <button type="button" class="cta" id="share-close">✕ Close</button>
+      </div>
+    </div>
 
     <div class="card game" id="game-picture-match">
       <div class="game-head">
@@ -1698,6 +1733,216 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       lobby.scrollIntoView({behavior:'smooth',block:'start'});
     });
   });
+})();
+</script>
+<script>
+/* The Games System (Serg's GO, 2026-12-20): points + high scores on
+   the account, and the share card. An adapter watches every game's
+   own completion line ("⭐ N points" — the signal every engine
+   already prints) and reports it through BOLK.reportScore; the
+   database keeps the per-game best and the headline total. On a NEW
+   personal best, the share button pops out; the player chooses where
+   the card goes: family, Instagram, Facebook, or download. */
+(function(){
+  var chip=document.getElementById('score-chip');
+  var modal=document.getElementById('share-modal');
+  if(!chip||!modal)return;
+  var signedIn=false, myName='';
+  function activeKey(){ var c=window.BOLK&&BOLK.activeChild?BOLK.activeChild():null; return c?c.key:''; }
+  function firstName(full){ return (full||'').trim().split(/\s+/)[0]||''; }
+  function paintChip(total){
+    if(!signedIn){ chip.hidden=false; chip.innerHTML='🏆 Scores live on your account — <a href="#" id="chip-login">log in</a> to keep yours forever.';
+      var a=document.getElementById('chip-login'); if(a)a.addEventListener('click',function(e){ e.preventDefault(); var b=document.getElementById('bolk-corner-btn'); if(b)b.click(); });
+      return; }
+    var c=window.BOLK&&BOLK.activeChild?BOLK.activeChild():null;
+    chip.hidden=false;
+    chip.textContent='🏆 '+(c?firstName(c.name):'You')+' · '+total+' points saved on your account';
+  }
+  function refreshChip(){
+    if(!window.BOLK||!BOLK.client){ chip.hidden=true; return; }
+    BOLK.client.auth.getSession().then(function(s){
+      signedIn=!!(s&&s.data&&s.data.session);
+      if(!signedIn){ paintChip(0); return; }
+      var p=BOLK.getProfile&&BOLK.getProfile();
+      myName=p?(p.display_name||''):'';
+      BOLK.myScores().then(function(rows){
+        var k=activeKey(), total=0;
+        rows.forEach(function(r){ if(r.child_key===k)total+=r.best_points; });
+        paintChip(total);
+      });
+    },function(){ chip.hidden=true; });
+  }
+  /* ---------- the card ---------- */
+  var shareInfo=null, shareBlob=null, nameMode='me';
+  function playerName(){
+    var c=window.BOLK&&BOLK.activeChild?BOLK.activeChild():null;
+    if(nameMode==='anon')return '';
+    if(c&&c.name)return firstName(c.name);
+    return firstName(myName);
+  }
+  function gameImage(info){
+    try{
+      var base=info.gameId.replace(/p$/,'');
+      var g=(window.GAMES||[]).filter(function(x){return x.prefix===base;})[0];
+      if(g&&g.image)return g.image;
+    }catch(e){}
+    var card=document.getElementById(info.cardId);
+    if(card){ var img=card.querySelector('.jig-ref img, figure img'); if(img&&img.src)return img.src; }
+    return null;
+  }
+  function renderCard(info){
+    return new Promise(function(done){
+      var cv=document.createElement('canvas'); cv.width=1080; cv.height=1080;
+      var x=cv.getContext('2d');
+      function finish(){ try{ cv.toBlob(function(b){ done(b); },'image/png'); }catch(e){ done(null); } }
+      function draw(img){
+        x.fillStyle='#fffaf0'; x.fillRect(0,0,1080,1080);
+        x.strokeStyle='#c99700'; x.lineWidth=10; x.strokeRect(24,24,1032,1032);
+        x.strokeStyle='#1d5c46'; x.lineWidth=3; x.strokeRect(44,44,992,992);
+        x.fillStyle='#6b5a43'; x.font='700 34px Georgia,serif'; x.textAlign='right';
+        x.fillText('ב״ה',1000,100);
+        var topH=430;
+        if(img){ try{
+          var iw=img.naturalWidth, ih=img.naturalHeight, sc=Math.max(992/iw, topH/ih);
+          x.save(); x.beginPath(); x.rect(44,44,992,topH); x.clip();
+          x.drawImage(img,44+(992-iw*sc)/2,44+(topH-ih*sc)/2,iw*sc,ih*sc); x.restore();
+        }catch(e){ img=null; } }
+        if(!img){
+          x.fillStyle='#14532d'; x.fillRect(44,44,992,topH);
+          x.fillStyle='#f5c542'; x.font='150px Georgia,serif'; x.textAlign='center';
+          x.fillText('✡',540,44+topH/2+40);
+          x.fillStyle='#fff8e6'; x.font='900 54px Georgia,serif';
+          x.fillText('Book of Life Kids',540,44+topH-70);
+        }
+        x.textAlign='center';
+        x.fillStyle='#1d5c46'; x.font='900 64px Georgia,serif';
+        x.fillText('🏆 NEW HIGH SCORE',540,590);
+        x.fillStyle='#c99700'; x.font='900 190px Georgia,serif';
+        x.fillText(String(info.points),540,770);
+        x.fillStyle='#6b4f26'; x.font='900 44px Georgia,serif';
+        x.fillText('points',540,830);
+        x.fillStyle='#3a2a18'; x.font='700 40px Georgia,serif';
+        var t=info.title; if(t.length>42)t=t.slice(0,41)+'…';
+        x.fillText(t,540,895);
+        var nm=playerName();
+        x.fillStyle='#6b5a43'; x.font='700 36px Georgia,serif';
+        x.fillText(nm?('by '+nm):'by a Book of Life Kids player',540,945);
+        x.fillStyle='#14532d'; x.font='900 46px Georgia,serif';
+        x.fillText('Book of Life Kids',540,1010);
+        x.fillStyle='#8a6d1f'; x.font='700 34px Georgia,serif';
+        x.fillText('bookoflifekids.com',540,1052);
+        finish();
+      }
+      var src=gameImage(info);
+      if(src){ var im=new Image(); im.crossOrigin='anonymous';
+        im.onload=function(){ draw(im); };
+        im.onerror=function(){ draw(null); };
+        im.src=src;
+      } else draw(null);
+    });
+  }
+  function openShare(info){
+    shareInfo=info; nameMode='me';
+    var nm=document.getElementById('share-name-me');
+    var c=window.BOLK&&BOLK.activeChild?BOLK.activeChild():null;
+    var fn=c?firstName(c.name):firstName(myName);
+    nm.textContent=fn?('Use '+fn+'\u2019s first name'):'Use my first name';
+    nm.classList.add('on'); document.getElementById('share-name-anon').classList.remove('on');
+    document.getElementById('share-note').textContent='';
+    modal.hidden=false;
+    rerender();
+  }
+  function rerender(){
+    if(!shareInfo)return;
+    renderCard(shareInfo).then(function(b){
+      shareBlob=b;
+      if(b)document.getElementById('share-img').src=URL.createObjectURL(b);
+    });
+  }
+  document.getElementById('share-name-me').addEventListener('click',function(){
+    nameMode='me'; this.classList.add('on');
+    document.getElementById('share-name-anon').classList.remove('on'); rerender();
+  });
+  document.getElementById('share-name-anon').addEventListener('click',function(){
+    nameMode='anon'; this.classList.add('on');
+    document.getElementById('share-name-me').classList.remove('on'); rerender();
+  });
+  document.getElementById('share-close').addEventListener('click',function(){ modal.hidden=true; });
+  modal.addEventListener('click',function(e){ if(e.target===modal)modal.hidden=true; });
+  function note(t){ document.getElementById('share-note').textContent=t; }
+  function download(){
+    if(!shareBlob){ note('The card is still drawing — one moment.'); return; }
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(shareBlob);
+    a.download='book-of-life-kids-high-score.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.getElementById('share-dest-dl').addEventListener('click',function(){
+    download(); note('Saved to your downloads. 💛');
+  });
+  function sheetOrDownload(){
+    if(shareBlob&&navigator.canShare){
+      try{
+        var f=new File([shareBlob],'book-of-life-kids-high-score.png',{type:'image/png'});
+        if(navigator.canShare({files:[f]})){
+          navigator.share({files:[f],title:'My Book of Life Kids high score'}).then(
+            function(){ note('Shared! 💛'); }, function(){});
+          return;
+        }
+      }catch(e){}
+    }
+    download(); note('Saved — post it from your photos to share your score. 💛');
+  }
+  document.getElementById('share-dest-ig').addEventListener('click',sheetOrDownload);
+  document.getElementById('share-dest-fb').addEventListener('click',sheetOrDownload);
+  document.getElementById('share-dest-family').addEventListener('click',function(){
+    if(!signedIn){ note('Log in first — family cards live on your account. 💛'); return; }
+    if(!shareInfo)return;
+    BOLK.saveScoreCard({
+      gameId:shareInfo.gameId, gameName:shareInfo.title, points:shareInfo.points,
+      childName:playerName()
+    }).then(function(){ note('Sent to your family shelf — it is in your account panel now. 💛'); },
+            function(){ note('That did not send — try once more.'); });
+  });
+  /* ---------- the adapter ---------- */
+  function starsOf(card){ var s=card.querySelector('.stars'); if(!s)return 0;
+    return (s.textContent.match(/★/g)||[]).length; }
+  function watchCard(card){
+    var status=card.querySelector('.status');
+    if(!status||!status.id)return;
+    var gameId=status.id.replace(/-status$/,'');
+    var h3=card.querySelector('h3');
+    var title=h3?h3.textContent:'Game';
+    var reportedText=null;
+    function check(){
+      var t=status.textContent||'';
+      var m=t.match(/⭐\s*(\d+)\s*points/);
+      if(!m){ reportedText=null; return; }
+      if(reportedText===t)return;
+      reportedText=t;
+      var points=parseInt(m[1],10);
+      if(!window.BOLK||!BOLK.reportScore)return;
+      if(!signedIn)return; /* signed-out play stays local, as designed */
+      BOLK.reportScore(gameId,points,starsOf(card)).then(function(r){
+        if(r&&typeof r.total==='number')paintChip(r.total);
+        if(r&&r.new_best){
+          var old=card.querySelector('.share-pop'); if(old)old.remove();
+          var b=document.createElement('button');
+          b.type='button'; b.className='share-pop';
+          b.textContent='📣 Share my high score!';
+          b.addEventListener('click',function(){
+            openShare({gameId:gameId,title:title,points:points,cardId:card.id});
+          });
+          status.parentNode.insertBefore(b,status.nextSibling);
+        }
+      }).catch(function(){});
+    }
+    new MutationObserver(check).observe(status,{childList:true,characterData:true,subtree:true});
+    check();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#play .card.game'),watchCard);
+  refreshChip();
+  if(window.BOLK&&BOLK.client){ BOLK.client.auth.onAuthStateChange(function(){ setTimeout(refreshChip,600); }); }
 })();
 </script>
 </body>
