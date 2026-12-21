@@ -106,6 +106,10 @@
     if (page !== 'classroom.html') return;
     var picker = document.querySelector('.picker');
     if (!picker) return;
+    if (sess.rooms && sess.rooms.speakers === false) {
+      var ms = document.getElementById('menachemSpeak');
+      if (ms) ms.style.display = 'none';
+    }
     var trySet = function () {
       if (sess.child_key === 'parent' && window.BOLK_setActiveProfile) {
         window.BOLK_setActiveProfile('parent', sess.first_name || 'Parent', '');
