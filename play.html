@@ -1287,37 +1287,71 @@
       again:document.getElementById(cfg.prefix+'-again')
     };
     if(!els.mount)return;
-    function buildGame(){
+    function buildGame(g){
       var reset=null;
-      if(cfg.kind==='wordsearch')reset=buildWS(cfg,els);
-      else if(cfg.kind==='scramble')reset=buildSC(cfg,els);
-      else if(cfg.kind==='maze')reset=buildMZ(cfg,els);
-      else if(cfg.kind==='crossword')reset=buildCW(cfg,els);
-      else if(cfg.kind==='memory')reset=buildMM(cfg,els);
-      else if(cfg.kind==='jigsaw')reset=buildJG(cfg,els);
+      if(g.kind==='wordsearch')reset=buildWS(g,els);
+      else if(g.kind==='scramble')reset=buildSC(g,els);
+      else if(g.kind==='maze')reset=buildMZ(g,els);
+      else if(g.kind==='crossword')reset=buildCW(g,els);
+      else if(g.kind==='memory')reset=buildMM(g,els);
+      else if(g.kind==='jigsaw')reset=buildJG(g,els);
       if(reset)els.again.addEventListener('click',function(){
         els.status.textContent='';els.stars.textContent='';els.again.classList.remove('show');reset();
       });
     }
-    if(cfg.access!=='member'){ buildGame(); return; }
-    /* Members games are locked FOR REAL (owner walk N2, 2026-12-20):
-       the board is built only when the account layer confirms full
-       access — the owner, or an active membership. Everyone else gets
-       the lock note, never the game. */
+    if(cfg.access!=='member'){ buildGame(cfg); return; }
+    /* Members games TEASE on free accounts (Serg, 2026-12-20): a free
+       visitor plays a trimmed taste; the full game is built only when
+       the account layer confirms full access — the owner, or an active
+       membership. A taste never completes the game: it saves under its
+       own key (prefix + "p"), scores at the preview tier, and carries
+       the members banner. Taste sizes: word search = first 3 words,
+       memory = first board, maze = first road, scramble = first 2
+       words, jigsaw = the 3x3 cut of the same picture. The crossword
+       is the one game that cannot be cut — its grid IS the puzzle —
+       so it keeps the lock note and points at the free preview one. */
+    function previewCfg(){
+      var p={}; for(var k in cfg)p[k]=cfg[k];
+      p.prefix=cfg.prefix+'p';
+      if(cfg.kind==='wordsearch'){ p.words=cfg.words.slice(0,3); p.placements=cfg.placements.slice(0,3); p.points=15; }
+      else if(cfg.kind==='memory'){ p.rounds=cfg.rounds.slice(0,1); p.points=15; }
+      else if(cfg.kind==='maze'){ p.stages=cfg.stages.slice(0,1); p.points=10; }
+      else if(cfg.kind==='scramble'){ p.items=cfg.items.slice(0,2); p.points=12; }
+      else if(cfg.kind==='jigsaw'){ p.n=3; p.points=15; }
+      return p;
+    }
     els.mount.innerHTML='<p style="font-weight:800;padding:1rem .5rem">⭐ Members game — checking your account…</p>';
-    var lockNote='<p style="font-weight:800;padding:1rem .5rem">⭐ This is a Members game. <a href="membership.html">Members play every game</a>. 💛</p>';
+    var lockNote='<p style="font-weight:800;padding:1rem .5rem">⭐ This is a Members game. <a href="membership.html">Members play every game</a> — and a free crossword preview waits for you in the 12+ shelf. 💛</p>';
     var tries=0;
     var wait=setInterval(function(){
       tries++;
       if(window.BOLK&&BOLK.hasFullAccess){
         clearInterval(wait);
         BOLK.hasFullAccess().then(function(ok){
-          if(ok){ els.mount.innerHTML=''; buildGame(); }
-          else{ els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none'; }
+          els.mount.innerHTML='';
+          if(ok){ buildGame(cfg); }
+          else if(cfg.kind==='crossword'){
+            els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
+          } else {
+            buildGame(previewCfg());
+            var d=document.createElement('p');
+            d.style.cssText='font-weight:800;padding:.8rem .5rem 0';
+            d.innerHTML='🍬 You are tasting this Members game — <a href="membership.html">members get the whole game</a>. 💛';
+            els.mount.parentNode.insertBefore(d,els.mount.nextSibling);
+          }
         });
       } else if(tries>60){
         clearInterval(wait);
-        els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
+        els.mount.innerHTML='';
+        if(cfg.kind==='crossword'){
+          els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
+        } else {
+          buildGame(previewCfg());
+          var d2=document.createElement('p');
+          d2.style.cssText='font-weight:800;padding:.8rem .5rem 0';
+          d2.innerHTML='🍬 You are tasting this Members game — <a href="membership.html">members get the whole game</a>. 💛';
+          els.mount.parentNode.insertBefore(d2,els.mount.nextSibling);
+        }
       }
     },100);
   });
