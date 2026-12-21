@@ -45,7 +45,7 @@ window.BOLK_WORDS_DATA = {
       },
       {
        "hebrew": "כָה",
-       "translit": "chah",
+       "translit": "khah",
        "letters": [
         {
          "order": 11
@@ -185,7 +185,7 @@ window.BOLK_WORDS_DATA = {
      "syllables": [
       {
        "hebrew": "חֶ",
-       "translit": "Che",
+       "translit": "Khe",
        "letters": [
         {
          "order": 8
@@ -549,7 +549,7 @@ window.BOLK_WORDS_DATA = {
       },
       {
        "hebrew": "חֶם",
-       "translit": "chem",
+       "translit": "khem",
        "letters": [
         {
          "order": 8
@@ -695,7 +695,7 @@ window.BOLK_WORDS_DATA = {
     },
     {
      "hebrew": "לֶךְ",
-     "translit": "lech",
+     "translit": "lekh",
      "letters": [
       {
        "order": 12
