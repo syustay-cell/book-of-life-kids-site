@@ -1,0 +1,133 @@
+/* Book of Life Kids — KID MODE guard (Golden Key, 2026-12-21).
+ *
+ * Loaded after bolk-auth.js on the kid-facing pages. When a Golden Key
+ * session is active in this tab (sessionStorage 'bolkKid', set by
+ * kid.html), this script:
+ *   - validates the grant once per page (kid_check) and refreshes the
+ *     room set — a room a parent switched off is gone on the next page;
+ *   - enforces the scope: if this page's room is not on her key, it
+ *     bounces back to kid.html;
+ *   - strips the commercial/parent surfaces (nav links to Shop,
+ *     Membership, Sponsor, Events; the account corner; the cart) — in
+ *     kid mode they are not rendered;
+ *   - re-points the account layer's listen/score calls to the kid
+ *     versions, so her listens count against the family's cap and her
+ *     scores land in the same store under her own key;
+ *   - adds a floating "My Room" home button and a speaker button that
+ *     reads the page's main heading and first instruction aloud.
+ * With no kid session, it does nothing at all.
+ */
+(function () {
+  "use strict";
+  var sess = null;
+  try { sess = JSON.parse(sessionStorage.getItem('bolkKid') || 'null'); } catch (e) {}
+  if (!sess || !sess.token || !sess.grant) return;
+
+  var PAGE_ROOM = {
+    'classroom.html': 'classroom', 'play.html': 'games',
+    'birthday.html': 'birthday', 'listen.html': 'listen',
+    'watch.html': 'listen', 'books.html': 'books',
+    'vayechi.html': 'scroll', 'haazinu.html': 'listen',
+    'haazinu-little.html': 'listen', 'bar-mitzvah.html': 'barmitzvah'
+  };
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  var room = PAGE_ROOM[page];
+  if (!room) return; // not a kid-facing page: kid mode simply doesn't apply
+
+  var rooms = sess.rooms || {};
+  if (!rooms[room]) { location.replace('kid.html?t=' + encodeURIComponent(sess.token)); return; }
+
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  var sb = null;
+  try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) {}
+
+  function save() { try { sessionStorage.setItem('bolkKid', JSON.stringify(sess)); } catch (e) {} }
+
+  /* ---- validate + refresh rooms (once per page) ---- */
+  if (sb) {
+    sb.rpc('kid_check', { p_token: sess.token, p_grant: sess.grant }).then(function (r) {
+      var d = (r && r.data) || {};
+      if (r.error || d.status !== 'ok') {
+        try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
+        location.replace('kid.html?t=' + encodeURIComponent(sess.token));
+        return;
+      }
+      sess.rooms = d.rooms || {}; sess.full_access = !!d.full_access;
+      sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane;
+      save();
+      if (!sess.rooms[room]) location.replace('kid.html?t=' + encodeURIComponent(sess.token));
+    }).catch(function () {});
+  }
+
+  /* ---- re-point the account layer's kid-relevant calls ---- */
+  function shim() {
+    if (!window.BOLK || !sb) return;
+    window.BOLK.recordListen = function () {
+      return sb.rpc('kid_record_listen', { p_token: sess.token, p_grant: sess.grant })
+        .then(function (r) { if (r.error) throw r.error; return r.data; });
+    };
+    window.BOLK.reportScore = function (game, points, stars) {
+      return sb.rpc('kid_record_score', {
+        p_token: sess.token, p_grant: sess.grant,
+        p_game: game, p_points: points, p_stars: stars
+      }).then(function (r) { if (r.error) throw r.error; return r.data; });
+    };
+    window.BOLK.hasFullAccess = function () { return Promise.resolve(!!sess.full_access); };
+    window.BOLK.activeChild = function () {
+      return { key: sess.child_key, name: sess.first_name || '' };
+    };
+  }
+  if (window.BOLK) shim();
+  else document.addEventListener('DOMContentLoaded', shim);
+
+  /* ---- strip commerce + account surfaces, add kid chrome ---- */
+  function applyChrome() {
+    var kill = ['shop.html', 'membership.html', 'sponsor.html', 'events.html'];
+    document.querySelectorAll('nav a, footer a').forEach(function (a) {
+      var h = (a.getAttribute('href') || '').toLowerCase();
+      if (kill.some(function (k) { return h.indexOf(k) >= 0; })) a.style.display = 'none';
+    });
+    ['bolk-auth-root', 'bolk-cart-root'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    document.querySelectorAll('.cart-btn,#cartBtn,[data-cart]').forEach(function (el) { el.style.display = 'none'; });
+
+    if (document.getElementById('bolkKidBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'bolkKidBar';
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;gap:.5rem;align-items:center;background:rgba(255,253,246,.97);border:1.5px solid rgba(184,134,11,.5);border-radius:999px;padding:.45rem .6rem;box-shadow:0 14px 32px rgba(58,42,24,.25);font-family:Nunito,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif';
+    var label = document.createElement('span');
+    label.textContent = '🔑 ' + (sess.first_name || 'My Room');
+    label.style.cssText = 'font-weight:900;color:#265233;padding:0 .35rem';
+    var home = document.createElement('a');
+    home.href = 'kid.html?t=' + encodeURIComponent(sess.token);
+    home.textContent = '🏠 My Room';
+    home.style.cssText = 'font-weight:900;color:#3a2a18;text-decoration:none;background:linear-gradient(180deg,#f6dd8f,#e8c96a);border-radius:999px;padding:.5rem .95rem';
+    var spk = document.createElement('button');
+    spk.type = 'button'; spk.textContent = '🔊 Hear this page';
+    spk.style.cssText = 'font-weight:800;color:#265233;background:#eef7ee;border:1.5px solid rgba(38,82,51,.35);border-radius:999px;padding:.5rem .9rem;cursor:pointer;font-family:inherit';
+    spk.addEventListener('click', function () {
+      var bits = [];
+      var h = document.querySelector('h1') || document.querySelector('h2');
+      if (h) bits.push(h.textContent.trim());
+      var p = document.querySelector('.intro, .section-sub, main p, .card p');
+      if (p) bits.push(p.textContent.trim());
+      var text = bits.join('. ');
+      if (text && window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US'; u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    });
+    bar.appendChild(label); bar.appendChild(home); bar.appendChild(spk);
+    document.body.appendChild(bar);
+    document.body.style.paddingBottom = '5.2rem';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyChrome);
+  else applyChrome();
+})();
