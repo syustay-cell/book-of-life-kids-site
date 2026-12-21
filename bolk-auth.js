@@ -450,31 +450,18 @@
     }
   }
 
-  /* Progress comes from the ONE ledger — the same store the Classroom
-     writes (localStorage "bolkClassroomSite.v2", keyed name|birthDate),
-     unioned with the migration seed (ledger-seed.js) so a device that has
-     not opened the Classroom yet still shows the family's real numbers.
-     Stars are DERIVED (1 per completed letter activity; a letter with all
-     5 activities is mastered) — never read from the children.stars column,
-     which nothing writes. Added 2026-12-20, parked account-wiring session
-     (owner-walk findings P4/N4; Serg's rule: progress must be sent to
-     where it needs to be sent). */
+  /* Progress comes from the ONE ledger: the server table
+     classroom_progress (the record of truth), unioned with this
+     device's Classroom cache (localStorage "bolkClassroomSite.v2",
+     keyed name|birthDate) for anything not yet synced. The old
+     migration seed was DELETED 2026-12-21 — real child data never
+     ships in a site file. Stars are DERIVED (1 per completed letter
+     activity; a letter with all 5 activities is mastered) — never read
+     from the children.stars column, which nothing writes. */
   function ledgerProgress(name, birthDate, serverItems) {
     var key = (name || '').trim().toLowerCase() + '|' + (birthDate || '');
     var done = {};
-    function absorb(completions) {
-      (completions || []).forEach(function (c) {
-        if (!done[c.letterOrder]) done[c.letterOrder] = {};
-        done[c.letterOrder][c.activity] = true;
-      });
-    }
     try {
-      if (window.BOLK_LEDGER_SEED && window.BOLK_LEDGER_SEED.children) {
-        window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
-          var k2 = (kid.name || '').trim().toLowerCase() + '|' + (kid.birthDate || '');
-          if (k2 === key) absorb(kid.completions);
-        });
-      }
       var raw = localStorage.getItem('bolkClassroomSite.v2');
       if (raw) {
         var store = JSON.parse(raw);
