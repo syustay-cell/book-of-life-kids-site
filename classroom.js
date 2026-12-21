@@ -100,6 +100,11 @@
          cards (this week's / this month's stars) sum from these. */
       if (!p.doneDates) p.doneDates = {};
       p.doneDates[order + '|' + act] = new Date().toISOString().slice(0, 10);
+      /* Record it in the shared ledger too (2026-12-21): the parent
+         side reads the server copy, so a star earned here shows there. */
+      if (window.BOLK && window.BOLK.classroomPush && identity) {
+        try { window.BOLK.classroomPush(identity.key, [{ item: 'L:' + order + ':' + act, done_on: p.doneDates[order + '|' + act] }]); } catch (e) {}
+      }
     }
     save();
     var fresh = earnedBadges().filter(function (k) { return !before.has(k); });
@@ -122,6 +127,7 @@
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
+    syncWhenReady(0);
   }
   function renderPicker() {
     curEl.textContent = identity ? ("Learning as: " + identity.name + " · b. " + identity.birthDate) : "No child picked yet — lessons work, and saving begins when you pick a child.";
@@ -144,6 +150,54 @@
     if (rec) setIdentity(rec.name, rec.birthDate);
   });
   window.BOLK_getProfile = function () { return identity ? { name: identity.name, birthDate: identity.birthDate } : null; };
+
+  /* ---------- server sync: the shared ledger of record (2026-12-21) ----------
+     Serg's rule: progress is recorded ONCE and every side shows the
+     same truth. The local store is this device's working cache; the
+     record itself lives in Supabase (classroom_progress). On identity:
+     pull the server copy, merge (union; earliest date wins), then push
+     whatever this device has that the server lacks — so progress made
+     in any browser (a Golden Key opened from Messages, a parent
+     session in Safari) converges to one truth the parent panel reads.
+     Kid sessions ride the Golden Key RPCs via the bolk-kid shim;
+     parent sessions ride the account RPCs. BOLK loads after this
+     script, so the first sync waits for it. Signed-out: local only. */
+  var syncBusy = false;
+  function syncClassroom() {
+    if (!identity || syncBusy) return;
+    if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
+    syncBusy = true;
+    var done = function () { syncBusy = false; };
+    window.BOLK.classroomPullAll().then(function (rows) {
+      var p = prof(); if (!p) return;
+      if (!p.doneDates) p.doneDates = {};
+      var serverHas = {};
+      (rows || []).forEach(function (r) {
+        if (r.child_key !== identity.key) return;
+        serverHas[r.item] = r.done_on;
+        var m = /^L:(\d+):(.+)$/.exec(r.item);
+        if (!m) return;
+        var ord = m[1], act = m[2];
+        if (!p.done[ord]) p.done[ord] = [];
+        if (p.done[ord].indexOf(act) === -1) p.done[ord].push(act);
+        var dk = ord + '|' + act;
+        if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
+      });
+      save(); renderSummary(); renderPath();
+      var push = [];
+      Object.keys(p.done).forEach(function (ord) {
+        (p.done[ord] || []).forEach(function (act) {
+          var item = 'L:' + ord + ':' + act;
+          if (!serverHas[item]) push.push({ item: item, done_on: p.doneDates[ord + '|' + act] || new Date().toISOString().slice(0, 10) });
+        });
+      });
+      if (push.length) { try { window.BOLK.classroomPush(identity.key, push); } catch (e) {} }
+    }).then(done, done);
+  }
+  function syncWhenReady(tries) {
+    if (window.BOLK && window.BOLK.classroomPullAll) { syncClassroom(); return; }
+    if ((tries || 0) < 12) setTimeout(function () { syncWhenReady((tries || 0) + 1); }, 700);
+  }
   /* Golden Key kid mode: the key already says who is learning. Resolve
      the classroom identity from the child's key (same name|birthdate
      key the server uses) so the picker can be hidden entirely. */
@@ -273,7 +327,7 @@
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", currentTab === a.key ? "true" : "false");
       b.innerHTML = '<span class="ic" aria-hidden="true">' + a.icon + "</span>" + a.label + (done.has(a.key) ? " ⭐" : "");
-      b.addEventListener("click", function () { currentTab = a.key; player.pause(); renderLesson(); });
+      b.addEventListener("click", function () { currentTab = a.key; player.pause(); if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll(); renderLesson(); });
       tabs.appendChild(b);
     });
 
@@ -331,9 +385,15 @@
     var cb = panel.querySelector("[data-complete]");
     panel.querySelectorAll("[data-hear]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        player.src = CLIP_BASE + btn.getAttribute("data-file");
-        var p = player.play();
-        if (p && p.catch) p.catch(function () {});
+        /* Play/stop toggle (Serg's rule, 2026-12-21): the same tap
+           that starts a sound stops it; the governor keeps one voice
+           at a time and glows the playing button. */
+        if (window.BOLK_AUDIO) window.BOLK_AUDIO.clipToggle(btn, CLIP_BASE + btn.getAttribute("data-file"));
+        else {
+          player.src = CLIP_BASE + btn.getAttribute("data-file");
+          var p = player.play();
+          if (p && p.catch) p.catch(function () {});
+        }
         btn.classList.add("played");
         heard.add(btn.getAttribute("data-hear"));
         status.textContent = "You listened to " + heard.size + " sound" + (heard.size > 1 ? "s" : "") + "!";
@@ -523,6 +583,7 @@
 
   /* ---------- init ---------- */
   renderPicker();
+  syncWhenReady(0);
   renderSummary();
   renderPath();
   if (identity && window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(identity.name, identity.birthDate);
