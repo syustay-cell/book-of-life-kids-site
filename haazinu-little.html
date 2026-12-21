@@ -88,6 +88,43 @@
   nav a:hover{border-color:var(--gold)}
   .bh-mark{align-self:stretch;margin-right:-1.25rem}
 </style>
+<style>
+  /* ---- Modern pass (2026-12-21): the site standard — soft layered
+     shadows, big friendly radii, pill controls, hover lift, soft
+     entrance. Presentation only. ---- */
+  body{background:radial-gradient(ellipse at 50% 16%,#fffbe9 0%,var(--parchment) 52%,#ecd9a8 100%)}
+  body::before{opacity:.12}
+  @keyframes bolkRiseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  nav,.intro,.card,.section-h,.section-sub{animation:bolkRiseIn .5s ease both}
+  nav a{background:rgba(255,253,246,.92);border-color:rgba(217,190,127,.6);box-shadow:0 3px 10px rgba(120,85,20,.08);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  nav a:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 8px 18px rgba(120,85,20,.13)}
+  .card{background:rgba(255,253,246,.95);border:1px solid rgba(217,190,127,.55);border-radius:24px;padding:1.35rem 1.45rem;box-shadow:0 18px 40px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08);transition:transform .22s ease,box-shadow .22s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:0 24px 48px rgba(120,85,20,.16),0 4px 12px rgba(120,85,20,.09)}
+  .card h2{font-size:1.14rem;letter-spacing:.05em}
+  .section-h{color:#265233;letter-spacing:.03em}
+  .num{width:2.55rem;height:2.55rem;background:radial-gradient(circle at 32% 30%,#f6dd8f,#d9a92f);color:#3a2a18;box-shadow:0 6px 14px rgba(184,134,11,.35);font-weight:800}
+  .v-btn,.p-btn{border-radius:18px;border:1.5px solid rgba(184,134,11,.45);background:#fffef9;box-shadow:0 4px 14px rgba(120,85,20,.10);transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+  .v-btn:hover,.p-btn:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(120,85,20,.15)}
+  .v-btn[aria-pressed="true"]{background:linear-gradient(160deg,#265233,#173a21);color:#fdf6dd;border-color:#173a21;box-shadow:0 10px 22px rgba(23,58,33,.35)}
+  .whole{background:linear-gradient(160deg,#265233,#173a21);border:1px solid rgba(232,201,106,.5);border-radius:26px;box-shadow:0 26px 54px rgba(23,58,33,.35),0 4px 14px rgba(23,58,33,.25)}
+  .whole .p-btn{background:rgba(253,246,221,.12);color:#fdf6dd;border-color:rgba(232,201,106,.65);box-shadow:none}
+  .whole .p-btn:hover{background:rgba(253,246,221,.2)}
+  .upsell{border:1.5px solid rgba(184,134,11,.55);box-shadow:0 0 0 4px rgba(184,134,11,.14),0 18px 40px rgba(120,85,20,.13)}
+  .cta{background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;box-shadow:0 12px 26px rgba(224,123,42,.35);font-weight:800;transition:transform .16s ease,box-shadow .16s ease}
+  .cta:hover{background:linear-gradient(180deg,#f08a3c,#e07b2a);transform:translateY(-2px);box-shadow:0 16px 32px rgba(224,123,42,.42)}
+  .flame{filter:drop-shadow(0 0 20px rgba(224,123,42,.5))}
+  @media (prefers-reduced-motion: reduce){nav,.intro,.card,.section-h,.section-sub{animation:none}.card,.cta,nav a,.v-btn,.p-btn{transition:none}}
+  .v-btn{display:flex;align-items:center;justify-content:center;gap:.55rem}
+  .v-ic{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;background:radial-gradient(circle at 32% 30%,#f6dd8f,#d9a92f);color:#3a2a18;display:inline-flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 10px rgba(184,134,11,.35)}
+  .v-btn[aria-pressed="true"] .v-ic{background:radial-gradient(circle at 32% 30%,#ffe9a8,#e8c96a)}
+  .stage{padding:1.4rem 1.2rem .6rem;text-align:left}
+  .stage>h2{margin-bottom:.3rem;text-align:center}
+  .stage-where{text-align:center;font-weight:800;color:#7a5a17;margin-bottom:.6rem}
+  .card.chapter{background:transparent;border:none;border-bottom:1px dashed rgba(184,134,11,.35);border-radius:18px;box-shadow:none;margin-bottom:0;padding:.95rem .55rem;max-width:none;animation:none;transition:background .25s ease}
+  .card.chapter:last-child{border-bottom:none}
+  .card.chapter:hover{transform:none;box-shadow:none}
+  .card.chapter.active{background:linear-gradient(180deg,rgba(246,221,143,.35),rgba(246,221,143,.12));box-shadow:inset 0 0 0 1.5px rgba(184,134,11,.45)}
+</style>
 </head>
 <body>
   <a class="skip" href="#whole-book">Skip to the whole book, page by page</a>
@@ -109,14 +146,15 @@
   <a href="sponsor.html">💛 Sponsor</a>
 </nav>
 
+  <p id="bolkListenNote" style="display:none;max-width:620px;width:100%;background:#fff3f3;border:1.5px solid #d9534f;border-radius:14px;padding:.8rem 1rem;font-weight:700;margin:0 auto 1rem"></p>
   <p class="intro">You scanned the song! 🎵 Snuggle up and listen together. This is <strong>Moshe's Song</strong> from your Ha'azinu book, read aloud in nine short parts — the very same words printed in your little book. Press play, point to each picture in the scroll, and sing along. One part at a time, or the whole song from beginning to end.</p>
   <div class="card voices" role="group" aria-labelledby="voice-h">
     <h2 id="voice-h">🎙️ Narrator Voice</h2>
     <p>Choose who reads aloud — every player on this page will use the voice you pick.</p>
     <div class="v-row">
-      <button type="button" class="v-btn" data-voice="moses" aria-pressed="true">Moses — the wise elder</button>
-      <button type="button" class="v-btn" data-voice="aria" aria-pressed="false">The gentle reader</button>
-      <button type="button" class="v-btn" data-voice="warm" aria-pressed="false">The warm storyteller</button>
+      <button type="button" class="v-btn" data-voice="moses" aria-pressed="true"><span class="v-ic">M</span>Moses — the wise elder</button>
+      <button type="button" class="v-btn" data-voice="aria" aria-pressed="false"><span class="v-ic">G</span>The gentle reader</button>
+      <button type="button" class="v-btn" data-voice="warm" aria-pressed="false"><span class="v-ic">W</span>The warm storyteller</button>
     </div>
   </div>
 
@@ -130,7 +168,10 @@
     <audio preload="metadata" data-set="audio-little" data-file="haazinu-little-full-song.mp3" src="audio-little-moses/haazinu-little-full-song.mp3" aria-label="Play the whole song: all nine parts of Moshe’s Song"></audio>
   </div>
 
-  <div class="card">
+  <div class="card stage">
+    <h2>🎧 LISTEN TOGETHER — PART BY PART</h2>
+    <p id="stageWhere" class="stage-where">Tap any part — when it ends, the next part begins, all the way through the song. 💛</p>
+  <div class="card chapter" data-part="1">
     <div class="track">
       <div class="num">1</div>
       <div class="track-body">
@@ -141,7 +182,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="2">
     <div class="track">
       <div class="num">2</div>
       <div class="track-body">
@@ -152,7 +193,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="3">
     <div class="track">
       <div class="num">3</div>
       <div class="track-body">
@@ -163,7 +204,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="4">
     <div class="track">
       <div class="num">4</div>
       <div class="track-body">
@@ -174,7 +215,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="5">
     <div class="track">
       <div class="num">5</div>
       <div class="track-body">
@@ -185,7 +226,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="6">
     <div class="track">
       <div class="num">6</div>
       <div class="track-body">
@@ -196,7 +237,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="7">
     <div class="track">
       <div class="num">7</div>
       <div class="track-body">
@@ -207,7 +248,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="8">
     <div class="track">
       <div class="num">8</div>
       <div class="track-body">
@@ -218,7 +259,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-part="9">
     <div class="track">
       <div class="num">9</div>
       <div class="track-body">
@@ -227,6 +268,7 @@
         <audio data-seq="song" preload="none" data-set="audio-little" data-file="haazinu-little-scroll-9.mp3" src="audio-little-moses/haazinu-little-scroll-9.mp3" aria-label="Listen to part 9 of the song: Moshe Sees the Land and Teaches Yehoshua"></audio>
       </div>
     </div>
+  </div>
   </div>
 </section>
 
@@ -240,7 +282,10 @@
     <audio data-master="book" preload="metadata" data-set="audio-little-book" data-file="haazinu-little-whole-book.mp3" src="audio-little-book-moses/haazinu-little-whole-book.mp3" aria-label="Play the whole book: all 38 pages read aloud in order"></audio>
   </div>
 
-  <div class="card">
+  <div class="card stage">
+    <h2>📖 THE WHOLE BOOK — PAGE BY PAGE</h2>
+    <p id="bookWhere" class="stage-where">Tap any page — the book reads itself aloud, page after page. 💛</p>
+  <div class="card chapter" data-page="1">
     <div class="track">
       <div class="num" aria-hidden="true">1</div>
       <div class="track-body">
@@ -251,7 +296,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="2">
     <div class="track">
       <div class="num" aria-hidden="true">2</div>
       <div class="track-body">
@@ -262,7 +307,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="3">
     <div class="track">
       <div class="num" aria-hidden="true">3</div>
       <div class="track-body">
@@ -273,7 +318,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="4">
     <div class="track">
       <div class="num" aria-hidden="true">4</div>
       <div class="track-body">
@@ -284,7 +329,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="5">
     <div class="track">
       <div class="num" aria-hidden="true">5</div>
       <div class="track-body">
@@ -295,7 +340,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="6">
     <div class="track">
       <div class="num" aria-hidden="true">6</div>
       <div class="track-body">
@@ -306,7 +351,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="7">
     <div class="track">
       <div class="num" aria-hidden="true">7</div>
       <div class="track-body">
@@ -317,7 +362,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="8">
     <div class="track">
       <div class="num" aria-hidden="true">8</div>
       <div class="track-body">
@@ -328,7 +373,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="9">
     <div class="track">
       <div class="num" aria-hidden="true">9</div>
       <div class="track-body">
@@ -339,7 +384,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="10">
     <div class="track">
       <div class="num" aria-hidden="true">10</div>
       <div class="track-body">
@@ -350,7 +395,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="11">
     <div class="track">
       <div class="num" aria-hidden="true">11</div>
       <div class="track-body">
@@ -361,7 +406,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="12">
     <div class="track">
       <div class="num" aria-hidden="true">12</div>
       <div class="track-body">
@@ -372,7 +417,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="13">
     <div class="track">
       <div class="num" aria-hidden="true">13</div>
       <div class="track-body">
@@ -383,7 +428,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="14">
     <div class="track">
       <div class="num" aria-hidden="true">14</div>
       <div class="track-body">
@@ -394,7 +439,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="15">
     <div class="track">
       <div class="num" aria-hidden="true">15</div>
       <div class="track-body">
@@ -405,7 +450,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="16">
     <div class="track">
       <div class="num" aria-hidden="true">16</div>
       <div class="track-body">
@@ -416,7 +461,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="17">
     <div class="track">
       <div class="num" aria-hidden="true">17</div>
       <div class="track-body">
@@ -427,7 +472,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="18">
     <div class="track">
       <div class="num" aria-hidden="true">18</div>
       <div class="track-body">
@@ -438,7 +483,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="19">
     <div class="track">
       <div class="num" aria-hidden="true">19</div>
       <div class="track-body">
@@ -449,7 +494,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="20">
     <div class="track">
       <div class="num" aria-hidden="true">20</div>
       <div class="track-body">
@@ -460,7 +505,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="21">
     <div class="track">
       <div class="num" aria-hidden="true">21</div>
       <div class="track-body">
@@ -471,7 +516,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="22">
     <div class="track">
       <div class="num" aria-hidden="true">22</div>
       <div class="track-body">
@@ -482,7 +527,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="23">
     <div class="track">
       <div class="num" aria-hidden="true">23</div>
       <div class="track-body">
@@ -493,7 +538,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="24">
     <div class="track">
       <div class="num" aria-hidden="true">24</div>
       <div class="track-body">
@@ -504,7 +549,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="25">
     <div class="track">
       <div class="num" aria-hidden="true">25</div>
       <div class="track-body">
@@ -515,7 +560,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="26">
     <div class="track">
       <div class="num" aria-hidden="true">26</div>
       <div class="track-body">
@@ -526,7 +571,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="27">
     <div class="track">
       <div class="num" aria-hidden="true">27</div>
       <div class="track-body">
@@ -537,7 +582,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="28">
     <div class="track">
       <div class="num" aria-hidden="true">28</div>
       <div class="track-body">
@@ -548,7 +593,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="29">
     <div class="track">
       <div class="num" aria-hidden="true">29</div>
       <div class="track-body">
@@ -559,7 +604,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="30">
     <div class="track">
       <div class="num" aria-hidden="true">30</div>
       <div class="track-body">
@@ -570,7 +615,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="31">
     <div class="track">
       <div class="num" aria-hidden="true">31</div>
       <div class="track-body">
@@ -581,7 +626,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="32">
     <div class="track">
       <div class="num" aria-hidden="true">32</div>
       <div class="track-body">
@@ -592,7 +637,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="33">
     <div class="track">
       <div class="num" aria-hidden="true">33</div>
       <div class="track-body">
@@ -603,7 +648,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="34">
     <div class="track">
       <div class="num" aria-hidden="true">34</div>
       <div class="track-body">
@@ -614,7 +659,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="35">
     <div class="track">
       <div class="num" aria-hidden="true">35</div>
       <div class="track-body">
@@ -625,7 +670,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="36">
     <div class="track">
       <div class="num" aria-hidden="true">36</div>
       <div class="track-body">
@@ -636,7 +681,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="37">
     <div class="track">
       <div class="num" aria-hidden="true">37</div>
       <div class="track-body">
@@ -647,7 +692,7 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card chapter" data-page="38">
     <div class="track">
       <div class="num" aria-hidden="true">38</div>
       <div class="track-body">
@@ -657,18 +702,44 @@
       </div>
     </div>
   </div>
+  </div>
 </section>
 </main>
 
   <div class="card upsell">
     <div class="big">Make your next Parsha custom</div>
     <div class="sub">Subscribe for custom — a new book every week, made for your child, with their name on the cover.</div>
-    <a class="cta" href="/">Visit Book of Life Kids</a>
+    <a class="cta" href="membership.html">⭐ See Membership</a>
   </div>
 
   <footer>Book of Life Kids Torah Collection · <a href="/">bookoflifekids.com</a> · 📸 Follow us on Instagram — <a href="https://www.instagram.com/bookoflifekids/">@bookoflifekids</a><div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 
+<script>
+  // Listen Together stages: light the part/page that is playing and keep
+  // the "Part N of 9" / "Page N of 38" lines current. Presentation only.
+  (function () {
+    "use strict";
+    function wire(seq, whereId, label, doneText) {
+      var where = document.getElementById(whereId);
+      var parts = Array.prototype.slice.call(document.querySelectorAll('audio[data-seq="' + seq + '"]'));
+      parts.forEach(function (a, i) {
+        a.addEventListener('play', function () {
+          parts.forEach(function (b) { var c = b.closest ? b.closest('.chapter') : null; if (c) c.classList.remove('active'); });
+          var ch = a.closest ? a.closest('.chapter') : null;
+          if (ch) { ch.classList.add('active'); if (ch.scrollIntoView) ch.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+          var t = ch ? ch.querySelector('.track-title') : null;
+          if (where) where.textContent = '▶ ' + label + ' ' + (i + 1) + ' of ' + parts.length + (t ? ' — ' + t.textContent.trim() : '');
+        });
+        a.addEventListener('ended', function () {
+          if (i === parts.length - 1 && where) where.textContent = doneText;
+        });
+      });
+    }
+    wire('song', 'stageWhere', 'Part', '💛 You heard the whole song — Kol Hakavod!');
+    wire('book', 'bookWhere', 'Page', '💛 You finished the whole book — Kol Hakavod!');
+  })();
+</script>
 <script>
   // Book of Life Kids custom player — Serg's control spec:
   // Play/Pause toggle · Replay · Rewind (1 press = -15s, 2 presses = previous track/page)
@@ -712,7 +783,8 @@
           BOLK.recordListen().then(function (r) {
             if (r && r.allowed === false) {
               audios.forEach(function (x) { x.pause(); });
-              alert('You have used all ' + (r.limit || 3) + ' free listens for this week. Members listen without limits. 💛');
+              var note = document.getElementById('bolkListenNote');
+              if (note) { note.textContent = '💛 You have used all ' + (r.limit || 3) + ' free listens for this week. Members listen without limits.'; note.style.display = 'block'; note.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             }
           }).catch(function () {});
         }
