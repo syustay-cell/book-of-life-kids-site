@@ -39,7 +39,7 @@ window.BOLK_CLASSROOM_DATA = {
    "color": "#0ea5e9",
    "clips": {
     "name": "02-bet-name.mp3",
-    "sound": "02-bet-sound.mp3",
+    "sound": "02-bet-sound.mp3", "soft": "02-bet-soft-sound.mp3", "softLabel": "Va", "softText": "בַ",
     "soundLabel": "Ba",
     "soundText": "בַּ",
     "word": "02-bet-word.mp3"
@@ -160,7 +160,7 @@ window.BOLK_CLASSROOM_DATA = {
    "clips": {
     "name": "08-chet-name.mp3",
     "sound": "08-chet-sound.mp3",
-    "soundLabel": "Cha",
+    "soundLabel": "Kha",
     "soundText": "חַ",
     "word": "08-chet-word.mp3"
    },
@@ -220,7 +220,7 @@ window.BOLK_CLASSROOM_DATA = {
    "color": "#22c55e",
    "clips": {
     "name": "11-kaf-name.mp3",
-    "sound": "11-kaf-sound.mp3",
+    "sound": "11-kaf-sound.mp3", "soft": "11-kaf-soft-sound.mp3", "softLabel": "Kha", "softText": "כַ",
     "soundLabel": "Ka",
     "soundText": "כַּ",
     "word": "11-kaf-word.mp3"
@@ -364,7 +364,7 @@ window.BOLK_CLASSROOM_DATA = {
    "color": "#f59e0b",
    "clips": {
     "name": "17-pey-name.mp3",
-    "sound": "17-pey-sound.mp3",
+    "sound": "17-pey-sound.mp3", "soft": "17-pey-soft-sound.mp3", "softLabel": "Fa", "softText": "פַ",
     "soundLabel": "Pa",
     "soundText": "פַּ",
     "word": "17-pey-word.mp3"
@@ -459,7 +459,7 @@ window.BOLK_CLASSROOM_DATA = {
    "color": "#a855f7",
    "clips": {
     "name": "21-shin-name.mp3",
-    "sound": "21-shin-sound.mp3",
+    "sound": "21-shin-sound.mp3", "soft": "21-shin-soft-sound.mp3", "softLabel": "Sa", "softText": "שַׂ",
     "soundLabel": "Sha",
     "soundText": "שַׁ",
     "word": "21-shin-word.mp3"
