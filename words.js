@@ -597,8 +597,13 @@
     var p = profile();
     var h = "";
     if (!p) {
-      h += '<div class="card w-nudge"><p style="font-weight:800;font-size:1.1rem">Pick a child above to start Words</p>' +
-        '<p style="color:var(--dim)">Add the child\'s name and birthdate in "Who is learning?" — word stars save under the right child, in the same star jar as the letters.</p></div>';
+      if (GUEST_LOCK) {
+        h += '<div class="card w-nudge"><p style="font-weight:800;font-size:1.1rem">🔑 Log in to start Words</p>' +
+          '<p style="color:var(--dim)">Words keeps each child\'s own word stars — log in (top corner) to open your child\'s Words. You can look around the letters freely.</p></div>';
+      } else {
+        h += '<div class="card w-nudge"><p style="font-weight:800;font-size:1.1rem">Pick a child above to start Words</p>' +
+          '<p style="color:var(--dim)">Add the child\'s name and birthdate in "Who is learning?" — word stars save under the right child, in the same star jar as the letters.</p></div>';
+      }
       if (isFriday()) {
         h += '<button type="button" class="w-friday" id="wOpenTest">🕯️ It\'s Friday! Take the Friday Test — 6 questions, including a brand-new word to decode →</button>';
       } else {
