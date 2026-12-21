@@ -9,8 +9,13 @@
    Progress lives in ONE per-child ledger (localStorage stand-in until the
    account wiring lands), keyed by the child's identity: name + birthdate —
    the same match key the website account's children and the Classroom
-   space's children bind to. The ledger is seeded with the family's real
-   Classroom-space progress (ledger-seed.js) so nobody starts at zero. */
+   space's children bind to.
+   PRIVACY GATE (2026-12-21): child data exists ONLY inside a verified
+   session (a signed-in account or a Golden Key). A signed-out visitor
+   gets an empty, memory-only classroom: no names, no roster, no
+   progress — and any ledger a previous session left on this device is
+   wiped on sight. The old migration seed (ledger-seed.js) is deleted:
+   real child data never ships in a site file again. */
 "use strict";
 (function () {
   var DATA = window.BOLK_CLASSROOM_DATA;
@@ -21,31 +26,38 @@
 
   function keyOf(name, birthDate) { return (name || "").trim().toLowerCase() + "|" + (birthDate || ""); }
 
+  function bolkSessionActive() {
+    try { if (sessionStorage.getItem("bolkKid")) return true; } catch (e) {}
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("sb-") === 0 && k.indexOf("-auth-token") > 0) {
+          var v = JSON.parse(localStorage.getItem(k) || "null");
+          if (v && v.access_token && (!v.expires_at || v.expires_at * 1000 > Date.now())) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+  var GUEST_LOCK = !bolkSessionActive();
+  window.BOLK_GUEST_LOCK = GUEST_LOCK;
   var store = {};
-  try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
-  if (!store.profiles) store.profiles = {};
+  if (GUEST_LOCK) {
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    store = { profiles: {} };
+  } else {
+    try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
+    if (!store.profiles) store.profiles = {};
+  }
   var identity = null; // {name, birthDate, key}
   if (store.lastKey && store.profiles[store.lastKey]) {
     var lr = store.profiles[store.lastKey];
     identity = { name: lr.name, birthDate: lr.birthDate, key: store.lastKey };
   }
 
-  /* One-time seed: merge the migration baseline (ledger-seed.js) into the
-     ledger — union of completions per child, never overwriting local work. */
-  if (!store.seeded && window.BOLK_LEDGER_SEED) {
-    window.BOLK_LEDGER_SEED.children.forEach(function (kid) {
-      var key = keyOf(kid.name, kid.birthDate);
-      if (!store.profiles[key]) store.profiles[key] = { name: kid.name, birthDate: kid.birthDate, done: {} };
-      var rec = store.profiles[key];
-      kid.completions.forEach(function (c) {
-        if (!rec.done[c.letterOrder]) rec.done[c.letterOrder] = [];
-        if (rec.done[c.letterOrder].indexOf(c.activity) === -1) rec.done[c.letterOrder].push(c.activity);
-      });
-    });
-    store.seeded = true;
-  }
 
   function save() {
+    if (GUEST_LOCK) return; /* a guest's classroom writes nothing, anywhere */
     store.lastKey = identity ? identity.key : "";
     try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
   }
@@ -118,6 +130,10 @@
   var savedSel = document.getElementById("savedLearners");
   var curEl = document.getElementById("curProfile");
   function showPickerNudge() {
+    if (GUEST_LOCK) {
+      curEl.textContent = "🔑 Log in (top corner) to save stars under your child — guests can look around, but nothing is saved.";
+      return;
+    }
     curEl.textContent = "Add the child's name and birthdate above first, so the stars are saved under the right child.";
     nameInput.focus();
   }
@@ -130,6 +146,13 @@
     syncWhenReady(0);
   }
   function renderPicker() {
+    if (GUEST_LOCK) {
+      curEl.textContent = "🔑 This classroom keeps each child's own progress — log in (top corner) to open your child's classroom. You can look around the letters freely.";
+      var pk = curEl.closest ? curEl.closest(".picker") : null;
+      if (pk) pk.querySelectorAll("label, input, select, button, .standin").forEach(function (el) { el.style.display = "none"; });
+      savedSel.innerHTML = '<option value="">Saved learners…</option>';
+      return;
+    }
     curEl.textContent = identity ? ("Learning as: " + identity.name + " · b. " + identity.birthDate) : "No child picked yet — lessons work, and saving begins when you pick a child.";
     if (identity) { nameInput.value = identity.name; birthInput.value = identity.birthDate; }
     var html = '<option value="">Saved learners…</option>';
