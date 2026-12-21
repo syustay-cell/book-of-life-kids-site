@@ -121,7 +121,6 @@
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
-<link rel="stylesheet" href="bolk-modern.css?v=1">
 </head>
 <body>
 <div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
@@ -1246,7 +1245,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-auth.js"></script>
+      <script src="bolk-audio.js"></script>
+<script src="bolk-auth.js"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -1466,5 +1466,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
+<link rel="stylesheet" href="bolk-modern.css?v=2">
 </body>
 </html>
