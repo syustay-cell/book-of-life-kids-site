@@ -562,6 +562,10 @@
 <div class="card" id="parentGate" style="display:none;margin-top:1.2rem">
       <h3>🔒 Grown-Ups First</h3>
       <p id="gateText">First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.</p>
+      <p id="pinNameRow" style="display:none;margin-top:.6rem">
+        <label for="pinNameInput" style="font-weight:700;display:block;margin-bottom:.3rem">Your name — one time only. It attaches to your PIN, greets you by name, and goes on your orders:</label>
+        <input id="pinNameInput" type="text" autocomplete="name" placeholder="Your name" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:16rem;max-width:100%" aria-label="Your name">
+      </p>
       <p style="margin-top:.6rem">
         <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Pick any 4 numbers" style="font-size:1.1rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;width:10rem;text-align:center" aria-label="Parent PIN">
         <button class="cta" id="pinGo" type="button" style="margin-top:0">Continue →</button>
@@ -587,6 +591,7 @@
       <div id="orderStep">
         <div id="orderLines"></div>
         <p class="pay-amount" id="orderTotal" style="margin-top:.6rem"></p>
+        <p id="orderAsName" style="display:none;margin-top:.3rem;font-weight:800"></p>
         <p id="orderNote" style="margin-top:.4rem"></p>
         <p id="orderHonesty" style="display:none;margin-top:.6rem;border:1.5px dashed var(--gold);background:#fff8e2;border-radius:12px;padding:.6rem .85rem;font-weight:700"></p>
         <p id="orderShip" style="display:none;margin-top:.4rem"></p>
@@ -707,6 +712,36 @@
     else{gateMsg.style.background='#fdf6dd';gateMsg.style.border='2px solid var(--gold)';gateMsg.style.color='#6b4f26';}
   };
   window.bolkGateClear=function(){gateMsg.textContent='';gateMsg.style.display='none';document.getElementById('pinReset').style.display='none';};
+  /* The PIN identifies the parent (Serg, 2026-12-21): a name attaches to
+     this device's PIN once, and from then on the PIN resolves to that
+     parent — greeted by name, and the name rides onto the order.
+     Sources, in order: the name stored with the PIN, the signed-in
+     account's name, the saved shipping name. */
+  window.bolkParentStored=function(){try{return localStorage.getItem('bolk_parent_name')||'';}catch(e){return '';}};
+  window.bolkParentName=function(){
+    var n=window.bolkParentStored(); if(n)return n;
+    try{var p=(window.BOLK&&window.BOLK.getProfile)?window.BOLK.getProfile():null; if(p&&p.display_name)return p.display_name;}catch(e){}
+    try{var d=window.bolkDetails?window.bolkDetails.state():null; if(d&&d.addr&&d.addr.name)return d.addr.name;}catch(e){}
+    return '';
+  };
+  window.bolkParentFirst=function(){var n=window.bolkParentName();return n?n.split(/\s+/)[0]:'';};
+  window.bolkParentPrep=function(){
+    var row=document.getElementById('pinNameRow'),inp=document.getElementById('pinNameInput');
+    if(!row||!inp)return;
+    if(window.bolkParentName()){row.style.display='none';}
+    else{row.style.display='block';inp.value='';}
+  };
+  /* On PIN success, before anything proceeds: if the PIN has no name yet,
+     take the typed one (asking once if it's empty). Returns false while
+     the name is still missing. */
+  window.bolkParentCapture=function(){
+    if(window.bolkParentName())return true;
+    var inp=document.getElementById('pinNameInput'),row=document.getElementById('pinNameRow');
+    var v=inp?inp.value.trim():'';
+    if(!v){window.bolkGateSay('One more thing \u2014 your name goes with your PIN, so your orders carry it. Type your name above and press Continue again.','err');if(row)row.style.display='block';if(inp)inp.focus();return false;}
+    try{localStorage.setItem('bolk_parent_name',v);}catch(e){}
+    return true;
+  };
   document.querySelectorAll('.buy-btn').forEach(function(b){
     b.addEventListener('click',function(){
       var key=b.getAttribute('data-product');
@@ -718,6 +753,7 @@
         gateText.textContent=hasPin()
           ? 'Buying "'+current.name+'" is a grown-up\'s job here. Enter your parent PIN to continue.'
           : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and buying will ask for those same 4 numbers every time, so no child can buy by accident.';
+        if(window.bolkParentPrep)window.bolkParentPrep();
         gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
       }
       /* Missing details first (address / card), parent PIN last. */
@@ -733,16 +769,20 @@
       else if(saved!==v){window.bolkGateSay('✗ That PIN does not match the one set on this device. Try again — or tap “Forgot your PIN?” below to reset it.','err');gateAction.style.display='none';pinInput.select();return;}
       else{window.bolkGateSay('✓ Welcome back. You can send your order request now:','ok');}
     }catch(e){window.bolkGateSay('You can send your order request now:','ok');}
+    if(!window.bolkParentCapture()){gateAction.style.display='none';return;}
     if(current && !window.bolkCheckoutMode){
       gateAction.style.display='block';
       var stripeBtn=document.getElementById('orderStripe');
       if(current.stripe){
         /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
            everything connects to Stripe; email is backup only). */
-        window.bolkGateSay('\u2713 PIN confirmed \u2014 taking you to Stripe\u2019s secure page to pay. Your card is entered there, never on this site:','ok');
+        var _pf=window.bolkParentFirst();
+        window.bolkGateSay(_pf?('\u2713 Welcome back, '+_pf+' \u2014 taking you to Stripe\u2019s secure page to pay. Your card is entered there, never on this site:'):'\u2713 PIN confirmed \u2014 taking you to Stripe\u2019s secure page to pay. Your card is entered there, never on this site:','ok');
         window.location.href=current.stripe;
         return;
       }else{
+        var _pf2=window.bolkParentFirst();
+        if(_pf2)window.bolkGateSay('\u2713 Welcome back, '+_pf2+'. You can send your order request now:','ok');
         stripeBtn.style.display='none';
         orderMailto.href=current.href;
         orderMailto.textContent='✉️ Send the order request';
@@ -759,7 +799,7 @@
     document.getElementById('pinReset').style.display='none';
   });
   document.getElementById('pinResetGo').addEventListener('click',function(){
-    try{localStorage.removeItem('bolk_parent_pin');}catch(e){}
+    try{localStorage.removeItem('bolk_parent_pin');localStorage.removeItem('bolk_parent_name');}catch(e){}
     document.getElementById('pinReset').style.display='none';
     gateAction.style.display='none'; pinInput.value='';
     gateText.textContent='Your PIN was cleared. Now pick a new one — any 4 numbers you choose — and press Continue. Buying will ask for the new PIN from now on.';
@@ -1108,6 +1148,7 @@ window.bolkDetails=(function(){
       ? 'Checking out is a grown-up\u2019s job here. Enter your parent PIN to continue.'
       : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and checking out will ask for those same 4 numbers every time, so no child can buy by accident.';
     gate.style.display='block';
+    if(window.bolkParentPrep)window.bolkParentPrep();
     gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
   }
   checkoutBtn.addEventListener('click',function(){
@@ -1126,6 +1167,7 @@ window.bolkDetails=(function(){
     if(!/^\d{4}$/.test(v))return;
     var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
     if(saved&&saved!==v){payStep.style.display='none';return;}
+    if(window.bolkParentCapture&&!window.bolkParentCapture())return;
     /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
        everything connects to Stripe; email is backup only). A cart with
        exactly one Stripe-payable line goes straight to that checkout.
@@ -1133,11 +1175,13 @@ window.bolkDetails=(function(){
        buttons first, the email request demoted to a quiet backup link. */
     var _lines=cartLines(), _stripe=_lines.filter(function(l){return l.stripe;});
     if(_lines.length===1&&_stripe.length===1){
-      if(window.bolkGateSay)window.bolkGateSay('✓ PIN confirmed — taking you to Stripe to pay…','ok');
+      var _cf=window.bolkParentFirst?window.bolkParentFirst():'';
+      if(window.bolkGateSay)window.bolkGateSay(_cf?('✓ Welcome back, '+_cf+' — taking you to Stripe to pay…'):'✓ PIN confirmed — taking you to Stripe to pay…','ok');
       window.location.href=_stripe[0].stripe;
       return;
     }
-    if(window.bolkGateSay)window.bolkGateSay(_stripe.length?'✓ PIN confirmed — pay on Stripe just below.':'✓ PIN confirmed — your order request is just below.','ok');
+    var _cf2=window.bolkParentFirst?window.bolkParentFirst():'';
+    if(window.bolkGateSay)window.bolkGateSay(_stripe.length?('✓ '+(_cf2?('Welcome back, '+_cf2+' — pay'):'PIN confirmed — pay')+' on Stripe just below.'):('✓ '+(_cf2?('Welcome back, '+_cf2+' — your'):'PIN confirmed — your')+' order request is just below.'),'ok');
     showOrderStep();
   });
   function cartNeedsShip(){var c=load();return Object.keys(c).some(function(k){return CATALOG[k]&&c[k]>0&&(CATALOG[k].kind==='printed'||CATALOG[k].kind==='physical');});}
@@ -1157,6 +1201,9 @@ window.bolkDetails=(function(){
       return '<div class="ol-row"><span>'+l.name+' \u00d7 '+l.qty+'</span><span>'+(l.line===null?'Price announced at launch':money(l.line))+'</span></div>';
     }).join('');
     document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
+    var asEl=document.getElementById('orderAsName'), asName=window.bolkParentName?window.bolkParentName():'';
+    if(asName){asEl.style.display='block';asEl.textContent='👋 This order is under the name: '+asName;}
+    else{asEl.style.display='none';}
     var stripeLines=lines.filter(function(l){return l.stripe;});
     document.getElementById('orderNote').textContent=stripeLines.length
       ? 'Pay on Stripe\u2019s secure page — it opens in a new tab, and Stripe emails your receipt. Your order is complete only when the payment goes through there.'
@@ -1222,7 +1269,7 @@ window.bolkDetails=(function(){
     }else if(document.getElementById('saveCardPref').checked){
       bodyLines.push('Card preference: please save my card for one-tap checkout when card payment opens.');
     }
-    bodyLines.push('','Our name: ');
+    bodyLines.push('','Our name: '+(window.bolkParentName?window.bolkParentName():''));
     this.href='mailto:hello@bookoflifekids.com?subject='+encodeURIComponent('Order request — Book of Life Kids cart')+
       '&body='+encodeURIComponent(bodyLines.join('\n'));
     document.getElementById('payDoneText').textContent='Your order request should have opened in your email app — just press send there, and we\u2019ll write right back.'+
