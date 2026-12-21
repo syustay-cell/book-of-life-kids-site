@@ -117,6 +117,8 @@ button{font-family:inherit}
 .game-opt .on2{font-weight:800;font-size:1.05rem;display:block}
 .game-opt.right{background:#bbf7d0}
 .game-opt.wrong{background:#fecaca}
+.game-opt.lantern{border-color:var(--gold,#b8860b);box-shadow:0 0 0 3px rgba(247,201,72,.75),0 0 22px 6px rgba(247,201,72,.55);animation:bolkLantern 1.1s ease-in-out infinite alternate}
+@keyframes bolkLantern{from{box-shadow:0 0 0 3px rgba(247,201,72,.55),0 0 14px 4px rgba(247,201,72,.4)}to{box-shadow:0 0 0 4px rgba(247,201,72,.9),0 0 26px 9px rgba(247,201,72,.65)}}
 .game-fb{margin-top:1rem;font-weight:800;font-size:1.08rem;min-height:1.5em}
 
 @media (prefers-reduced-motion: reduce){.flame{animation:none}html{scroll-behavior:auto}}
@@ -200,7 +202,11 @@ button.w-wordcard:hover{border-color:var(--gold)}
 .w-assembled-word{font-size:3.4rem;line-height:1.15}
 .w-dim-note{font-weight:700;color:var(--dim)}
 .w-tiles{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:.8rem}
-.w-tile{background:#fffdf4;border:2px solid var(--line);border-radius:14px;padding:.5rem .9rem;text-align:center;cursor:pointer;color:var(--ink);box-shadow:0 2px 6px rgba(120,85,20,.12)}
+.w-tile{background:#fffdf4;border:2px solid var(--line);border-radius:14px;padding:.5rem .9rem;text-align:center;cursor:pointer;color:var(--ink);box-shadow:0 2px 6px rgba(120,85,20,.12);touch-action:none}
+.w-tile.lantern{border-color:var(--gold,#b8860b);box-shadow:0 0 0 3px rgba(247,201,72,.75),0 0 22px 6px rgba(247,201,72,.55);animation:bolkLantern 1.1s ease-in-out infinite alternate}
+.w-drag{position:fixed;z-index:60;pointer-events:none;background:#fffdf4;border:2px solid var(--gold,#b8860b);border-radius:14px;padding:.5rem .9rem;text-align:center;box-shadow:0 10px 24px rgba(58,42,24,.35);transform:translate(-50%,-50%)}
+.w-assembled-word.actout{display:inline-block;animation:bolkActout 1s ease-in-out 2 alternate}
+@keyframes bolkActout{from{transform:scale(1)}to{transform:scale(1.12) rotate(-1.5deg)}}
 .w-tile:hover{border-color:var(--gold)}
 .w-tile.used{background:var(--goodbg);opacity:.45}
 .w-tile.wrong{border-color:#f87171;animation:wshake .4s ease}
