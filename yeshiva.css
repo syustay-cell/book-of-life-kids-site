@@ -2,7 +2,7 @@
    Design carried over from the staged Yeshiva Loop v1 prototype
    (hidden_files/yeshiva-loop-v1-2026-12-19), scoped under #yeshivaLoop so it
    sits inside the site's shell without touching the site's own styles. */
-#yeshivaLoop{--yv-sun:#ffc93c;--yv-sun2:#ff9f1c;--yv-sky:#3fa7f5;--yv-skysoft:#eaf6ff;--yv-ink:#22304a;--yv-line:#f0dfaf;--yv-good:#2e9e5b;--yv-card:#fff}
+#yeshivaLoop{--yv-sun:#ffc93c;--yv-sun2:#ff9f1c;--yv-sky:#e07b2a;--yv-skysoft:#fdf6dd;--yv-ink:#3a2a18;--yv-line:#f0dfaf;--yv-good:#2e9e5b;--yv-card:#fff}
 #yeshivaLoop .yv-tabs{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:0 auto 1rem;max-width:860px}
 #yeshivaLoop .yv-tabs button{font-size:1rem;font-weight:800;border:2px solid var(--yv-sky);background:#fff;color:var(--yv-ink);border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;min-height:48px}
 #yeshivaLoop .yv-tabs button.on{background:var(--yv-sky);color:#fff}
