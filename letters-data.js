@@ -288,7 +288,7 @@ window.BOLK_CLASSROOM_DATA = {
    "name": "Nun",
    "sound": "N — like N in nest",
    "finalGlyph": "ן",
-   "word": "נֶשֶׁר",
+   "word": "נֵשֶׁר",
    "wordTranslit": "Nesher",
    "wordMeaning": "Eagle",
    "shapeTip": "A curve bending down, like an eagle swooping from the sky.",
