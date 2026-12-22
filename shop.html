@@ -1067,282 +1067,7 @@ window.bolkDetails=(function(){
   };
 })();
 </script>
-<script>
-/* ===== CART (2026-12-19) =====
-   Amazon-style cart: Add to Cart on every product, a cart button with a
-   live count in the top corner, a slide-over cart with quantities and a
-   subtotal, and checkout that passes through the SAME parent-PIN gate
-   above. Completing checkout pays on Stripe: every Book of Life Kids item
-   ends at its own Stripe Payment Link (card entered on Stripe's own
-   page, receipt emailed by Stripe). Priced home pieces (Crystal's
-   shelf) and the "save my card" preference still travel by the shop's
-   order-request email, which remains as the quiet backup path under
-   the fallback box — it is never presented as the payment itself. The cart lives in localStorage ('bolk_cart'), so it
-   remembers the shopper between visits on this device. */
-(function(){
-  var CATALOG={
-    'member':{kind:'digital',name:"Member — Everything Digital (the whole family)",price:10,img:null,emoji:"⭐"},
-    'sponsor-books':{kind:'digital',name:"Sponsor a Child's Books — Monthly (per sponsored child)",price:36,img:null,emoji:"💛"},
-    'sponsor-bar-mitzvah':{kind:'digital',name:"Sponsor a Bar Mitzvah Track (one time)",price:99,img:null,emoji:"📜"},
-    'monthly-box':{kind:'printed',name:"The Monthly Box — The Whole Month in One Box (per child)",price:45,img:null,emoji:"🎁"},
-    'member-plus':{kind:'printed',name:"Member Plus — The Monthly Box, Every Month (per child)",price:36,img:null,emoji:"⭐"},
-    'bar-mitzvah':{kind:'digital',name:"Bar Mitzvah — One-Year Track (per child)",price:99,img:null,emoji:"📜"},
-    'birthday-month':{kind:'printed',name:"Gift a Birthday Month — Four Books, Personalized (per child)",price:45,img:null,emoji:"🎂"},
-    'home-mezuzah-case':{kind:'physical',name:"Handmade Resin Mezuzah Case",price:77,img:"images/home-mezuzah-case.webp",emoji:"🪬"},
-    'home-floral-tray':{kind:'physical',name:"Handmade Resin Floral Tray (Small)",price:99,img:"images/home-floral-tray.webp",emoji:"🌸"},
-    'home-hamsa-tray':{kind:'physical',name:"Hamsa Resin Tray",price:35,img:"images/home-hamsa-tray.webp",emoji:"✋"}
-  };
-  var STRIPE={
-    'monthly-box':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01','member':'https://buy.stripe.com/dRm5kEdan7XU5MK4OaeIw02','member-plus':'https://buy.stripe.com/4gMaEY4DRdie8YW80meIw03',
-    'bar-mitzvah':'https://buy.stripe.com/14A00kgmzguq8YW6WieIw07','sponsor-books':'https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05','sponsor-bar-mitzvah':'https://buy.stripe.com/9B6aEY3zN4LIgro1BYeIw08',
-    'birthday-month':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01'};
-  var PAYNAME={'monthly-box':'the Monthly Box','member':'Member','member-plus':'Member Plus',
-    'bar-mitzvah':'the Bar Mitzvah track','sponsor-books':'Sponsor a Child\u2019s Books',
-    'sponsor-bar-mitzvah':'Sponsor a Bar Mitzvah Track','birthday-month':'the Birthday Month gift'};
-  function lineTotal(k,q){if(k==='member-plus')return 10+36*q;var p=CATALOG[k].price;return p===null?null:p*q;}
-  var CART_KEY='bolk_cart';
-  function load(){try{var c=JSON.parse(localStorage.getItem(CART_KEY)||'{}');return (c&&typeof c==='object'&&!Array.isArray(c))?c:{};}catch(e){return{};}}
-  function save(c){try{localStorage.setItem(CART_KEY,JSON.stringify(c));}catch(e){}}
-  function money(n){return '$'+n.toFixed(2);}
-  function count(c){var t=0;for(var k in c){if(CATALOG[k])t+=c[k];}return t;}
-  function totals(c){var sub=0,unpriced=0;for(var k in c){if(!CATALOG[k])continue;var lt=lineTotal(k,c[k]);if(lt===null)unpriced+=c[k];else sub+=lt;}return{sub:sub,unpriced:unpriced};}
-  function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
-  var badge=document.getElementById('cartCount'),panel=document.getElementById('cartPanel'),
-      backdrop=document.getElementById('cartBackdrop'),itemsEl=document.getElementById('cartItems'),
-      subEl=document.getElementById('cartSubtotal'),noteEl=document.getElementById('cartNote'),
-      checkoutBtn=document.getElementById('cartCheckout'),toast=document.getElementById('cartToast'),
-      gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
-      gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
-      gateText=document.getElementById('gateText'),payStep=document.getElementById('payStep');
-  var checkoutMode=false, toastTimer=null;
-  function renderBadge(bump){
-    var n=count(load()); badge.textContent=n; badge.classList.toggle('show',n>0);
-    if(bump&&n>0){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump');}
-  }
-  function renderCart(){
-    var c=load(),keys=Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;});
-    if(!keys.length){
-      itemsEl.innerHTML='<div class="cp-empty">Your cart is empty —<br>the shelves are full, though! 🛒</div>';
-    } else {
-      itemsEl.innerHTML=keys.map(function(k){
-        var p=CATALOG[k],q=c[k];
-        var thumb=p.img?'<img src="'+p.img+'" alt="'+p.name+'">':'<span aria-hidden="true">'+p.emoji+'</span>';
-        var priceLine=k==='member-plus'?('$10.00 family + $36.00 per child, monthly'):(p.price===null?'Price announced at launch':money(p.price)+' each');
-        var lt=lineTotal(k,q);
-        var line=lt===null?'—':money(lt);
-        return '<div class="cp-item" data-key="'+k+'">'+
-          '<div class="cp-thumb">'+thumb+'</div>'+
-          '<div><div class="cp-name">'+p.name+'</div>'+
-          '<div class="cp-price">'+priceLine+'</div>'+
-          '<div class="cp-row2"><span class="qtyctl"><button type="button" class="qminus" aria-label="One less">−</button><span class="qv">'+q+'</span><button type="button" class="qplus" aria-label="One more">+</button></span>'+
-          '<span class="cp-line">'+line+'</span></div>'+
-          '<button type="button" class="cp-remove">Remove</button></div></div>';
-      }).join('');
-    }
-    var t=totals(c);
-    subEl.textContent=money(t.sub);
-    var hasSponsor=keys.some(function(k){return k==='sponsor-books'||k==='sponsor-bar-mitzvah';});
-    var notes=[];
-    if(t.unpriced>0)notes.push('Books with prices announced at launch are not in the subtotal — we\u2019ll email you the moment their prices are set.');
-    if(hasSponsor)notes.push('A sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.');
-    if(notes.length){noteEl.style.display='block';noteEl.textContent=notes.join(' ');}
-    else{noteEl.style.display='none';}
-    checkoutBtn.disabled=!keys.length;
-    var resetBtn=document.getElementById('cartReset');
-    if(resetBtn)resetBtn.disabled=!keys.length;
-    itemsEl.querySelectorAll('.cp-item').forEach(function(row){
-      var k=row.getAttribute('data-key');
-      row.querySelector('.qplus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)+1;save(cc);renderBadge(false);renderCart();});
-      row.querySelector('.qminus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)-1;if(cc[k]<=0)delete cc[k];save(cc);renderBadge(false);renderCart();});
-      row.querySelector('.cp-remove').addEventListener('click',function(){var cc=load();delete cc[k];save(cc);renderBadge(false);renderCart();});
-    });
-  }
-  function openCart(){renderCart();panel.classList.add('open');backdrop.classList.add('open');}
-  function closeCart(){panel.classList.remove('open');backdrop.classList.remove('open');}
-  document.getElementById('cartBtn').addEventListener('click',openCart);
-  document.getElementById('cartClose').addEventListener('click',closeCart);
-  document.getElementById('keepShopping').addEventListener('click',closeCart);
-  document.getElementById('cartReset').addEventListener('click',function(){
-    save({}); renderBadge(false); renderCart();
-    toast.textContent='Cart cleared — starting fresh 🛒'; toast.classList.add('show');
-    setTimeout(function(){toast.classList.remove('show');toast.textContent='Added to your cart 🛒';},1800);
-  });
-  backdrop.addEventListener('click',closeCart);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCart();});
-  document.querySelectorAll('.add-cart-btn').forEach(function(b){
-    b.addEventListener('click',function(){
-      var k=b.getAttribute('data-product'),c=load();c[k]=(c[k]||0)+1;save(c);renderBadge(true);
-      toast.classList.add('show');clearTimeout(toastTimer);
-      toastTimer=setTimeout(function(){toast.classList.remove('show');},1700);
-    });
-  });
-  document.querySelectorAll('.buy-btn').forEach(function(b){
-    b.addEventListener('click',function(){checkoutMode=false;window.bolkCheckoutMode=false;payStep.style.display='none';});
-  });
-  function openPinGate(){
-    payStep.style.display='none'; gateAction.style.display='none'; if(window.bolkGateClear)window.bolkGateClear(); pinInput.value='';
-    gateText.textContent=hasPin()
-      ? 'Checking out is a grown-up\u2019s job here. Enter your parent PIN to continue.'
-      : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and checking out will ask for those same 4 numbers every time, so no child can buy by accident.';
-    gate.style.display='block';
-    if(window.bolkParentPrep)window.bolkParentPrep();
-    if(window.bolkShowPinActive)window.bolkShowPinActive();
-    if(window.bolkPinIsActive&&window.bolkPinIsActive()){
-      gateText.textContent='🟢 '+(window.bolkPinLabel()||'Parent')+' \u2014 your PIN is ON on this device. Press Continue to check out as this parent, or turn the PIN off.';
-    }
-    gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
-  }
-  checkoutBtn.addEventListener('click',function(){
-    if(!count(load()))return;
-    checkoutMode=true; window.bolkCheckoutMode=true; closeCart();
-    var keys=Object.keys(load()).filter(function(k){return CATALOG[k]&&load()[k]>0;});
-    /* Missing details first (address / card), parent PIN last. */
-    if(window.bolkDetails){window.bolkDetails.ensure(keys,openPinGate);}else{openPinGate();}
-  });
-  /* The gate's own Continue handler (earlier script) runs first and keeps
-     its exact single-product behavior; this second listener only takes
-     over when the shopper arrived via the cart's Check Out button. */
-  document.getElementById('pinGo').addEventListener('click',function(){
-    if(!checkoutMode)return;
-    var v=pinInput.value.trim();
-    var viaActiveC=window.bolkPinIsActive&&window.bolkPinIsActive()&&!/^\d{4}$/.test(v);
-    if(!viaActiveC){
-      if(!/^\d{4}$/.test(v))return;
-      var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
-      if(saved&&saved!==v){payStep.style.display='none';return;}
-    }
-    if(window.bolkParentCapture&&!window.bolkParentCapture())return;
-    if(window.bolkPinActivate)window.bolkPinActivate();
-    /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
-       everything connects to Stripe; email is backup only). A cart with
-       exactly one Stripe-payable line goes straight to that checkout.
-       A mixed or multi-line cart shows the payment step below — Stripe
-       buttons first, the email request demoted to a quiet backup link. */
-    var _lines=cartLines(), _stripe=_lines.filter(function(l){return l.stripe;});
-    if(_lines.length===1&&_stripe.length===1){
-      var _cf=window.bolkParentFirst?window.bolkParentFirst():'';
-      if(window.bolkGateSay)window.bolkGateSay(_cf?('✓ Welcome back, '+_cf+' — taking you to Stripe to pay…'):'✓ PIN confirmed — taking you to Stripe to pay…','ok');
-      window.location.href=_stripe[0].stripe;
-      return;
-    }
-    var _cf2=window.bolkParentFirst?window.bolkParentFirst():'';
-    if(window.bolkGateSay)window.bolkGateSay(_stripe.length?('✓ '+(_cf2?('Welcome back, '+_cf2+' — pay'):'PIN confirmed — pay')+' on Stripe just below.'):('✓ '+(_cf2?('Welcome back, '+_cf2+' — your'):'PIN confirmed — your')+' order request is just below.'),'ok');
-    showOrderStep();
-  });
-  function cartNeedsShip(){var c=load();return Object.keys(c).some(function(k){return CATALOG[k]&&c[k]>0&&(CATALOG[k].kind==='printed'||CATALOG[k].kind==='physical');});}
-  function cartLines(){
-    var c=load();
-    return Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;}).map(function(k){
-      var p=CATALOG[k];
-      return {key:k,name:p.name,qty:c[k],price:p.price,line:lineTotal(k,c[k]),stripe:STRIPE[k]||null};
-    });
-  }
-  function showOrderStep(){
-    var lines=cartLines(),t=totals(load());
-    gateAction.style.display='none';
-    document.getElementById('payDone').style.display='none';
-    document.getElementById('orderStep').style.display='block';
-    document.getElementById('orderLines').innerHTML=lines.map(function(l){
-      return '<div class="ol-row"><span>'+l.name+' \u00d7 '+l.qty+'</span><span>'+(l.line===null?'Price announced at launch':money(l.line))+'</span></div>';
-    }).join('');
-    document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
-    var asEl=document.getElementById('orderAsName'), asName=window.bolkParentName?window.bolkParentName():'';
-    if(asName){asEl.style.display='block';asEl.textContent='🟢 '+asName+' · PIN active — this order is under this name.';}
-    else{asEl.style.display='none';}
-    var stripeLines=lines.filter(function(l){return l.stripe;});
-    document.getElementById('orderNote').textContent=stripeLines.length
-      ? 'Pay on Stripe\u2019s secure page — it opens in a new tab, and Stripe emails your receipt. Your order is complete only when the payment goes through there.'
-      : (t.unpriced>0
-        ? 'The books in your cart don\u2019t have their prices yet — they\u2019re announced at launch. Send this request and we\u2019ll write right back the moment ordering opens.'
-        : 'Send this request and we\u2019ll write right back to confirm your order.');
-    document.getElementById('orderPayBtns').innerHTML=stripeLines.map(function(l){
-      var note='';
-      if(l.key==='member-plus'){
-        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, the $10.00 family membership is already on the bill — set the children\u2019s boxes to '+l.qty+' \u00d7 $36.00 and the total will match this one.</p>';
-      }else if(l.qty>1){
-        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, set the quantity to '+l.qty+' — the total will match this one.</p>';
-      }
-      return '<p class="center" style="margin-top:.55rem"><a class="cta" target="_blank" rel="noopener" href="'+l.stripe+'">💳 Pay for '+PAYNAME[l.key]+' — '+money(l.line)+' on Stripe →</a></p>'+note;
-    }).join('');
-    document.getElementById('payStepTitle').textContent=stripeLines.length?'💳 Pay on Stripe — secure checkout':'🧾 Your order request';
-    var sendBtn=document.getElementById('orderSend'), sendHelp=document.getElementById('orderSendHelp');
-    if(stripeLines.length){
-      /* Stripe is the checkout; email is the quiet backup link only. */
-      sendBtn.className='';
-      sendBtn.style.cssText='font-size:.95rem;color:#6b4f26;text-decoration:underline;font-weight:700';
-      sendBtn.textContent='✉️ or send everything as an email request instead (backup)';
-      if(sendHelp)sendHelp.textContent='Only if paying on Stripe doesn\u2019t work for you. (Crystal\u2019s handmade pieces are ordered by email, as always.)';
-    }else{
-      sendBtn.className='cta';
-      sendBtn.style.cssText='';
-      sendBtn.textContent='✉️ Send the order request';
-      if(sendHelp)sendHelp.textContent='Your email app opens with everything filled in — just press send there, and we\u2019ll write right back.';
-    }
-    var honEl=document.getElementById('orderHonesty');
-    var ccNow=load();
-    var hasSponsor=Object.keys(ccNow).some(function(k){return (k==='sponsor-books'||k==='sponsor-bar-mitzvah')&&ccNow[k]>0;});
-    if(hasSponsor){honEl.style.display='block';honEl.textContent='💛 About the sponsorship in this order: a sponsorship is a purchase that funds books for a child on our sponsored-books list. It is not a tax-deductible donation, and your receipt will be a purchase receipt.';}
-    else{honEl.style.display='none';}
-    var dst=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
-    var shipEl=document.getElementById('orderShip');
-    if(dst.addr&&cartNeedsShip()){
-      shipEl.style.display='block';
-      shipEl.textContent='\uD83D\uDCE6 Ships to: '+dst.addr.name+', '+dst.addr.street+(dst.addr.apt?', '+dst.addr.apt:'')+', '+dst.addr.city+', '+dst.addr.state+' '+dst.addr.zip;
-    }else{shipEl.style.display='none';}
-    var sc=document.querySelector('#payStep .savecard');
-    if(sc)sc.style.display=dst.cardReady?'none':'block';
-    payStep.style.display='block';
-    payStep.scrollIntoView({behavior:'smooth',block:'center'});
-  }
-  document.getElementById('orderSend').addEventListener('click',function(){
-    var lines=cartLines(),t=totals(load());
-    var bodyLines=['Hello Book of Life Kids family,','','We would like to order:'];
-    lines.forEach(function(l){
-      bodyLines.push('- '+l.name+' x '+l.qty+(l.line===null?' — price announced at launch':' — '+money(l.line)));
-    });
-    if(t.sub>0)bodyLines.push('Total for the priced pieces: '+money(t.sub));
-    var ccSend=load();
-    if(Object.keys(ccSend).some(function(k){return (k==='sponsor-books'||k==='sponsor-bar-mitzvah')&&ccSend[k]>0;})){
-      bodyLines.push('Please note: a sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.');
-    }
-    var dst2=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
-    if(dst2.addr&&cartNeedsShip()){
-      bodyLines.push('Ship to: '+dst2.addr.name+', '+dst2.addr.street+(dst2.addr.apt?', '+dst2.addr.apt:'')+', '+dst2.addr.city+', '+dst2.addr.state+' '+dst2.addr.zip);
-    }
-    if(dst2.cardReady){
-      bodyLines.push('Card: ready — paying by card through Stripe\u2019s secure checkout.');
-    }else if(document.getElementById('saveCardPref').checked){
-      bodyLines.push('Card preference: please save my card for one-tap checkout when card payment opens.');
-    }
-    bodyLines.push('','Our name: '+(window.bolkParentName?window.bolkParentName():''));
-    this.href='mailto:hello@bookoflifekids.com?subject='+encodeURIComponent('Order request — Book of Life Kids cart')+
-      '&body='+encodeURIComponent(bodyLines.join('\n'));
-    document.getElementById('payDoneText').textContent='Your order request should have opened in your email app — just press send there, and we\u2019ll write right back.'+
-      (t.unpriced>0?' We\u2019ll also email you the moment the books\u2019 prices are announced.':'');
-    var copyText=document.getElementById('orderCopyText');
-    if(copyText)copyText.value='To: hello@bookoflifekids.com\nSubject: Order request — Book of Life Kids cart\n\n'+bodyLines.join('\n');
-    var copyBtn=document.getElementById('orderCopyBtn');
-    if(copyBtn&&!copyBtn.dataset.wired){
-      copyBtn.dataset.wired='1';
-      copyBtn.addEventListener('click',function(){
-        var note=document.getElementById('orderCopyNote');
-        function done(){if(note)note.textContent='Copied ✅ Paste it into any email to hello@bookoflifekids.com and press send.';}
-        function manual(){
-          if(copyText){copyText.focus();copyText.select();}
-          if(note)note.textContent='Your order is selected below — copy it, then paste it into any email to hello@bookoflifekids.com.';
-        }
-        if(navigator.clipboard&&navigator.clipboard.writeText&&copyText){
-          navigator.clipboard.writeText(copyText.value).then(done).catch(manual);
-        }else{manual();}
-      });
-    }
-    document.getElementById('orderStep').style.display='none';
-    document.getElementById('payDone').style.display='block';
-    checkoutMode=false;
-  });
-  renderBadge(false);
-})();
-</script>
+
 
 <footer>
   Book of Life Kids Torah Collection · bookoflifekids.com · <a href="mailto:hello@bookoflifekids.com?subject=Hello%2C%20Book%20of%20Life%20Kids!&amp;body=Hello%20Book%20of%20Life%20Kids%20team%2C%0A%0AI%20love%20your%20books%20and%20wanted%20to%20write%20to%20you.%0A%0A%5BWrite%20your%20message%20here.%5D%0A%0AMy%20name%20is%3A%20%0A%0AThank%20you!">hello@bookoflifekids.com</a><br>
@@ -1355,7 +1080,7 @@ window.bolkDetails=(function(){
   Book of Life Kids — corner login panel (HTML + CSS snippet)
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
 
-  Paste this whole block ONCE per page, just before </body>, followed by:
+</body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="bolk-audio.js?v=20261221l"></script>
 <script src="bolk-auth.js?v=20261221l"></script>
@@ -1706,5 +1431,282 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="bolk-modern.css?v=3">
+  Paste this whole block ONCE per page, just before <script>
+/* ===== CART (2026-12-19) =====
+   Amazon-style cart: Add to Cart on every product, a cart button with a
+   live count in the top corner, a slide-over cart with quantities and a
+   subtotal, and checkout that passes through the SAME parent-PIN gate
+   above. Completing checkout pays on Stripe: every Book of Life Kids item
+   ends at its own Stripe Payment Link (card entered on Stripe's own
+   page, receipt emailed by Stripe). Priced home pieces (Crystal's
+   shelf) and the "save my card" preference still travel by the shop's
+   order-request email, which remains as the quiet backup path under
+   the fallback box — it is never presented as the payment itself. The cart lives in localStorage ('bolk_cart'), so it
+   remembers the shopper between visits on this device. */
+(function(){
+  var CATALOG={
+    'member':{kind:'digital',name:"Member — Everything Digital (the whole family)",price:10,img:null,emoji:"⭐"},
+    'sponsor-books':{kind:'digital',name:"Sponsor a Child's Books — Monthly (per sponsored child)",price:36,img:null,emoji:"💛"},
+    'sponsor-bar-mitzvah':{kind:'digital',name:"Sponsor a Bar Mitzvah Track (one time)",price:99,img:null,emoji:"📜"},
+    'monthly-box':{kind:'printed',name:"The Monthly Box — The Whole Month in One Box (per child)",price:45,img:null,emoji:"🎁"},
+    'member-plus':{kind:'printed',name:"Member Plus — The Monthly Box, Every Month (per child)",price:36,img:null,emoji:"⭐"},
+    'bar-mitzvah':{kind:'digital',name:"Bar Mitzvah — One-Year Track (per child)",price:99,img:null,emoji:"📜"},
+    'birthday-month':{kind:'printed',name:"Gift a Birthday Month — Four Books, Personalized (per child)",price:45,img:null,emoji:"🎂"},
+    'home-mezuzah-case':{kind:'physical',name:"Handmade Resin Mezuzah Case",price:77,img:"images/home-mezuzah-case.webp",emoji:"🪬"},
+    'home-floral-tray':{kind:'physical',name:"Handmade Resin Floral Tray (Small)",price:99,img:"images/home-floral-tray.webp",emoji:"🌸"},
+    'home-hamsa-tray':{kind:'physical',name:"Hamsa Resin Tray",price:35,img:"images/home-hamsa-tray.webp",emoji:"✋"}
+  };
+  var STRIPE={
+    'monthly-box':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01','member':'https://buy.stripe.com/dRm5kEdan7XU5MK4OaeIw02','member-plus':'https://buy.stripe.com/4gMaEY4DRdie8YW80meIw03',
+    'bar-mitzvah':'https://buy.stripe.com/14A00kgmzguq8YW6WieIw07','sponsor-books':'https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05','sponsor-bar-mitzvah':'https://buy.stripe.com/9B6aEY3zN4LIgro1BYeIw08',
+    'birthday-month':'https://buy.stripe.com/14A9AUgmz0vscb81BYeIw01'};
+  var PAYNAME={'monthly-box':'the Monthly Box','member':'Member','member-plus':'Member Plus',
+    'bar-mitzvah':'the Bar Mitzvah track','sponsor-books':'Sponsor a Child\u2019s Books',
+    'sponsor-bar-mitzvah':'Sponsor a Bar Mitzvah Track','birthday-month':'the Birthday Month gift'};
+  function lineTotal(k,q){if(k==='member-plus')return 10+36*q;var p=CATALOG[k].price;return p===null?null:p*q;}
+  var CART_KEY='bolk_cart';
+  function load(){try{var c=JSON.parse(localStorage.getItem(CART_KEY)||'{}');return (c&&typeof c==='object'&&!Array.isArray(c))?c:{};}catch(e){return{};}}
+  function save(c){try{localStorage.setItem(CART_KEY,JSON.stringify(c));}catch(e){}}
+  function money(n){return '$'+n.toFixed(2);}
+  function count(c){var t=0;for(var k in c){if(CATALOG[k])t+=c[k];}return t;}
+  function totals(c){var sub=0,unpriced=0;for(var k in c){if(!CATALOG[k])continue;var lt=lineTotal(k,c[k]);if(lt===null)unpriced+=c[k];else sub+=lt;}return{sub:sub,unpriced:unpriced};}
+  function hasPin(){try{return !!localStorage.getItem('bolk_parent_pin');}catch(e){return false;}}
+  var badge=document.getElementById('cartCount'),panel=document.getElementById('cartPanel'),
+      backdrop=document.getElementById('cartBackdrop'),itemsEl=document.getElementById('cartItems'),
+      subEl=document.getElementById('cartSubtotal'),noteEl=document.getElementById('cartNote'),
+      checkoutBtn=document.getElementById('cartCheckout'),toast=document.getElementById('cartToast'),
+      gate=document.getElementById('parentGate'),pinInput=document.getElementById('pinInput'),
+      gateMsg=document.getElementById('gateMsg'),gateAction=document.getElementById('gateAction'),
+      gateText=document.getElementById('gateText'),payStep=document.getElementById('payStep');
+  var checkoutMode=false, toastTimer=null;
+  function renderBadge(bump){
+    var n=count(load()); badge.textContent=n; badge.classList.toggle('show',n>0);
+    if(bump&&n>0){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump');}
+  }
+  function renderCart(){
+    var c=load(),keys=Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;});
+    if(!keys.length){
+      itemsEl.innerHTML='<div class="cp-empty">Your cart is empty —<br>the shelves are full, though! 🛒</div>';
+    } else {
+      itemsEl.innerHTML=keys.map(function(k){
+        var p=CATALOG[k],q=c[k];
+        var thumb=p.img?'<img src="'+p.img+'" alt="'+p.name+'">':'<span aria-hidden="true">'+p.emoji+'</span>';
+        var priceLine=k==='member-plus'?('$10.00 family + $36.00 per child, monthly'):(p.price===null?'Price announced at launch':money(p.price)+' each');
+        var lt=lineTotal(k,q);
+        var line=lt===null?'—':money(lt);
+        return '<div class="cp-item" data-key="'+k+'">'+
+          '<div class="cp-thumb">'+thumb+'</div>'+
+          '<div><div class="cp-name">'+p.name+'</div>'+
+          '<div class="cp-price">'+priceLine+'</div>'+
+          '<div class="cp-row2"><span class="qtyctl"><button type="button" class="qminus" aria-label="One less">−</button><span class="qv">'+q+'</span><button type="button" class="qplus" aria-label="One more">+</button></span>'+
+          '<span class="cp-line">'+line+'</span></div>'+
+          '<button type="button" class="cp-remove">Remove</button></div></div>';
+      }).join('');
+    }
+    var t=totals(c);
+    subEl.textContent=money(t.sub);
+    var hasSponsor=keys.some(function(k){return k==='sponsor-books'||k==='sponsor-bar-mitzvah';});
+    var notes=[];
+    if(t.unpriced>0)notes.push('Books with prices announced at launch are not in the subtotal — we\u2019ll email you the moment their prices are set.');
+    if(hasSponsor)notes.push('A sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.');
+    if(notes.length){noteEl.style.display='block';noteEl.textContent=notes.join(' ');}
+    else{noteEl.style.display='none';}
+    checkoutBtn.disabled=!keys.length;
+    var resetBtn=document.getElementById('cartReset');
+    if(resetBtn)resetBtn.disabled=!keys.length;
+    itemsEl.querySelectorAll('.cp-item').forEach(function(row){
+      var k=row.getAttribute('data-key');
+      row.querySelector('.qplus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)+1;save(cc);renderBadge(false);renderCart();});
+      row.querySelector('.qminus').addEventListener('click',function(){var cc=load();cc[k]=(cc[k]||0)-1;if(cc[k]<=0)delete cc[k];save(cc);renderBadge(false);renderCart();});
+      row.querySelector('.cp-remove').addEventListener('click',function(){var cc=load();delete cc[k];save(cc);renderBadge(false);renderCart();});
+    });
+  }
+  function openCart(){renderCart();panel.classList.add('open');backdrop.classList.add('open');}
+  function closeCart(){panel.classList.remove('open');backdrop.classList.remove('open');}
+  document.getElementById('cartBtn').addEventListener('click',openCart);
+  document.getElementById('cartClose').addEventListener('click',closeCart);
+  document.getElementById('keepShopping').addEventListener('click',closeCart);
+  document.getElementById('cartReset').addEventListener('click',function(){
+    save({}); renderBadge(false); renderCart();
+    toast.textContent='Cart cleared — starting fresh 🛒'; toast.classList.add('show');
+    setTimeout(function(){toast.classList.remove('show');toast.textContent='Added to your cart 🛒';},1800);
+  });
+  backdrop.addEventListener('click',closeCart);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCart();});
+  document.querySelectorAll('.add-cart-btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-product'),c=load();c[k]=(c[k]||0)+1;save(c);renderBadge(true);
+      toast.classList.add('show');clearTimeout(toastTimer);
+      toastTimer=setTimeout(function(){toast.classList.remove('show');},1700);
+    });
+  });
+  document.querySelectorAll('.buy-btn').forEach(function(b){
+    b.addEventListener('click',function(){checkoutMode=false;window.bolkCheckoutMode=false;payStep.style.display='none';});
+  });
+  function openPinGate(){
+    payStep.style.display='none'; gateAction.style.display='none'; if(window.bolkGateClear)window.bolkGateClear(); pinInput.value='';
+    gateText.textContent=hasPin()
+      ? 'Checking out is a grown-up\u2019s job here. Enter your parent PIN to continue.'
+      : 'First time here? Make up your own parent PIN — any 4 numbers you choose. Nobody sends you a code: you invent it right now, and checking out will ask for those same 4 numbers every time, so no child can buy by accident.';
+    gate.style.display='block';
+    if(window.bolkParentPrep)window.bolkParentPrep();
+    if(window.bolkShowPinActive)window.bolkShowPinActive();
+    if(window.bolkPinIsActive&&window.bolkPinIsActive()){
+      gateText.textContent='🟢 '+(window.bolkPinLabel()||'Parent')+' \u2014 your PIN is ON on this device. Press Continue to check out as this parent, or turn the PIN off.';
+    }
+    gate.scrollIntoView({behavior:'smooth',block:'center'}); pinInput.focus();
+  }
+  checkoutBtn.addEventListener('click',function(){
+    if(!count(load()))return;
+    checkoutMode=true; window.bolkCheckoutMode=true; closeCart();
+    var keys=Object.keys(load()).filter(function(k){return CATALOG[k]&&load()[k]>0;});
+    /* Missing details first (address / card), parent PIN last. */
+    if(window.bolkDetails){window.bolkDetails.ensure(keys,openPinGate);}else{openPinGate();}
+  });
+  /* The gate's own Continue handler (earlier script) runs first and keeps
+     its exact single-product behavior; this second listener only takes
+     over when the shopper arrived via the cart's Check Out button. */
+  document.getElementById('pinGo').addEventListener('click',function(){
+    if(!checkoutMode)return;
+    var v=pinInput.value.trim();
+    var viaActiveC=window.bolkPinIsActive&&window.bolkPinIsActive()&&!/^\d{4}$/.test(v);
+    if(!viaActiveC){
+      if(!/^\d{4}$/.test(v))return;
+      var saved=null; try{saved=localStorage.getItem('bolk_parent_pin');}catch(e){}
+      if(saved&&saved!==v){payStep.style.display='none';return;}
+    }
+    if(window.bolkParentCapture&&!window.bolkParentCapture())return;
+    if(window.bolkPinActivate)window.bolkPinActivate();
+    /* PIN + Continue goes FORWARD to Stripe (Serg's standing rule:
+       everything connects to Stripe; email is backup only). A cart with
+       exactly one Stripe-payable line goes straight to that checkout.
+       A mixed or multi-line cart shows the payment step below — Stripe
+       buttons first, the email request demoted to a quiet backup link. */
+    var _lines=cartLines(), _stripe=_lines.filter(function(l){return l.stripe;});
+    if(_lines.length===1&&_stripe.length===1){
+      var _cf=window.bolkParentFirst?window.bolkParentFirst():'';
+      if(window.bolkGateSay)window.bolkGateSay(_cf?('✓ Welcome back, '+_cf+' — taking you to Stripe to pay…'):'✓ PIN confirmed — taking you to Stripe to pay…','ok');
+      window.location.href=_stripe[0].stripe;
+      return;
+    }
+    var _cf2=window.bolkParentFirst?window.bolkParentFirst():'';
+    if(window.bolkGateSay)window.bolkGateSay(_stripe.length?('✓ '+(_cf2?('Welcome back, '+_cf2+' — pay'):'PIN confirmed — pay')+' on Stripe just below.'):('✓ '+(_cf2?('Welcome back, '+_cf2+' — your'):'PIN confirmed — your')+' order request is just below.'),'ok');
+    showOrderStep();
+  });
+  function cartNeedsShip(){var c=load();return Object.keys(c).some(function(k){return CATALOG[k]&&c[k]>0&&(CATALOG[k].kind==='printed'||CATALOG[k].kind==='physical');});}
+  function cartLines(){
+    var c=load();
+    return Object.keys(c).filter(function(k){return CATALOG[k]&&c[k]>0;}).map(function(k){
+      var p=CATALOG[k];
+      return {key:k,name:p.name,qty:c[k],price:p.price,line:lineTotal(k,c[k]),stripe:STRIPE[k]||null};
+    });
+  }
+  function showOrderStep(){
+    var lines=cartLines(),t=totals(load());
+    gateAction.style.display='none';
+    document.getElementById('payDone').style.display='none';
+    document.getElementById('orderStep').style.display='block';
+    document.getElementById('orderLines').innerHTML=lines.map(function(l){
+      return '<div class="ol-row"><span>'+l.name+' \u00d7 '+l.qty+'</span><span>'+(l.line===null?'Price announced at launch':money(l.line))+'</span></div>';
+    }).join('');
+    document.getElementById('orderTotal').textContent=t.sub>0?('Total for the priced pieces: '+money(t.sub)):'';
+    var asEl=document.getElementById('orderAsName'), asName=window.bolkParentName?window.bolkParentName():'';
+    if(asName){asEl.style.display='block';asEl.textContent='🟢 '+asName+' · PIN active — this order is under this name.';}
+    else{asEl.style.display='none';}
+    var stripeLines=lines.filter(function(l){return l.stripe;});
+    document.getElementById('orderNote').textContent=stripeLines.length
+      ? 'Pay on Stripe\u2019s secure page — it opens in a new tab, and Stripe emails your receipt. Your order is complete only when the payment goes through there.'
+      : (t.unpriced>0
+        ? 'The books in your cart don\u2019t have their prices yet — they\u2019re announced at launch. Send this request and we\u2019ll write right back the moment ordering opens.'
+        : 'Send this request and we\u2019ll write right back to confirm your order.');
+    document.getElementById('orderPayBtns').innerHTML=stripeLines.map(function(l){
+      var note='';
+      if(l.key==='member-plus'){
+        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, the $10.00 family membership is already on the bill — set the children\u2019s boxes to '+l.qty+' \u00d7 $36.00 and the total will match this one.</p>';
+      }else if(l.qty>1){
+        note='<p class="center" style="font-size:.92rem;color:#6b4f26;margin-top:.3rem">On Stripe\u2019s page, set the quantity to '+l.qty+' — the total will match this one.</p>';
+      }
+      return '<p class="center" style="margin-top:.55rem"><a class="cta" target="_blank" rel="noopener" href="'+l.stripe+'">💳 Pay for '+PAYNAME[l.key]+' — '+money(l.line)+' on Stripe →</a></p>'+note;
+    }).join('');
+    document.getElementById('payStepTitle').textContent=stripeLines.length?'💳 Pay on Stripe — secure checkout':'🧾 Your order request';
+    var sendBtn=document.getElementById('orderSend'), sendHelp=document.getElementById('orderSendHelp');
+    if(stripeLines.length){
+      /* Stripe is the checkout; email is the quiet backup link only. */
+      sendBtn.className='';
+      sendBtn.style.cssText='font-size:.95rem;color:#6b4f26;text-decoration:underline;font-weight:700';
+      sendBtn.textContent='✉️ or send everything as an email request instead (backup)';
+      if(sendHelp)sendHelp.textContent='Only if paying on Stripe doesn\u2019t work for you. (Crystal\u2019s handmade pieces are ordered by email, as always.)';
+    }else{
+      sendBtn.className='cta';
+      sendBtn.style.cssText='';
+      sendBtn.textContent='✉️ Send the order request';
+      if(sendHelp)sendHelp.textContent='Your email app opens with everything filled in — just press send there, and we\u2019ll write right back.';
+    }
+    var honEl=document.getElementById('orderHonesty');
+    var ccNow=load();
+    var hasSponsor=Object.keys(ccNow).some(function(k){return (k==='sponsor-books'||k==='sponsor-bar-mitzvah')&&ccNow[k]>0;});
+    if(hasSponsor){honEl.style.display='block';honEl.textContent='💛 About the sponsorship in this order: a sponsorship is a purchase that funds books for a child on our sponsored-books list. It is not a tax-deductible donation, and your receipt will be a purchase receipt.';}
+    else{honEl.style.display='none';}
+    var dst=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
+    var shipEl=document.getElementById('orderShip');
+    if(dst.addr&&cartNeedsShip()){
+      shipEl.style.display='block';
+      shipEl.textContent='\uD83D\uDCE6 Ships to: '+dst.addr.name+', '+dst.addr.street+(dst.addr.apt?', '+dst.addr.apt:'')+', '+dst.addr.city+', '+dst.addr.state+' '+dst.addr.zip;
+    }else{shipEl.style.display='none';}
+    var sc=document.querySelector('#payStep .savecard');
+    if(sc)sc.style.display=dst.cardReady?'none':'block';
+    payStep.style.display='block';
+    payStep.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  document.getElementById('orderSend').addEventListener('click',function(){
+    var lines=cartLines(),t=totals(load());
+    var bodyLines=['Hello Book of Life Kids family,','','We would like to order:'];
+    lines.forEach(function(l){
+      bodyLines.push('- '+l.name+' x '+l.qty+(l.line===null?' — price announced at launch':' — '+money(l.line)));
+    });
+    if(t.sub>0)bodyLines.push('Total for the priced pieces: '+money(t.sub));
+    var ccSend=load();
+    if(Object.keys(ccSend).some(function(k){return (k==='sponsor-books'||k==='sponsor-bar-mitzvah')&&ccSend[k]>0;})){
+      bodyLines.push('Please note: a sponsorship is a purchase that funds books for a child. It is not a tax-deductible donation.');
+    }
+    var dst2=window.bolkDetails?window.bolkDetails.state():{addr:null,cardReady:false};
+    if(dst2.addr&&cartNeedsShip()){
+      bodyLines.push('Ship to: '+dst2.addr.name+', '+dst2.addr.street+(dst2.addr.apt?', '+dst2.addr.apt:'')+', '+dst2.addr.city+', '+dst2.addr.state+' '+dst2.addr.zip);
+    }
+    if(dst2.cardReady){
+      bodyLines.push('Card: ready — paying by card through Stripe\u2019s secure checkout.');
+    }else if(document.getElementById('saveCardPref').checked){
+      bodyLines.push('Card preference: please save my card for one-tap checkout when card payment opens.');
+    }
+    bodyLines.push('','Our name: '+(window.bolkParentName?window.bolkParentName():''));
+    this.href='mailto:hello@bookoflifekids.com?subject='+encodeURIComponent('Order request — Book of Life Kids cart')+
+      '&body='+encodeURIComponent(bodyLines.join('\n'));
+    document.getElementById('payDoneText').textContent='Your order request should have opened in your email app — just press send there, and we\u2019ll write right back.'+
+      (t.unpriced>0?' We\u2019ll also email you the moment the books\u2019 prices are announced.':'');
+    var copyText=document.getElementById('orderCopyText');
+    if(copyText)copyText.value='To: hello@bookoflifekids.com\nSubject: Order request — Book of Life Kids cart\n\n'+bodyLines.join('\n');
+    var copyBtn=document.getElementById('orderCopyBtn');
+    if(copyBtn&&!copyBtn.dataset.wired){
+      copyBtn.dataset.wired='1';
+      copyBtn.addEventListener('click',function(){
+        var note=document.getElementById('orderCopyNote');
+        function done(){if(note)note.textContent='Copied ✅ Paste it into any email to hello@bookoflifekids.com and press send.';}
+        function manual(){
+          if(copyText){copyText.focus();copyText.select();}
+          if(note)note.textContent='Your order is selected below — copy it, then paste it into any email to hello@bookoflifekids.com.';
+        }
+        if(navigator.clipboard&&navigator.clipboard.writeText&&copyText){
+          navigator.clipboard.writeText(copyText.value).then(done).catch(manual);
+        }else{manual();}
+      });
+    }
+    document.getElementById('orderStep').style.display='none';
+    document.getElementById('payDone').style.display='block';
+    checkoutMode=false;
+  });
+  renderBadge(false);
+})();
+</script>
+
 </body>
 </html>
