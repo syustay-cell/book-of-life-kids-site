@@ -1810,7 +1810,7 @@
     var name = tierName(tier);
     var text = tier === 'plus'
       ? 'Welcome to ' + name + '! Your membership is live — every book opens in full, every movie plays, listening is unlimited, and each child on your plan has their own printed box on its way. It is all open now, under your name in the corner.'
-      : 'Welcome to ' + name + '! Your membership is live — every book opens in full, every movie plays, and listening is unlimited, for every child in your family. It is all open now, under your name in the corner.';
+      : 'Welcome to ' + name + '! Your membership is live — samples and previews of every book and movie are open now, for every child in your family. It is all open now, under your name in the corner.';
     var toast = document.createElement('div');
     toast.id = 'bolk-welcome-toast';
     toast.setAttribute('role', 'status');
