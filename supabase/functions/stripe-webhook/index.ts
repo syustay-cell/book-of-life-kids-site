@@ -237,6 +237,90 @@ async function assembleGenChildren(
   return { ready, failed };
 }
 
+// recordBookJob — the ONE-TIME single-book branch (Serg, 2026-12-22:
+// the $15 personalized book). Same laws as recordGenerationJob:
+// failure-isolated (never throws into the caller), idempotent (the
+// cycle id is the checkout session id; queue_personalization_job
+// returns the existing job on a Stripe retry), and the book lands
+// HELD for the Detective. The purchased package comes from the
+// session metadata — create-checkout only sells packages the
+// generator has registered, and the child is re-read here and must
+// belong to the buying profile.
+async function recordBookJob(s: Stripe.Checkout.Session): Promise<void> {
+  const profileId = (s.metadata?.bolk_profile_id || "") as string;
+  const childId = (s.metadata?.bolk_child_id || "") as string;
+  const pkg = (s.metadata?.bolk_package || "") as string;
+  const cycleId = s.id;
+  let tier: string | null = null;
+  try {
+    const { data: memRow } = await admin.from("memberships")
+      .select("tier").eq("profile_id", profileId).maybeSingle();
+    tier = (memRow?.tier as string) || null;
+    const { data: kid, error } = await admin.from("children")
+      .select("id, name, birth_date, born_after_sunset, lane")
+      .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
+      .maybeSingle();
+    if (error) throw error;
+    const fail = async (reason: string) => {
+      console.error("personalization (book):", reason, cycleId);
+      if (pkg) {
+        const { error: fErr } = await admin.rpc("record_book_result", {
+          p_cycle_id: cycleId, p_child_id: childId, p_book_slug: pkg,
+          p_child_name: (kid?.name as string) || "", p_book_title: null,
+          p_page_count: null, p_storage_path: null, p_sha256: null,
+          p_status: "failed", p_failure_reason: reason,
+        });
+        if (fErr) console.error("record_book_result (book) failed", fErr);
+      }
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+        p_source: "checkout", p_stripe_ref: cycleId, p_error: reason,
+      });
+    };
+    if (!kid) return await fail("validation: the purchased child is not on the buyer's profile");
+    if (!pkg) return await fail("validation: no book package on the order");
+    if (!kid.birth_date) {
+      return await fail("validation: no birth_date on the child profile — birth Parsha cannot be computed");
+    }
+    const bp = birthParshaFor(kid.birth_date as string, !!kid.born_after_sunset);
+    if (!bp) return await fail("validation: no regular birth Parsha found for the birth date");
+    const payload: Record<string, unknown> = {
+      order_id: cycleId,
+      children: [{
+        child_id: kid.id, child_name: kid.name,
+        birthdate: kid.birth_date, lane: kid.lane,
+        birth_parsha: bp, book_id: pkg,
+      }],
+    };
+    const { error: queueErr } = await admin.rpc("queue_personalization_job", {
+      p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+      p_source: "checkout", p_stripe_ref: cycleId,
+      p_ship_name: null, p_ship_address: null, p_payload: payload,
+      p_books: [{
+        child_id: kid.id, child_name: kid.name, book_slug: pkg,
+        storage_path: `personalization/${profileId}/${kid.id}/${cycleId}/${pkg}.pdf`,
+      }],
+    });
+    if (queueErr) {
+      console.error("queue_personalization_job (book) failed", queueErr);
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+        p_source: "checkout", p_stripe_ref: cycleId,
+        p_error: `queue write failed: ${queueErr.message}`,
+      });
+    }
+  } catch (e) {
+    console.error("personalization book branch failed", cycleId, e);
+    try {
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+        p_source: "checkout", p_stripe_ref: cycleId,
+        p_error: e instanceof Error ? e.message : "book branch failed",
+      });
+    } catch { /* the cycle row may not exist; the log line is the record */ }
+  }
+}
+
 // recordGenerationJob — the whole queue branch. FAILURE-ISOLATED by
 // construction: it catches everything itself, records what it can on
 // the cycle row, and NEVER throws into the caller. Idempotent:
@@ -504,6 +588,17 @@ Deno.serve(async (req) => {
           if (error) throw error;
         } else {
           console.log("gift session completed but not paid", s.id, s.payment_status);
+        }
+      } else if (kind === "book") {
+        // ---- ONE-TIME PERSONALIZED BOOK ($15): a single payment, NO
+        // subscription, NO membership change. Queue the generation
+        // job for the one child + package on the order. The branch
+        // is failure-isolated: it records its own failures and never
+        // throws into the 200 below.
+        if (s.mode === "payment" && s.payment_status === "paid") {
+          await recordBookJob(s);
+        } else {
+          console.log("book session completed but not paid", s.id, s.payment_status);
         }
       } else if (s.mode === "subscription" && s.subscription) {
         // ---- FAMILY + TAKEOVER + legacy Payment Links (v2 behavior) ----
