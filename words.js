@@ -15,13 +15,18 @@
    - Hear plays the site's own Moses-voice letter clips
      (audio/classroom/*.mp3) — the device speech voice is never used.
    - The word-hearing rule (mirrors the Classroom space): wherever a
-     word is played for hearing/learning — the lesson header's Hear
-     button, the Hear beat, the Little Ones sets, and the end of the
-     syllable reader — the Hebrew word is read aloud, then ~750ms of
-     quiet with nothing spoken in between, then the English translation
-     in the same voice. Quiz/test prompts that play a word's letter
-     parts (Play's hear round, the tap game, the Friday decode) stay
-     parts-only, so the answer is never given away.
+     word is played for hearing/learning — the lesson header, the
+     Hear beat, the Little Ones sets, and the syllable reader — the
+     Hebrew word is read aloud, then ~750ms of quiet with nothing
+     spoken in between, then the English translation in the same
+     voice. Quiz/test prompts that play a word's letter parts (Play's
+     hear round, the tap game, the Friday decode) stay parts-only,
+     so the answer is never given away.
+   - Speaker redesign (Piece 2, 2026-12-21): no Hear buttons and no
+     private audio element — content itself is tap-to-hear (tap the
+     word, a letter, a syllable; sweep to hear a span), all of it
+     step lists through the governor (bolk-audio.js), whose voice
+     switch governs this classroom too.
    Progress lives in a per-child word ledger (localStorage stand-in until
    the account wiring lands), keyed by the same name + birthdate identity
    as the Letters ledger (classroom.js), formerly seeded from the deleted migration seed's word
@@ -248,13 +253,40 @@
     return Promise.resolve(saved);
   }
 
-  /* ---------- audio — the recorded Moses voice only ---------- */
-  var player = new Audio();
-  player.preload = "auto";
+  /* ---------- audio — recorded clips only, through the governor ----------
+     SPEAKER REDESIGN (Piece 2, 2026-12-21): this classroom no longer
+     owns an audio element and has no Hear buttons. Every sound is a
+     step list [{url, gapAfter, fallbackUrl}] played by the
+     governor's playSeq (bolk-audio.js): one voice at a time
+     site-wide, the teacher's voice switch governing — switch off =
+     total silence, enforced at the governor's gate — and the tapped
+     surface itself glows while it sounds; tapping it again stops
+     it. The device speech voice is never used. */
   var audioEpoch = 0;
   function stopAudio() {
     audioEpoch++;
-    try { player.pause(); } catch (e) {}
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
+  }
+  /* The voice switch closing silences this classroom mid-chain. */
+  window.addEventListener("bolk-voice-change", function () { stopAudio(); });
+  var SEQ_KEY = "words:seq";
+  function runSteps(steps, hooks) {
+    if (!window.BOLK_AUDIO) return Promise.resolve(false);
+    return window.BOLK_AUDIO.playSeq(SEQ_KEY, null, steps, hooks || {});
+  }
+  /* Tap-to-hear toggle: tap a surface to hear its steps; tap the
+     SAME surface while it sounds and it stops at once. onDone runs
+     only when the steps finish on their own. */
+  function wToggle(el, steps, onDone) {
+    if (!window.BOLK_AUDIO || !steps || !steps.length) return;
+    if (window.BOLK_AUDIO.isCurrent(SEQ_KEY, el)) {
+      window.BOLK_AUDIO.stopCurrent();
+      return;
+    }
+    audioEpoch++;
+    window.BOLK_AUDIO.playSeq(SEQ_KEY, el, steps).then(function (done) {
+      if (done && onDone) onDone();
+    });
   }
   function clipUrl(ref, kind, form) {
     var letter = LETTERS[ref.order - 1];
@@ -285,38 +317,20 @@
       return c.indexOf("ּ") >= 0 ? "hard" : "soft";
     });
   }
-  function playClip(url) {
-    return new Promise(function (resolve) {
-      var settled = false;
-      function fin(ok) {
-        if (settled) return;
-        settled = true;
-        player.removeEventListener("ended", onEnd);
-        player.removeEventListener("error", onErr);
-        resolve(!!ok);
-      }
-      function onEnd() { fin(true); }
-      function onErr() { fin(false); }
-      try {
-        player.addEventListener("ended", onEnd);
-        player.addEventListener("error", onErr);
-        player.src = url;
-        var p = player.play();
-        if (p && p.catch) p.catch(function () { fin(false); });
-        setTimeout(function () { fin(false); }, 20000);
-      } catch (e) { fin(false); }
-    });
-  }
-  /* Play a letter's sound in the form this syllable needs. If the
-     soft recording is not on the site yet, fall back to the base
-     sound rather than leaving a silent hole in the word. */
-  function playSound(ref, form) {
+  /* One letter's sound as a step, in the form this syllable needs.
+     A soft step carries the base sound as its fallbackUrl: if the
+     soft recording is not on the site yet, the governor plays the
+     base sound rather than leaving a silent hole in the word. */
+  function soundStep(ref, form, gapAfter) {
     if (form === "soft") {
-      return playClip(clipUrl(ref, "sound", "soft")).then(function (ok) {
-        if (!ok) return playClip(clipUrl(ref, "sound", null));
-      });
+      return { url: clipUrl(ref, "sound", "soft"), fallbackUrl: clipUrl(ref, "sound", null), gapAfter: gapAfter };
     }
-    return playClip(clipUrl(ref, "sound", null));
+    return { url: clipUrl(ref, "sound", null), gapAfter: gapAfter };
+  }
+  /* Play a letter's sound in the form this syllable needs (tile
+     taps, read-along taps — fire-and-forget through the governor). */
+  function playSound(ref, form) {
+    return runSteps([soundStep(ref, form, 0)]);
   }
   /* Walk a word's letters WITH their syllables, so every letter keeps
      the form its own syllable gives it. fn(ref, form) per letter. */
@@ -324,36 +338,6 @@
     (word.syllables || []).forEach(function (syl) {
       var forms = syllableForms(syl);
       (syl.letters || []).forEach(function (ref, i) { fn(ref, forms[i]); });
-    });
-  }
-  function gap(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-
-  /* Speaker toggle (Serg's rule, 2026-12-21): a play button starts
-     the sound; tapping the SAME button while it plays stops it at
-     once. Buttons never disable themselves against the child, the
-     playing button glows (.bolk-speaking), and the audio governor
-     keeps one voice at a time across the whole page. onDone runs
-     only when the sound finishes on its own. */
-  var wBusy = {};
-  function wToggle(btn, key, startFn, idleText, onDone) {
-    if (wBusy[key]) {
-      stopAudio();
-      if (window.BOLK_AUDIO) window.BOLK_AUDIO.release(key);
-      delete wBusy[key];
-      if (btn) { btn.classList.remove("bolk-speaking"); if (idleText) btn.textContent = idleText; }
-      return;
-    }
-    stopAudio();
-    if (window.BOLK_AUDIO) window.BOLK_AUDIO.claim(key, btn, function () { stopAudio(); });
-    wBusy[key] = true;
-    if (btn) { btn.classList.add("bolk-speaking"); btn.textContent = "⏹ Stop"; }
-    Promise.resolve(startFn()).then(function () {
-      if (wBusy[key]) {
-        delete wBusy[key];
-        if (window.BOLK_AUDIO) window.BOLK_AUDIO.release(key);
-        if (btn) { btn.classList.remove("bolk-speaking"); if (idleText) btn.textContent = idleText; }
-        if (onDone) onDone();
-      }
     });
   }
   /* The quiet pause between a word and its English translation:
@@ -366,51 +350,49 @@
     return word.wordClip ? CLIP_BASE + word.wordClip : CLIP_BASE + "word-" + word.id + ".mp3";
   }
   function meaningUrl(word) { return CLIP_BASE + "meaning-" + word.id + ".mp3"; }
-  /* The owner's word-hearing rule: the Hebrew word read aloud, then the
-     quiet pause, then the English translation spoken in the same
-     voice — nothing in between (no "means", no extra words). */
-  function playWordSaid(word) {
-    var epoch = audioEpoch;
-    return playClip(wordSaidUrl(word))
-      .then(function () { return gap(MEANING_PAUSE_MS); })
-      .then(function () { if (epoch === audioEpoch) return playClip(meaningUrl(word)); });
+  /* The owner's word-hearing rule, as step lists: the Hebrew word
+     read aloud, then the quiet pause, then the English translation
+     spoken in the same voice — nothing in between (no "means", no
+     extra words). The letter chains walk the word's letters WITH
+     their syllables, so every letter keeps the form its own
+     syllable gives it. */
+  function wordSaidSteps(word) {
+    return [
+      { url: wordSaidUrl(word), gapAfter: MEANING_PAUSE_MS },
+      { url: meaningUrl(word) }
+    ];
   }
-  function playWordHear(word) {
-    var epoch = audioEpoch;
-    var chain = Promise.resolve();
+  function playWordSaid(word) { return runSteps(wordSaidSteps(word)); }
+  /* Name + sound for every letter of the word, in reading order. */
+  function letterSteps(word) {
+    var steps = [];
     eachLetterForm(word, function (ref, form) {
-      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
-        .then(function () { return gap(120); })
-        .then(function () { if (epoch === audioEpoch) return playSound(ref, form); })
-        .then(function () { return gap(160); });
+      steps.push({ url: clipUrl(ref, "name"), gapAfter: 120 });
+      steps.push(soundStep(ref, form, 160));
     });
-    chain = chain.then(function () { return gap(200); })
-      .then(function () { if (epoch === audioEpoch) return playWordSaid(word); });
-    return chain;
+    return steps;
+  }
+  function wordHearSteps(word) {
+    return letterSteps(word)
+      .concat([{ url: null, gapAfter: 200 }])
+      .concat(wordSaidSteps(word));
+  }
+  function playWordHear(word) { return runSteps(wordHearSteps(word)); }
+  function syllableSteps(word, syllableIndex) {
+    var syllable = word.syllables[syllableIndex];
+    if (!syllable) return [];
+    var forms = syllableForms(syllable);
+    var steps = [];
+    syllable.letters.forEach(function (ref, i) {
+      steps.push(soundStep(ref, forms[i], 120));
+    });
+    return steps;
   }
   function playSyllableSounds(word, syllableIndex) {
-    var epoch = audioEpoch;
-    var syllable = word.syllables[syllableIndex];
-    if (!syllable) return Promise.resolve();
-    var forms = syllableForms(syllable);
-    var chain = Promise.resolve();
-    syllable.letters.forEach(function (ref, i) {
-      chain = chain.then(function () { if (epoch === audioEpoch) return playSound(ref, forms[i]); })
-        .then(function () { return gap(120); });
-    });
-    return chain;
+    return runSteps(syllableSteps(word, syllableIndex));
   }
-  function playWordParts(word) {
-    var epoch = audioEpoch;
-    var chain = Promise.resolve();
-    eachLetterForm(word, function (ref, form) {
-      chain = chain.then(function () { if (epoch === audioEpoch) return playClip(clipUrl(ref, "name")); })
-        .then(function () { return gap(120); })
-        .then(function () { if (epoch === audioEpoch) return playSound(ref, form); })
-        .then(function () { return gap(160); });
-    });
-    return chain;
-  }
+  function wordPartsSteps(word) { return letterSteps(word); }
+  function playWordParts(word) { return runSteps(wordPartsSteps(word)); }
 
   /* ---------- shared pieces ---------- */
   function glyphForRef(ref) {
@@ -594,71 +576,56 @@
     render();
   }
 
-  /* Shows a word syllable by syllable, playing each syllable's sounds,
-     then the whole word read aloud and — after the quiet pause — its
-     English translation. */
+  /* Shows a word syllable by syllable. Tap-to-hear (Piece 2): there
+     is no play button — tap a syllable to hear its sounds, or sweep
+     across the syllables to hear the swept span in order. The whole
+     word (and its meaning) lives on the word itself, above. */
   function syllableReaderHTML(word) {
     var h = '<div class="w-sylrow" dir="rtl">';
     word.syllables.forEach(function (syl, i) {
       h += '<div class="w-syl" data-syl="' + i + '"><span class="hebrew w-syl-he" lang="he">' + syl.hebrew + '</span><span class="w-syl-tr">' + syl.translit + "</span></div>";
     });
-    h += '</div><button type="button" class="btn ghost w-sylplay">🔊 Hear it syllable by syllable</button>';
+    h += '</div><p class="w-dim-note">Tap a syllable to hear it — or sweep across them.</p>';
     return h;
   }
-  function wireSyllableReader(container, word) {
-    var btn = container.querySelector(".w-sylplay");
-    if (!btn) return;
-    var playing = false;
-    function setActive(idx) {
-      container.querySelectorAll(".w-syl").forEach(function (elm) {
-        elm.classList.toggle("on", Number(elm.getAttribute("data-syl")) === idx);
+  function wireSyllableReader(container, word, onHeard) {
+    if (!container) return;
+    var row = container.querySelector(".w-sylrow");
+    if (!row) return;
+    row.querySelectorAll(".w-syl").forEach(function (elm) {
+      var idx = Number(elm.getAttribute("data-syl"));
+      if (!word.syllables[idx]) return;
+      elm.classList.add("taphear");
+      elm.setAttribute("role", "button");
+      elm.setAttribute("tabindex", "0");
+      elm.setAttribute("aria-label", "Hear the syllable " + word.syllables[idx].translit);
+      elm.addEventListener("click", function () {
+        if (window.BOLK_AUDIO && window.BOLK_AUDIO.wasDrag(row)) return;
+        wToggle(elm, syllableSteps(word, idx), onHeard || null);
+      });
+      elm.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(elm, syllableSteps(word, idx), onHeard || null); }
+      });
+    });
+    /* Drag-to-hear: sweep the syllables, hear the span in order. */
+    if (window.BOLK_AUDIO && window.BOLK_AUDIO.dragHear) {
+      window.BOLK_AUDIO.dragHear(row, ".w-syl", function (elms) {
+        var steps = [];
+        elms.forEach(function (elm) {
+          steps = steps.concat(syllableSteps(word, Number(elm.getAttribute("data-syl"))));
+        });
+        if (steps.length) runSteps(steps).then(function (done) { if (done && onHeard) onHeard(); });
       });
     }
-    btn.addEventListener("click", function () {
-      /* Play/stop toggle (Serg's rule, 2026-12-21): tapping the
-         button while the reader is going stops it on the spot. */
-      if (playing) {
-        stopAudio();
-        if (window.BOLK_AUDIO) window.BOLK_AUDIO.release("words:syl:" + word.id);
-        playing = false;
-        setActive(-1);
-        btn.classList.remove("bolk-speaking");
-        btn.textContent = "🔊 Hear it syllable by syllable";
-        return;
-      }
-      stopAudio();
-      var myEpoch = audioEpoch;
-      playing = true;
-      if (window.BOLK_AUDIO) window.BOLK_AUDIO.claim("words:syl:" + word.id, btn, function () { stopAudio(); });
-      btn.classList.add("bolk-speaking");
-      btn.textContent = "⏹ Stop";
-      var i = 0;
-      function next() {
-        if (!playing || audioEpoch !== myEpoch) return;
-        if (i >= word.syllables.length) {
-          setActive(-1);
-          /* Then the whole word, and after the quiet pause its
-             English translation — the same ending the Classroom
-             space's reader has. */
-          playWordSaid(word).then(function () {
-            if (!playing || audioEpoch !== myEpoch) return;
-            playing = false;
-            if (window.BOLK_AUDIO) window.BOLK_AUDIO.release("words:syl:" + word.id);
-            btn.classList.remove("bolk-speaking");
-            btn.textContent = "🔊 Hear it syllable by syllable";
-          });
-          return;
-        }
-        setActive(i);
-        playSyllableSounds(word, i).then(function () { i++; next(); });
-      }
-      next();
-    });
   }
 
   /* ---------- view state ---------- */
   var view = { name: "home" };
   var wordTab = "meet";
+  /* Set when the child navigates INTO the Hear beat: the teacher
+     reads the word's flow once on arrival (Piece 2 — he reads the
+     flow automatically when the voice switch is on). */
+  var pendingAutoHear = false;
   function scrollToWords() {
     var s = el("wordsSection");
     if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -774,6 +741,7 @@
     var doneBeats = beatSet(entryFor(id));
     var first = BEATS.filter(function (b) { return !doneBeats.has(b.key); })[0];
     wordTab = first ? first.key : "meet";
+    if (wordTab === "hear") pendingAutoHear = true;
     renderWord();
     scrollToWords();
   }
@@ -800,12 +768,12 @@
     var doneBeats = beatSet(e);
     var meta = SOURCES[word.source];
     el("wHead").innerHTML =
-      '<div class="w-head"><div class="w-head-main">' +
+      '<div class="w-head"><div class="w-head-main taphear" id="wHeadSay" role="button" tabindex="0" aria-label="Hear the word ' + word.translit + ', then its English meaning, ' + (word.spokenMeaning || word.meaning) + '">' +
       '<p class="w-source-line">' + meta.icon + " " + meta.label + " word · " + WEEK.weekLabel.replace("This Week — ", "") + "</p>" +
       '<p class="hebrew w-head-he" dir="rtl" lang="he">' + word.hebrew + "</p>" +
       '<p class="w-head-tr">' + word.translit + "</p>" +
       '<p class="w-head-mean">means “' + word.meaning + '”</p>' +
-      '<button type="button" class="btn accent" id="wSayWord" style="margin-top:.6rem" aria-label="Hear the word ' + word.translit + ', then its English meaning, ' + (word.spokenMeaning || word.meaning) + '">🔊 Hear ' + word.translit + ' — then what it means</button></div>' +
+      '<p class="w-tap-note">Tap the word to hear it — then what it means</p></div>' +
       '<div class="w-head-side"><div class="w-beatstars" aria-label="' + doneBeats.size + ' of 5 beats done">' +
       BEATS.map(function (b) { return '<span aria-hidden="true">' + (doneBeats.has(b.key) ? "⭐" : "☆") + "</span>"; }).join("") +
       '</div><div style="margin-top:.5rem">' + stateChip(e) + "</div></div></div>";
@@ -826,6 +794,7 @@
       btn.innerHTML = '<span class="ic" aria-hidden="true">' + b.icon + "</span>" + b.label + (doneBeats.has(b.key) ? " ⭐" : "");
       btn.addEventListener("click", function () {
         wordTab = b.key;
+        if (b.key === "hear") pendingAutoHear = true;
         stopAudio();
         renderWordChrome();
         renderWordPanel();
@@ -843,10 +812,9 @@
     pv.onclick = function () { if (prev) openWord(prev.id); };
     nx.onclick = function () { if (next) openWord(next.id); };
     el("wDoneNote").textContent = doneBeats.size >= BEATS.length ? "Word lesson done! ⭐" : "";
-    var sayBtn = el("wSayWord");
-    if (sayBtn) sayBtn.addEventListener("click", function () {
-      var label = "🔊 Hear " + word.translit + " — then what it means";
-      wToggle(sayBtn, "words:said:" + word.id, function () { return playWordSaid(word); }, label);
+    var headSay = el("wHeadSay");
+    if (headSay) headSay.addEventListener("click", function () {
+      wToggle(headSay, wordSaidSteps(word));
     });
   }
   function renderWordPanel() {
@@ -874,6 +842,19 @@
   }
   function wireMeet(word) {
     wireSyllableReader(el("wPanel"), word);
+    /* Tap-to-hear: the giant word itself — the word, then after the
+       quiet pause, what it means. */
+    var giant = el("wPanel").querySelector(".w-giant");
+    if (giant) {
+      giant.classList.add("taphear");
+      giant.setAttribute("role", "button");
+      giant.setAttribute("tabindex", "0");
+      giant.setAttribute("aria-label", "Hear the word " + word.translit + ", then what it means");
+      giant.addEventListener("click", function () { wToggle(giant, wordSaidSteps(word)); });
+      giant.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(giant, wordSaidSteps(word)); }
+      });
+    }
     var cb = el("wPanel").querySelector("[data-wcomplete]");
     if (cb) cb.addEventListener("click", function () {
       completeWord({ wordId: word.id, beat: "meet" }).then(function () { renderWordChrome(); renderWordPanel(); });
@@ -881,34 +862,63 @@
   }
   function hearHTML(word, done) {
     var refs = wordLetters(word);
-    var h = '<div class="panel"><p class="w-panel-title">Hear ' + word.translit + ' 🔊</p>' +
-      '<p class="w-instr">Listen to each letter\'s name and sound, in reading order — then the whole word, and after a little quiet pause, what it means in English: “' +
-      (word.spokenMeaning || word.meaning) + '”. Say them along!</p>' +
-      '<p class="hebrew w-head-he" dir="rtl" lang="he" style="margin-top:.6rem">' + word.hebrew + "</p>" +
-      '<div class="w-letterchips" dir="rtl" aria-hidden="true">' +
-      refs.map(function (ref) {
-        return '<span class="w-letterchip"><span class="hebrew w-letterchip-g">' + glyphForRef(ref) + '</span> <span class="w-letterchip-n">' + letterName(ref) + "</span></span>";
-      }).join("") + "</div>" +
-      '<button type="button" class="btn accent completebtn" id="wHearPlay" aria-label="Hear the letters of ' + word.translit + ', then the word and its English meaning">🔊 Hear the letters</button>';
+    var h = '<div class="panel"><p class="w-panel-title">Hear ' + word.translit + '</p>' +
+      '<p class="w-instr">Tap the word to hear every letter\'s name and sound, in reading order — then the whole word, and after a little quiet pause, what it means in English: “' +
+      (word.spokenMeaning || word.meaning) + '”. Tap a letter to hear just that letter — or sweep across the letters. Say them along!</p>' +
+      '<p class="hebrew w-head-he taphear" id="wHearWord" dir="rtl" lang="he" style="margin-top:.6rem" role="button" tabindex="0" aria-label="Hear the letters of ' + word.translit + ', then the word and its English meaning">' + word.hebrew + "</p>" +
+      '<div class="w-letterchips" dir="rtl">' +
+      refs.map(function (ref, i) {
+        return '<button type="button" class="w-letterchip taphear" data-chip="' + i + '" aria-label="Hear the letter ' + letterName(ref) + '"><span class="hebrew w-letterchip-g">' + glyphForRef(ref) + '</span> <span class="w-letterchip-n">' + letterName(ref) + "</span></button>";
+      }).join("") + "</div>";
     h += done ? doneBanner("You heard " + word.translit + "!") : completeBtnHTML("I listened! ✓", true);
     return h + "</div>";
   }
   function wireHear(word) {
-    var listened = false;
-    var playBtn = el("wHearPlay");
     var panel = el("wPanel");
     var cb = panel.querySelector("[data-wcomplete]");
-    var origLabel = playBtn.textContent;
-    playBtn.addEventListener("click", function () {
-      wToggle(playBtn, "words:hear:" + word.id, function () { return playWordHear(word); }, origLabel, function () {
-        listened = true;
-        playBtn.textContent = "🔊 Hear it again";
-        if (cb) cb.disabled = false;
+    var refs = wordLetters(word);
+    var formsList = [];
+    eachLetterForm(word, function (ref, form) { formsList.push(form); });
+    function heard() { if (cb) cb.disabled = false; }
+    var wordEl = el("wHearWord");
+    if (wordEl) wordEl.addEventListener("click", function () {
+      wToggle(wordEl, wordHearSteps(word), heard);
+    });
+    var chipsBox = panel.querySelector(".w-letterchips");
+    panel.querySelectorAll("[data-chip]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        if (window.BOLK_AUDIO && window.BOLK_AUDIO.wasDrag(chipsBox)) return;
+        var i = Number(chip.getAttribute("data-chip"));
+        var ref = refs[i];
+        if (!ref) return;
+        wToggle(chip, [{ url: clipUrl(ref, "name"), gapAfter: 120 }, soundStep(ref, formsList[i], 0)]);
       });
     });
+    /* Drag-to-hear: sweep the letters, hear the span in order. */
+    if (chipsBox && window.BOLK_AUDIO && window.BOLK_AUDIO.dragHear) {
+      window.BOLK_AUDIO.dragHear(chipsBox, "[data-chip]", function (chips) {
+        var steps = [];
+        chips.forEach(function (chip) {
+          var i = Number(chip.getAttribute("data-chip"));
+          var ref = refs[i];
+          if (!ref) return;
+          steps.push({ url: clipUrl(ref, "name"), gapAfter: 120 });
+          steps.push(soundStep(ref, formsList[i], 160));
+        });
+        if (steps.length) runSteps(steps);
+      });
+    }
     if (cb) cb.addEventListener("click", function () {
       completeWord({ wordId: word.id, beat: "hear" }).then(function () { renderWordChrome(); renderWordPanel(); });
     });
+    /* Arriving at Hear, the teacher reads the flow once — the same
+       steps a tap on the word plays (and the same tap stops it). */
+    if (pendingAutoHear) {
+      pendingAutoHear = false;
+      if (wordEl && window.BOLK_AUDIO && window.BOLK_AUDIO.voiceAllowed()) {
+        wToggle(wordEl, wordHearSteps(word), heard);
+      }
+    }
   }
   function buildHTML(word, done) {
     var h = '<div class="panel"><p class="w-panel-title">Build ' + word.translit + ' 🧩</p>' +
@@ -1003,6 +1013,7 @@
     var body = el("wPlayBody");
     var rounds = buildPlayRounds(word);
     var idx = 0, score = 0, solved = false, finished = false;
+    var hearAutoIdx = -1;
     var wrongIds = new Set();
     function playDone() {
       var e = entryFor(word.id);
@@ -1023,8 +1034,7 @@
         round.options.forEach(function (opt) { h += optCardHTML(opt, round.target, wrongIds, solved); });
         h += "</div>";
       } else if (round.type === "hear") {
-        h += '<p class="game-q">Hear the letter parts — which word do they spell?</p>' +
-          '<button type="button" class="btn accent" id="wPlayParts">🔊 Play the parts</button><div class="w-optgrid3">';
+        h += '<p class="game-q taphear" id="wPlayQ" role="button" tabindex="0" aria-label="Hear the letter parts">Hear the letter parts — which word do they spell?</p><div class="w-optgrid3">';
         round.options.forEach(function (opt) { h += optCardHTML(opt, round.target, wrongIds, solved); });
         h += "</div>";
       } else {
@@ -1037,8 +1047,17 @@
       }
       body.innerHTML = h;
       if (round.type === "hear") {
-        var wpp = el("wPlayParts");
-        if (wpp) wpp.addEventListener("click", function () { wToggle(wpp, "words:parts:" + round.target.id, function () { return playWordParts(round.target); }, wpp.textContent); });
+        var wq = el("wPlayQ");
+        if (wq) {
+          var partsSteps = wordPartsSteps(round.target);
+          wq.addEventListener("click", function () { wToggle(wq, partsSteps); });
+          /* The parts are asked aloud once per round (voice on);
+             tapping the question replays or stops them. */
+          if (hearAutoIdx !== idx && window.BOLK_AUDIO && window.BOLK_AUDIO.voiceAllowed()) {
+            hearAutoIdx = idx;
+            wToggle(wq, partsSteps);
+          }
+        }
       }
       if (round.type === "build") {
         mountTileBuilder(el("wPlayBuilder"), round.target, function () {
@@ -1106,13 +1125,12 @@
       var heardDone = !!(e && e.beats.indexOf("hear") !== -1);
       var meta = SOURCES[word.source];
       h += '<div class="card w-setpanel"><p class="w-source-line">Word ' + (st.wordIdx + 1) + " of " + setWords.length + " · " + meta.icon + " " + meta.label + "</p>" +
-        '<p class="hebrew w-giant" dir="rtl" lang="he">' + word.hebrew + "</p>" +
+        '<p class="hebrew w-giant taphear" id="wSetWord" dir="rtl" lang="he" role="button" tabindex="0" aria-label="Hear the word ' + word.translit + ', then its English meaning, ' + (word.spokenMeaning || word.meaning) + '">' + word.hebrew + "</p>" +
         '<p class="w-big-tr">' + word.translit + "</p>" +
         '<p class="w-mean-lg">means “' + word.meaning + '” — say it together!</p>' +
+        '<div class="w-reader">' + syllableReaderHTML(word) + '</div>' +
         '<div class="w-setbtns">' +
         '<button type="button" class="btn ' + (metDone ? "w-done-btn" : "accent") + ' completebtn" id="wSetMeet">' + (metDone ? "👋 We met this word ✓" : "👋 We met this word") + "</button>" +
-        '<button type="button" class="btn w-heard-btn completebtn" id="wSetSay" aria-label="Hear the word ' + word.translit + ', then its English meaning, ' + (word.spokenMeaning || word.meaning) + '">🔊 Hear ' + word.translit + ' — then what it means</button>' +
-        '<button type="button" class="btn ghost completebtn" id="wSetHear">🔊 Hear its letters</button>' +
         '<button type="button" class="btn ' + (heardDone ? "w-done-btn" : "w-heard-btn") + ' completebtn" id="wSetHeard"' + ((!st.played && !heardDone) ? " disabled" : "") + ">" +
         (heardDone ? "👂 Heard it together ✓" : "👂 Heard it (parent button)") + "</button>" +
         "</div>" +
@@ -1124,8 +1142,7 @@
     } else if (!st.tapDone) {
       var target = setWords[st.tapIdx];
       h += '<div class="card w-setpanel"><p class="w-source-line">Tap game · ' + (st.tapIdx + 1) + " of " + setWords.length + "</p>" +
-        '<p class="w-panel-title">Find the word that means “' + target.meaning + '”</p>' +
-        '<button type="button" class="btn ghost" id="wTapParts">🔊 Hear its letter parts</button>' +
+        '<p class="w-panel-title taphear" id="wTapTitle" role="button" tabindex="0" aria-label="Hear its letter parts">Find the word that means “' + target.meaning + '”</p>' +
         '<div class="w-optgrid3">' +
         setWords.map(function (opt) {
           var wrong = st.tapWrong.has(opt.id);
@@ -1149,30 +1166,20 @@
       el("wSetMeet").addEventListener("click", function () {
         completeWord({ wordId: word2.id, beat: "meet" }).then(function () { renderSet(); });
       });
-      el("wSetSay").addEventListener("click", function () {
-        var sayBtn = el("wSetSay");
-        sayBtn.disabled = true;
-        sayBtn.textContent = "🔊 Listening…";
-        playWordSaid(word2).then(function () {
-          st.played = true;
-          var hb = el("wSetHeard");
-          if (hb) hb.disabled = false;
-          var sb = el("wSetSay");
-          if (sb) { sb.disabled = false; sb.textContent = "🔊 Hear " + word2.translit + " — then what it means"; }
-        });
+      /* Tap-to-hear (Piece 2): tap the word to hear it and its
+         meaning; tap its syllables to hear its letters. Either one,
+         heard to the end, opens the parent's "Heard it" button —
+         the same rule the deleted Hear buttons enforced. */
+      function markPlayed() {
+        st.played = true;
+        var hb = el("wSetHeard");
+        if (hb) hb.disabled = false;
+      }
+      var setWord = el("wSetWord");
+      if (setWord) setWord.addEventListener("click", function () {
+        wToggle(setWord, wordSaidSteps(word2), markPlayed);
       });
-      el("wSetHear").addEventListener("click", function () {
-        var hearBtn = el("wSetHear");
-        hearBtn.disabled = true;
-        hearBtn.textContent = "🔊 Listening…";
-        playWordHear(word2).then(function () {
-          st.played = true;
-          var hb = el("wSetHeard");
-          if (hb) hb.disabled = false;
-          var pb = el("wSetHear");
-          if (pb) { pb.disabled = false; pb.textContent = "🔊 Hear its letters"; }
-        });
-      });
+      wireSyllableReader(BODY, word2, markPlayed);
       el("wSetHeard").addEventListener("click", function () {
         completeWord({ wordId: word2.id, beat: "hear" }).then(function () { renderSet(); });
       });
@@ -1184,8 +1191,8 @@
       if (tap) tap.addEventListener("click", function () { st.phase = "tap"; renderSet(); });
     } else if (!st.tapDone) {
       var target2 = setWords[st.tapIdx];
-      var wtp = el("wTapParts");
-      if (wtp) wtp.addEventListener("click", function () { wToggle(wtp, "words:parts:" + target2.id, function () { return playWordParts(target2); }, wtp.textContent); });
+      var wtt = el("wTapTitle");
+      if (wtt) wtt.addEventListener("click", function () { wToggle(wtt, wordPartsSteps(target2)); });
       BODY.querySelectorAll("[data-tap]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var optId = btn.getAttribute("data-tap");
@@ -1359,9 +1366,8 @@
       h += '<div class="panel"><p class="w-panel-title">Build: <span class="hebrew" dir="rtl" lang="he">' + item.word.hebrew + "</span> " +
         item.word.translit + " — “" + item.word.meaning + '”</p><div id="wTestBuilder"></div></div>';
     } else if (item.kind === "decode") {
-      h += '<div class="panel"><p class="w-panel-title">A word you\'ve never been taught! 🔊</p>' +
-        '<p class="w-instr">Listen to its letter parts, blend them in your head, and pick what it says.</p>' +
-        '<button type="button" class="btn accent" id="wDecodeParts">🔊 Hear the parts</button>' +
+      h += '<div class="panel"><p class="w-panel-title">A word you\'ve never been taught!</p>' +
+        '<p class="w-instr taphear" id="wDecodeQ" role="button" tabindex="0" aria-label="Hear the parts">Listen to its letter parts, blend them in your head, and pick what it says. (Tap here to hear the parts.)</p>' +
         (st.wrongIds.size > 0
           ? '<div style="margin-top:1rem"><p class="w-partlabel">Hint — its syllables:</p><div class="w-reader">' + syllableReaderHTML(item.word) + "</div></div>"
           : "") +
@@ -1375,8 +1381,8 @@
       btn.addEventListener("click", function () { testPick(btn.getAttribute("data-testopt")); });
     });
     BODY.querySelectorAll(".w-reader").forEach(function (r) { wireSyllableReader(r, item.word); });
-    var parts = el("wDecodeParts");
-    if (parts) parts.addEventListener("click", function () { wToggle(parts, "words:parts:" + item.word.id, function () { return playWordParts(item.word); }, parts.textContent); });
+    var parts = el("wDecodeQ");
+    if (parts) parts.addEventListener("click", function () { wToggle(parts, wordPartsSteps(item.word)); });
     if (item.kind === "build") {
       mountTileBuilder(el("wTestBuilder"), item.word, function () {
         if (st.solved) return;
