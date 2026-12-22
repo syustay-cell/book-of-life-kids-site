@@ -185,3 +185,282 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 
 .menachem-redo{ flex-basis:100%; margin-top:.55rem; display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
   background:#fdf6dd; border:1.5px dashed rgba(184,134,11,.5); border-radius:14px; padding:.5rem .7rem; font-weight:700; }
+
+/* ==========================================================================
+   MEMBERSHIP BUILD (2026-12-21) — the account dropdown, the liquid
+   meter, gifts, the family calculator + gift door, and the feeling-law
+   surfaces. This section DOES style #bolk-auth-root (an exception to
+   the note at the top of this file): the dropdown is the membership
+   system's face. House palette only: green #2e9e5b, gold #b8860b,
+   deep gold-brown #6b4f26, cream #f7ecd2.
+   ========================================================================== */
+
+/* ---------- the account dropdown (replaces the panel presentation
+   for the member state; the auth doors keep their own look) ---------- */
+#bolk-auth-root .bolk-panel-x:hover{ background:#f7ecd2; border-color:#b8860b; }
+#bolk-auth-root .bolk-panel.bolk-dropdown{ text-align:left; }
+#bolk-auth-root .bolk-panel.bolk-dropdown h3{ text-align:left; }
+#bolk-auth-root .bolk-panel.bolk-dropdown .sun{ margin:0 0 .45rem; }
+#bolk-auth-root .bolk-panel.bolk-dropdown #bolk-logout{ display:none; } /* the menu carries Log out */
+#bolk-menu-head{ margin-bottom:.4rem; }
+.bolk-menu-email{ font-weight:900; font-size:1.02rem; color:var(--ink); word-break:break-all; }
+.bolk-menu-tier{ font-weight:800; font-size:.92rem; color:#6b4f26; margin:.1rem 0 .6rem; }
+.bolk-menu{ display:flex; flex-direction:column; gap:.3rem; margin:.4rem 0 .8rem; }
+#bolk-auth-root .bolk-menu-row{
+  display:flex; align-items:center; gap:.55rem; width:100%; text-align:left;
+  font-family:inherit; font-size:1rem; font-weight:800; color:var(--ink);
+  background:#fffdf4; border:1.5px solid #efe7d3; border-radius:14px;
+  padding:.6rem .85rem; cursor:pointer; text-decoration:none;
+  transition:border-color .15s ease, background .15s ease;
+}
+#bolk-auth-root .bolk-menu-row:hover{ border-color:#b8860b; background:#fdf6dd; text-decoration:none; }
+
+/* ---------- dropdown sections: meter, gifts, referral ---------- */
+.bolk-dd-sec{ border-top:1.5px solid #f2ead3; padding:.85rem 0 .2rem; margin-top:.4rem; }
+.bolk-dd-title{ font-weight:900; color:#6b4f26; margin-bottom:.45rem; }
+.bolk-dd-sub{ font-weight:900; color:#6b4f26; margin:.7rem 0 .3rem; font-size:.95rem; }
+.bolk-meter-track{ height:14px; border-radius:999px; background:#f7ecd2; border:1.5px solid rgba(184,134,11,.4); overflow:hidden; margin:.3rem 0 .45rem; }
+.bolk-meter-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#2e9e5b,#b8860b); transition:width .4s ease; }
+.bolk-gift-row{ display:flex; justify-content:space-between; align-items:center; gap:.7rem; padding:.5rem 0; border-bottom:1px solid #f6efdb; font-size:.97rem; }
+.bolk-gift-row:last-child{ border-bottom:none; }
+.bolk-gift-row .bolk-btn{ flex:0 0 auto; width:auto; margin-top:0; padding:.45rem 1rem; min-height:44px; }
+.bolk-ref-row{ display:flex; gap:.5rem; align-items:stretch; margin-top:.35rem; }
+.bolk-ref-row input{ flex:1 1 auto; min-width:0; font-size:.9rem; }
+.bolk-ref-row .bolk-btn{ flex:0 0 auto; width:auto; margin-top:0; padding:.45rem 1rem; min-height:44px; }
+
+/* ---------- remove-a-child (small, quiet, never on the parent row) ---------- */
+#bolk-auth-root .bolk-child-remove{
+  flex:0 0 auto; align-self:center; font-family:inherit; font-weight:800; font-size:.8rem;
+  color:#6b4f26; background:transparent; border:1.5px solid #e7dcc0; border-radius:999px;
+  padding:.28rem .7rem; cursor:pointer;
+}
+#bolk-auth-root .bolk-child-remove:hover{ border-color:#b8860b; background:#fdf6dd; }
+
+/* ---------- the feeling-law welcome toast ---------- */
+#bolk-welcome-toast{
+  position:fixed; top:4.6rem; left:50%; transform:translateX(-50%); z-index:10002;
+  width:min(92vw,470px); background:#fffdf4; border:2px solid #b8860b; border-radius:22px;
+  box-shadow:0 24px 60px rgba(58,42,24,.32); padding:1.15rem 1.25rem 1.05rem;
+  font-family:'Nunito',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; color:var(--ink);
+  text-align:center; animation:bolkPanelIn .25s cubic-bezier(.21,.9,.3,1.12);
+}
+#bolk-welcome-toast .bwt-sun{ font-size:1.7rem; }
+#bolk-welcome-toast p{ line-height:1.55; margin:.35rem 0 .7rem; }
+#bolk-welcome-toast .bolk-btn{ width:auto; padding:.5rem 1.3rem; min-height:46px; margin-top:0; }
+
+/* ---------- membership page: "This is you" + the welcome strip ---------- */
+.this-you{
+  display:inline-block; background:#2e9e5b; color:#fff; font-size:.72rem; font-weight:900;
+  letter-spacing:.08em; text-transform:uppercase; padding:.28rem .7rem; border-radius:999px;
+  vertical-align:middle;
+}
+.this-you[hidden]{ display:none; }
+.stop.is-you{ border:2px solid #2e9e5b !important; box-shadow:0 20px 48px rgba(46,158,91,.22),0 4px 12px rgba(120,85,20,.08); }
+#bolk-welcome-strip{
+  max-width:780px; margin:1.1rem auto 0; background:#fffdf4; border:2px solid #2e9e5b;
+  border-radius:20px; padding:1.05rem 1.25rem; box-shadow:0 14px 36px rgba(46,158,91,.16);
+  display:flex; gap:.85rem; align-items:flex-start; text-align:left;
+}
+#bolk-welcome-strip[hidden]{ display:none; }
+#bolk-welcome-strip .bws-sun{ font-size:1.6rem; line-height:1.2; }
+#bolk-welcome-strip p{ line-height:1.6; }
+
+/* ---------- the family calculator + the gift door ---------- */
+.calc-wrap{ max-width:780px; margin:2.2rem auto 0; }
+.calc-card{ text-align:left; }
+.calc-label{ display:block; font-weight:900; color:#6b4f26; margin:.9rem 0 .4rem; font-size:.98rem; }
+.calc-label:first-child{ margin-top:0; }
+.calc-input{ width:100%; min-height:50px; font-size:1rem; padding:.6rem .9rem; margin-bottom:.35rem; }
+.calc-kid{
+  display:flex; align-items:center; gap:.65rem; padding:.6rem .8rem; margin-bottom:.45rem;
+  border:1.5px solid #efe7d3; border-radius:14px; background:#fbf9f3; cursor:pointer; font-size:1rem;
+}
+.calc-kid:has(input:checked){ border-color:#2e9e5b; background:#eef7ee; }
+.calc-kid input{ width:1.35rem; height:1.35rem; accent-color:#2e9e5b; margin:0; }
+.calc-stepper{ display:inline-flex; align-items:center; gap:.9rem; margin:.2rem 0 .4rem; }
+.calc-stepper button{
+  width:44px; height:44px; border-radius:50%; border:1.5px solid rgba(184,134,11,.5);
+  background:#fffdf4; color:#6b4f26; font-size:1.3rem; font-weight:900; font-family:inherit; cursor:pointer;
+}
+.calc-stepper button:hover{ border-color:#b8860b; background:#f7ecd2; }
+.calc-stepper span{ font-size:1.25rem; font-weight:900; min-width:2ch; text-align:center; }
+.calc-receipt{ margin-top:1rem; border-top:1.5px solid #f0e3ba; padding-top:.7rem; }
+.calc-line{ display:flex; justify-content:space-between; gap:1rem; padding:.32rem 0; font-size:1rem; }
+.calc-line-total{ border-top:1.5px solid #f0e3ba; margin-top:.4rem; padding-top:.55rem; font-size:1.08rem; }
+.calc-msg{ text-align:center; font-weight:800; min-height:1.3em; margin-top:.6rem; color:#6b4f26; }
+.calc-note{ font-size:.92rem; color:#6b4f26; text-align:center; margin-top:.55rem; line-height:1.5; }
+.gift-terms{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .4rem; }
+.gift-terms button{
+  font-family:inherit; font-weight:800; font-size:.95rem; color:#6b4f26;
+  background:#fffdf4; border:1.5px solid rgba(184,134,11,.45); border-radius:999px;
+  padding:.55rem 1.05rem; cursor:pointer; min-height:44px;
+}
+.gift-terms button:hover{ border-color:#b8860b; }
+.gift-terms button.on{ background:#2e9e5b; border-color:#2e9e5b; color:#fff; }
+.gift-terms button.gift-year{ flex:1 1 100%; border-color:#b8860b; background:#f7ecd2; }
+.gift-terms button.gift-year.on{ background:#b8860b; border-color:#b8860b; color:#fff; }
+.gift-once{ font-weight:900; color:#6b4f26; text-align:center; margin:.9rem 0 .4rem; }
+@media (prefers-reduced-motion: reduce){ #bolk-welcome-toast{ animation:none; } .bolk-meter-fill{ transition:none; } }
+
+/* ============================================================
+   HEAD-COVERING REMINDER BUBBLE (2026-12-21)
+   The teacher's gentle invitation to cover your head before
+   learning — and before the Parsha scroll opens. Styles for
+   the bubble bolk-auth.js injects (#bolk-cover-bubble).
+   Classy and small, house palette only. Text-only: it never
+   makes a sound, so Golden Key speakers-off needs no gate.
+   ============================================================ */
+#bolk-cover-bubble{
+  position:fixed; left:14px; bottom:14px; z-index:10002;
+  display:flex; align-items:flex-start; gap:.65rem;
+  max-width:330px; width:calc(100vw - 28px);
+  background:linear-gradient(180deg,#fffdf4,#f7ecd2);
+  border:1.5px solid #b8860b; border-radius:18px;
+  box-shadow:0 14px 34px rgba(58,42,24,.22);
+  padding:.75rem .85rem .8rem .75rem;
+  font-family:Nunito,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color:#6b4f26;
+  opacity:0; transform:translateY(14px);
+  transition:opacity .35s ease, transform .35s ease;
+}
+#bolk-cover-bubble.in{ opacity:1; transform:translateY(0); }
+#bolk-cover-bubble.out{ opacity:0; transform:translateY(8px); }
+#bolk-cover-bubble .bcb-avatar{
+  flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+  background:#2e9e5b; border:2px solid #b8860b; color:#f7ecd2;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; font-weight:900; line-height:1;
+  animation:bolkCoverBob 3.2s ease-in-out infinite;
+}
+@keyframes bolkCoverBob{
+  0%,100%{ transform:translateY(0) rotate(-2.5deg); }
+  50%{ transform:translateY(-3px) rotate(2.5deg); }
+}
+#bolk-cover-bubble .bcb-body{ flex:1 1 auto; min-width:0; }
+#bolk-cover-bubble .bcb-text{ margin:0; font-size:.95rem; line-height:1.45; }
+#bolk-cover-bubble .bcb-text strong{ color:#2e9e5b; }
+#bolk-cover-bubble .bcb-ready{
+  margin-top:.55rem; font-family:inherit; font-weight:800; font-size:.92rem;
+  background:#2e9e5b; border:1.5px solid #2e9e5b; color:#fff;
+  border-radius:999px; padding:.45rem 1.1rem; cursor:pointer; min-height:40px;
+}
+#bolk-cover-bubble .bcb-ready:hover{ background:#1f7a45; border-color:#1f7a45; }
+#bolk-cover-bubble .bcb-x{
+  position:absolute; top:.3rem; right:.45rem;
+  background:none; border:none; cursor:pointer;
+  color:#6b4f26; font-size:.95rem; line-height:1; padding:.3rem;
+  font-family:inherit;
+}
+@media (prefers-reduced-motion: reduce){
+  #bolk-cover-bubble{ transition:none; }
+  #bolk-cover-bubble .bcb-avatar{ animation:none; }
+}
+
+/* ================= WORKSHEETS (Route B Piece 3, 2026-12-21) =================
+   The worksheet stack on each letter's page: small cards in three
+   sets (plus the bonus "more sheets" set), an expanding stage, and
+   the checked-card look. Colors ride the house tokens only. */
+.sheets{ margin-top:1.4rem; border-top:2px dashed var(--card-line); padding-top:1.1rem; text-align:left; }
+.sheets-head h4{ font-size:1.28rem; font-weight:900; margin:0 0 .3rem; color:var(--ink); }
+.sheets-sub{ color:#7a6a4d; margin:.2rem 0 .4rem; line-height:1.45; }
+.sheets-note{ color:#7a6a4d; line-height:1.5; margin:.2rem 0; }
+.sheet-set{ margin-top:.95rem; }
+.sheet-set-label{ font-weight:800; font-size:.92rem; color:var(--gold); margin-bottom:.45rem; }
+.sheet-stack{ display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:.55rem; }
+.sheet-card{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:.22rem;
+  padding:.62rem .3rem .55rem; border:2px solid var(--card-line); border-radius:14px;
+  background:var(--card-bg); cursor:pointer; font-family:inherit; color:var(--ink);
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.sheet-card:hover{ transform:translateY(-2px); box-shadow:var(--warm-shadow); }
+.sheet-card.open{ border-color:var(--green); box-shadow:var(--warm-shadow); }
+.sheet-card .sheet-ic{ font-size:1.35rem; line-height:1; }
+.sheet-card .sheet-nm{ font-size:.72rem; font-weight:800; line-height:1.15; text-align:center; }
+.sheet-card.done{ background:#e9f7ee; border-color:var(--green); }
+.sheet-card .sheet-check{
+  position:absolute; top:-8px; right:-6px; width:22px; height:22px; border-radius:50%;
+  background:var(--green); color:#fff; font-size:.8rem; font-weight:900; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 6px rgba(31,122,69,.4);
+}
+.sheet-stage{
+  max-height:0; opacity:0; overflow:hidden;
+  transition:max-height .5s ease, opacity .35s ease, margin .35s ease;
+}
+.sheet-stage.open{ max-height:960px; opacity:1; margin-top:1rem; }
+.sheet-panel .sheet-title{ font-size:1.4rem; font-weight:900; margin:0 0 .3rem; }
+.sheet-praise{ font-size:1.5rem; font-weight:900; margin:.4rem 0 .2rem; }
+.sheet-fb{ min-height:1.3em; margin:.7rem 0 0; font-weight:700; color:var(--ink); }
+.sheet-actions{ display:flex; gap:.6rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; }
+.sheet-opts{ display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin-top:1rem; }
+.sheet-opt{
+  min-width:74px; padding:.65rem .85rem; border:2px solid var(--card-line); border-radius:16px;
+  background:#fff; font-family:inherit; font-size:2rem; font-weight:900; line-height:1.1;
+  cursor:pointer; color:var(--ink);
+  transition:transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.sheet-opt:hover{ transform:translateY(-2px); }
+.sheet-opt.name-opt{ font-size:1.12rem; min-width:96px; }
+.sheet-opt.right{ border-color:var(--green); background:#e9f7ee; }
+.sheet-opt.wrong{ border-color:#d66; background:#fdecec; opacity:.55; }
+.sheet-opt.sel{ border-color:var(--gold); background:#fdf3d8; }
+.sheet-opt.matched{ border-color:var(--green); background:#e9f7ee; opacity:.9; }
+.sheet-hear{
+  margin-top:.7rem; font-family:inherit; font-weight:800; font-size:1rem; cursor:pointer;
+  background:var(--card-bg); color:var(--ink); border:2px solid var(--gold-soft);
+  border-radius:999px; padding:.55rem 1.15rem; min-height:44px;
+}
+.sheet-hear:hover{ border-color:var(--gold); }
+.sheet-wordcard{
+  max-width:380px; margin:.8rem auto 0; background:#fffdf6;
+  border:1px solid var(--card-line); border-radius:16px; padding:.9rem 1rem .7rem;
+}
+.sheet-wordcard .word-he{ font-size:2.8rem; line-height:1.2; margin:0; }
+.sheet-word-tr{ font-size:1.15rem; font-weight:800; margin:.25rem 0 0; }
+.sheet-big-glyph{ font-size:6.5rem; line-height:1.05; margin:.4rem 0 0; }
+.sheet-ghost-word{ font-size:4.3rem; }
+@media (prefers-reduced-motion: reduce){
+  .sheet-stage, .sheet-card, .sheet-opt{ transition:none; }
+}
+
+/* ================= THE 90-DAY PACE (Route B Piece 4, 2026-12-21) =================
+   The slim pace strip at the top of the classroom and the resting
+   ("Coming") letter tiles. Serg's ruling: letters open weekly
+   across 90 days, earned through the work. House tokens only;
+   classy and small, in the same strip language as the rest of
+   the modern design. */
+.pace-strip{ margin-top:1.2rem; padding:.8rem 1.05rem .85rem; text-align:left; }
+.pace-line{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .9rem; font-weight:800; }
+.pace-when{ color:var(--gold); font-weight:900; white-space:nowrap; }
+.pace-this{ color:var(--ink); }
+.pace-day{ color:#7a6a4d; margin-left:auto; white-space:nowrap; }
+.pace-bar{ height:8px; border-radius:999px; background:#f1e5c3; overflow:hidden; margin:.55rem 0 .45rem; }
+.pace-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--green),var(--gold)); transition:width .5s ease; }
+.pace-sub{ font-size:.86rem; font-weight:700; line-height:1.45; color:#7a6a4d; }
+.tile.coming{ background:#fbf6e7; border-style:dashed; }
+.tile.coming:hover{ border-color:var(--gold-soft); transform:none; }
+.tile.coming .glyph{ opacity:.45; filter:grayscale(.35); }
+.tile.coming .tname{ color:#8a7a5c; }
+.tile .coming-note{ display:block; font-size:.72rem; font-weight:800; line-height:1.35; color:var(--gold); min-height:2.2em; }
+@media (prefers-reduced-motion: reduce){
+  .pace-fill{ transition:none; }
+}
+
+/* ================= WORKBOOK TRACE (Route B Piece 5, 2026-12-22) =================
+   The dotted guide, the header-box Reset [Letter], the light-up,
+   and the trophy snap frame. Wherever the one ink engine runs, the
+   solid pale ghost is retired — the dots are the letter now (same
+   glyph, same size, same place). House tokens only. */
+.trace-head{ display:flex; align-items:center; justify-content:space-between; gap:.8rem; max-width:520px; margin:0 auto; }
+.trace-title{ font-size:1.5rem; font-weight:900; margin:0; text-align:left; }
+.trace-reset{ flex:0 0 auto; font-size:.85rem; padding:.4rem .8rem; }
+.trace-ghost.dotted{ color:transparent; }
+.trace-guide{ pointer-events:none; }
+.trace-wrap.trace-lit{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(184,134,11,.25), 0 0 26px rgba(184,134,11,.35); }
+.snap-zone{ max-width:380px; margin:1rem auto 0; text-align:center; }
+.snap-zone:empty{ margin:0; }
+.snap-frame{ margin:0; }
+.snap-img{ width:100%; height:auto; display:block; border-radius:10px; box-shadow:var(--warm-shadow); }
+.snap-cap{ font-weight:800; color:var(--gold); margin-top:.45rem; }
+.snap-reset{ margin-top:.55rem; font-size:.82rem; padding:.35rem .75rem; }

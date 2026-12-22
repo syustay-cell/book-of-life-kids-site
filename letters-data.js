@@ -28,7 +28,7 @@ window.BOLK_CLASSROOM_DATA = {
   },
   {
    "order": 2,
-   "glyph": "ב",
+   "glyph": "בּ",
    "name": "Bet",
    "sound": "B — with its dot; V without it",
    "word": "בַּיִת",
@@ -208,7 +208,7 @@ window.BOLK_CLASSROOM_DATA = {
   },
   {
    "order": 11,
-   "glyph": "כ",
+   "glyph": "כּ",
    "name": "Kaf",
    "sound": "K — with its dot; soft Kh without it",
    "finalGlyph": "ך",
@@ -352,7 +352,7 @@ window.BOLK_CLASSROOM_DATA = {
   },
   {
    "order": 17,
-   "glyph": "פ",
+   "glyph": "פּ",
    "name": "Pey",
    "sound": "P — with its dot; F without it",
    "finalGlyph": "ף",
@@ -448,7 +448,7 @@ window.BOLK_CLASSROOM_DATA = {
   },
   {
    "order": 21,
-   "glyph": "ש",
+   "glyph": "שׁ",
    "name": "Shin",
    "sound": "Sh — with the dot on the right; S on the left (Sin)",
    "word": "שֶׁמֶשׁ",

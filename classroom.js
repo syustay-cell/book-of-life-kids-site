@@ -261,20 +261,22 @@
   }
   var Menachem = (function () {
     var greetedKey = "__none__", stallTimer = null, currentClip = null;
-    /* His speaker is a true toggle (Serg, 2026-12-21): on = he speaks
-       as he writes; one tap stops the current clip mid-line AND turns
-       his auto-speech off until the same speaker is tapped again. */
-    var voiceOn = true;
+    /* SPEAKER REDESIGN (Piece 2, 2026-12-21): his voice state is no
+       longer a private flag here. The ONE voice switch on his card
+       (the governor's gate, bolk-audio.js) governs the whole
+       classroom: switch OFF = total silence — his auto-speech, the
+       quiz, the Hear rows and the Words classroom all check the
+       same gate, so the old defect (muted on top, talking below)
+       cannot exist. The Golden Key's speakers-off overrides all. */
+    function voiceAllowed() {
+      return !window.BOLK_AUDIO || window.BOLK_AUDIO.voiceAllowed();
+    }
     function kidSpeakersOff() {
-      try { var k = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); return !!(k && k.rooms && k.rooms.speakers === false); } catch (e) { return false; }
+      return !!window.BOLK_AUDIO && window.BOLK_AUDIO.kidSpeakersOff();
     }
     var PAST = { meet: "met", hear: "listened to", trace: "traced", color: "colored", game: "played the game with" };
     var LABEL = {}; ACTIVITIES.forEach(function (a) { LABEL[a.key] = a.label; });
     function $(id) { return document.getElementById(id); }
-    function speakersOn() {
-      try { var k = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); if (k && k.rooms) return k.rooms.speakers !== false; } catch (e) {}
-      return true;
-    }
     function letterByOrder(o) { for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].order === o) return LETTERS[i]; return null; }
     function memory() {
       var rec = prof();
@@ -306,16 +308,12 @@
       var line = $("menachemLine"); if (!line) return;
       var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
       var av = document.querySelector(".menachem-av"); if (av) av.textContent = teacher().initial;
-      var spk2 = $("menachemSpeak"); if (spk2) spk2.setAttribute("aria-label", "Hear " + teacher().name);
       line.textContent = text;
       currentClip = clipFor(clipKey);
-      var spk = $("menachemSpeak");
-      if (spk) {
-        spk.style.display = kidSpeakersOff() ? "none" : "";
-        spk.textContent = voiceOn ? "🔊" : "🔇";
-        spk.setAttribute("aria-pressed", voiceOn ? "true" : "false");
-      }
-      if (currentClip && voiceOn && speakersOn() && window.BOLK_AUDIO) {
+      /* The voice switch on his card is drawn and synced by the
+         governor; here he only speaks — and only when the gate is
+         open. */
+      if (currentClip && voiceAllowed() && window.BOLK_AUDIO) {
         try { window.BOLK_AUDIO.playClip(currentClip); } catch (e) {}
       }
       armStall();
@@ -400,14 +398,8 @@
       }
     }
     function init() {
-      var spk = $("menachemSpeak");
-      if (spk) spk.addEventListener("click", function () {
-        if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
-        voiceOn = !voiceOn;
-        spk.textContent = voiceOn ? "🔊" : "🔇";
-        spk.setAttribute("aria-pressed", voiceOn ? "true" : "false");
-        if (voiceOn && currentClip && window.BOLK_AUDIO) window.BOLK_AUDIO.clipToggle(spk, currentClip);
-      });
+      /* The voice switch (#menachemSpeak) is bound by the governor
+         itself ([data-bolk-voice-switch]) — no handler here. */
       var rb = $("menachemRedoBtn");
       if (rb) rb.addEventListener("click", function () {
         if (!currentOrder) return;
@@ -421,14 +413,14 @@
     /* The letter quiz speaks its questions (Serg, 2026-12-21): in
        Menachem's voice, through the governor's chain player — his
        question lead, then the letter's own recorded name / sound /
-       word clip. Same switches as everything of his: his voice
-       toggle, the room's speaker choice, and the Golden Key
-       speakers-off wins over all of it. A lead that is not recorded
-       yet is skipped by the chain — the letter clip still speaks. */
+       word clip. The governor's gate governs it like everything
+       else: switch off or Golden Key speakers-off = it never
+       speaks. A lead that is not recorded yet is skipped by the
+       chain — the letter clip still speaks. */
     function quizSpeakersOff() { return kidSpeakersOff(); }
     function quizAsk(round, btn) {
       if (!round || !round.speak || !round.speak.length) return;
-      if (!voiceOn || !speakersOn() || kidSpeakersOff()) return;
+      if (!voiceAllowed()) return;
       if (window.BOLK_AUDIO) { try { window.BOLK_AUDIO.playChain(btn || null, round.speak); } catch (e) {} }
     }
     /* His in-the-round voice (engine behavior, ported 2026-12-21):
@@ -468,6 +460,23 @@
       (rows || []).forEach(function (r) {
         if (r.child_key !== identity.key) return;
         serverHas[r.item] = r.done_on;
+        if (/^S:/.test(r.item)) {
+          /* Worksheet completions (Piece 3) ride the same ledger:
+             merge them into the profile's sheet map, earliest date
+             wins — the same rule the L: items follow below. */
+          if (!p.sheets) p.sheets = {};
+          if (!p.sheets[r.item] || (r.done_on && r.done_on < p.sheets[r.item])) p.sheets[r.item] = r.done_on;
+          return;
+        }
+        if (/^T:/.test(r.item)) {
+          /* Trophy snaps (Piece 5) ride the same ledger as KEYS:
+             the row records that a trophy picture was earned that
+             day; the picture itself lives on the device (p.snaps).
+             Earliest date wins, like everything else here. */
+          if (!p.snapDates) p.snapDates = {};
+          if (!p.snapDates[r.item] || (r.done_on && r.done_on < p.snapDates[r.item])) p.snapDates[r.item] = r.done_on;
+          return;
+        }
         var m = /^L:(\d+):(.+)$/.exec(r.item);
         if (!m) return;
         var ord = m[1], act = m[2];
@@ -477,12 +486,19 @@
         if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
       });
       save(); renderSummary(); renderPath();
+      if (currentOrder) renderSheets(letterByOrder(currentOrder), true);
       var push = [];
       Object.keys(p.done).forEach(function (ord) {
         (p.done[ord] || []).forEach(function (act) {
           var item = 'L:' + ord + ':' + act;
           if (!serverHas[item]) push.push({ item: item, done_on: p.doneDates[ord + '|' + act] || new Date().toISOString().slice(0, 10) });
         });
+      });
+      if (p.sheets) Object.keys(p.sheets).forEach(function (item) {
+        if (!serverHas[item]) push.push({ item: item, done_on: p.sheets[item] });
+      });
+      if (p.snapDates) Object.keys(p.snapDates).forEach(function (item) {
+        if (!serverHas[item]) push.push({ item: item, done_on: p.snapDates[item] });
       });
       if (push.length) { try { window.BOLK.classroomPush(identity.key, push); } catch (e) {} }
     }).then(done, done);
@@ -533,14 +549,194 @@
     document.getElementById("badgeRow").innerHTML = html;
   }
 
+  /* ---------- The 90-Day Pace (Route B port, Piece 4 — 2026-12-21) ----------
+     Serg's ruling: letters open on a WEEKLY pace across 90 DAYS —
+     "in 90 days they'll know their alphabet" — and the classroom
+     SHOWS how many letters open this week. Progression is EARNED
+     through the work, never a quick button: more worksheets on the
+     current letter come before the next letter opens.
+     THE UNITS: 27 — the 22 letters plus the 5 end-of-word shapes
+     (Kaf/Mem/Nun/Pe/Tzadi Sofit), which are taught inside their
+     letter's own lesson (Meet shows the Sofit, Hear carries its
+     clips), so a unit of the pace is finished when its letter's
+     five steps are done. Units open two a week across 13 weeks
+     (the last week carries three), which is the 90 days with room
+     to breathe.
+     THE ONE GATE RULE: a letter opens when its week has arrived
+     AND the letter before it is finished — all five of its steps
+     done, or at least 14 of today's 21 worksheets done. A letter
+     the child has already started (any step done) is never locked
+     back up. There is no second gating system: renderPath draws
+     open/coming from letterState(), and openLesson() refuses
+     through the very same function.
+     THE CLOCK: day 1 is the date of the child's first ledger item
+     (an L: step date in doneDates, or an S: worksheet date in
+     sheets) — derived from the ONE ledger, no new store, no new
+     table. Week = ceil(day / 7), capped at week 13; day caps at
+     90. Guests ride the stand-in profile: no dates survive a
+     visit, so a guest always stands at week 1, day 1 — week 1
+     open, everything else Coming.
+     The Parent Mirror reads this same state through
+     window.BOLK_pace(childKey) — it keeps no pace of its own. */
+  var PACE_DAYS = 90, PACE_WEEKS = 13, PACE_SHEETS_TO_OPEN = 14;
+  var UNITS = [];
+  LETTERS.forEach(function (L) {
+    UNITS.push({ kind: "letter", order: L.order, name: L.name });
+    if (L.finalGlyph) UNITS.push({ kind: "final", order: L.order, name: (L.final && L.final.name) || (L.name + " Sofit") });
+  });
+  function unitWeek(idx) { return Math.min(PACE_WEEKS, Math.floor(idx / 2) + 1); }
+  function letterWeek(order) {
+    for (var i = 0; i < UNITS.length; i++) if (UNITS[i].kind === "letter" && UNITS[i].order === order) return unitWeek(i);
+    return 1;
+  }
+  function thisWeekNames(week) {
+    var names = [];
+    UNITS.forEach(function (u, i) { if (u.kind === "letter" && unitWeek(i) === week) names.push(u.name); });
+    return names;
+  }
+  function recStepCount(rec, order) { return rec && rec.done && rec.done[order] ? rec.done[order].length : 0; }
+  function recSheetsToday(rec, order) {
+    if (!rec || !rec.sheets) return 0;
+    var day = sheetToday(), n = 0;
+    Object.keys(rec.sheets).forEach(function (item) {
+      var m = /^S:(\d+):(\d{4}-\d{2}-\d{2}):(\d):(\d+)$/.exec(item);
+      if (m && Number(m[1]) === order && m[2] === day && Number(m[3]) <= SHEET_SETS) n++;
+    });
+    return n;
+  }
+  function recStartDate(rec) {
+    if (!rec) return null;
+    var start = null;
+    if (rec.doneDates) Object.keys(rec.doneDates).forEach(function (k) { var d = rec.doneDates[k]; if (d && (!start || d < start)) start = d; });
+    if (rec.sheets) Object.keys(rec.sheets).forEach(function (k) { var d = rec.sheets[k]; if (d && (!start || d < start)) start = d; });
+    return start;
+  }
+  function paceFor(rec) {
+    var start = recStartDate(rec);
+    var day = 1;
+    if (start) {
+      day = Math.floor((new Date(sheetToday() + "T12:00:00") - new Date(start + "T12:00:00")) / 86400000) + 1;
+      if (day < 1) day = 1;
+      if (day > PACE_DAYS) day = PACE_DAYS;
+    }
+    if (GUEST_LOCK) day = 1; /* a guest's clock never survives the visit */
+    return { start: start, day: day, week: Math.min(PACE_WEEKS, Math.floor((day - 1) / 7) + 1) };
+  }
+  function weekOpensText(pace, week) {
+    var base = pace.start || sheetToday();
+    var d = new Date(base + "T12:00:00");
+    d.setDate(d.getDate() + (week - 1) * 7);
+    return d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  }
+  function prevFinished(rec, order) {
+    if (order <= 1) return true;
+    return recStepCount(rec, order - 1) >= ACT_KEYS.length || recSheetsToday(rec, order - 1) >= PACE_SHEETS_TO_OPEN;
+  }
+  function letterState(rec, order, pace) {
+    var steps = recStepCount(rec, order);
+    if (steps >= ACT_KEYS.length) return { state: "mastered" };
+    if (steps > 0) return { state: "open" };
+    var wk = letterWeek(order);
+    if (wk > pace.week) return { state: "coming", reason: "week", week: wk, opens: weekOpensText(pace, wk) };
+    if (!prevFinished(rec, order)) return { state: "coming", reason: "prev", prev: letterByOrder(order - 1) };
+    return { state: "open" };
+  }
+  function unitsDone(rec) {
+    var n = 0;
+    LETTERS.forEach(function (L) { if (recStepCount(rec, L.order) >= ACT_KEYS.length) n += L.finalGlyph ? 2 : 1; });
+    return n;
+  }
+  /* The pace state, exposed for the Parent Mirror (and any other
+     reader) — computed from the named child's own ledger record,
+     or the active child's when no key is given. */
+  window.BOLK_pace = function (childKey) {
+    var rec = null;
+    if (!childKey || (identity && childKey === identity.key)) rec = prof();
+    else if (store.profiles[childKey]) rec = store.profiles[childKey];
+    if (!rec && !identity) return null;
+    if (!rec) rec = prof();
+    var pace = paceFor(rec);
+    var open = [], nextComing = null;
+    LETTERS.forEach(function (L) {
+      var st = letterState(rec, L.order, pace);
+      if (st.state !== "coming") open.push(L.order);
+      else if (!nextComing) nextComing = { order: L.order, name: L.name, reason: st.reason, week: st.week || null, opens: st.opens || null, after: st.prev ? st.prev.name : null };
+    });
+    return {
+      childKey: childKey || (identity ? identity.key : null),
+      startDate: pace.start, day: pace.day, daysTotal: PACE_DAYS,
+      week: pace.week, weeksTotal: PACE_WEEKS,
+      thisWeek: thisWeekNames(pace.week),
+      unitsDone: unitsDone(rec), unitsTotal: UNITS.length,
+      openOrders: open, nextComing: nextComing
+    };
+  };
+  /* Tapping a Coming letter: the teacher's warm word about what
+     we're finishing first — display text only, no clip, so it is
+     true even before the line is ever recorded. */
+  function lockedLine(L, st) {
+    var first = identity && !GUEST_LOCK ? (identity.name || "").split(/\s+/)[0] : "";
+    var hi = first ? ", " + first : "";
+    if (st.reason === "week") {
+      var prev = L.order > 1 ? letterByOrder(L.order - 1) : null;
+      Menachem.say(teacher().name + " here" + hi + " — " + L.name + " is still resting. It opens the week of " + st.opens + ", when its turn comes." + (prev ? " While we wait, let's make " + prev.name + " strong and shiny!" : " Let's start at the very beginning, together."));
+    } else {
+      Menachem.say("We're finishing " + st.prev.name + " first" + hi + " — all five of its stars, or 14 of today's worksheets — and the moment it's done, " + L.name + " opens. One strong letter at a time; that's how the whole Aleph-Bet gets learned.");
+    }
+  }
+  var paceEl = document.getElementById("paceStrip");
+  function renderPace() {
+    if (!paceEl) return;
+    var rec = prof();
+    var pace = paceFor(rec);
+    var done = unitsDone(rec);
+    var pct = Math.round((done / UNITS.length) * 100);
+    var names = thisWeekNames(pace.week);
+    var nextTxt = "";
+    for (var i = 0; i < LETTERS.length; i++) {
+      var st = letterState(rec, LETTERS[i].order, pace);
+      if (st.state === "coming") {
+        nextTxt = st.reason === "week"
+          ? LETTERS[i].name + " opens the week of " + st.opens
+          : LETTERS[i].name + " opens when " + st.prev.name + " is finished";
+        break;
+      }
+    }
+    paceEl.innerHTML =
+      '<div class="pace-line"><span class="pace-when">🗓️ Week ' + pace.week + " of " + PACE_WEEKS + "</span>" +
+      (names.length ? '<span class="pace-this">This week: ' + names.join(", ") + "</span>" : "") +
+      '<span class="pace-day">Day ' + pace.day + " of " + PACE_DAYS + "</span></div>" +
+      '<div class="pace-bar" role="img" aria-label="' + done + " of " + UNITS.length + ' letters and end-shapes finished"><div class="pace-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="pace-sub">' + done + " of " + UNITS.length + " letters &amp; end-shapes finished · the whole Aleph-Bet in 90 days" +
+      (nextTxt ? " · Next: " + nextTxt : " · every letter is open — beautiful!") + "</div>";
+    paceEl.style.display = "";
+  }
+
   /* ---------- letter path ---------- */
   var pathEl = document.getElementById("letterPath");
   function renderPath() {
+    renderPace();
+    var rec = prof();
+    var pace = paceFor(rec);
     pathEl.innerHTML = "";
     LETTERS.forEach(function (L) {
       var done = doneSet(L.order);
+      var st = letterState(rec, L.order, pace);
       var btn = document.createElement("button");
       btn.type = "button";
+      if (st.state === "coming") {
+        /* A resting letter: a soft Coming card, never an error or
+           a dead end — it says when its week comes (or what we're
+           finishing first), and a tap earns the teacher's line. */
+        btn.className = "tile coming";
+        btn.setAttribute("aria-label", "Letter " + L.name + " — coming. " + (st.reason === "week" ? "Opens the week of " + st.opens + "." : "Opens when " + st.prev.name + " is finished."));
+        btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+          '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+          '<span class="coming-note">🔒 Coming<br>' + (st.reason === "week" ? "Opens the week of " + st.opens : "After " + st.prev.name + " is finished") + "</span>";
+        btn.addEventListener("click", function () { lockedLine(L, st); });
+        pathEl.appendChild(btn);
+        return;
+      }
       btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
       btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
       var dots = "";
@@ -568,12 +764,25 @@
     if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
   function openLesson(order) {
+    /* The pace gate lives here too — the same letterState() the
+       grid draws from — so the prev/next arrows cannot walk into
+       a resting letter either. One gate, one render path. */
+    var rec = prof();
+    var st = letterState(rec, order, paceFor(rec));
+    if (st.state === "coming") { lockedLine(letterByOrder(order), st); return; }
     currentOrder = order;
     var done = doneSet(order);
     currentTab = ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet";
     newBadges = [];
     lessonCard.style.display = "";
     renderLesson();
+    /* The teacher reads the flow (Piece 2): opening a letter, he
+       says its name — when the voice switch is on. The governor's
+       gate decides; switch off, nothing sounds. */
+    var L0 = letterByOrder(order);
+    if (L0 && window.BOLK_AUDIO && window.BOLK_AUDIO.voiceAllowed()) {
+      try { window.BOLK_AUDIO.playClip(CLIP_BASE + L0.clips.name); } catch (e) {}
+    }
     lessonCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   document.getElementById("backToPath").addEventListener("click", function () {
@@ -637,7 +846,34 @@
     else if (currentTab === "game") { panel.innerHTML = gameHTML(L); wireGame(L, tabDone); }
     var cb = panel.querySelector("[data-complete]");
     if (cb) cb.addEventListener("click", function () { finish(currentTab); });
+    if (currentTab === "meet") wireMeetTap(L, panel);
+    maybeRenderSheets(L);
     Menachem.onLessonRender();
+  }
+
+  /* Meet tap-to-hear (Piece 2): no speaker buttons — tap the big
+     letter to hear its name, tap the word card to hear the word,
+     each in the recorded clips, each a play/stop toggle that glows
+     while it sounds. */
+  function wireMeetTap(L, panel) {
+    var gh = panel.querySelector(".glyph-huge");
+    if (gh) {
+      gh.classList.add("taphear");
+      gh.setAttribute("role", "button");
+      gh.setAttribute("tabindex", "0");
+      gh.setAttribute("aria-label", "Hear the letter " + L.name);
+      gh.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(gh, CLIP_BASE + L.clips.name); });
+      gh.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(gh, CLIP_BASE + L.clips.name); } });
+    }
+    var wc = panel.querySelector(".wordcardbox");
+    if (wc) {
+      wc.classList.add("taphear");
+      wc.setAttribute("role", "button");
+      wc.setAttribute("tabindex", "0");
+      wc.setAttribute("aria-label", "Hear the word " + L.wordTranslit);
+      wc.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(wc, CLIP_BASE + L.clips.word); });
+      wc.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(wc, CLIP_BASE + L.clips.word); } });
+    }
   }
 
   /* ----- Meet (the space's MeetPanel, word for word) ----- */
@@ -657,11 +893,13 @@
     return h + "</div>";
   }
 
-  /* ----- Hear (Moses-voice clips only) ----- */
+  /* ----- Hear (recorded clips only; the row IS the tap-to-hear
+     target — no speaker button on it. Tap a row to hear it, tap it
+     again to stop; sweep across rows to hear a span in order.) --- */
   function hearRow(kind, label, sub, glyph, file) {
-    return '<button type="button" class="hear-btn" data-hear="' + kind + '" data-file="' + file + '">' +
+    return '<button type="button" class="hear-btn taphear" data-hear="' + kind + '" data-file="' + file + '">' +
       '<span><span class="lbl">' + label + '</span><span class="sub">' + sub + "</span></span>" +
-      '<span class="hglyph hebrew" lang="he">' + glyph + '</span><span class="spk" aria-hidden="true">🔊</span></button>';
+      '<span class="hglyph hebrew" lang="he">' + glyph + '</span></button>';
   }
   function hearHTML(L, done) {
     var h = '<div class="panel"><p style="font-size:1.5rem;font-weight:900">Hear ' + L.name + ' 🔊</p>' +
@@ -686,11 +924,13 @@
     var panel = document.getElementById("lessonPanel");
     var status = document.getElementById("hearStatus");
     var cb = panel.querySelector("[data-complete]");
+    var list = panel.querySelector(".hear-list");
     panel.querySelectorAll("[data-hear]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if (window.BOLK_AUDIO.wasDrag(list)) return; /* that lift was a sweep, not a tap */
         /* Play/stop toggle (Serg's rule, 2026-12-21): the same tap
            that starts a sound stops it; the governor keeps one voice
-           at a time and glows the playing button. */
+           at a time and glows the playing row. */
         window.BOLK_AUDIO.clipToggle(btn, CLIP_BASE + btn.getAttribute("data-file"));
         btn.classList.add("played");
         heard.add(btn.getAttribute("data-hear"));
@@ -698,18 +938,246 @@
         if (cb && heard.size >= 2) cb.disabled = false;
       });
     });
+    /* Drag-to-hear: sweep across rows and the swept rows play in
+       order, as one chain under the governor. */
+    if (list && window.BOLK_AUDIO.dragHear) {
+      window.BOLK_AUDIO.dragHear(list, "[data-hear]", function (rows) {
+        var urls = rows.map(function (r) { return CLIP_BASE + r.getAttribute("data-file"); });
+        window.BOLK_AUDIO.playChain(null, urls);
+        rows.forEach(function (r) {
+          r.classList.add("played");
+          heard.add(r.getAttribute("data-hear"));
+        });
+        status.textContent = "You listened to " + heard.size + " sound" + (heard.size > 1 ? "s" : "") + "!";
+        if (cb && heard.size >= 2) cb.disabled = false;
+      });
+    }
   }
 
-  /* ----- Trace (the space's real ink tracking, ported as-is) ----- */
+  /* ----- Trace (workbook standard — Piece 5: dotted guide, sticky
+     ink, light-up, Reset [Letter] in the header, trophy snap) ----- */
   function traceHTML(L, done) {
-    var h = '<div class="panel"><p style="font-size:1.5rem;font-weight:900">Trace ' + L.name + ' ✏️</p>' +
+    var h = '<div class="panel"><div class="trace-head"><p class="trace-title">Trace ' + L.name + ' ✏️</p>' +
+      '<button type="button" class="btn ghost trace-reset" id="traceReset">↺ Reset ' + L.name + '</button></div>' +
       '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">' + L.shapeTip + ' Trace right over the big letter with a finger or mouse.</p>' +
       '<div class="trace-wrap" id="traceWrap"><div class="trace-ghost hebrew" lang="he" aria-hidden="true">' + L.glyph + '</div>' +
       '<canvas id="traceCanvas" role="img" aria-label="Tracing area for the letter ' + L.name + '"></canvas></div>' +
-      '<div class="trace-row"><p class="hint" id="traceHint" role="status">Keep tracing over the whole letter…</p>' +
-      '<button type="button" class="btn ghost" id="traceClear">Start over</button></div>';
+      '<div class="trace-row"><p class="hint" id="traceHint" role="status">Keep tracing over the whole letter…</p></div>' +
+      '<div class="snap-zone" id="snapZone"></div>';
     h += done ? doneBanner("You traced " + L.name + "!") : completeBtn("I traced it! ✓", true);
     return h + "</div>";
+  }
+  /* ----- THE ink engine (Route B port, Piece 5 — 2026-12-22) -----
+     ONE tracer for the lesson Trace step AND every worksheet trace:
+     both render paths run on this engine; there is no second tracer
+     anywhere (the worksheet's old private copy of the ink code is
+     deleted, and so is the lesson's). Workbook standard, per the
+     frozen spec:
+       - the guide is the ACTUAL letter (or word), full size — the
+         glyph is rasterized and sampled into DOTS at the ghost's own
+         font and size, so the dotted letter IS the letter, in the
+         letter's own place; the child traces ON it, never beside a
+         smaller ghost. The solid pale ghost retires the moment the
+         engine runs (it stays in the DOM only as the font source).
+       - ink sticks ONLY on the dots: a stroke away from the letter
+         lays nothing down and counts for nothing.
+       - the letter LIGHTS UP only when the dots are covered —
+         missed dots must be connected first. `need` is the coverage
+         asked for; the lesson asks 0.98 (the last 2% is raster
+         noise at the letter's thinnest edges), the worksheet sets
+         ask their own escalating share (SHEET_TRACE).
+     The old model — free ink anywhere, completion by raw stroke
+     length — is deleted outright.
+     opts: { wrap, canvas, ghost, glyph, width (CSS px), color,
+             need, litColor, onReady(ready), onProgress(frac, left) }
+     Returns { reset, frac, isReady, canvas, guide }. */
+  function makeTracer(o) {
+    var canvas = o.canvas, wrap = o.wrap, ghost = o.ghost;
+    var ctx = canvas.getContext("2d");
+    var guide = document.createElement("canvas");
+    guide.className = "trace-guide";
+    guide.setAttribute("aria-hidden", "true");
+    canvas.parentNode.insertBefore(guide, canvas);
+    var gtx = guide.getContext("2d");
+    var drawing = false, last = null, ready = false;
+    var dots = [], paint = null, PW = 0, CELL = 4;
+    var spacing = 14, hitR = 16, paintR = 16, W = 0, dpr = 1;
+
+    function dotsLeft() { var n = 0; for (var i = 0; i < dots.length; i++) if (!dots[i].hit) n++; return n; }
+    function frac() { return dots.length ? (dots.length - dotsLeft()) / dots.length : 0; }
+    function drawDots() {
+      if (!gtx || !W) return;
+      gtx.clearRect(0, 0, guide.width, guide.height);
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        gtx.beginPath();
+        if (ready) {
+          gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * dpr;
+          gtx.fillStyle = o.litColor;
+          gtx.arc(d.x, d.y, spacing * 0.36, 0, 6.2832);
+        } else {
+          gtx.shadowBlur = 0;
+          gtx.fillStyle = "rgba(176,141,87,.75)";
+          gtx.arc(d.x, d.y, spacing * 0.30, 0, 6.2832);
+        }
+        gtx.fill();
+      }
+      gtx.shadowBlur = 0;
+    }
+    function setReady(r) {
+      if (r === ready) return;
+      ready = r;
+      wrap.classList.toggle("trace-lit", r);
+      drawDots();
+      if (o.onReady) o.onReady(r);
+    }
+    function build() {
+      if (!ctx) return;
+      var rect = wrap.getBoundingClientRect();
+      if (!rect.width) return;
+      dpr = window.devicePixelRatio || 1;
+      var NW = Math.max(2, Math.round(rect.width * dpr));
+      /* A resize keeps the child's ink: lift it, rescale it onto the
+         new canvas, and re-derive which dots it already covers. */
+      var old = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        old = document.createElement("canvas");
+        old.width = canvas.width; old.height = canvas.height;
+        old.getContext("2d").drawImage(canvas, 0, 0);
+      }
+      W = NW;
+      canvas.width = W; canvas.height = W;
+      guide.width = W; guide.height = W;
+      spacing = Math.max(9 * dpr, Math.min(20 * dpr, o.width * dpr * 0.9));
+      hitR = o.width * dpr * 0.5 + spacing * 0.62;
+      paintR = o.width * dpr * 0.5 + spacing * 0.8;
+      /* Rasterize the glyph at the ghost's own computed font, then
+         center the mask by the glyph's own ink box — so the dots sit
+         exactly where the letter sits. */
+      var cs = window.getComputedStyle(ghost);
+      var m = document.createElement("canvas"); m.width = W; m.height = W;
+      var mx = m.getContext("2d");
+      mx.font = (cs.fontWeight || "400") + " " + cs.fontSize + " " + cs.fontFamily;
+      mx.textAlign = "center"; mx.textBaseline = "middle";
+      mx.fillStyle = "#000";
+      mx.fillText(o.glyph, W / 2, W / 2);
+      var img = mx.getImageData(0, 0, W, W).data;
+      var minX = W, minY = W, maxX = -1, maxY = -1, x, y;
+      for (y = 0; y < W; y += 2) for (x = 0; x < W; x += 2) {
+        if (img[(y * W + x) * 4 + 3] > 110) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      var mask = document.createElement("canvas"); mask.width = W; mask.height = W;
+      var kx = mask.getContext("2d");
+      if (maxX >= 0) kx.drawImage(m, (W - (maxX - minX)) / 2 - minX, (W - (maxY - minY)) / 2 - minY);
+      var kd = kx.getImageData(0, 0, W, W).data;
+      function opaque(px, py) {
+        if (px < 0 || py < 0 || px >= W || py >= W) return false;
+        return kd[(py * W + px) * 4 + 3] > 110;
+      }
+      dots = [];
+      var gx, gy;
+      for (gy = spacing / 2; gy < W; gy += spacing) for (gx = spacing / 2; gx < W; gx += spacing) {
+        var cx = Math.round(gx), cy = Math.round(gy), ok = 0, half = Math.round(spacing / 2);
+        if (!opaque(cx, cy)) continue;
+        if (opaque(cx + half, cy)) ok++;
+        if (opaque(cx - half, cy)) ok++;
+        if (opaque(cx, cy + half)) ok++;
+        if (opaque(cx, cy - half)) ok++;
+        if (ok >= 1) dots.push({ x: cx, y: cy, hit: false });
+      }
+      /* Ink may stick only within reach of a dot — nowhere else. */
+      PW = Math.ceil(W / CELL);
+      paint = new Uint8Array(PW * PW);
+      var cellR = Math.ceil(paintR / CELL);
+      dots.forEach(function (d) {
+        var ccx = Math.floor(d.x / CELL), ccy = Math.floor(d.y / CELL);
+        for (var yy = ccy - cellR; yy <= ccy + cellR; yy++) for (var xx = ccx - cellR; xx <= ccx + cellR; xx++) {
+          if (xx < 0 || yy < 0 || xx >= PW || yy >= PW) continue;
+          var ddx = xx * CELL + CELL / 2 - d.x, ddy = yy * CELL + CELL / 2 - d.y;
+          if (ddx * ddx + ddy * ddy <= paintR * paintR) paint[yy * PW + xx] = 1;
+        }
+      });
+      if (old) {
+        ctx.drawImage(old, 0, 0, W, W);
+        var inkd = ctx.getImageData(0, 0, W, W).data;
+        dots.forEach(function (d) {
+          var r = Math.round(hitR), sx, sy, found = false;
+          for (sy = -r; sy <= r && !found; sy += 3) for (sx = -r; sx <= r && !found; sx += 3) {
+            var px2 = d.x + sx, py2 = d.y + sy;
+            if (px2 < 0 || py2 < 0 || px2 >= W || py2 >= W) continue;
+            if (inkd[(py2 * W + px2) * 4 + 3] > 0) found = true;
+          }
+          d.hit = found;
+        });
+      }
+      ghost.classList.add("dotted");
+      drawDots();
+      setReady(frac() >= o.need);
+      if (o.onProgress) o.onProgress(frac(), dotsLeft());
+    }
+    function paintable(px, py) {
+      var cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
+      if (!paint || cx < 0 || cy < 0 || cx >= PW || cy >= PW) return false;
+      return paint[cy * PW + cx] === 1;
+    }
+    function stamp(px, py) {
+      ctx.fillStyle = o.color;
+      ctx.beginPath(); ctx.arc(px, py, o.width * dpr / 2, 0, 6.2832); ctx.fill();
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        if (d.hit) continue;
+        var dx = d.x - px, dy = d.y - py;
+        if (dx * dx + dy * dy <= hitR * hitR) d.hit = true;
+      }
+    }
+    function point(e) {
+      var rect = canvas.getBoundingClientRect();
+      return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
+    }
+    canvas.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      drawing = true; last = point(e);
+      if (paintable(last.x, last.y)) { stamp(last.x, last.y); if (frac() >= o.need) setReady(true); }
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!drawing || !last) return;
+      var p = point(e);
+      var dx = p.x - last.x, dy = p.y - last.y;
+      var dist = Math.hypot(dx, dy);
+      var steps = Math.max(1, Math.ceil(dist / Math.max(2, o.width * dpr / 4)));
+      for (var i = 1; i <= steps; i++) {
+        var px = last.x + dx * i / steps, py = last.y + dy * i / steps;
+        if (paintable(px, py)) stamp(px, py);
+      }
+      last = p;
+      if (frac() >= o.need) setReady(true);
+    });
+    function end() {
+      if (drawing && o.onProgress) o.onProgress(frac(), dotsLeft());
+      drawing = false; last = null;
+    }
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function () { build(); }) : null;
+    if (ro) ro.observe(wrap);
+    build();
+    return {
+      canvas: canvas,
+      guide: guide,
+      frac: frac,
+      isReady: function () { return ready; },
+      reset: function () {
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        dots.forEach(function (d) { d.hit = false; });
+        setReady(false);
+        drawDots();
+        if (o.onProgress) o.onProgress(0, dots.length);
+      }
+    };
   }
   function wireTrace(L) {
     var wrap = document.getElementById("traceWrap");
@@ -717,50 +1185,120 @@
     var hint = document.getElementById("traceHint");
     var panel = document.getElementById("lessonPanel");
     var cb = panel.querySelector("[data-complete]");
-    var drawing = false, last = null, ink = 0;
-    function fit() {
-      var rect = wrap.getBoundingClientRect();
-      var dpr = window.devicePixelRatio || 1;
-      var prev = canvas.getContext("2d");
-      var snapshot = prev && canvas.width > 0 ? prev.getImageData(0, 0, canvas.width, canvas.height) : null;
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.width * dpr);
-      var ctx = canvas.getContext("2d");
-      if (ctx && snapshot) ctx.putImageData(snapshot, 0, 0);
-    }
-    fit();
-    var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
-    if (ro) ro.observe(wrap);
-    function point(e) {
-      var rect = canvas.getBoundingClientRect();
-      var dpr = window.devicePixelRatio || 1;
-      return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
-    }
-    canvas.addEventListener("pointerdown", function (e) {
-      e.preventDefault();
-      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
-      drawing = true; last = point(e);
+    var tracer = null;
+    /* The lesson trace is the thick teaching stage of the workbook:
+       a 16 CSS px amber marker (the worksheet sets then thin it
+       down — 26 → 15 → 7 → 5). Its width is the workbook standard
+       and stays. */
+    tracer = makeTracer({
+      wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
+      glyph: L.glyph, width: 16, color: "#f59e0b", need: 0.98, litColor: L.color,
+      onReady: function (r) {
+        if (r) {
+          hint.textContent = "Beautiful tracing! 🌟 " + L.name + " lit up!";
+          if (cb) cb.disabled = false;
+          if (tracer) takeSnap(L, tracer);
+        } else if (cb && !doneSet(L.order).has("trace")) cb.disabled = true;
+      },
+      onProgress: function (f, left) {
+        if (f > 0.45 && f < 0.98) {
+          hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") +
+            " still waiting — connect them all and " + L.name + " lights up.";
+        }
+      }
     });
-    canvas.addEventListener("pointermove", function (e) {
-      if (!drawing || !last) return;
-      var ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      var p = point(e);
-      var dpr = window.devicePixelRatio || 1;
-      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 16 * dpr; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-      ink += Math.hypot(p.x - last.x, p.y - last.y) / dpr;
-      last = p;
-      if (ink > 500) { hint.textContent = "Beautiful tracing! 🌟"; if (cb) cb.disabled = false; }
-    });
-    function end() { drawing = false; last = null; }
-    canvas.addEventListener("pointerup", end);
-    canvas.addEventListener("pointercancel", end);
-    document.getElementById("traceClear").addEventListener("click", function () {
-      var ctx = canvas.getContext("2d");
-      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ink = 0; hint.textContent = "Keep tracing over the whole letter…";
+    /* Reset [Letter] lives in the panel's header box (the frozen
+       spec) — it clears the ink and the dots, nothing else: the
+       star stays earned and the trophy picture keeps its own
+       separate Reset. The old "Start over" button under the canvas
+       is deleted; this is the one reset. */
+    document.getElementById("traceReset").addEventListener("click", function () {
+      tracer.reset();
+      hint.textContent = "Keep tracing over the whole letter…";
       if (cb && !doneSet(L.order).has("trace")) cb.disabled = true;
+    });
+    renderSnap(L);
+  }
+
+  /* ----- Trophy snaps (Piece 5) -----
+     When a lesson trace lights up, the finished work is
+     photographed into a frame: the lit dotted letter under the
+     child's own ink, a gold badge in the corner, the letter's name
+     and today's date in the band. Two homes, one truth:
+       - the LEDGER gets the key  T:<order>:<YYYY-MM-DD>  through
+         the same classroomPush discipline as L: and S: — the
+         Parent Mirror and the certificates piece read the key
+         (the ledger holds keys, never pictures);
+       - the IMAGE stays on this device in the profile record
+         (p.snaps[key], a JPEG data URL) — the saved-picture store
+         the certificates piece turns into letter certificates.
+     "Reset picture" clears ONLY the image: the trace, the star
+     and the day's trophy key all stay. Guests keep their snap for
+     the session only, like everything else in their classroom. */
+  function snapKey(order) { return "T:" + order + ":" + new Date().toISOString().slice(0, 10); }
+  function snapPretty(dateStr) {
+    return new Date(dateStr + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  }
+  function takeSnap(L, tracer) {
+    var p = prof(); if (!p) return;
+    var ink = tracer.canvas, guide = tracer.guide;
+    if (!ink || !ink.width) return;
+    var key = snapKey(L.order);
+    var dateStr = key.slice(key.lastIndexOf(":") + 1);
+    var W = ink.width, FH = Math.round(W * 0.24);
+    var out = document.createElement("canvas");
+    out.width = W; out.height = W + FH;
+    var x = out.getContext("2d");
+    if (!x) return;
+    x.fillStyle = "#fff7e0"; x.fillRect(0, 0, W, W + FH);
+    if (guide) x.drawImage(guide, 0, 0);
+    x.drawImage(ink, 0, 0);
+    /* the gold badge in the frame's corner */
+    var br = W * 0.062, bx = W - br - W * 0.035, by = br + W * 0.035;
+    x.beginPath(); x.arc(bx, by, br, 0, 6.2832);
+    x.fillStyle = "#b8860b"; x.fill();
+    x.fillStyle = "#fff7e0";
+    x.font = "900 " + Math.round(br * 1.15) + "px sans-serif";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("★", bx, by + br * 0.06);
+    /* the date band */
+    x.fillStyle = "#f7ecd2"; x.fillRect(0, W, W, FH);
+    x.strokeStyle = "#b8860b"; x.lineWidth = Math.max(2, W * 0.006);
+    x.beginPath(); x.moveTo(0, W); x.lineTo(W, W); x.stroke();
+    x.fillStyle = "#6b4f26";
+    x.font = "800 " + Math.round(FH * 0.34) + "px Nunito, sans-serif";
+    x.fillText("🏆 " + L.name + " · " + snapPretty(dateStr), W / 2, W + FH / 2);
+    /* the frame itself */
+    x.strokeStyle = "#b8860b"; x.lineWidth = Math.max(3, W * 0.016);
+    x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, W - x.lineWidth, W + FH - x.lineWidth);
+    var url;
+    try { url = out.toDataURL("image/jpeg", 0.85); } catch (e) { return; }
+    if (!p.snaps) p.snaps = {};
+    var isNew = !p.snaps[key];
+    p.snaps[key] = url;
+    if (!p.snapDates) p.snapDates = {};
+    p.snapDates[key] = dateStr;
+    save();
+    if (isNew && !GUEST_LOCK && window.BOLK && window.BOLK.classroomPush && identity) {
+      try { window.BOLK.classroomPush(identity.key, [{ item: key, done_on: dateStr }]); } catch (e) {}
+    }
+    renderSnap(L);
+  }
+  function renderSnap(L) {
+    var zone = document.getElementById("snapZone");
+    if (!zone) return;
+    var p = prof();
+    var key = snapKey(L.order);
+    var url = p && p.snaps ? p.snaps[key] : null;
+    if (!url) { zone.innerHTML = ""; return; }
+    var dateStr = key.slice(key.lastIndexOf(":") + 1);
+    zone.innerHTML = '<figure class="snap-frame"><img class="snap-img" alt="A framed photo of the finished trace of ' + L.name + '" src="' + url + '">' +
+      '<figcaption class="snap-cap">🏆 ' + L.name + " · " + snapPretty(dateStr) + '</figcaption></figure>' +
+      '<button type="button" class="btn ghost snap-reset" id="snapReset">Reset picture</button>';
+    document.getElementById("snapReset").addEventListener("click", function () {
+      var pp = prof();
+      if (pp && pp.snaps) { delete pp.snaps[key]; save(); }
+      renderSnap(L);
     });
   }
 
@@ -880,8 +1418,11 @@
       var r = rounds[idx];
       var isNameQ = !!r.showGlyph;
       var h = '<p class="game-meta">Round ' + (idx + 1) + " of " + rounds.length + " · Score: " + score + ' ⭐</p>' +
-        '<p class="game-q">' + r.prompt +
-        (Menachem.quizSpeakersOff() ? "" : ' <button type="button" class="spk" id="gameAsk" aria-label="Hear the question">🔊</button>') + "</p>";
+        /* Tap-to-hear (Piece 2): there is no speaker button — the
+           question itself is the tap target. Tap it to hear the
+           question, tap it again to stop. */
+        '<p class="game-q' + (Menachem.quizSpeakersOff() ? '' : ' taphear') + '" id="gameQ"' +
+        (Menachem.quizSpeakersOff() ? '' : ' role="button" tabindex="0" aria-label="Hear the question"') + '>' + r.prompt + "</p>";
       if (isNameQ) h += '<p class="game-glyph hebrew" lang="he" style="color:' + L.color + '">' + L.glyph + "</p>";
       h += '<div class="game-opts">';
       r.options.forEach(function (o) {
@@ -902,13 +1443,14 @@
       h += '</div><p class="game-fb" role="status" id="gameFb">' + fb + "</p>";
       if (doneOK) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
       body.innerHTML = h;
-      var askBtn = document.getElementById("gameAsk");
-      if (askBtn) askBtn.addEventListener("click", function () { Menachem.quizAsk(r, askBtn); });
+      var qEl = document.getElementById("gameQ");
+      if (qEl && !Menachem.quizSpeakersOff()) qEl.addEventListener("click", function () { Menachem.quizAsk(r, qEl); });
       /* A fresh round speaks its question on its own (speakers on);
-         the same 🔊 stops it, and replays it when tapped again. */
+         tapping the question stops it, and replays it when tapped
+         again. */
       if (!doneOK && misses === 0 && autoAsked !== idx) {
         autoAsked = idx;
-        Menachem.quizAsk(r, askBtn);
+        Menachem.quizAsk(r, qEl);
       }
       body.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -932,6 +1474,428 @@
       if (nb) nb.addEventListener("click", function () { idx++; wrongs = {}; misses = 0; doneOK = false; firstTry = true; render(); });
     }
     render();
+  }
+
+  /* ---------- Worksheets (Route B port, Piece 3 — 2026-12-21) ----------
+     Serg's AMENDED cadence (2026-12-21 ~19:11 — this replaces the
+     one-set draft outright; the old cadence is not kept anywhere):
+     under every letter sits a stack of digital worksheets. Per
+     letter per day: THREE SETS OF SEVEN (21 sheets). Set 1 is the
+     thickest and easiest, Set 2 medium, Set 3 thin like a pencil —
+     the pencil progression rides the sets. Activities vary across
+     the sets (trace first, then find / circle-the-sound / match /
+     first-letter / name-it — the activity types this classroom
+     already runs), the mix rotates by weekday, and the week
+     escalates: more choices on the table later in the week.
+     Progression is EARNED through the sheets: more worksheets on
+     the current letter come before the next letter opens (the
+     pacing piece reads the signal exposed below — it does not keep
+     a count of its own).
+     DATA: completions land in the ONE ledger (classroom_progress,
+     via BOLK.classroomPush/PullAll) under the same item discipline
+     as the five steps (L:) and Words (W:):
+       S:<letterOrder>:<YYYY-MM-DD>:<set>:<sheet>
+     The Parent Mirror reads those same rows — no parallel store,
+     no second count. Worksheets are practice, not stars: the 110
+     stay the 110.
+     Generation is deterministic per (letter, day, set, sheet): the
+     same child on the same day sees the same sheets on every
+     device, and the ledger keys name exactly what was shown.
+     A finished letter is never empty: when today's 21 are done, a
+     fourth, thinnest set ("More sheets") opens at the bottom of
+     the page — extra tracing first, per Serg — and any checked
+     card reopens for a fresh replay. Guests ride the existing
+     guest path: the memory-only stand-in profile, the funnel's
+     spend() gate on a new completion, and nothing written. */
+  var SHEET_SETS = 3, SHEETS_PER_SET = 7;
+  var SHEET_BASE = {
+    1: ["trace", "find", "trace", "sound", "find", "match", "trace"],
+    2: ["trace", "sound", "find", "match", "first", "trace", "name"],
+    3: ["trace", "first", "sound", "match", "find", "traceWord", "name"],
+    4: ["trace", "traceWord", "first", "match", "sound", "find", "trace"]
+  };
+  var SHEET_META = {
+    trace:     { icon: "✏️", label: "Trace" },
+    traceWord: { icon: "✏️", label: "Trace the word" },
+    find:      { icon: "🔎", label: "Find the letter" },
+    sound:     { icon: "🎵", label: "Circle the sound" },
+    match:     { icon: "🧩", label: "Match" },
+    first:     { icon: "🔤", label: "First letter" },
+    name:      { icon: "🏷️", label: "Name it" }
+  };
+  var SHEET_SET_LABEL = {
+    1: "Set 1 · Big thick lines",
+    2: "Set 2 · A little thinner",
+    3: "Set 3 · Thin, like a pencil",
+    4: "More sheets · The thinnest pencil"
+  };
+  /* The pencil progression, in numbers: line width shrinks and the
+     coverage of the dotted guide asked for grows as the sets climb.
+     (Piece 5: `cover` is the share of guide dots the one ink engine
+     requires — the old raw ink-length totals are deleted.) */
+  var SHEET_TRACE = {
+    1: { w: 26, cover: 0.85, color: "#f59e0b" },
+    2: { w: 15, cover: 0.9, color: "#f59e0b" },
+    3: { w: 7, cover: 0.95, color: "#57534e" },
+    4: { w: 5, cover: 0.95, color: "#57534e" }
+  };
+
+  function sheetToday() { return new Date().toISOString().slice(0, 10); }
+  function sheetWeekday(day) { return (new Date(day + "T12:00:00").getDay() + 6) % 7; } /* Mon=0 … Sun=6 */
+  function sheetHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function sheetRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function sheetShuffle(arr, r) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function wrapOrder(n) { return ((n - 1 + 22) % 22) + 1; }
+  function sheetItem(order, day, set, idx) { return "S:" + order + ":" + day + ":" + set + ":" + idx; }
+
+  /* One sheet, fully determined by (letter, day, set, slot): the
+     activity is the set's template rotated by the weekday; the
+     shuffles and coin flips draw from a seeded stream, so a spec
+     rebuilt anywhere is the same sheet. */
+  function sheetSpec(order, day, set, idx) {
+    var L = letterByOrder(order);
+    var w = sheetWeekday(day);
+    var r = sheetRng(sheetHash(order + "|" + day + "|" + set + "|" + idx));
+    var base = SHEET_BASE[set] || SHEET_BASE[4];
+    var type = base[(idx - 1 + w) % SHEETS_PER_SET];
+    var others = [];
+    for (var o = 1; o < 22; o++) others.push(wrapOrder(order + o));
+    var spec = { order: order, day: day, set: set, idx: idx, type: type, L: L, weekday: w, rng: r, others: sheetShuffle(others, r), finalForm: false, glyph: L.glyph };
+    if (type === "trace" && L.finalGlyph && set >= 2 && r() < 0.4) { spec.finalForm = true; spec.glyph = L.finalGlyph; }
+    if (type === "traceWord") spec.glyph = L.word;
+    return spec;
+  }
+  function sheetOptions(spec, count, targetOrder) {
+    var pool = [letterByOrder(targetOrder)];
+    for (var i = 0; i < spec.others.length && pool.length < count; i++) {
+      var cand = letterByOrder(spec.others[i]);
+      if (pool.indexOf(cand) === -1) pool.push(cand);
+    }
+    return sheetShuffle(pool, spec.rng);
+  }
+  /* The week's escalation, in numbers: later in the week the table
+     holds more choices; the harder sets start with more. */
+  function sheetOptCount(spec, kind) {
+    var late = (spec.weekday >= 3 ? 1 : 0) + (spec.weekday >= 5 ? 1 : 0);
+    if (kind === "find") return Math.min(9, (spec.set === 1 ? 4 : 6) + late);
+    if (kind === "sound" || kind === "first") return Math.min(5, (spec.set >= 3 ? 4 : 3) + (late ? 1 : 0));
+    return 3;
+  }
+
+  function sheetDoneMap() { var p = prof(); return (p && p.sheets) || {}; }
+  function sheetIsDone(order, day, set, idx) { return !!sheetDoneMap()[sheetItem(order, day, set, idx)]; }
+  function sheetCounts(order, day) {
+    var map = sheetDoneMap(), sets = { 1: 0, 2: 0, 3: 0, 4: 0 }, done = 0;
+    Object.keys(map).forEach(function (item) {
+      var m = /^S:(\d+):(\d{4}-\d{2}-\d{2}):(\d):(\d+)$/.exec(item);
+      if (!m || Number(m[1]) !== order || m[2] !== day) return;
+      var s = Number(m[3]);
+      if (sets[s] != null) { sets[s]++; if (s <= SHEET_SETS) done++; }
+    });
+    return { sets: sets, done: done, total: SHEET_SETS * SHEETS_PER_SET, bonus: sets[4] };
+  }
+  /* The clean progress signal the pacing piece consumes:
+     worksheets done per letter per day, read from the one
+     ledger-backed store. Nothing else keeps this count. */
+  window.BOLK_sheetProgress = function (order, day) {
+    var d = day || sheetToday();
+    var c = sheetCounts(order, d);
+    return { order: order, day: d, done: c.done, total: c.total, sets: c.sets, bonus: c.bonus };
+  };
+
+  function completeSheet(spec) {
+    var p = prof();
+    if (!p) { showPickerNudge(); return false; }
+    var item = sheetItem(spec.order, spec.day, spec.set, spec.idx);
+    var isNew = !sheetDoneMap()[item];
+    /* Guests ride the same funnel gate as the five steps: past the
+       preview window, a new completion is not recorded (spend()
+       itself shows the pop-up). */
+    if (isNew && window.BOLK_GUEST && !window.BOLK_GUEST.spend()) return false;
+    if (isNew) {
+      if (!p.sheets) p.sheets = {};
+      p.sheets[item] = spec.day;
+      save();
+      if (!GUEST_LOCK && window.BOLK && window.BOLK.classroomPush && identity) {
+        try { window.BOLK.classroomPush(identity.key, [{ item: item, done_on: spec.day }]); } catch (e) {}
+      }
+    }
+    return true;
+  }
+
+  /* ---------- the stack on the letter's page ---------- */
+  var sheetCtx = { order: null, day: null, key: null };
+  var openSpec = null;
+  function maybeRenderSheets(L) {
+    var day = sheetToday();
+    var key = identity ? identity.key : "";
+    if (sheetCtx.order === L.order && sheetCtx.day === day && sheetCtx.key === key) return;
+    renderSheets(L, true);
+  }
+  function renderSheets(L, force) {
+    var mount = document.getElementById("sheetMount");
+    if (!mount || !L) return;
+    var day = sheetToday();
+    sheetCtx = { order: L.order, day: day, key: identity ? identity.key : "" };
+    openSpec = null;
+    if (!identity) {
+      mount.innerHTML = '<div class="sheets"><p class="sheets-note">📚 Today\'s worksheets live here — tap a name above to choose who\'s learning, and the sheets will be saved under the right child.</p></div>';
+      return;
+    }
+    var counts = sheetCounts(L.order, day);
+    var remain = counts.total - counts.done;
+    var setsToShow = [1, 2, 3];
+    if (remain <= 0) setsToShow.push(4);
+    var h = '<div class="sheets"><div class="sheets-head"><h4>📚 Today\'s Worksheets — ' + L.name + '</h4>' +
+      '<p class="sheets-sub">Three sets of seven sheets: thick lines first, then thinner — like moving from a marker to a pencil. ' +
+      (remain > 0
+        ? '<strong>' + remain + ' more sheet' + (remain === 1 ? '' : 's') + '</strong> today.'
+        : '<strong>All of today\'s sheets are done! 🎉</strong> More practice is waiting in the stack below.') +
+      '</p></div>';
+    setsToShow.forEach(function (set) {
+      h += '<div class="sheet-set"><div class="sheet-set-label">' + SHEET_SET_LABEL[set] + ' · ' + counts.sets[set] + ' of 7 done</div><div class="sheet-stack">';
+      for (var idx = 1; idx <= SHEETS_PER_SET; idx++) {
+        var spec = sheetSpec(L.order, day, set, idx);
+        var meta = SHEET_META[spec.type];
+        var done = sheetIsDone(L.order, day, set, idx);
+        h += '<button type="button" class="sheet-card' + (done ? ' done' : '') + '" data-sheet="' + set + ':' + idx + '" aria-label="Worksheet, ' + SHEET_SET_LABEL[set] + ', sheet ' + idx + ': ' + meta.label + ' ' + L.name + (done ? ', done — tap to play it fresh' : '') + '">' +
+          '<span class="sheet-ic" aria-hidden="true">' + meta.icon + '</span>' +
+          '<span class="sheet-nm">' + meta.label + '</span>' +
+          (done ? '<span class="sheet-check" aria-hidden="true">✓</span>' : '') + '</button>';
+      }
+      h += '</div></div>';
+    });
+    h += '<div class="sheet-stage" id="sheetStage" aria-live="polite"></div></div>';
+    mount.innerHTML = h;
+    mount.querySelectorAll("[data-sheet]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-sheet").split(":");
+        toggleSheet(L, Number(parts[0]), Number(parts[1]));
+      });
+    });
+  }
+  function toggleSheet(L, set, idx) {
+    var stage = document.getElementById("sheetStage");
+    if (!stage) return;
+    if (openSpec && openSpec.order === L.order && openSpec.set === set && openSpec.idx === idx) { closeSheetStage(); return; }
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
+    openSpec = sheetSpec(L.order, sheetToday(), set, idx);
+    document.querySelectorAll("#sheetMount .sheet-card").forEach(function (c) {
+      var parts = (c.getAttribute("data-sheet") || "").split(":");
+      c.classList.toggle("open", Number(parts[0]) === set && Number(parts[1]) === idx);
+    });
+    stage.classList.add("open");
+    wireSheetActivity(openSpec, stage);
+    stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function closeSheetStage() {
+    var stage = document.getElementById("sheetStage");
+    openSpec = null;
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
+    if (stage) { stage.classList.remove("open"); stage.innerHTML = ""; }
+    document.querySelectorAll("#sheetMount .sheet-card.open").forEach(function (c) { c.classList.remove("open"); });
+  }
+  /* A sheet is won: record it (the ledger write happens exactly
+     here, nowhere else), praise, then minimize back into the stack
+     with its check on. A replayed sheet records nothing twice —
+     completeSheet is keyed, so the same sheet is the same row. */
+  function sheetWin(spec, stage, msg) {
+    if (!completeSheet(spec)) {
+      stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-praise">🔑 This sheet counts when you\'re logged in</p>' +
+        '<p class="sheets-sub">Log in (top corner) and it will be saved under your child.</p>' +
+        '<div class="sheet-actions"><button type="button" class="btn ghost" id="sheetBack">Back to the stack</button></div></div>';
+      document.getElementById("sheetBack").addEventListener("click", closeSheetStage);
+      return;
+    }
+    stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-praise">⭐ ' + msg + '</p>' +
+      '<p class="sheets-sub">Beautiful work — back into the stack it goes, with its check on top.</p></div>';
+    setTimeout(function () {
+      closeSheetStage();
+      renderSheets(letterByOrder(spec.order), true);
+    }, 1500);
+  }
+  function sheetShell(spec, title, inner) {
+    return '<div class="panel sheet-panel"><p class="sheet-title">' + title + '</p>' + inner +
+      '<p class="sheet-fb" id="sheetFb" role="status"></p>' +
+      '<div class="sheet-actions"><button type="button" class="btn ghost" id="sheetBack">Back to the stack</button></div></div>';
+  }
+  function sheetFb(text) { var fb = document.getElementById("sheetFb"); if (fb) fb.textContent = text; }
+
+  function wireSheetActivity(spec, stage) {
+    var L = spec.L;
+    if (spec.type === "trace" || spec.type === "traceWord") { wireSheetTrace(spec, stage); return; }
+    var inner = "", title = "";
+    if (spec.type === "find") {
+      var fin = !!(L.finalGlyph && spec.set >= 2 && spec.rng() < 0.35);
+      var opts = sheetOptions(spec, sheetOptCount(spec, "find"), L.order);
+      title = "Find the letter 🔎";
+      inner = '<p class="sheets-sub">Find ' + (fin ? L.name + ' Sofit — the shape ' + L.name + ' takes at the end of a word' : 'the letter ' + L.name) + ' and tap it!</p>' +
+        '<div class="sheet-opts">' + opts.map(function (o) {
+          var g = (fin && o.order === L.order) ? o.finalGlyph : o.glyph;
+          return '<button type="button" class="sheet-opt hebrew" lang="he" data-opt="' + o.order + '">' + g + '</button>';
+        }).join("") + '</div>';
+      stage.innerHTML = sheetShell(spec, title, inner);
+      wireSheetBack();
+      stage.querySelectorAll("[data-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (Number(b.getAttribute("data-opt")) === L.order) { b.classList.add("right"); sheetWin(spec, stage, "You found " + L.name + "!"); }
+          else { b.classList.add("wrong"); b.disabled = true; sheetFb("Not that one — look again for " + L.name + "!"); }
+        });
+      });
+    } else if (spec.type === "sound") {
+      var sopts = sheetOptions(spec, sheetOptCount(spec, "sound"), L.order);
+      title = "Circle the sound 🎵";
+      inner = '<p class="sheets-sub">Listen to the sound, then tap the letter that says it.</p>' +
+        '<button type="button" class="sheet-hear taphear" id="sheetHear">🎵 Tap to hear the sound</button>' +
+        '<div class="sheet-opts">' + sopts.map(function (o) {
+          return '<button type="button" class="sheet-opt hebrew" lang="he" data-opt="' + o.order + '">' + o.glyph + '</button>';
+        }).join("") + '</div>';
+      stage.innerHTML = sheetShell(spec, title, inner);
+      wireSheetBack();
+      var hb = document.getElementById("sheetHear");
+      if (hb && window.BOLK_AUDIO) hb.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb, CLIP_BASE + L.clips.sound); });
+      stage.querySelectorAll("[data-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (Number(b.getAttribute("data-opt")) === L.order) { b.classList.add("right"); sheetWin(spec, stage, "Yes — " + L.name + " says it!"); }
+          else { b.classList.add("wrong"); b.disabled = true; sheetFb("Not that one — hear the sound again and try another!"); }
+        });
+      });
+    } else if (spec.type === "first") {
+      var cand = [L, letterByOrder(wrapOrder(L.order + 1)), letterByOrder(wrapOrder(L.order - 1))];
+      var target = cand[Math.floor(spec.rng() * cand.length)];
+      var fopts = sheetOptions(spec, sheetOptCount(spec, "first"), target.order);
+      title = "First letter 🔤";
+      inner = '<div class="sheet-wordcard"><p class="word-he hebrew" lang="he" dir="rtl">' + target.word + '</p>' +
+        '<p class="sheet-word-tr">' + target.wordTranslit + ' · ' + target.wordMeaning + '</p></div>' +
+        '<button type="button" class="sheet-hear taphear" id="sheetHear">🎵 Tap to hear the word</button>' +
+        '<p class="sheets-sub">Which letter does ' + target.wordTranslit + ' start with?</p>' +
+        '<div class="sheet-opts">' + fopts.map(function (o) {
+          return '<button type="button" class="sheet-opt hebrew" lang="he" data-opt="' + o.order + '">' + o.glyph + '</button>';
+        }).join("") + '</div>';
+      stage.innerHTML = sheetShell(spec, title, inner);
+      wireSheetBack();
+      var hb2 = document.getElementById("sheetHear");
+      if (hb2 && window.BOLK_AUDIO) hb2.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb2, CLIP_BASE + target.clips.word); });
+      stage.querySelectorAll("[data-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (Number(b.getAttribute("data-opt")) === target.order) { b.classList.add("right"); sheetWin(spec, stage, target.wordTranslit + " starts with " + target.name + "!"); }
+          else { b.classList.add("wrong"); b.disabled = true; sheetFb("Not that one — say " + target.wordTranslit + " slowly and listen for its first sound!"); }
+        });
+      });
+    } else if (spec.type === "name") {
+      var nopts = sheetOptions(spec, 3, L.order);
+      title = "Name it 🏷️";
+      inner = '<p class="sheet-big-glyph hebrew" lang="he" style="color:' + L.color + '">' + L.glyph + '</p>' +
+        '<p class="sheets-sub">What is this letter\'s name?</p>' +
+        '<div class="sheet-opts">' + nopts.map(function (o) {
+          return '<button type="button" class="sheet-opt name-opt" data-opt="' + o.order + '">' + o.name + '</button>';
+        }).join("") + '</div>';
+      stage.innerHTML = sheetShell(spec, title, inner);
+      wireSheetBack();
+      stage.querySelectorAll("[data-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (Number(b.getAttribute("data-opt")) === L.order) { b.classList.add("right"); sheetWin(spec, stage, "That\'s " + L.name + "!"); }
+          else { b.classList.add("wrong"); b.disabled = true; sheetFb("Not that one — look at the letter and try another name!"); }
+        });
+      });
+    } else if (spec.type === "match") {
+      var trio = sheetOptions(spec, 3, L.order);
+      var gCards = sheetShuffle(trio, spec.rng), nCards = sheetShuffle(trio, spec.rng);
+      title = "Match 🧩";
+      inner = '<p class="sheets-sub">Tap a letter, then tap its name — match all three pairs!</p>' +
+        '<div class="sheet-opts">' + gCards.map(function (o) {
+          return '<button type="button" class="sheet-opt hebrew" lang="he" data-glyph="' + o.order + '">' + o.glyph + '</button>';
+        }).join("") + '</div>' +
+        '<div class="sheet-opts">' + nCards.map(function (o) {
+          return '<button type="button" class="sheet-opt name-opt" data-name="' + o.order + '">' + o.name + '</button>';
+        }).join("") + '</div>';
+      stage.innerHTML = sheetShell(spec, title, inner);
+      wireSheetBack();
+      var sel = null, matched = 0;
+      stage.querySelectorAll("[data-glyph]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (b.classList.contains("matched")) return;
+          stage.querySelectorAll("[data-glyph]").forEach(function (x) { x.classList.remove("sel"); });
+          sel = Number(b.getAttribute("data-glyph"));
+          b.classList.add("sel");
+        });
+      });
+      stage.querySelectorAll("[data-name]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (b.classList.contains("matched")) return;
+          if (sel == null) { sheetFb("First tap a letter, then its name!"); return; }
+          if (Number(b.getAttribute("data-name")) === sel) {
+            b.classList.add("matched"); b.disabled = true;
+            var g = stage.querySelector('[data-glyph="' + sel + '"]');
+            if (g) { g.classList.add("matched"); g.classList.remove("sel"); g.disabled = true; }
+            sel = null; matched++;
+            if (matched >= trio.length) sheetWin(spec, stage, "Every letter found its name!");
+            else sheetFb("Matched! " + (trio.length - matched) + " to go.");
+          } else { sheetFb("Those two don\'t match — try another name!"); }
+        });
+      });
+    }
+  }
+  function wireSheetBack() {
+    var bb = document.getElementById("sheetBack");
+    if (bb) bb.addEventListener("click", closeSheetStage);
+  }
+
+  /* The worksheet trace runs on the lesson trace's ONE ink engine
+     (makeTracer, Piece 5) — this function's old private copy of the
+     fit/pointer/ink code is deleted. What the set contributes is
+     only its parameters: ghost text (the letter, its end-of-word
+     shape, or its word), line width and the coverage asked for —
+     so Set 1 is a thick marker and Set 3 a thin pencil, and ink
+     sticks only on the dotted guide here too. */
+  function wireSheetTrace(spec, stage) {
+    var T = SHEET_TRACE[spec.set] || SHEET_TRACE[2];
+    var isWord = spec.type === "traceWord";
+    var what = isWord ? "the word " + spec.L.wordTranslit : spec.L.name + (spec.finalForm ? " Sofit" : "");
+    stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-title">' + (isWord ? "Trace the word ✏️" : "Trace " + what + " ✏️") + '</p>' +
+      '<p class="sheets-sub">' + (spec.set <= 1 ? "Big thick lines — trace right over it, nice and slow." : spec.set === 2 ? "A little thinner now — stay right on it." : "Thin as a pencil — slow and careful wins.") + '</p>' +
+      '<div class="trace-wrap" id="sheetTraceWrap"><div class="trace-ghost hebrew' + (isWord ? ' sheet-ghost-word' : '') + '" lang="he" aria-hidden="true">' + spec.glyph + '</div>' +
+      '<canvas id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
+      '<div class="trace-row"><p class="hint" id="sheetHint" role="status">Keep tracing over the whole ' + (isWord ? "word" : "letter") + '…</p>' +
+      '<button type="button" class="btn ghost" id="sheetClear">Start over</button></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn accent completebtn" id="sheetDoneBtn" disabled>I traced it! ✓</button>' +
+      '<button type="button" class="btn ghost" id="sheetBack">Back to the stack</button></div></div>';
+    wireSheetBack();
+    var hint = document.getElementById("sheetHint");
+    var doneBtn = document.getElementById("sheetDoneBtn");
+    var tracer = makeTracer({
+      wrap: document.getElementById("sheetTraceWrap"),
+      canvas: document.getElementById("sheetCanvas"),
+      ghost: stage.querySelector(".trace-ghost"),
+      glyph: spec.glyph, width: T.w, color: T.color, need: T.cover, litColor: "#b8860b",
+      onReady: function (r) {
+        if (r) { hint.textContent = "Beautiful tracing! 🌟"; if (doneBtn) doneBtn.disabled = false; }
+        else if (doneBtn) doneBtn.disabled = true;
+      },
+      onProgress: function (f, left) {
+        if (f > 0.45 && f < T.cover) {
+          hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") + " still waiting…";
+        }
+      }
+    });
+    document.getElementById("sheetClear").addEventListener("click", function () {
+      tracer.reset();
+      hint.textContent = "Keep tracing over the whole " + (isWord ? "word" : "letter") + "…";
+      if (doneBtn) doneBtn.disabled = true;
+    });
+    doneBtn.addEventListener("click", function () { sheetWin(spec, stage, "You traced " + what + "!"); });
   }
 
   /* ---------- init ---------- */
