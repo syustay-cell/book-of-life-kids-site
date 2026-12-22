@@ -217,6 +217,19 @@
     return true;
   };
 
+  /* ---------- The Teachers (Route B port, Piece 1 — 2026-12-21).
+     Two teachers, one engine: Menachem and Rebecca. The parent picks
+     per child (panel + add-child); the pick rides the profile store
+     (rec.teacher, bound from children.teacher). VOICE PURITY: every
+     helper clip resolves from the ACTIVE child's teacher library —
+     audio/<teacher>/ — so a Rebecca child never hears a Menachem
+     clip, and the frame carries her name and letter. Default:
+     Menachem, until the parent picks. The corrected letter/word
+     clips are shared under both teachers (one lesson set). */
+  var TEACHERS = { menachem: { name: "Menachem", initial: "מ" }, rebecca: { name: "Rebecca", initial: "ר" } };
+  function teacherKey() { var p = prof(); var t = p && p.teacher; return TEACHERS[t] ? t : "menachem"; }
+  function teacher() { return TEACHERS[teacherKey()]; }
+
   /* ---------- Menachem the Helper — ALIVE (2026-12-21, Serg's spec).
      ONE Menachem: this engine REPLACES the static greeter that stood
      here earlier the same day (deleted, no fallback). He plugs into
@@ -240,7 +253,7 @@
       var fn = (identity.name || "").split(/\s+/)[0].toLowerCase();
       if (MENACHEM_NAMES[fn]) tok = fn;
     }
-    return "audio/menachem/" + key + (tok ? "-" + tok : "") + ".mp3";
+    return "audio/" + teacherKey() + "/" + key + (tok ? "-" + tok : "") + ".mp3";
   }
   var Menachem = (function () {
     var greetedKey = "__none__", stallTimer = null, currentClip = null;
@@ -287,6 +300,8 @@
     }
     function say(text, clipKey) {
       var line = $("menachemLine"); if (!line) return;
+      var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
+      var av = document.querySelector(".menachem-av"); if (av) av.textContent = teacher().initial;
       line.textContent = text;
       currentClip = clipFor(clipKey);
       var spk = $("menachemSpeak");
@@ -311,12 +326,12 @@
       var key = GUEST_LOCK ? "__guest__" : (identity ? identity.key : "__none__");
       if (key === greetedKey) return;
       greetedKey = key;
-      if (GUEST_LOCK) { say("Shalom! I'm Menachem, the Helper. Log in, and I'll walk with your child through the Aleph-Bet, letter by letter.", "greeting"); return; }
-      if (!identity) { say("Shalom! I'm Menachem, the Helper. Tap a name above to choose who's learning, and we'll start together.", "greeting"); return; }
+      if (GUEST_LOCK) { say("Shalom! I'm " + teacher().name + ", the Helper. Log in, and I'll walk with your child through the Aleph-Bet, letter by letter.", "greeting"); return; }
+      if (!identity) { say("Shalom! I'm " + teacher().name + ", the Helper. Tap a name above to choose who's learning, and we'll start together.", "greeting"); return; }
       var first = (identity.name || "").split(/\s+/)[0];
       var m = memory();
       if (!m.mastered.length && !m.inProgress && !m.lastText) {
-        say("Shalom, " + first + "! I'm Menachem, your Helper. Let's meet the letter Aleph together — tap it below and we'll begin.", "greeting");
+        say("Shalom, " + first + "! I'm " + teacher().name + ", your Helper. Let's meet the letter Aleph together — tap it below and we'll begin.", "greeting");
         return;
       }
       var t = "Shalom, " + first + "! Welcome back.";
@@ -813,7 +828,7 @@
       }
       return { type: type, prompt: prompt, options: shuffle(opts), answerName: target.name, speak: speak, showGlyph: !!showGlyph };
     }
-    function lead(key) { return "audio/menachem/" + key + ".mp3"; }
+    function lead(key) { return "audio/" + teacherKey() + "/" + key + ".mp3"; }
     function clip(L2, kind) { return CLIP_BASE + L2.clips[kind]; }
     var next = letterByOrder(wrap(L.order + 1)), prev = letterByOrder(wrap(L.order - 1));
     var near = [L, next, prev];
@@ -877,7 +892,7 @@
       });
       var fb = "";
       if (doneOK) fb = "🎉 That's right!";
-      else if (misses >= 2) fb = "Menachem lit the right one for you ✨ — tap it!";
+      else if (misses >= 2) fb = teacher().name + " lit the right one for you ✨ — tap it!";
       else if (misses === 1) fb = "Not quite — try another one!";
       h += '</div><p class="game-fb" role="status" id="gameFb">' + fb + "</p>";
       if (doneOK) h += '<button type="button" class="btn accent" id="gameNext">' + (idx + 1 >= rounds.length ? "See my score →" : "Next round →") + "</button>";
