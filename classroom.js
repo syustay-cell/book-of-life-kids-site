@@ -992,12 +992,17 @@
          (green, in a gold ring at a stroke's first dot, direction
          chevrons along the path) stands on the next dot to
          connect; when the child's pointer passes within tolerance
-         of it, the line is drawn from the previous dot to this
-         one THROUGH the child's own recent path, clipped to the
-         guide corridor — hand-drawn, not ruler-straight. Ink
-         registers NOWHERE else: a drag away from the path draws
-         nothing at all. Completion = every dot connected, and it
-         cannot be reached any other way.
+         of it, a straight segment is drawn from the previous
+         dot's centre to this one's — the ink IS the dotted path
+         (Round 7, Fix A, 2026-12-22: the pointer is a hit-test
+         only, its trail is never drawn, so no wobble can appear
+         and the line cannot leave the path). Hit-testing runs on
+         the pointer's movement SEGMENTS, not event samples, so a
+         fast drag connects every dot it passes, in order
+         (Round 7, Fix B). Ink registers NOWHERE else: a drag
+         away from the path draws nothing at all. Completion =
+         every dot connected, and it cannot be reached any
+         other way.
        - THE INK is a THIN MARKER (owner ruling, supersedes the
          pencil rounds): ~5 CSS px, warm dark gray, round caps.
          The worksheet sets escalate by CONNECTION TOLERANCE
@@ -1008,8 +1013,8 @@
      grid, the stamp chain, the nearest-neighbour traversal and
      the round-5 frontier bead. What survives from those rounds:
      the density/scale laws, the measured ratio k, connection
-     state restored across rebuilds by identity (connNorm +
-     segInk below), the mid-drag rebuild deferral, the sparkles,
+     state restored across rebuilds by identity (connNorm
+     below), the mid-drag rebuild deferral, the sparkles,
      the bead/chevron rendering, Reset, the trophy snap.
      This path is a TEACHING GUIDE — how the light leads a child's
      finger around the letter. It is not, and no copy may call it,
@@ -1453,18 +1458,18 @@
     var nextIdx = 0;
     /* CONNECTION MEMORY (the coverage-by-identity law, carried
        into Round 6): `connNorm` remembers the connected dots in
-       normalized coordinates and `segInk` the drawn segment for
-       each — {tx, ty (the target dot, normalized), pts (the
-       hand-drawn polyline, normalized)}. A rebuild restores
-       connections onto the rebuilt dots by proximity and redraws
-       the ink from segInk; the ink is never read back off the
-       canvas and never survives as a rescaled picture. `trail`
-       holds the pointer's recent points (device px) since the
-       last connection — the raw material of the hand-drawn line.
-       `buildPending` defers a rebuild that arrives mid-drag
-       until the pointer lifts. `ghostTint` is the faint letter:
-       the build's own scaled mask, tinted warm gold-gray. */
-    var k = 1, connNorm = [], segInk = [], trail = [], buildPending = false, ghostTint = null;
+       normalized coordinates. A rebuild restores connections
+       onto the rebuilt dots by proximity, and the ink is then
+       REDRAWN FROM THE DOTS THEMSELVES — the straight segment
+       between each pair of consecutive connected dots (Round 7,
+       Fix A, 2026-12-22) — so no per-connection ink storage
+       exists to remember: the ink is a pure function of which
+       dots stand connected, is never read back off the canvas,
+       and never survives as a rescaled picture. `buildPending`
+       defers a rebuild that arrives mid-drag until the pointer
+       lifts. `ghostTint` is the faint letter: the build's own
+       scaled mask, tinted warm gold-gray. */
+    var k = 1, connNorm = [], buildPending = false, ghostTint = null;
     /* The previous build's dot positions + connection flags, in
        sequence order — the fast path of the rebuild restore in
        build(). Kept current by syncMemory(). */
@@ -1677,100 +1682,99 @@
       for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
       ctx.stroke();
     }
-    /* The hand-drawn line for one connection: from the previous
-       dot to the target, through the child's own trail points
-       that stayed inside the guide corridor (within max(tol,
-       0.8 spacings) of the straight guide line, and between the
-       two dots along it), in travel order. Trail points outside
-       the corridor are dropped — the line follows the child's
-       hand where the hand followed the letter, and goes straight
-       to the dot where it didn't. */
-    function corridorPath(prev, target) {
-      var ax = prev.x, ay = prev.y, bx = target.x, by = target.y;
-      var vx = bx - ax, vy = by - ay, len2 = vx * vx + vy * vy || 1;
-      var corridor = Math.max(tolPx, spacing * 0.8);
-      var cand = [];
-      for (var i = 0; i < trail.length; i++) {
-        var pt = trail[i];
-        var t = ((pt.x - ax) * vx + (pt.y - ay) * vy) / len2;
-        if (t < -0.05 || t > 1.12) continue;
-        var qx = ax + vx * t, qy = ay + vy * t;
-        var ddx = pt.x - qx, ddy = pt.y - qy;
-        if (ddx * ddx + ddy * ddy <= corridor * corridor) cand.push({ t: t, x: pt.x, y: pt.y });
-      }
-      cand.sort(function (a, b) { return a.t - b.t; });
-      var out = [{ x: ax, y: ay }];
-      for (var j = 0; j < cand.length; j++) {
-        var lp = out[out.length - 1];
-        var mx = cand[j].x - lp.x, my = cand[j].y - lp.y;
-        if (mx * mx + my * my > spacing * spacing * 0.02) out.push({ x: cand[j].x, y: cand[j].y });
-      }
-      out.push({ x: bx, y: by });
-      return out;
-    }
-    /* Connect dot ti: draw its segment, remember it (normalized)
-       for rebuilds, light the sparkles, advance the bead. The
-       ONLY way ink or progress ever happens. */
+    /* Connect dot ti (Round 7, Fix A, 2026-12-22): the ink for
+       the connection is the DOTTED PATH ITSELF — one straight
+       segment from the previous dot's centre to this dot's
+       centre, in the thin-marker style, the way a connect-the-
+       dots workbook looks. The pointer is only ever a hit-test:
+       its trail is never drawn and never stored, so the child's
+       wobble cannot appear on the page and the line cannot leave
+       the path, because the line IS the path. The first dot
+       wears a lone marker dot, as before. Connect, remember the
+       connection (normalized) for rebuilds, light the sparkles,
+       advance the bead. The ONLY way ink or progress happens. */
     function connectDot(ti) {
       var d = dots[ti], pts;
       if (ti === 0) pts = [{ x: d.x, y: d.y }];
-      else pts = corridorPath(dots[ti - 1], d);
+      else pts = [{ x: dots[ti - 1].x, y: dots[ti - 1].y }, { x: d.x, y: d.y }];
       drawInkSeg(pts);
-      segInk.push({
-        tx: d.x / W, ty: d.y / W,
-        pts: pts.map(function (q) { return { x: q.x / W, y: q.y / W }; })
-      });
       d.hit = true;
       connNorm.push({ x: d.x / W, y: d.y / W });
       syncMemory();
       if (motionOK) spawnSparkles(d.x, d.y, 4);
-      trail = [{ x: d.x, y: d.y }];
       nextIdx = ti + 1;
       while (nextIdx < dots.length && dots[nextIdx].hit) nextIdx++;
       guideDirty = true;
       if (nextIdx >= dots.length && dots.length) setReady(true);
       if (o.onProgress) o.onProgress(frac(), dotsLeft());
     }
-    /* The pointer's newest sample against the bead: connect, and
-       keep connecting while the same sample already stands on
-       the next bead too (a fast drag can cross two close dots in
-       one step). A sample nowhere near the bead does nothing —
+    /* One pointer movement (a → b) against the bead, tested as
+       a SEGMENT (Round 7, Fix B, 2026-12-22): the next dot
+       connects at the FIRST point of the movement that is both
+       within tolerance of the dot's centre and nearer the dot
+       than the dot just connected (the Voronoi guard, unchanged:
+       the tolerance is wider than the dot spacing, and the line
+       never runs ahead of the hand). Both conditions are solved
+       exactly along the segment — the within-tolerance points
+       form an interval (a quadratic in the travel parameter),
+       the nearer-than-previous points a half-line (the squared
+       terms cancel) — so the test is the exact limit of sampling
+       the movement ever finer: no event rate, however coarse,
+       can skip a dot the movement genuinely passes, and the
+       connection lands where a sampled test would first have
+       found it, never deeper into the movement. After a
+       connection the test continues along the REMAINDER of the
+       same movement, from the connection point onward, so one
+       fast drag connects every dot it passes, in order; a
+       movement that passes nowhere near the bead does nothing —
        no ink, no progress; the guidance IS the product. */
-    function tryConnect(p) {
-      var guard = 0;
+    function tryConnectSeg(a, b) {
+      var sx = a.x, sy = a.y, guard = 0;
       while (nextIdx < dots.length && guard++ < 1000) {
         var d = dots[nextIdx];
-        var dx = p.x - d.x, dy = p.y - d.y;
-        var dd = dx * dx + dy * dy;
-        if (dd > tolPx * tolPx) break;
-        /* The tolerance (1.2 spacings at the lesson) is wider
-           than the dot spacing itself, so a finger resting ON
-           one dot is also inside the next dot's reach. A dot
-           connects only once the finger is nearer to IT than to
-           the dot just connected — the line never runs ahead of
-           the hand. */
+        var vx = b.x - sx, vy = b.y - sy;
+        var wx = sx - d.x, wy = sy - d.y;
+        var A = vx * vx + vy * vy;
+        var B = 2 * (wx * vx + wy * vy);
+        var C = wx * wx + wy * wy - tolPx * tolPx;
+        var lo = 0, hi = 1;
+        if (A > 0) {
+          var disc = B * B - 4 * A * C;
+          if (disc < 0) break;
+          var sq = Math.sqrt(disc);
+          lo = Math.max(0, (-B - sq) / (2 * A));
+          hi = Math.min(1, (-B + sq) / (2 * A));
+          if (lo > hi) break;
+        } else if (C > 0) break;
+        var s = lo;
         if (nextIdx > 0) {
           var pv = dots[nextIdx - 1];
-          var pdx = p.x - pv.x, pdy = p.y - pv.y;
-          if (dd >= pdx * pdx + pdy * pdy) break;
+          var ex = sx - pv.x, ey = sy - pv.y;
+          var g0 = (wx * wx + wy * wy) - (ex * ex + ey * ey);
+          var g1 = 2 * ((wx - ex) * vx + (wy - ey) * vy);
+          if (g1 < 0) {
+            var sNeed = -g0 / g1;
+            if (sNeed >= s) s = sNeed + 1e-9;
+            if (s > hi) break;
+          } else if (g0 + g1 * s >= 0) break;
         }
         connectDot(nextIdx);
+        sx = sx + vx * s; sy = sy + vy * s;
       }
     }
-    /* Redraw the remembered ink after a rebuild: each stored
-       segment whose target dot stands connected again on the
-       rebuilt dots, at the new size. Segments are matched to
-       dots by the same proximity the connections are. */
+    /* Redraw the ink after a rebuild (Round 7, Fix A): the ink
+       is a pure function of the connected dots, so there is
+       nothing to remember or rescale — walk the dots in order
+       and lay the same straight segment between each pair of
+       consecutive connected dots (and the lone marker dot on
+       the first), exactly as connectDot drew them. */
     function redrawInk() {
-      var tol = spacing * 0.85, tol2 = tol * tol;
-      for (var i = 0; i < segInk.length; i++) {
-        var e = segInk[i], txp = e.tx * W, typ = e.ty * W, best = null, bd = Infinity;
-        for (var j = 0; j < dots.length; j++) {
-          var dx = dots[j].x - txp, dy = dots[j].y - typ, dd = dx * dx + dy * dy;
-          if (dd < bd) { bd = dd; best = dots[j]; }
+      for (var n = 0; n < dots.length; n++) {
+        if (!dots[n].hit) continue;
+        if (n === 0) drawInkSeg([{ x: dots[0].x, y: dots[0].y }]);
+        else if (dots[n - 1].hit) {
+          drawInkSeg([{ x: dots[n - 1].x, y: dots[n - 1].y }, { x: dots[n].x, y: dots[n].y }]);
         }
-        if (!best || !best.hit || bd > tol2) continue;
-        drawInkSeg(e.pts.map(function (q) { return { x: q.x * W, y: q.y * W }; }));
       }
     }
     function build() {
@@ -1894,8 +1898,9 @@
          stands — within most of a dot spacing, since a rebuilt
          raster may sit a hair differently (above all when the
          webfont lands). connNorm is then re-seeded from the dots
-         as they now stand. The ink is redrawn from segInk — the
-         canvas's old picture is never lifted or rescaled. */
+         as they now stand. The ink is redrawn from the connected
+         dots themselves — the canvas's old picture is never
+         lifted or rescaled. */
       /* Restore, two routes. The usual rebuild (a resize, the
          same font landing again) reproduces the same dots in
          the same order: when the count matches and every dot
@@ -1968,28 +1973,34 @@
       e.preventDefault();
       if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { } }
       drawing = true; last = point(e);
-      trail = [last];
-      tryConnect(last);
+      tryConnectSeg(last, last);
       if (guideDirty) { guideDirty = false; refreshGuide(); } else ensureAnim();
     });
     canvas.addEventListener("pointermove", function (e) {
       if (!drawing || !last) return;
-      var p = point(e);
-      var dx = p.x - last.x, dy = p.y - last.y;
-      var dist = Math.hypot(dx, dy);
-      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * k / 2)));
-      for (var i = 1; i <= steps; i++) {
-        var s = { x: last.x + dx * i / steps, y: last.y + dy * i / steps };
-        trail.push(s);
-        if (trail.length > 600) trail.shift();
-        tryConnect(s);
+      /* Every movement is tested as a SEGMENT against the bead
+         (tryConnectSeg, Fix B) — never sampled into a trail.
+         Where the browser offers the event's coalesced sub-
+         movements, each of those is a movement of its own, so
+         the test follows the finger's real path around a bend
+         instead of the chord between two delivered events. */
+      var pts = null;
+      if (e.getCoalescedEvents) {
+        try {
+          var cs = e.getCoalescedEvents();
+          if (cs && cs.length) pts = cs.map(function (ce) { return point(ce); });
+        } catch (err) { pts = null; }
       }
-      last = p;
+      if (!pts) pts = [point(e)];
+      for (var i = 0; i < pts.length; i++) {
+        tryConnectSeg(last, pts[i]);
+        last = pts[i];
+      }
       if (guideDirty) { guideDirty = false; refreshGuide(); }
     });
     function end() {
       if (drawing && o.onProgress) o.onProgress(frac(), dotsLeft());
-      drawing = false; last = null; trail = [];
+      drawing = false; last = null;
       /* A rebuild deferred during the drag runs now, with the
          pointer up: connections ride through it on connNorm. */
       if (buildPending) { buildPending = false; build(); }
@@ -2017,8 +2028,6 @@
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
         dots.forEach(function (d) { d.hit = false; });
         connNorm = [];
-        segInk = [];
-        trail = [];
         prevPos = null; prevFlags = null;
         nextIdx = 0;
         /* The guide resets with the ink: no sparkles left hanging,
