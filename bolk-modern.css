@@ -526,3 +526,15 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
   .bolk-cert, .bc-band, .bc-seal, .bc-foot{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   @page{ size:letter; margin:.5in; }
 }
+
+/* ================= TRACE PERFECTION PASS (2026-12-22) =================
+   Serg's LetterSchool ideas, built into the one ink engine
+   (makeTracer in classroom.js): a start marker where the light
+   begins, small direction chevrons along its path, a soft bead
+   that travels dot to dot ahead of the child's finger, and a
+   fingertip sparkle on newly covered dots. ALL of it is drawn on
+   the existing guide canvas inside the tracer's own render pass —
+   no DOM overlays, nothing positioned from CSS — so this piece
+   needs no rules here: the guide layer's pointer-events:none
+   (Piece 5, above) is the only styling it touches, and the marks
+   can never drift from the canvas on a resize. */
