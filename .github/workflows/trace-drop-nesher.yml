@@ -1,0 +1,26 @@
+name: TEMP trace drop Nesher
+
+on:
+  push:
+    paths:
+      - 'refs_trace_cleanup/**'
+
+permissions:
+  contents: write
+
+jobs:
+  drop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: trace-dot-gaps
+          fetch-depth: 0
+      - name: Restore letters-data.js from main
+        run: |
+          git fetch origin main
+          git checkout origin/main -- letters-data.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Trace PR: drop the Nesher one-liner (moved to the urgent-ship PR #11)"
+          git push
