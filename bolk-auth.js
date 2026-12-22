@@ -132,7 +132,7 @@
         '<h3 style="text-align:center;font-size:1.45rem;margin:.3rem 0 .5rem">You\'ve had a good look around!</h3>' +
         '<p style="text-align:center;font-size:1.02rem;line-height:1.55">Hey! You\'ve used up the free preview. If you like it here, you can get a <strong>free membership subscription</strong> — free forever — and use it all you want now.</p>' +
         '<button type="button" id="bolk-guest-join" style="display:block;width:100%;margin-top:1.1rem;font:inherit;font-weight:900;font-size:1.08rem;color:#fff;background:linear-gradient(180deg,#f09a3e,#e07b2a);border:none;border-radius:999px;padding:.8rem 1.2rem;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)">Get my free membership</button>' +
-        '<button type="button" id="bolk-guest-later" style="display:block;width:100%;margin-top:.55rem;font:inherit;font-weight:800;font-size:.98rem;color:#265233;background:transparent;border:none;padding:.5rem;cursor:pointer">Keep looking around</button>' +
+        '<button type="button" id="bolk-guest-later" style="display:block;width:100%;margin-top:.55rem;font:inherit;font-weight:800;font-size:.98rem;color:#2e9e5b;background:transparent;border:none;padding:.5rem;cursor:pointer">Keep looking around</button>' +
         '</div>';
       /* The pop-up lives INSIDE the auth root: the panel's
          click-outside-to-close listener would otherwise close the
@@ -272,7 +272,7 @@
         var g = gameBy[key];
         var grid = letters.map(function (Lt) {
           var n = Object.keys(b.L[Lt.order] || {}).length;
-          var st = n >= 5 ? 'background:#f7c948;color:#5b4300' : n > 0 ? 'background:#bfe3c0;color:#265233' : 'background:#f3ead8;color:#a08c5a';
+          var st = n >= 5 ? 'background:#f7c948;color:#5b4300' : n > 0 ? 'background:#bfe3c0;color:#2e9e5b' : 'background:#f3ead8;color:#a08c5a';
           return '<span title="' + esc(Lt.name) + ' — ' + n + ' of 5" style="display:inline-block;min-width:2rem;padding:.22rem .1rem;margin:.14rem;border-radius:.6rem;text-align:center;font-weight:800;' + st + '"><span class="hebrew" lang="he">' + esc(Lt.glyph) + '</span><span style="display:block;font-size:.58rem;font-weight:700">' + n + '/5</span></span>';
         }).join('');
         return '<div class="bolk-child" style="display:block;text-align:left"><span class="nm" style="display:block">' +
@@ -1625,7 +1625,7 @@
       + '#bolk-auth-root .bolk-avatar{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;color:#fff;margin-top:.1rem;box-shadow:0 3px 8px rgba(58,42,24,.18)}'
       + '#bolk-auth-root .bolk-av0{background:#1d5c46}#bolk-auth-root .bolk-av1{background:#b8860b}#bolk-auth-root .bolk-av2{background:#e07b2a}#bolk-auth-root .bolk-av3{background:#7a4a8c}#bolk-auth-root .bolk-av4{background:#2e6f8e}'
       + '#bolk-auth-root .bolk-keybox{margin:.2rem 0 .9rem;padding:.85rem 1rem;border:1.5px solid rgba(184,134,11,.4);border-radius:18px;background:linear-gradient(180deg,#fffdf2,#fdf6dd);text-align:left}'
-      + '#bolk-auth-root .bolk-keybox .kb-title{font-weight:900;color:#265233;margin-bottom:.3rem}'
+      + '#bolk-auth-root .bolk-keybox .kb-title{font-weight:900;color:#2e9e5b;margin-bottom:.3rem}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.3rem 0 .5rem;font-weight:700;color:#3a2a18}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher button{border:1.5px solid #b8860b;background:#fffdf4;color:#6b4f26;border-radius:999px;padding:.22rem .75rem;font-weight:700;font-family:inherit;cursor:pointer}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher button.on{background:#2e9e5b;border-color:#2e9e5b;color:#fff}'
@@ -1633,14 +1633,14 @@
       + '#bolk-auth-root .bolk-keybox .kb-rooms{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.55rem 0}'
       + '#bolk-auth-root .bolk-keybox .kb-rooms label{font-size:.9rem;font-weight:700;display:flex;gap:.3rem;align-items:center;cursor:pointer}'
       + '#bolk-auth-root .bolk-keybox .kb-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem}'
-      + '#bolk-auth-root .bolk-keybox .kb-actions button{font-family:inherit;font-weight:800;font-size:.88rem;border-radius:999px;padding:.42rem .85rem;cursor:pointer;border:1.5px solid rgba(38,82,51,.4);background:#eef7ee;color:#265233}'
+      + '#bolk-auth-root .bolk-keybox .kb-actions button{font-family:inherit;font-weight:800;font-size:.88rem;border-radius:999px;padding:.42rem .85rem;cursor:pointer;border:1.5px solid rgba(46,158,91,.4);background:#eef7ee;color:#2e9e5b}'
       + '#bolk-auth-root .bolk-keybox .kb-actions button.warn{border-color:rgba(123,29,18,.4);background:#fdf0ee;color:#7b1d12}'
       + '#bolk-auth-root .bolk-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .8rem}'
       + '#bolk-auth-root .bolk-chips button.on{background:linear-gradient(180deg,#ffb03a,#f08c1a);color:#fff;border-color:#d87f16;box-shadow:0 3px 10px rgba(240,140,26,.35)}'
       + '#bolk-auth-root .bolk-switch-label{font-weight:900;color:#7a4d12;align-self:center;margin-right:.15rem}'
       + '#bolk-family-top{margin:0 0 .2rem}'
       + '#bolk-auth-root .bolk-parent{border-color:rgba(184,134,11,.55);background:linear-gradient(180deg,#fffbe9,#fdf3d3)}'
-      + '#bolk-auth-root a{color:#265233;font-weight:700;text-decoration-color:rgba(184,134,11,.45);text-underline-offset:2px}'
+      + '#bolk-auth-root a{color:#2e9e5b;font-weight:700;text-decoration-color:rgba(184,134,11,.45);text-underline-offset:2px}'
       + '#bolk-auth-root input[type="checkbox"],#bolk-auth-root input[type="radio"]{accent-color:#b8860b;width:1.15em;height:1.15em}'
       + '#bolk-auth-root .bolk-chips button{display:flex;align-items:center;gap:.45rem;font-family:inherit;font-weight:800;font-size:.92rem;border:1.5px solid rgba(184,134,11,.4);background:#fffef9;border-radius:999px;padding:.3rem .8rem .3rem .35rem;cursor:pointer};color:#3a2a18}'
       + '#bolk-auth-root .bolk-chips .bolk-avatar{width:30px;height:30px;font-size:.95rem;margin:0}'
