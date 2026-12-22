@@ -41,6 +41,57 @@
   .menachem{background:#eef7ee;border:1.5px solid rgba(46,158,91,.3);border-radius:18px;padding:.8rem 1rem;margin-top:1rem;font-size:1.02rem;line-height:1.55;text-align:left}
   .done-btn{margin-top:1.3rem;background:none;border:none;font-family:inherit;font-weight:800;font-size:1rem;color:#7b1d12;text-decoration:underline;cursor:pointer}
   footer{margin-top:1.8rem;font-size:.85rem;color:#8a6d3b}
+  /* Letter certificates in My Stars (Piece 6, 2026-12-22): the same
+     .bolk-cert component the Classroom gallery uses — this page is
+     self-contained by design, so its copy of the rules lives here.
+     KIDS MODE: light paper, soft gold band, the ב״ה small and
+     semi-transparent top-right, the gold Torah seal on the side,
+     art full with no white bottom stripe, "Done · [date]" small in
+     the corner. Inner sizes are em — one font-size scales the
+     whole certificate (thumb / full / enlarged). */
+  #growthBox{margin-top:1rem;text-align:left}
+  .growth-note{font-size:1rem;line-height:1.55;font-weight:700;color:#6b4f26;text-align:center}
+  .cert-folder{margin:0 0 1.2rem}
+  .cert-folder-head{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.5rem}
+  .cert-folder-glyph{font-size:1.7rem;line-height:1;color:var(--gold)}
+  .cert-folder-name{font-weight:900;font-size:1.08rem}
+  .cert-folder-count{font-weight:700;font-size:.85rem;color:#8a7a5c}
+  .cert-folder-row{display:flex;flex-wrap:wrap;gap:.7rem}
+  .cert-thumb{background:none;border:none;padding:0;margin:0;cursor:pointer;font:inherit;border-radius:14px}
+  .cert-thumb:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+  .bolk-cert{position:relative;width:22em;max-width:100%;font-size:14px;background:#fffdf6;border:2px solid #ecd9a8;border-radius:1em;overflow:hidden;box-shadow:0 14px 30px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08);color:var(--ink);font-family:'Nunito',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center}
+  .bolk-cert.mini{font-size:6.2px;width:23em;box-shadow:0 6px 16px rgba(120,85,20,.13)}
+  .bolk-cert.big{font-size:clamp(12px,3.4vw,18px);width:min(88vw,30em)}
+  .bc-band{display:flex;align-items:center;justify-content:center;gap:.6em;padding:.55em 2.4em .5em .8em;background:linear-gradient(180deg,#fdf3d0,#f7ecd2);border-bottom:2px solid #ecd9a8}
+  .bc-brand{font-weight:900;font-size:1.06em;color:#6b4f26;white-space:nowrap}
+  .bc-kind{font-size:.6em;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+  .bc-bh{position:absolute;top:.5em;right:.65em;z-index:3;font-size:.78em;font-weight:700;color:#6b4f26;opacity:.5}
+  .bc-art{position:relative;line-height:0}
+  .bc-art img{width:100%;height:auto;display:block}
+  .bc-seal{position:absolute;right:.45em;top:50%;transform:translateY(-50%) rotate(-9deg);width:4.1em;height:4.1em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#f6dd8f,#d9a92f 58%,#b8860b);box-shadow:0 .18em .5em rgba(120,85,20,.35),inset 0 0 0 .14em rgba(255,253,246,.65);display:flex;align-items:center;justify-content:center;opacity:.96}
+  .bc-seal::after{content:"";position:absolute;inset:.34em;border-radius:50%;border:.09em solid rgba(107,79,38,.55)}
+  .bc-seal-in{display:flex;flex-direction:column;align-items:center;line-height:1;color:#6b4f26}
+  .bc-seal-star{font-size:1.35em}
+  .bc-seal-in small{font-size:.44em;font-weight:900;letter-spacing:.22em;margin-top:.3em}
+  .bc-foot{padding:.6em .8em .9em;background:linear-gradient(180deg,#fffdf6,#fdf6dd)}
+  .bc-name{font-weight:900;font-size:1.12em}
+  .bc-dob{font-size:.82em;font-weight:700;color:#8a6d3b;margin-top:.15em}
+  .bc-done{position:absolute;right:.7em;bottom:.55em;font-size:.66em;font-weight:800;color:#8a6d3b}
+  .cert-modal{position:fixed;inset:0;z-index:1200;background:rgba(58,42,24,.55);display:flex;align-items:center;justify-content:center;padding:1rem;overflow:auto}
+  .cert-modal[hidden]{display:none!important}
+  .cert-modal-box{display:flex;flex-direction:column;align-items:center;gap:1rem}
+  .cert-modal-bar{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+  .cm-print{background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;border:none;font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)}
+  .cm-close{background:#fffef9;color:var(--ink);border:1.5px solid rgba(184,134,11,.45);font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer}
+  @media print{
+    body.cert-open > *:not(#certModal){display:none!important}
+    body.cert-open #certModal{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;display:block!important}
+    body.cert-open .cert-modal-box{display:block!important}
+    body.cert-open .cert-modal-bar{display:none!important}
+    body.cert-open #certModal .bolk-cert{width:6.3in!important;max-width:100%!important;margin:0 auto!important;box-shadow:none!important;font-size:17px!important;page-break-inside:avoid}
+    .bolk-cert,.bc-band,.bc-seal,.bc-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    @page{size:letter;margin:.5in}
+  }
   [hidden]{display:none!important}
 </style>
 </head>
@@ -69,6 +120,7 @@
 <div class="card" id="roomCard" hidden>
   <p class="welcome" id="welcomeLine"></p>
   <div class="menachem" id="menachemLine"></div>
+  <div id="growthBox" hidden></div>
   <div class="rooms" id="rooms"></div>
   <button type="button" class="done-btn" id="doneBtn">I'm done — close my room</button>
 </div>
@@ -78,8 +130,8 @@
 <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-audio.js?v=20261221k"></script>
-<script src="bolk-kid.js?v=20261221k"></script>
+<script src="bolk-audio.js?v=20261221l"></script>
+<script src="bolk-kid.js?v=20261221l"></script>
 <script>
 (function () {
   "use strict";
@@ -229,8 +281,83 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  /* ----- My Stars = the Growth Gallery (Piece 6, 2026-12-22) -----
+     Her saved pictures ARE her letter certificates (Serg's GO
+     2026-12-21): the same .bolk-cert component the Classroom
+     gallery renders, fed from the same store — her profile record
+     in bolkClassroomSite.v2, pictures in rec.snaps keyed by the
+     T:<order>:<date> ledger keys. Folders per letter; tap one to
+     see it big and print it (what enlarges is what prints — the
+     @media print rules above show only the open certificate).
+     Her full name and Jewish birth date come from that same
+     profile record; no birth date on record -> the name alone,
+     never an invented date. The teacher's star count line above
+     the gallery is unchanged. */
+  var LETTER_NAMES = [[1,'Aleph','א'],[2,'Bet','בּ'],[3,'Gimel','ג'],[4,'Dalet','ד'],[5,'Hey','ה'],[6,'Vav','ו'],[7,'Zayin','ז'],[8,'Chet','ח'],[9,'Tet','ט'],[10,'Yud','י'],[11,'Kaf','כּ'],[12,'Lamed','ל'],[13,'Mem','מ'],[14,'Nun','נ'],[15,'Samech','ס'],[16,'Ayin','ע'],[17,'Pey','פּ'],[18,'Tzadi','צ'],[19,'Kuf','ק'],[20,'Resh','ר'],[21,'Shin','שׁ'],[22,'Tav','ת']];
+  function letterInfo(order) {
+    for (var i = 0; i < LETTER_NAMES.length; i++) if (LETTER_NAMES[i][0] === order) return { name: LETTER_NAMES[i][1], glyph: LETTER_NAMES[i][2] };
+    return null;
+  }
+  function kidEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function kidPretty(dateStr) {
+    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  }
+  function kidJewishDob(bd) {
+    if (!bd || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) return '';
+    try {
+      var d = new Date(bd + 'T12:00:00');
+      if (isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return ''; }
+  }
+  function kidCertHTML(c, name, dob, cls) {
+    return '<article class="bolk-cert' + (cls ? ' ' + cls : '') + '">' +
+      '<span class="bc-bh" lang="he" aria-hidden="true">ב״ה</span>' +
+      '<div class="bc-band"><span class="bc-brand">Book of Life Kids</span><span class="bc-kind">Letter Certificate</span></div>' +
+      '<div class="bc-art"><img src="' + c.url + '" alt="The finished trace of ' + kidEsc(c.letterName) + '">' +
+      '<span class="bc-seal" aria-hidden="true"><span class="bc-seal-in"><span class="bc-seal-star">✡</span><small>TORAH</small></span></span></div>' +
+      '<div class="bc-foot"><div class="bc-name">' + kidEsc(name) + '</div>' +
+      (dob ? '<div class="bc-dob">Born on ' + kidEsc(dob) + '</div>' : '') +
+      '</div>' +
+      '<span class="bc-done">Done · ' + kidPretty(c.date) + '</span>' +
+      '</article>';
+  }
+  var kidCertModal = null, kidCertList = [];
+  function kidEnsureCertModal() {
+    if (kidCertModal) return kidCertModal;
+    var m = document.createElement('div');
+    m.id = 'certModal';
+    m.className = 'cert-modal';
+    m.hidden = true;
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', 'Letter certificate');
+    m.innerHTML = '<div class="cert-modal-box"><div class="cert-modal-stage"></div>' +
+      '<div class="cert-modal-bar"><button type="button" class="cm-print">🖨️ Print this certificate</button>' +
+      '<button type="button" class="cm-close">Close</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (ev) { if (ev.target === m) kidCloseCert(); });
+    m.querySelector('.cm-close').addEventListener('click', kidCloseCert);
+    m.querySelector('.cm-print').addEventListener('click', function () { window.print(); });
+    kidCertModal = m;
+    return m;
+  }
+  function kidOpenCert(c, name, dob) {
+    var m = kidEnsureCertModal();
+    m.querySelector('.cert-modal-stage').innerHTML = kidCertHTML(c, name, dob, 'big');
+    m.hidden = false;
+    document.body.classList.add('cert-open');
+  }
+  function kidCloseCert() {
+    if (!kidCertModal) return;
+    kidCertModal.hidden = true;
+    document.body.classList.remove('cert-open');
+  }
+
   function showGrowth(d) {
-    var stars = 0, mastered = 0;
+    var stars = 0, mastered = 0, rec = null;
     try {
       var raw = localStorage.getItem('bolkClassroomSite.v2');
       if (raw) {
@@ -238,7 +365,8 @@
         var profiles = store.profiles || {};
         Object.keys(profiles).forEach(function (k) {
           if (k.toLowerCase() !== key) return;
-          var done = (profiles[k] && profiles[k].done) || {};
+          rec = profiles[k];
+          var done = (rec && rec.done) || {};
           Object.keys(done).forEach(function (ord) {
             var n = (done[ord] || []).length;
             stars += n; if (n >= 5) mastered += 1;
@@ -250,6 +378,50 @@
       '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> ' + (d.first_name || 'Friend') + ', you have ⭐ ' + stars +
       ' stars on this device' + (mastered ? ' and ' + mastered + (mastered === 1 ? ' letter' : ' letters') + ' mastered' : '') +
       '! Every star is a step you climbed. Keep going! 💛';
+
+    /* Her certificates, in a folder per letter, under the line. */
+    var box = document.getElementById('growthBox');
+    if (!box) return;
+    box.hidden = false;
+    var fullName = (rec && rec.name) || d.first_name || 'Friend';
+    var dob = rec ? kidJewishDob(rec.birthDate) : '';
+    var snaps = (rec && rec.snaps) || {};
+    kidCertList = [];
+    Object.keys(snaps).forEach(function (k2) {
+      var m = /^T:(\d+):(\d{4}-\d{2}-\d{2})$/.exec(k2);
+      if (!m || !snaps[k2]) return;
+      var info = letterInfo(Number(m[1]));
+      if (!info) return;
+      kidCertList.push({ key: k2, order: Number(m[1]), date: m[2], url: snaps[k2], letterName: info.name, glyph: info.glyph });
+    });
+    kidCertList.sort(function (a, b) { return a.order - b.order || (a.date < b.date ? 1 : -1); });
+    if (!kidCertList.length) {
+      box.innerHTML = '<p class="growth-note">Your certificates will grow here. Finish a trace in your Classroom, and its picture becomes a letter certificate! 🌟</p>';
+      return;
+    }
+    var byOrder = {};
+    kidCertList.forEach(function (c) { (byOrder[c.order] = byOrder[c.order] || []).push(c); });
+    var html = '';
+    Object.keys(byOrder).map(Number).sort(function (a, b) { return a - b; }).forEach(function (ord) {
+      var items = byOrder[ord], info = letterInfo(ord);
+      html += '<div class="cert-folder"><div class="cert-folder-head">' +
+        '<span class="cert-folder-glyph" lang="he" aria-hidden="true">' + info.glyph + '</span>' +
+        '<span class="cert-folder-name">' + kidEsc(info.name) + '</span>' +
+        '<span class="cert-folder-count">' + items.length + (items.length === 1 ? ' certificate' : ' certificates') + '</span></div>' +
+        '<div class="cert-folder-row">';
+      items.forEach(function (c) {
+        html += '<button type="button" class="cert-thumb" data-kcert="' + c.key + '" aria-label="Open the ' + kidEsc(c.letterName) + ' certificate from ' + kidPretty(c.date) + '">' + kidCertHTML(c, fullName, dob, 'mini') + '</button>';
+      });
+      html += '</div></div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-kcert]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-kcert'), hit = null;
+        kidCertList.forEach(function (c) { if (c.key === key) hit = c; });
+        if (hit) kidOpenCert(hit, fullName, dob);
+      });
+    });
   }
 
   document.getElementById('doneBtn').addEventListener('click', function () {
