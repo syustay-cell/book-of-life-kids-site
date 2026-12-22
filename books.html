@@ -104,6 +104,7 @@
   .shelf{display:grid;grid-template-columns:1fr;gap:1.2rem}
   @media(min-width:760px){.shelf{grid-template-columns:1fr 1fr}}
   .shelf .card h3{font-size:1.2rem;margin-bottom:.35rem}
+  .shelf .card img.cover{width:100%;display:block;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,85,20,.25);margin-bottom:.8rem}
   .pages-line{color:#6b4f26;font-size:.95rem}
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
@@ -178,7 +179,7 @@
   <section id="featured">
     <div class="kicker">Books</div>
     <h2>The Book of Life Kids Torah Collection</h2>
-    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Our first book is ready — peek inside, hear it read aloud, and watch the movie, all free.</p>
+    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Five books are ready — peek inside them all, free. And for Ha'azinu, you can hear it read aloud and watch the movie, too.</p>
 
   <section id="shelf">
     <div class="kicker">The Shelf</div>
@@ -198,15 +199,38 @@
         <p class="center"><a class="cta" href="haazinu.html">🎧 Enter the listening room</a></p>
       </div>
       <div class="card">
-        <h3>📖 Parashat Vayigash — Last Week <span class="badge soon">In preparation</span></h3>
-        <p class="pages-line">All ages · being made now</p>
-        <p>Last week's book is still in the workshop. Its portion is still here to read — open the scroll at the top of this page and step back with the last-week arrow.</p>
+        <img class="cover" src="book-vayigash-0-5/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring book for little ones, ages newborn–5">
+        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef! · Little Ones <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Newborn–5 · <strong>50 pages</strong></p>
+        <p>Yosef and his brothers, for the littlest hands: one big item to color on every page, with its Hebrew name big on the page. Peek inside right here.</p>
+        <p class="center"><button class="cta book-look" type="button" data-book="vayigash-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+      </div>
+      <div class="card">
+        <img class="cover" src="book-vayigash-5-12/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring and activity book for ages 5–12">
+        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef! <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Ages 5–12 · <strong>50 pages</strong></p>
+        <p>Last week's book is ready: Yosef reveals himself to his brothers — "Ani Yosef — I am Yosef!" The whole story told in full, then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
+        <p class="center"><button class="cta book-look" type="button" data-book="vayigash-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
       </div>
       <div class="card">
         <h3>📖 Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
         <p class="pages-line">Ages 5–12 · <strong>40 pages</strong></p>
         <p>This week's book is ready: Yaakov gathers his sons and blesses each one, the whole story told in full — then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
-        <p class="center"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+        <p class="center"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button" data-book="vayechi-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+      </div>
+      <div class="card">
+        <img class="cover" src="book-vayechi-0-5/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring book for little ones, ages newborn–5">
+        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children · Little Ones <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Newborn–5 · <strong>50 pages</strong></p>
+        <p>Yaakov's blessings, for the littlest hands: one big item to color on every page, with its Hebrew name big on the page. Peek inside right here.</p>
+        <p class="center"><button class="cta book-look" type="button" data-book="vayechi-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+      </div>
+      <div class="card">
+        <img class="cover" src="book-shemot-5-12/page-01.jpg" alt="Cover of Parshas Shemot — Names — Moshe Is Born, a coloring and activity book for ages 5–12">
+        <h3>📖 Parshas Shemot — Names — Moshe Is Born <span class="badge">Ready now</span></h3>
+        <p class="pages-line">Ages 5–12 · <strong>50 pages</strong></p>
+        <p>Next week's book is ready early: a new king arises in Egypt, and a baby is born who will lead Israel out. The whole story told in full, then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
+        <p class="center"><button class="cta book-look" type="button" data-book="shemot-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
       </div>
       <div class="card">
         <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
@@ -260,7 +284,7 @@
         <p>Then the doing begins: the whole story told across six pages, eight coloring pages — the fish of the blessing, Yehudah's lion, Yosef's fruitful branch, Binyamin's wolf — a word search, a match-the-blessing game, a maze, and count-and-find. Seven workbook pages to trace and write the Hebrew words, drawing pages, questions to answer in your own words, and pages to do together with a parent.</p>
         <p class="center">
           <a class="cta" href="vayechi.html">🎧 Listen free</a>
-          <button class="cta vayechi-look" type="button">📖 Look inside the book</button> <span class="ptag" data-ptag>PREVIEW</span>
+          <button class="cta vayechi-look" type="button" data-book="vayechi-5-12">📖 Look inside the book</button> <span class="ptag" data-ptag>PREVIEW</span>
           <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>
         </p>
       </div>
@@ -321,8 +345,8 @@
   <button class="v-close" id="vClose" type="button" aria-label="Close the book viewer">✕</button>
   <div class="v-head">
     <h3 id="vTitle">📖 Sample — Look Inside</h3>
-    <p id="vSub">The first 12 pages of the 40-page book, exactly as printed. The full book comes home with buyers and members.</p>
-    <p id="vPrint" style="display:none;margin-top:.5rem"><a class="cta" href="books/vayechi-5-12-full.pdf" target="_blank" rel="noopener">🖨️ Print / download the full book (PDF)</a></p>
+    <p id="vSub">The first 12 pages of the 40-page book, exactly as printed. The full book comes home in the Monthly Box — and Member Plus families open every page right here.</p>
+    <p id="vPrint" style="display:none;margin-top:.5rem"><a class="cta" id="vPrintLink" href="books/vayechi-5-12-full.pdf" target="_blank" rel="noopener">🖨️ Print / download the full book (PDF)</a></p>
   </div>
   <div class="v-stage">
     <button class="v-nav" id="vPrev" type="button" aria-label="Previous page">‹</button>
@@ -333,19 +357,40 @@
 </div>
 <script>
 (function(){
-  var FULL=false;
-  var PAGES=[]; for(var i=1;i<=12;i++){PAGES.push('sample-pages-vayechi/page-'+(i<10?'0':'')+i+'.jpg');}
+  var FULL=false, CUR='vayechi-5-12', PAGES=[];
+  /* Every book on the shelf, wired the Vayechi way: each "Look inside"
+     button names its book; everyone gets the 12-page sample, and
+     hasTopTier viewers get the whole book plus the print file. */
+  var BOOKS={
+    'vayechi-5-12':{sample:'sample-pages-vayechi',full:'book-vayechi-5-12',total:40,print:'books/vayechi-5-12-full.pdf'},
+    'vayigash-5-12':{sample:'sample-pages-vayigash-5-12',full:'book-vayigash-5-12',total:50,print:'books/vayigash-5-12-full.pdf'},
+    'vayigash-0-5':{sample:'sample-pages-vayigash-0-5',full:'book-vayigash-0-5',total:50,print:'books/vayigash-0-5-full.pdf'},
+    'vayechi-0-5':{sample:'sample-pages-vayechi-0-5',full:'book-vayechi-0-5',total:50,print:'books/vayechi-0-5-full.pdf'},
+    'shemot-5-12':{sample:'sample-pages-shemot-5-12',full:'book-shemot-5-12',total:50,print:'books/shemot-5-12-full.pdf'}
+  };
   var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
       count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
       next=document.getElementById('vNext'),cur=0;
+  function setBook(slug){
+    if(!BOOKS[slug])slug='vayechi-5-12';
+    CUR=slug; var B=BOOKS[slug]; PAGES=[];
+    var n=FULL?B.total:12, dir=FULL?B.full:B.sample;
+    for(var i=1;i<=n;i++){PAGES.push(dir+'/page-'+(i<10?'0':'')+i+'.jpg');}
+    document.getElementById('vTitle').textContent=FULL?'📖 The Full Book — Look Inside':'📖 Sample — Look Inside';
+    document.getElementById('vSub').textContent=FULL
+      ?'All '+B.total+' pages, exactly as printed — the digital comes with the printed.'
+      :'The first 12 pages of the '+B.total+'-page book, exactly as printed. The full book comes home in the Monthly Box — and Member Plus families open every page right here.';
+    document.getElementById('vPrintLink').href=B.print;
+    document.getElementById('vPrint').style.display=FULL?'block':'none';
+  }
   function show(n){cur=Math.max(0,Math.min(PAGES.length-1,n));img.src=PAGES[cur];
     img.alt='Book page '+(cur+1)+' of '+PAGES.length;
     count.textContent='Page '+(cur+1)+' of '+PAGES.length+(FULL?' · Full book':' · Sample');
     prev.disabled=(cur===0); next.disabled=(cur===PAGES.length-1);}
   function open(n){show(n||0);v.classList.add('open');document.body.style.overflow='hidden';}
   function close(){v.classList.remove('open');document.body.style.overflow='';}
-  var btns=document.querySelectorAll('.vayechi-look');
-  for(var b=0;b<btns.length;b++){btns[b].addEventListener('click',function(){open(0);});}
+  var btns=document.querySelectorAll('.vayechi-look,.book-look');
+  for(var b=0;b<btns.length;b++){btns[b].addEventListener('click',function(){setBook(this.getAttribute('data-book')||'vayechi-5-12');open(0);});}
   prev.addEventListener('click',function(){show(cur-1);});
   next.addEventListener('click',function(){show(cur+1);});
   document.getElementById('vClose').addEventListener('click',close);
@@ -357,7 +402,7 @@
   v.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;
     if(d<-40)show(cur+1); if(d>40)show(cur-1); tx=null;},{passive:true});
   /* The digital comes with the printed (Serg, 2026-12-21): the owner and
-     members with full access get the WHOLE book here — all 40 pages and
+     members with full access get the WHOLE book here — all its pages and
      the print file — never the sample shelf. Everyone else keeps the
      12-page sample. Decided by BOLK.hasTopTier (the owner, or Member
      Plus) — the Tier Law: $10 members get the samples. */
@@ -366,15 +411,13 @@
       BOLK.hasTopTier().then(function(ok){
         if (!ok || FULL) return;
         FULL=true;
-        PAGES=[]; for(var i=1;i<=40;i++){PAGES.push('book-vayechi-5-12/page-'+(i<10?'0':'')+i+'.jpg');}
-        document.getElementById('vTitle').textContent='📖 The Full Book — Look Inside';
-        document.getElementById('vSub').textContent='All 40 pages, exactly as printed — the digital comes with the printed.';
-        document.getElementById('vPrint').style.display='block';
+        setBook(CUR);
         var tg=document.querySelectorAll('[data-ptag]'); for(var t=0;t<tg.length;t++){tg[t].style.display='none';}
         if (v.classList.contains('open')) show(cur);
       }).catch(function(){});
     } else if (tries>0) { setTimeout(function(){tryFull(tries-1);},300); }
   }
+  setBook('vayechi-5-12');
   tryFull(10);
 })();
 </script>
@@ -415,7 +458,7 @@
   </div>
 </div>
 
-<script src="content/portion-data.js?v=20261221h"></script>
+<script src="content/portion-data.js?v=20261221i"></script>
 <script>
 (function(){
   var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
@@ -662,8 +705,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221h"></script>
-<script src="bolk-auth.js?v=20261221h"></script>
+      <script src="bolk-audio.js?v=20261221i"></script>
+<script src="bolk-auth.js?v=20261221i"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -856,8 +899,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221h"></script>
-<script src="bolk-kid.js?v=20261221h"></script>
+<script src="bolk-auth.js?v=20261221i"></script>
+<script src="bolk-kid.js?v=20261221i"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
