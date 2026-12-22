@@ -148,9 +148,10 @@
         <span class="price-slot">$10 a month — the whole family, every child included</span>
         <!-- The family Pricing Table that lived here was REPLACED by the
              family calculator below (Membership Build, 2026-12-21): the
-             calculator IS the buy path now. The Stripe pricing-table
-             script stays loaded for the Sponsor table further down. -->
-        <script async src="https://js.stripe.com/v3/pricing-table.js"></script>
+             calculator IS the buy path now. The Sponsor table further
+             down was replaced the same way, so the Stripe pricing-table
+             script went with them — no package tables remain on this
+             page. -->
         <p style="margin-top:.7rem"><a class="cta" href="#calculator">⭐ Start with the family calculator ↓</a></p>
         <p style="margin-top:.4rem;font-size:.92rem">The calculator builds your family's exact price — and the total it shows is the total it charges. Your card is entered on Stripe’s own secure page, never on this site.</p>
       </div>
@@ -191,10 +192,14 @@
         <span class="price-slot">$36 a month, for each sponsored child — or $360 a year, two months free</span>
         <p style="margin-top:.7rem"><strong>The sponsor meter:</strong> <span data-meter="booksSponsored">0</span> books sponsored · <span data-meter="booksDelivered">0</span> books delivered — counted in books, never dollars.</p>
         <p style="margin-top:.6rem"><a href="sponsor.html">See how sponsoring works</a> · <a href="shop.html#buy-sponsor-books">Sponsor in the shop</a> · <a href="sponsor.html#join-the-list">Join the list</a></p>
-        <!-- Stripe Pricing Table (created 2026-12-21): Sponsor a Child's Books,
-             monthly/yearly selector built in. -->
-        <stripe-pricing-table pricing-table-id="prctbl_1Up0okKmpdjwBG8dTufqDsSK" publishable-key="pk_live_51UnrgmKmpdjwBG8dDkOeWUB6BNUTa5eopj6HXpBnR4P1w7wnCnmAlSTeBmYNqIQqd1amaRfh0dZpMoF4NtmMLxN800JYbTMYF2">
-        </stripe-pricing-table>
+        <!-- The Stripe Pricing Table that lived here was REPLACED by the
+             native sponsor buttons below (2026-12-21): the same prices
+             and the same Stripe payment links sponsor.html uses — no
+             foreign embed, no package tables anywhere on this page. -->
+        <p style="margin-top:.7rem">
+          <a class="cta" href="https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05" target="_blank" rel="noopener">💛 Sponsor monthly — $36 →</a>
+          <a class="cta" href="https://buy.stripe.com/aFa14ofiv0vs1wufsOeIw06" target="_blank" rel="noopener">Sponsor a year — $360 →</a>
+        </p>
       </div>
 
     </div>
@@ -276,8 +281,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221k"></script>
-<script src="bolk-auth.js?v=20261221k"></script>
+      <script src="bolk-audio.js?v=20261221l"></script>
+<script src="bolk-auth.js?v=20261221l"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -469,9 +474,9 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221k"></script>
+<script src="tzedakah.js?v=20261221l"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221k"></script>
+<script src="bolk-auth.js?v=20261221l"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
