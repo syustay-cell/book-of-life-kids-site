@@ -81,7 +81,7 @@
 <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-audio.js?v=20261221g"></script>
+<script src="bolk-audio.js?v=20261221h"></script>
 <script>
 (function () {
   "use strict";
@@ -209,14 +209,14 @@
     try {
       sessionStorage.setItem('bolkKid', JSON.stringify({
         token: token, grant: d.grant, first_name: d.first_name,
-        child_key: d.child_key, lane: d.lane, rooms: d.rooms || {},
+        child_key: d.child_key, lane: d.lane, rooms: d.rooms || {}, teacher: d.teacher || 'menachem',
         full_access: !!d.full_access
       }));
     } catch (e) {}
     padCard.hidden = true; roomCard.hidden = false;
     document.getElementById('welcomeLine').textContent = 'Shalom, ' + (d.first_name || 'friend') + '! 💛';
     document.getElementById('menachemLine').innerHTML =
-      '<strong>Menachem says:</strong> Welcome to your room! Everything here is yours — tap a door to start.' +
+      '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> Welcome to your room! Everything here is yours — tap a door to start.' +
       ((d.rooms || {}).speakers === false ? '' : ' Tap the little speaker 🔊 on any door and I will read it to you.');
     var rooms = d.rooms || {}, box = document.getElementById('rooms');
     box.innerHTML = '';
@@ -267,7 +267,7 @@
       }
     } catch (e) {}
     document.getElementById('menachemLine').innerHTML =
-      '<strong>Menachem says:</strong> ' + (d.first_name || 'Friend') + ', you have ⭐ ' + stars +
+      '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> ' + (d.first_name || 'Friend') + ', you have ⭐ ' + stars +
       ' stars on this device' + (mastered ? ' and ' + mastered + (mastered === 1 ? ' letter' : ' letters') + ' mastered' : '') +
       '! Every star is a step you climbed. Keep going! 💛';
   }

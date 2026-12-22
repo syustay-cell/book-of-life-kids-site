@@ -56,7 +56,7 @@
       sess.rooms = d.rooms || {}; sess.full_access = !!d.full_access;
       kidChecked = true; syncSpk();
       if (sess.rooms.speakers === false) { var mSpk = document.getElementById('menachemSpk'); if (mSpk) mSpk.remove(); }
-      sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane;
+      sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane; sess.teacher = d.teacher || sess.teacher || 'menachem';
       save();
       if (!sess.rooms[room]) location.replace('kid.html?t=' + encodeURIComponent(sess.token));
     }).catch(function () {});
@@ -90,7 +90,7 @@
         .then(function (r) { if (r.error) throw r.error; return r.data; });
     };
     window.BOLK.activeChild = function () {
-      return { key: sess.child_key, name: sess.first_name || '' };
+      return { key: sess.child_key, name: sess.first_name || '', teacher: sess.teacher || 'menachem' };
     };
   }
   if (window.BOLK) shim();

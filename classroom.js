@@ -227,7 +227,11 @@
      Menachem, until the parent picks. The corrected letter/word
      clips are shared under both teachers (one lesson set). */
   var TEACHERS = { menachem: { name: "Menachem", initial: "מ" }, rebecca: { name: "Rebecca", initial: "ר" } };
-  function teacherKey() { var p = prof(); var t = p && p.teacher; return TEACHERS[t] ? t : "menachem"; }
+  function teacherKey() {
+    var p = prof(); var t = p && p.teacher;
+    if (!t && window.BOLK && window.BOLK.activeChild) { var ac = window.BOLK.activeChild(); if (ac && ac.teacher) t = ac.teacher; }
+    return TEACHERS[t] ? t : "menachem";
+  }
   function teacher() { return TEACHERS[teacherKey()]; }
 
   /* ---------- Menachem the Helper — ALIVE (2026-12-21, Serg's spec).
