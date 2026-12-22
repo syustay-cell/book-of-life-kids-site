@@ -1268,6 +1268,11 @@
       var dotR = Math.min(spacing, dotStep);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
+        /* Covered or not, a dot draws at THIS radius in THIS
+           fill (pencil fix, 2026-12-22): hit dots are never
+           redrawn bigger or darker — the thin pencil line on
+           the ink canvas is the only trace mark, and the only
+           time dots grow is the completion light-up below. */
         gtx.beginPath();
         if (ready) {
           gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * k;
@@ -1518,9 +1523,16 @@
       return paint[cy * PW + cx] === 1;
     }
     function stamp(px, py) {
-      /* One filled dot of pencil per stamp, chained densely by
-         the pointermove handler — a single thin line, no stroke
-         pass and no highlight pass on top of it. The radius is
+      /* One filled dot of pencil per stamp, chained by the
+         pointermove handler at one-radius steps — a single thin
+         line, no stroke pass and no highlight pass on top of it.
+         The step IS the look (pencil fix, 2026-12-22): chained at
+         quarter-width steps, each point of the line was stamped
+         four-plus times and the translucent graphite stacked
+         source-over into an opaque near-black band — a marker
+         stroke wearing a pencil's width. At one-radius steps the
+         circles still overlap into an unbroken line, but a point
+         is stamped about twice, so the gray stays a gray. The radius is
          inkW/2 in MEASURED device px (k per CSS px), so the line
          measures exactly inkW CSS px on screen at any density
          and under any display scaling. Every newly covered dot
@@ -1569,7 +1581,7 @@
       var p = point(e);
       var dx = p.x - last.x, dy = p.y - last.y;
       var dist = Math.hypot(dx, dy);
-      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * k / 4)));
+      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * k / 2)));
       for (var i = 1; i <= steps; i++) {
         var px = last.x + dx * i / steps, py = last.y + dy * i / steps;
         if (paintable(px, py)) stamp(px, py);
@@ -1633,7 +1645,7 @@
        the letter's own color (litColor) is separate and stays. */
     tracer = makeTracer({
       wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
-      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(74,74,74,0.85)", need: 0.98, litColor: L.color,
+      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(105,100,95,0.75)", need: 0.98, litColor: L.color,
       onReady: function (r) {
         if (r) {
           hint.textContent = "Beautiful tracing! 🌟 " + L.name + " lit up!";
@@ -2137,10 +2149,10 @@
      set's tolerance basis inside makeTracer (dot spacing and
      hit/paint reach, as tuned) — it draws nothing. */
   var SHEET_TRACE = {
-    1: { w: 26, cover: 0.85, color: "rgba(74,74,74,0.85)" },
-    2: { w: 15, cover: 0.9, color: "rgba(74,74,74,0.85)" },
-    3: { w: 7, cover: 0.95, color: "rgba(74,74,74,0.85)" },
-    4: { w: 5, cover: 0.95, color: "rgba(74,74,74,0.85)" }
+    1: { w: 26, cover: 0.85, color: "rgba(105,100,95,0.75)" },
+    2: { w: 15, cover: 0.9, color: "rgba(105,100,95,0.75)" },
+    3: { w: 7, cover: 0.95, color: "rgba(105,100,95,0.75)" },
+    4: { w: 5, cover: 0.95, color: "rgba(105,100,95,0.75)" }
   };
 
   function sheetToday() { return new Date().toISOString().slice(0, 10); }
