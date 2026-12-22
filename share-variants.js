@@ -1,27 +1,24 @@
 /* Book of Life Kids — share message variants (Meter Plan Slice 2, share row).
-   The filed source file (files/SHARE-MESSAGE-VARIANTS-2026-12-22.md) was not
-   present in this upload; these 5 WhatsApp + 4 Facebook + 4 Instagram
-   parent-voice variants fill the same slots. {link} is replaced with the
-   account's personal referral link. Replace the text here if the filed copy
-   differs. */
+   VERBATIM texts from Serg's WhatsApp spec (Dec 22). {link} is replaced with
+   the account's personal referral link at serve time. */
 window.BOLK_SHARE_VARIANTS = {
   whatsapp: [
-    "We've been using Book of Life Kids for our kids and they love it — Parsha stories they can color, read, and learn from. Here's our link if you want to take a look: {link}",
-    "I thought of your family! Book of Life Kids has gentle Parsha books and games for little ones. You can start free here: {link}",
-    "Our Shabbat table got a little more fun — the kids ask for the Book of Life Kids Parsha pages. Take a peek: {link}",
-    "If you're looking for something sweet and kosher for the kids, try Book of Life Kids. We started free and they ask for more. Here's the link: {link}",
-    "Sharing something we enjoy: Book of Life Kids — Parsha books, coloring, and games for each child at their own level. Start free with my link: {link}"
+    "Hi! We've been using Book of Life Kids with the kids — Torah coloring books and a Hebrew classroom they actually ask for. This week's book is beautiful. Here's my link if you want to look: {link}",
+    "Quick share from one parent to another — this is the site we use for the kids' Torah learning at home. The books are personalized with their names. My link: {link}",
+    "My kids are obsessed with the letter games on here lately 😊 It's Book of Life Kids — books, classroom, listen-alongs. Thought yours might like it too: {link}",
+    "We printed this week's Parsha book and the kids colored at the table for an hour. An HOUR. Sharing my link in case you want in: {link}",
+    "If you're looking for something real for the kids' Jewish learning — not another app they'll drop in a week — this is what stuck in our house: {link}"
   ],
   facebook: [
-    "Our kids have been enjoying Book of Life Kids — Parsha books and activities made for each age. Take a look: {link}",
-    "A little find for the kids: Book of Life Kids has free Parsha pages, coloring, and learning games. {link}",
-    "Our family uses Book of Life Kids for Parsha time. If you'd like to try it, here's the link: {link}",
-    "Parsha stories, coloring, and games for children — Book of Life Kids. We're enjoying it, and maybe your family will too: {link}"
+    "Parent to parent: Book of Life Kids has been a real find for us — personalized Torah coloring books and a Hebrew classroom the kids open on their own. Sharing my link for anyone looking: {link}",
+    "This week's Parsha book is on our table and the coloring pages are gorgeous. We do the books from Book of Life Kids — here's my link if your family wants to try: {link}",
+    "Something that's working in our house: the kids are learning their letters with stories and games, and every book has their name in it. Book of Life Kids — my link: {link}",
+    "We were looking for Torah learning that feels warm, not like homework. Found it. If it helps another family, here's my link: {link}"
   ],
   instagram: [
-    "Our Parsha time got colorful. Book of Life Kids has stories, coloring, and games for little ones. Here's my link: {link}",
-    "Something sweet for the kids' Parsha learning — Book of Life Kids. Start free: {link}",
-    "Coloring, stories, and gentle games for each child at their level. We love Book of Life Kids: {link}",
-    "Sharing our favorite Parsha-time find: Book of Life Kids. Take a look: {link}"
+    "The kids asked for \"the letter game\" again today 🥹 Book of Life Kids is doing something right. My link is here if you want it for your family: {link}",
+    "This week's Parsha, in a book with THEIR names in it. Coloring at the table, letters sticking in their heads. @bookoflifekids — my family link: {link}",
+    "Not an ad, just a mom/dad who found the thing that finally worked for Hebrew at home. Book of Life Kids — link: {link}",
+    "Shabbat table prep looks like this now: a fresh book every week, made for my kids. Sharing in case it blesses your house too: {link}"
   ]
 };
