@@ -955,8 +955,8 @@
     }
   }
 
-  /* ----- Trace (workbook standard — Piece 5: dotted guide, sticky
-     ink, light-up, Reset [Letter] in the header, trophy snap) ----- */
+  /* ----- Trace (workbook standard — Piece 5 built the first
+     engine; Round 6 rebuilt it as CONNECT-THE-DOTS, 2026-12-22) ----- */
   function traceHTML(L, done) {
     var h = '<div class="panel"><div class="trace-head"><p class="trace-title">Trace ' + L.name + ' ✏️</p>' +
       '<button type="button" class="btn ghost trace-reset" id="traceReset">↺ Reset ' + L.name + '</button></div>' +
@@ -968,135 +968,461 @@
     h += done ? doneBanner("You traced " + L.name + "!") : completeBtn("I traced it! ✓", true);
     return h + "</div>";
   }
-  /* ----- THE ink engine (Route B port, Piece 5 — 2026-12-22) -----
+  /* ----- THE ink engine (Round 6 — CONNECT-THE-DOTS, 2026-12-22) -----
      ONE tracer for the lesson Trace step AND every worksheet trace:
      both render paths run on this engine; there is no second tracer
-     anywhere (the worksheet's old private copy of the ink code is
-     deleted, and so is the lesson's). Workbook standard, per the
-     frozen spec:
-       - the guide is the ACTUAL letter (or word), full size — the
-         glyph is rasterized at the ghost's own font, then its ink
-         box is scaled to fill the canvas (80% of the stage), and
-         the result is sampled into DOTS: the dotted letter IS the
-         letter, big, in the letter's own place; the child traces
-         ON it, never beside a smaller ghost. The solid pale ghost
-         retires the moment the engine runs (it stays in the DOM
-         only as the font source).
-       - ink sticks ONLY on the dots: a stroke away from the letter
-         lays nothing down and counts for nothing.
-       - the letter LIGHTS UP only when the dots are covered —
-         missed dots must be connected first. `need` is the coverage
-         asked for; the lesson asks 0.98 (the last 2% is raster
-         noise at the letter's thinnest edges), the worksheet sets
-         ask their own escalating share (SHEET_TRACE).
-     The old model — free ink anywhere, completion by raw stroke
-     length — is deleted outright.
-     opts: { wrap, canvas, ghost, glyph, width (CSS px — the
-             tolerance basis: dot spacing and hit/paint reach,
-             tuned per context; it no longer draws anything),
-             inkWidth (CSS px — the DRAWN line: one thin pencil,
-             4, at every level by owner ruling), color (the ink:
-             one graphite at every level), need, litColor,
-             onReady(ready), onProgress(frac, left) }
+     anywhere. The owner traced Aleph on his phone and rejected the
+     Piece 5 design — a filled grid of dots sampled across the whole
+     stroke area, where a scribble across the blob earned praise —
+     and ruled the replacement (2026-12-22):
+       - ONE ROW OF DOTS on each stroke's CENTRELINE, like a
+         workbook dotted line. The glyph rasterizes exactly as
+         before (density-corrected, ink box scaled to fill 80% of
+         the stage), then the raster is THINNED to a one-pixel
+         skeleton (Zhang–Suen); the skeleton's graph is split into
+         stroke paths at its endpoints and branch points, and the
+         dots are sampled evenly along those paths.
+       - THE FAINT LETTER BEHIND: the full letter still shows as a
+         very faint warm gold-gray picture behind the dotted line,
+         drawn on the guide canvas from the SAME scaled mask the
+         skeleton came from, so the two can never drift apart. The
+         DOM ghost stays only as the font source (transparent once
+         the engine runs, as before).
+       - CONNECT-THE-DOTS: the dots join IN SEQUENCE. The bead
+         (green, in a gold ring at a stroke's first dot, direction
+         chevrons along the path) stands on the next dot to
+         connect; when the child's pointer passes within tolerance
+         of it, the line is drawn from the previous dot to this
+         one THROUGH the child's own recent path, clipped to the
+         guide corridor — hand-drawn, not ruler-straight. Ink
+         registers NOWHERE else: a drag away from the path draws
+         nothing at all. Completion = every dot connected, and it
+         cannot be reached any other way.
+       - THE INK is a THIN MARKER (owner ruling, supersedes the
+         pencil rounds): ~5 CSS px, warm dark gray, round caps.
+         The worksheet sets escalate by CONNECTION TOLERANCE
+         (o.tol: Set 1 widest → Set 3 tightest) and by the dot
+         spacing their width basis already set — never by ink.
+     DELETED with the old model: the raster dot grid and its dot
+     floor, % coverage and its thresholds (o.need), the paintable
+     grid, the stamp chain, the nearest-neighbour traversal and
+     the round-5 frontier bead. What survives from those rounds:
+     the density/scale laws, the measured ratio k, connection
+     state restored across rebuilds by identity (connNorm +
+     segInk below), the mid-drag rebuild deferral, the sparkles,
+     the bead/chevron rendering, Reset, the trophy snap.
+     This path is a TEACHING GUIDE — how the light leads a child's
+     finger around the letter. It is not, and no copy may call it,
+     a letter's correct or traditional stroke order.
+     opts: { wrap, canvas, ghost, glyph, width (CSS px — the dot
+             spacing basis, tuned per context; draws nothing),
+             inkWidth (CSS px — the marker line), color (the ink),
+             tol (connection tolerance, in dot spacings),
+             litColor, onReady(ready), onProgress(frac, left) }
      Returns { reset, frac, isReady, canvas, guide }. */
 
-  /* ----- The guide path (Trace Perfection Pass, 2026-12-22) -----
-     traceTraversal(pts) takes a letter's dots in NORMALIZED
-     coordinates (0..1 across the canvas, so the same letter at any
-     size walks the same path) and returns the order a guide light
-     should visit them: { order: [point indices], seg: [segment
-     number per path step], unit: the set's own dot spacing }.
-     Rules:
-       - a segment starts at the topmost remaining dot (Hebrew
-         letters begin at the top); ties within half a spacing
-         break right-to-left.
-       - the walk then steps to the nearest remaining dot,
-         preferring steps that keep the recent direction (a step
-         that continues straight costs less than its raw length;
-         a step that doubles back costs more), and only looking
-         at candidates near the nearest one — so the light flows
-         along a stroke instead of zig-zagging across it.
-       - when the nearest remaining dot is far — more than twice
-         the set's own spacing — that is a genuine break between
-         strokes: a new segment begins, again at the topmost
-         remaining dot.
-     This path is a TEACHING GUIDE — simply how the light leads a
-     child's finger around the letter. It is not, and no copy may
-     call it, a letter's correct or traditional stroke order. */
-  function traceTraversal(pts) {
-    var n = pts.length;
-    if (!n) return { order: [], seg: [], unit: 0 };
-    /* The set's own spacing: the median nearest-neighbour distance. */
-    var nns = [], i, j;
-    for (i = 0; i < n; i++) {
-      var best = Infinity;
-      for (j = 0; j < n; j++) {
-        if (j === i) continue;
-        var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, dd = dx * dx + dy * dy;
-        if (dd < best) best = dd;
-      }
-      if (isFinite(best)) nns.push(Math.sqrt(best));
-    }
-    nns.sort(function (a, b) { return a - b; });
-    var unit = nns.length ? nns[Math.floor(nns.length / 2)] : 0.05;
-    if (!(unit > 0)) unit = 0.05;
-    var breakDist = unit * 2.0;
-    var remaining = [];
-    for (i = 0; i < n; i++) remaining.push(i);
-    function topmost() {
-      var minY = Infinity, k, pick = -1;
-      for (k = 0; k < remaining.length; k++) if (pts[remaining[k]].y < minY) minY = pts[remaining[k]].y;
-      for (k = 0; k < remaining.length; k++) {
-        var idx = remaining[k];
-        if (pts[idx].y <= minY + unit * 0.5 && (pick < 0 || pts[idx].x > pts[pick].x)) pick = idx;
-      }
-      return pick;
-    }
-    var order = [], seg = [], segNo = 0;
-    while (remaining.length) {
-      var cur = topmost();
-      var dirx = 0, diry = 0, haveDir = false;
-      while (true) {
-        order.push(cur); seg.push(segNo);
-        remaining.splice(remaining.indexOf(cur), 1);
-        if (!remaining.length) break;
-        /* Nearest remaining dot, by raw distance. */
-        var bi = -1, bd = Infinity, k2, c, ex, ey, ed;
-        for (k2 = 0; k2 < remaining.length; k2++) {
-          c = remaining[k2];
-          ex = pts[c].x - pts[cur].x; ey = pts[c].y - pts[cur].y;
-          ed = Math.sqrt(ex * ex + ey * ey);
-          if (ed < bd) { bd = ed; bi = c; }
-        }
-        if (bd > breakDist) { segNo++; break; }
-        /* Among the near candidates, the one that best continues
-           the walk's direction wins; ties break topmost, then
-           rightmost — the same rule that starts a segment. */
-        var reach = Math.max(bd * 1.6, bd + unit * 0.75);
-        var pickC = bi, pickScore = Infinity;
-        for (k2 = 0; k2 < remaining.length; k2++) {
-          c = remaining[k2];
-          ex = pts[c].x - pts[cur].x; ey = pts[c].y - pts[cur].y;
-          ed = Math.sqrt(ex * ex + ey * ey);
-          if (ed > reach) continue;
-          var score = ed;
-          if (haveDir && ed > 0) score = ed * (1 - 0.3 * ((ex * dirx + ey * diry) / ed));
-          if (score < pickScore - 1e-9 ||
-            (Math.abs(score - pickScore) <= 1e-9 &&
-              (pts[c].y < pts[pickC].y - 1e-9 ||
-                (Math.abs(pts[c].y - pts[pickC].y) <= 1e-9 && pts[c].x > pts[pickC].x)))) {
-            pickScore = score; pickC = c;
+  /* ----- Skeleton extraction (Round 6) -----
+     thinZS(bin, w, h): Zhang–Suen thinning of a binary grid
+     (1 = ink) to a one-pixel skeleton. Pure; used by
+     skeletonPaths and directly testable. */
+  function thinZS(bin, w, h) {
+    var img = new Uint8Array(bin);
+    var changed = true, guard = 0;
+    while (changed && guard++ < 300) {
+      changed = false;
+      for (var step = 0; step < 2; step++) {
+        var del = [], x, y, i;
+        for (y = 1; y < h - 1; y++) {
+          var row = y * w;
+          for (x = 1; x < w - 1; x++) {
+            var idx = row + x;
+            if (!img[idx]) continue;
+            var p2 = img[idx - w], p3 = img[idx - w + 1], p4 = img[idx + 1], p5 = img[idx + w + 1],
+                p6 = img[idx + w], p7 = img[idx + w - 1], p8 = img[idx - 1], p9 = img[idx - w - 1];
+            var B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
+            if (B < 2 || B > 6) continue;
+            var A = 0;
+            if (!p2 && p3) A++; if (!p3 && p4) A++; if (!p4 && p5) A++; if (!p5 && p6) A++;
+            if (!p6 && p7) A++; if (!p7 && p8) A++; if (!p8 && p9) A++; if (!p9 && p2) A++;
+            if (A !== 1) continue;
+            if (step === 0) { if (p2 * p4 * p6 !== 0 || p2 * p4 * p8 !== 0) continue; }
+            else { if (p4 * p6 * p8 !== 0 || p2 * p6 * p8 !== 0) continue; }
+            del.push(idx);
           }
         }
-        var nx = pts[pickC].x - pts[cur].x, ny = pts[pickC].y - pts[cur].y;
-        var nl = Math.sqrt(nx * nx + ny * ny);
-        if (nl > 0) { dirx = nx / nl; diry = ny / nl; haveDir = true; }
-        cur = pickC;
+        for (i = 0; i < del.length; i++) { img[del[i]] = 0; changed = true; }
       }
     }
-    return { order: order, seg: seg, unit: unit };
+    return img;
   }
 
+  /* skeletonPaths(bin, gw, gh, spacing): thin the binary glyph to
+     its centreline, split the skeleton graph into stroke paths at
+     endpoints and branch points, order the paths into a teaching
+     sequence, and sample one row of dots along them. Coordinates
+     are grid units (pixel-index space; the caller maps them onto
+     the canvas). Returns [{x, y, seg, segStart}] in sequence
+     order — dots connect in exactly this order.
+     Ordering rules:
+       - connected components (a word's letters, a letter's loose
+         strokes, a dagesh or vowel mark) go RIGHTMOST first —
+         Hebrew reads right to left — ties by topmost;
+       - inside a component the first path is the one holding the
+         component's topmost point (ties rightmost), starting at
+         the end nearest that point; paths then CHAIN where they
+         share a junction, and when no path touches the current
+         end the walk jumps to the nearest remaining path;
+       - dead-end raster spurs (a hair of skeleton ending free
+         against a branch, shorter than half a dot spacing) are
+         pruned — they are thinning noise, not strokes. */
+  function skeletonPaths(bin, gw, gh, spacing) {
+    var skel = thinZS(bin, gw, gh);
+    var N = gw * gh, i, j, x, y;
+    var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
+    function at(px, py) { return (px < 0 || py < 0 || px >= gw || py >= gh) ? 0 : skel[py * gw + px]; }
+    function nbs(idx) {
+      var px = idx % gw, py = (idx / gw) | 0, out = [];
+      for (var d = 0; d < 8; d++) if (at(px + DX[d], py + DY[d])) out.push((py + DY[d]) * gw + px + DX[d]);
+      return out;
+    }
+    function gx(idx) { return idx % gw; }
+    function gy(idx) { return (idx / gw) | 0; }
+    /* Ring order around a pixel, clockwise from north. A pixel's
+       CROSSING NUMBER — how many separate runs of skeleton
+       neighbours it has around this ring — is its true graph
+       degree. The raw neighbour count calls every staircase
+       step-corner of a diagonal stroke a branch (three
+       neighbours that form one run plus a side step), which
+       shattered one Aleph into ~100 fragments; runs tell the
+       truth: endpoint = 1 run, path pixel = 2, branch = 3+. */
+    var RD = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
+    function ringRuns(idx) {
+      var px = gx(idx), py = gy(idx), present = [], d;
+      for (d = 0; d < 8; d++) present.push(at(px + RD[d][0], py + RD[d][1]) ? (py + RD[d][1]) * gw + px + RD[d][0] : -1);
+      var start = 0;
+      for (d = 0; d < 8; d++) if (present[d] < 0) { start = d; break; }
+      var runs = [], cur = null;
+      for (d = 1; d <= 8; d++) {
+        var v = present[(start + d) % 8];
+        if (v >= 0) { if (!cur) { cur = []; runs.push(cur); } cur.push(v); }
+        else cur = null;
+      }
+      return runs;
+    }
+    function crossNum(idx) { return ringRuns(idx).length; }
+    /* At a path pixel (exactly 2 runs): the way onward is the run
+       that does NOT contain the pixel we arrived from. A run can
+       hold two pixels (a staircase side step); take the one that
+       continues straightest. */
+    function nextOnPath(idx, prevIdx) {
+      var runs = ringRuns(idx);
+      if (runs.length !== 2) return -1;
+      var exitRun = null;
+      if (runs[0].indexOf(prevIdx) >= 0) exitRun = runs[1];
+      else if (runs[1].indexOf(prevIdx) >= 0) exitRun = runs[0];
+      if (!exitRun) return -1;
+      if (exitRun.length === 1) return exitRun[0];
+      var dx = gx(idx) - gx(prevIdx), dy = gy(idx) - gy(prevIdx), best = exitRun[0], bestScore = -Infinity;
+      for (var r = 0; r < exitRun.length; r++) {
+        var cand = exitRun[r];
+        var score = (gx(cand) - gx(idx)) * dx + (gy(cand) - gy(idx)) * dy;
+        if (score > bestScore) { bestScore = score; best = cand; }
+      }
+      return best;
+    }
+    var cnum = new Int16Array(N), total = 0;
+    function computeCnum() { for (var ci = 0; ci < N; ci++) cnum[ci] = skel[ci] ? crossNum(ci) : 0; }
+    for (i = 0; i < N; i++) if (skel[i]) total++;
+    computeCnum();
+    if (!total) return [];
+    /* Branch pruning: Zhang–Suen leaves hair — short dead-end
+       twigs wherever a stroke's edge staircases — and each twig
+       would fragment the path and mint extra dots. Peel any
+       dead-end branch that reaches a junction within 0.8 dot
+       spacings. A branch that ends at another free end is a
+       whole stroke, never a twig; small components (a dagesh, a
+       vowel mark — under 4 spacings of skeleton in total) are
+       never pruned at all. Passes repeat: peeling one twig can
+       expose the next. */
+    for (var prunePass = 0; prunePass < 8; prunePass++) {
+      var compId = new Int32Array(N).fill(-1), compSize = [];
+      for (i = 0; i < N; i++) {
+        if (!skel[i] || compId[i] >= 0) continue;
+        var cid = compSize.length, stack = [i], cnt = 0;
+        compId[i] = cid;
+        while (stack.length) {
+          var cp = stack.pop(); cnt++;
+          var cnb = nbs(cp);
+          for (var cq = 0; cq < cnb.length; cq++) if (compId[cnb[cq]] < 0) { compId[cnb[cq]] = cid; stack.push(cnb[cq]); }
+        }
+        compSize.push(cnt);
+      }
+      var kill = [], limit = Math.ceil(spacing * 0.8);
+      for (i = 0; i < N; i++) {
+        if (!skel[i] || cnum[i] !== 1) continue;
+        if (compSize[compId[i]] < spacing * 4) continue;
+        var pathPx = [i], prevP = -1, curP = i, isSpur = false;
+        while (true) {
+          var cn2 = nbs(curP), nxtP = -1;
+          for (var q3 = 0; q3 < cn2.length; q3++) if (cn2[q3] !== prevP) { nxtP = cn2[q3]; break; }
+          if (nxtP < 0) break;
+          prevP = curP; curP = nxtP; pathPx.push(curP);
+          if (pathPx.length - 1 > limit) { isSpur = false; break; }
+          if (cnum[curP] >= 3) { isSpur = true; break; }
+          if (cnum[curP] === 1) { isSpur = false; break; }
+        }
+        if (isSpur) for (var kp = 0; kp < pathPx.length - 1; kp++) kill.push(pathPx[kp]);
+      }
+      if (!kill.length) break;
+      for (var ki = 0; ki < kill.length; ki++) skel[kill[ki]] = 0;
+      computeCnum();
+    }
+    var edgeUsed = {};
+    function ekey(a, b) { return a < b ? a * N + b : b * N + a; }
+    var segs = []; /* {pts:[idx...], loop:bool} */
+    for (i = 0; i < N; i++) {
+      if (!skel[i] || cnum[i] === 2) continue;
+      if (cnum[i] === 0) { segs.push({ pts: [i], loop: false }); continue; }
+      var ns = nbs(i);
+      for (j = 0; j < ns.length; j++) {
+        var m = ns[j];
+        if (edgeUsed[ekey(i, m)]) continue;
+        edgeUsed[ekey(i, m)] = 1;
+        var pts = [i, m], prev = i, cur = m;
+        while (cnum[cur] === 2) {
+          var nxt = nextOnPath(cur, prev);
+          if (nxt < 0 || edgeUsed[ekey(cur, nxt)]) break;
+          edgeUsed[ekey(cur, nxt)] = 1;
+          pts.push(nxt); prev = cur; cur = nxt;
+        }
+        segs.push({ pts: pts, loop: false });
+      }
+    }
+    /* Pure loops: rings of path pixels with no node on them. */
+    for (i = 0; i < N; i++) {
+      if (!skel[i] || cnum[i] !== 2) continue;
+      var sn = nbs(i), hasFree = false;
+      for (j = 0; j < sn.length; j++) if (!edgeUsed[ekey(i, sn[j])]) hasFree = true;
+      if (!hasFree) continue;
+      var lpts = [i], lprev = -1, lcur = i, lguard = 0;
+      while (lguard++ < N + 8) {
+        var lnxt = lprev >= 0 ? nextOnPath(lcur, lprev) : -1;
+        if (lnxt < 0 || edgeUsed[ekey(lcur, lnxt)]) {
+          lnxt = -1;
+          var ln = nbs(lcur);
+          for (var q2 = 0; q2 < ln.length; q2++) {
+            if (ln[q2] !== lprev && !edgeUsed[ekey(lcur, ln[q2])]) { lnxt = ln[q2]; break; }
+          }
+        }
+        if (lnxt < 0) break;
+        edgeUsed[ekey(lcur, lnxt)] = 1;
+        lprev = lcur; lcur = lnxt;
+        if (lcur === i) break;
+        lpts.push(lcur);
+      }
+      if (lpts.length > 1) segs.push({ pts: lpts, loop: true });
+    }
+    function segLen(pts) {
+      var L = 0;
+      for (var a = 1; a < pts.length; a++) L += Math.hypot(gx(pts[a]) - gx(pts[a - 1]), gy(pts[a]) - gy(pts[a - 1]));
+      return L;
+    }
+    /* Spur pruning: a short segment running from a free end into
+       a branch is raster noise. It goes only when a sibling path
+       shares one of its pixels (it is never a letter's only
+       stroke). Two passes — pruning one spur can expose another. */
+    for (var pass = 0; pass < 2; pass++) {
+      var pixSeg = {};
+      segs.forEach(function (s, si) { s.pts.forEach(function (p) { if (pixSeg[p] === undefined) pixSeg[p] = si; }); });
+      var drop = {};
+      segs.forEach(function (s, si) {
+        if (s.loop || s.pts.length < 2) return;
+        var e0 = s.pts[0], e1 = s.pts[s.pts.length - 1];
+        var free0 = cnum[e0] === 1, free1 = cnum[e1] === 1;
+        if (free0 === free1) return;
+        var other = free0 ? e1 : e0;
+        if (cnum[other] < 3) return;
+        if (segLen(s.pts) >= spacing * 0.5) return;
+        var sibling = false;
+        for (var a = 0; a < s.pts.length && !sibling; a++) if (pixSeg[s.pts[a]] !== si) sibling = true;
+        if (!sibling) {
+          for (var b = 0; b < segs.length && !sibling; b++) {
+            if (b === si) continue;
+            if (segs[b].pts.indexOf(e0) >= 0 || segs[b].pts.indexOf(e1) >= 0) sibling = true;
+          }
+        }
+        if (sibling) drop[si] = 1;
+      });
+      if (!Object.keys(drop).length) break;
+      segs = segs.filter(function (_, si) { return !drop[si]; });
+    }
+    if (!segs.length) return [];
+    /* Components via union-find over shared pixels. */
+    var parent = segs.map(function (_, si) { return si; });
+    function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+    var firstSegAt = {};
+    segs.forEach(function (s, si) {
+      s.pts.forEach(function (p) {
+        if (firstSegAt[p] === undefined) firstSegAt[p] = si;
+        else { var ra = find(si), rb = find(firstSegAt[p]); if (ra !== rb) parent[ra] = rb; }
+      });
+    });
+    var compMap = {};
+    segs.forEach(function (s, si) { var r = find(si); (compMap[r] = compMap[r] || []).push(si); });
+    var compList = Object.keys(compMap).map(function (r) {
+      var list = compMap[r], maxX = -1, minY = Infinity;
+      list.forEach(function (si) {
+        segs[si].pts.forEach(function (p) { if (gx(p) > maxX) maxX = gx(p); if (gy(p) < minY) minY = gy(p); });
+      });
+      return { segs: list, maxX: maxX, minY: minY };
+    });
+    compList.sort(function (a, b) { return (b.maxX - a.maxX) || (a.minY - b.minY); });
+    function segTop(si) {
+      var best = null;
+      segs[si].pts.forEach(function (p) {
+        if (!best || gy(p) < best.y || (gy(p) === best.y && gx(p) > best.x)) best = { x: gx(p), y: gy(p), idx: p };
+      });
+      return best;
+    }
+    var out = [], segCounter = 0;
+    compList.forEach(function (comp) {
+      var remaining = comp.segs.slice();
+      var topPt = null;
+      comp.segs.forEach(function (si) {
+        var t = segTop(si);
+        if (!topPt || t.y < topPt.y || (t.y === topPt.y && t.x > topPt.x)) topPt = t;
+      });
+      var startSi = -1;
+      for (var a = 0; a < remaining.length; a++) {
+        if (segs[remaining[a]].pts.indexOf(topPt.idx) >= 0) { startSi = remaining[a]; break; }
+      }
+      /* Pick the component's segments in teaching order — chain
+         at junctions, jump when stranded — each oriented along
+         the walk. `chained` marks a segment that starts where
+         the previous one ended. */
+      var picked = [];
+      var curPt = null, curEndIdx = -1;
+      while (remaining.length) {
+        var pickSi, chained = false;
+        if (startSi >= 0) { pickSi = startSi; startSi = -1; }
+        else {
+          var adj = remaining.filter(function (si) {
+            var sp = segs[si].pts;
+            return sp[0] === curEndIdx || sp[sp.length - 1] === curEndIdx;
+          });
+          if (adj.length) {
+            adj.sort(function (a2, b2) { var ta = segTop(a2), tb = segTop(b2); return (ta.y - tb.y) || (tb.x - ta.x); });
+            pickSi = adj[0]; chained = true;
+          } else {
+            var bestD = Infinity;
+            pickSi = remaining[0];
+            remaining.forEach(function (si) {
+              var sp = segs[si].pts;
+              [sp[0], sp[sp.length - 1]].forEach(function (e) {
+                var dd = Math.hypot(gx(e) - curPt.x, gy(e) - curPt.y);
+                if (dd < bestD) { bestD = dd; pickSi = si; }
+              });
+            });
+          }
+        }
+        remaining.splice(remaining.indexOf(pickSi), 1);
+        var seg = segs[pickSi], ptsIdx = seg.pts.slice();
+        if (seg.loop) {
+          var anchor = curPt || segTop(pickSi), bi = 0, bd = Infinity;
+          ptsIdx.forEach(function (p, pi) {
+            var dd = Math.hypot(gx(p) - anchor.x, gy(p) - anchor.y);
+            if (dd < bd) { bd = dd; bi = pi; }
+          });
+          ptsIdx = ptsIdx.slice(bi).concat(ptsIdx.slice(0, bi));
+        } else if (curPt) {
+          if (ptsIdx[0] !== curEndIdx && ptsIdx[ptsIdx.length - 1] === curEndIdx) ptsIdx.reverse();
+          else if (ptsIdx[0] !== curEndIdx) {
+            var e0 = ptsIdx[0], e1 = ptsIdx[ptsIdx.length - 1];
+            var d0 = Math.hypot(gx(e0) - curPt.x, gy(e0) - curPt.y);
+            var d1 = Math.hypot(gx(e1) - curPt.x, gy(e1) - curPt.y);
+            if (d1 < d0) ptsIdx.reverse();
+          }
+        } else {
+          var f0 = ptsIdx[0], f1 = ptsIdx[ptsIdx.length - 1];
+          var g0 = Math.hypot(gx(f0) - topPt.x, gy(f0) - topPt.y);
+          var g1 = Math.hypot(gx(f1) - topPt.x, gy(f1) - topPt.y);
+          if (g1 < g0) ptsIdx.reverse();
+        }
+        picked.push({ segId: segCounter++, pts: ptsIdx, loop: seg.loop, chained: chained && !seg.loop });
+        if (seg.loop) {
+          curPt = { x: gx(ptsIdx[0]), y: gy(ptsIdx[0]) };
+          curEndIdx = -2;
+        } else {
+          var lastIdx = ptsIdx[ptsIdx.length - 1];
+          curPt = { x: gx(lastIdx), y: gy(lastIdx) };
+          curEndIdx = lastIdx;
+        }
+      }
+      /* Sample each unbroken run of chained segments as ONE
+         polyline with ONE carry, so dot spacing flows across
+         junctions instead of restarting — and minting a fresh
+         bunch — at every fragment. A jump or a loop starts a
+         new run. Each dot keeps the seg of the polyline vertex
+         its sample interval started from. */
+      var run = [];
+      function flushRun() {
+        if (!run.length) return;
+        var P = [];
+        run.forEach(function (rs) {
+          rs.pts.forEach(function (idx) {
+            var pt = { x: gx(idx), y: gy(idx), seg: rs.segId };
+            var lp = P[P.length - 1];
+            if (!lp || lp.x !== pt.x || lp.y !== pt.y) P.push(pt);
+          });
+          if (rs.loop && rs.pts.length > 1) P.push({ x: gx(rs.pts[0]), y: gy(rs.pts[0]), seg: rs.segId });
+        });
+        var prev = P[0], carry = 0;
+        out.push({ x: prev.x, y: prev.y, seg: prev.seg, segStart: false });
+        for (var a2 = 1; a2 < P.length; a2++) {
+          var p = P[a2], d = Math.hypot(p.x - prev.x, p.y - prev.y), t = spacing - carry;
+          while (t <= d && d > 0) {
+            var qq = { x: prev.x + (p.x - prev.x) * (t / d), y: prev.y + (p.y - prev.y) * (t / d), seg: prev.seg };
+            out.push(qq);
+            prev = { x: qq.x, y: qq.y, seg: prev.seg };
+            d = Math.hypot(p.x - prev.x, p.y - prev.y); t = spacing;
+          }
+          carry = d; prev = p;
+        }
+        var lastP = P[P.length - 1], lastDot = out[out.length - 1];
+        if (Math.hypot(lastP.x - lastDot.x, lastP.y - lastDot.y) > spacing * 0.45) out.push({ x: lastP.x, y: lastP.y, seg: lastP.seg, segStart: false });
+        run = [];
+      }
+      picked.forEach(function (rs) {
+        if (rs.loop) { flushRun(); run = [rs]; flushRun(); return; }
+        if (!rs.chained && run.length) flushRun();
+        run.push(rs);
+      });
+      flushRun();
+    });
+    /* Dot thinning: whatever the graph's micro-structure, the
+       row the child sees stays evenly spaced — a dot that would
+       land within 0.45 spacings of the previous kept dot goes
+       (a stroke's first dot may stay at 0.40, so a junction
+       never quite swallows a stroke start; anything closer is
+       a near-duplicate the junction dot already serves — a pair
+       3px apart is an unteachable micro-step). segStart is then
+       RE-DERIVED: the first kept dot of each stroke wears the
+       ring, wherever thinning left it. */
+    var keptDots = [];
+    for (var kd2 = 0; kd2 < out.length; kd2++) {
+      var dd2 = out[kd2];
+      if (!keptDots.length) { keptDots.push(dd2); continue; }
+      var lk = keptDots[keptDots.length - 1];
+      var distK = Math.hypot(dd2.x - lk.x, dd2.y - lk.y);
+      if (distK >= spacing * 0.45) keptDots.push(dd2);
+      else if (dd2.seg !== lk.seg && distK >= spacing * 0.40) keptDots.push(dd2);
+    }
+    var seenSeg = {};
+    keptDots.forEach(function (d) { d.segStart = !seenSeg[d.seg]; seenSeg[d.seg] = 1; });
+    out = keptDots;
+    if (out.length) out[0].segStart = true;
+    return out;
+  }
   function makeTracer(o) {
     var canvas = o.canvas, wrap = o.wrap, ghost = o.ghost;
     var ctx = canvas.getContext("2d");
@@ -1106,94 +1432,58 @@
     canvas.parentNode.insertBefore(guide, canvas);
     var gtx = guide.getContext("2d");
     var drawing = false, last = null, ready = false;
-    var dots = [], paint = null, PW = 0, CELL = 4;
-    var spacing = 14, hitR = 16, paintR = 16, W = 0, dpr = 1;
-    /* The grid step the dots were actually sampled on: starts at
-       `spacing` and is refined by build() whenever a letter would
-       otherwise come out with too few dots (the dot floor). */
-    var dotStep = 14;
-    /* The drawn ink (owner ruling, 2026-12-22): ONE thin pencil at
-       every level — 4 CSS px of graphite, lesson and worksheets
-       alike, never a marker. The sets escalate by coverage
-       threshold (o.need) and choices, never by ink width. */
-    var inkW = o.inkWidth || 4;
-    /* Guide-path state (Perfection Pass): `path` is the traversal
-       over the current dots (indices into dots, in visit order);
-       each dot carries ord/seg/segStart from it. The bead, the
-       start marker, the chevrons and the fingertip sparkles all
-       render on the guide canvas in drawDots' own pass — no DOM
-       overlays, so nothing can drift from the canvas on resize. */
+    var dots = [], W = 0, dpr = 1;
+    var spacing = 14, tolPx = 16, cell = 1;
+    /* The drawn ink (owner ruling, Round 6, 2026-12-22): a THIN
+       MARKER at every level — inkWidth CSS px (5 at the call
+       sites) of warm dark gray, drawn as a round-capped stroke.
+       The sets escalate by connection tolerance (o.tol) and dot
+       spacing, never by ink width. */
+    var inkW = o.inkWidth || 5;
+    var tolMult = o.tol || 1.2;
+    /* Guide state: `path` is the identity walk over `dots` (the
+       dots are stored IN connection order); each dot carries
+       ord/seg/segStart from the skeleton sampling. `nextIdx` is
+       the bead — the first unconnected dot; dots connect only in
+       order, so the bead is simply that. The bead, the start
+       rings, the chevrons and the fingertip sparkles render on
+       the guide canvas in drawDots' own pass — no DOM overlays,
+       so nothing can drift from the canvas on resize. */
     var path = [], sparkles = [], rafId = 0, guideDirty = false;
-    /* Measured display ratio + coverage memory (defect fixes,
-       2026-12-22): `k` is device px per CSS px MEASURED off the
-       ink canvas's own displayed size (build() measures it,
-       point() re-measures it per event) — geometry never assumes
-       it equals window.devicePixelRatio. `hitPts` remembers the
-       covered dots in normalized coordinates, so a rebuild
-       restores coverage by identity. `buildPending` defers a
-       rebuild that arrives mid-drag until the pointer lifts. */
-    var k = 1, hitPts = [], buildPending = false;
+    var nextIdx = 0;
+    /* CONNECTION MEMORY (the coverage-by-identity law, carried
+       into Round 6): `connNorm` remembers the connected dots in
+       normalized coordinates and `segInk` the drawn segment for
+       each — {tx, ty (the target dot, normalized), pts (the
+       hand-drawn polyline, normalized)}. A rebuild restores
+       connections onto the rebuilt dots by proximity and redraws
+       the ink from segInk; the ink is never read back off the
+       canvas and never survives as a rescaled picture. `trail`
+       holds the pointer's recent points (device px) since the
+       last connection — the raw material of the hand-drawn line.
+       `buildPending` defers a rebuild that arrives mid-drag
+       until the pointer lifts. `ghostTint` is the faint letter:
+       the build's own scaled mask, tinted warm gold-gray. */
+    var k = 1, connNorm = [], segInk = [], trail = [], buildPending = false, ghostTint = null;
+    /* The previous build's dot positions + connection flags, in
+       sequence order — the fast path of the rebuild restore in
+       build(). Kept current by syncMemory(). */
+    var prevPos = null, prevFlags = null;
+    function syncMemory() {
+      if (!W) { prevPos = null; prevFlags = null; return; }
+      prevPos = dots.map(function (d) { return { x: d.x / W, y: d.y / W }; });
+      prevFlags = dots.map(function (d) { return d.hit; });
+    }
     var motionOK = !(typeof window !== "undefined" && window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     function dotsLeft() { var n = 0; for (var i = 0; i < dots.length; i++) if (!dots[i].hit) n++; return n; }
     function frac() { return dots.length ? (dots.length - dotsLeft()) / dots.length : 0; }
-    function computePath() {
-      path = [];
-      if (!dots.length || !W) return;
-      var pts = [];
-      for (var i = 0; i < dots.length; i++) pts.push({ x: dots[i].x / W, y: dots[i].y / W });
-      var trav = traceTraversal(pts);
-      path = trav.order;
-      for (var k = 0; k < path.length; k++) {
-        var d = dots[path[k]];
-        d.ord = k;
-        d.seg = trav.seg[k];
-        d.segStart = k === 0 || trav.seg[k] !== trav.seg[k - 1];
-      }
-    }
-    /* The path position of the next dot the light is leading to
-       (round-5 fix, 2026-12-22). The strict rule — the first
-       uncovered dot in traversal order — parked the light for
-       whole strokes on the real letters: the traversal is a
-       nearest-neighbour walk that serpentines across a stroke's
-       width and hops between segments, so a faithful stroke
-       (which follows the arm, not the walk's exact dot order)
-       can pass a hair wide of one early dot, and that one missed
-       dot held the bead while the child covered a third of the
-       letter — coverage climbing, light apparently dead. The
-       light now leads from the child's own work:
-         - nothing (or almost nothing) covered: the walk's first
-           uncovered dot, as before — the start ritual is intact
-           and a stray tap or two never relocates the light;
-         - otherwise the light stands at the first uncovered dot
-           at or after the covered frontier of the segment the
-           child has done the most work in (their active
-           segment), flowing into later segments as those fill;
-         - when everything from there on is covered, it comes
-           back to the earliest uncovered dot, so in the endgame
-           the light points at every remaining hole in turn.
-       The bead is guidance only: a missed dot is NEVER marked
-       covered by this — it still counts in frac() and in the
-       completion threshold exactly as traced. */
-    function beadPos() {
-      var first = -1, i, d;
-      for (i = 0; i < path.length; i++) if (!dots[path[i]].hit) { first = i; break; }
-      if (first < 0) return -1;
-      var coveredTotal = 0, segCovered = {}, segFrontier = {};
-      for (i = 0; i < path.length; i++) {
-        d = dots[path[i]];
-        if (!d.hit) continue;
-        coveredTotal++;
-        segCovered[d.seg] = (segCovered[d.seg] || 0) + 1;
-        segFrontier[d.seg] = i;
-      }
-      if (coveredTotal < 3) return first;
-      var activeSeg = null, best = -1;
-      for (var sg in segCovered) if (segCovered[sg] > best) { best = segCovered[sg]; activeSeg = +sg; }
-      for (i = segFrontier[activeSeg]; i < path.length; i++) if (!dots[path[i]].hit) return i;
-      return first;
-    }
+    /* The bead is the next dot to connect — with sequential
+       connection there is no other candidate, and the round-5
+       frontier logic (which existed because coverage could run
+       ahead of the light) is deleted with the model it served. */
+    function beadPos() { return nextIdx < dots.length ? nextIdx : -1; }
     function spawnSparkles(x, y, n) {
       var now = performance.now();
       for (var i = 0; i < n && sparkles.length < 60; i++) {
@@ -1213,7 +1503,7 @@
       var bp = beadPos();
       if (bp < 0) return;
       var ph = motionOK ? Math.sin(now / 360) : 0;
-      /* Per-segment coverage, for the chevron fade. */
+      /* Per-segment connection, for the chevron fade. */
       var total = {}, hit = {}, i, d;
       for (i = 0; i < path.length; i++) {
         d = dots[path[i]];
@@ -1243,7 +1533,7 @@
         gtx.lineTo(d.x + Math.cos(ang - back) * s, d.y + Math.sin(ang - back) * s);
         gtx.stroke();
       }
-      /* The light itself. On the first dot of the stretch being
+      /* The light itself. On the first dot of the stroke being
          led it wears the start marker — a gold ring with a green
          heart; everywhere else it is a soft green bead with a
          cream glint. Both breathe gently; under reduced motion
@@ -1301,29 +1591,40 @@
       if (!gtx || !W) return;
       now = now || 0;
       gtx.clearRect(0, 0, guide.width, guide.height);
-      var dotR = Math.min(spacing, dotStep);
+      /* The faint letter behind everything (Round 6): the build's
+         own scaled mask, tinted — pixel-aligned with the dotted
+         centreline by construction, clearly background. */
+      if (ghostTint) {
+        gtx.save();
+        gtx.globalAlpha = 0.55;
+        gtx.drawImage(ghostTint, 0, 0);
+        gtx.restore();
+      }
+      var dotR = spacing * 0.30;
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
-        /* Covered or not, a dot draws at THIS radius in THIS
-           fill (pencil fix, 2026-12-22): hit dots are never
-           redrawn bigger or darker — the thin pencil line on
-           the ink canvas is the only trace mark, and the only
-           time dots grow is the completion light-up below. */
-        gtx.beginPath();
         if (ready) {
+          gtx.beginPath();
           gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * k;
           gtx.fillStyle = o.litColor;
-          gtx.arc(d.x, d.y, dotR * 0.36, 0, 6.2832);
-        } else {
+          gtx.arc(d.x, d.y, dotR, 0, 6.2832);
+          gtx.fill();
+        } else if (!d.hit) {
+          /* An unconnected dot waits, warm brown. A connected dot
+             is NOT redrawn: the marker line through it is its
+             mark (the line always runs exactly from dot to dot),
+             and the completion light-up above is the only time
+             dots change their dress. */
+          gtx.beginPath();
           gtx.shadowBlur = 0;
           gtx.fillStyle = "rgba(176,141,87,.75)";
-          gtx.arc(d.x, d.y, dotR * 0.30, 0, 6.2832);
+          gtx.arc(d.x, d.y, dotR, 0, 6.2832);
+          gtx.fill();
         }
-        gtx.fill();
       }
       gtx.shadowBlur = 0;
       /* The guide layer (bead, chevrons, sparkles) is decoration
-         riding on the dotted letter: if it ever throws, the dots
+         riding on the dotted line: if it ever throws, the dots
          above still stand and the tracer keeps working. */
       if (!ready) { try { drawMarks(now); } catch (e) { } }
       try { drawSparkles(now); } catch (e) { sparkles = []; }
@@ -1358,6 +1659,120 @@
       drawDots();
       if (o.onReady) o.onReady(r);
     }
+    /* One drawn segment of marker: a round-capped polyline
+       through the given device-px points; a lone point becomes
+       a marker dot (the first dot of the letter wears one). */
+    function drawInkSeg(pts) {
+      if (!pts.length) return;
+      ctx.strokeStyle = o.color;
+      ctx.fillStyle = o.color;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (pts.length < 2) {
+        ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, inkW * k / 2, 0, 6.2832); ctx.fill();
+        return;
+      }
+      ctx.lineWidth = inkW * k;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+    /* The hand-drawn line for one connection: from the previous
+       dot to the target, through the child's own trail points
+       that stayed inside the guide corridor (within max(tol,
+       0.8 spacings) of the straight guide line, and between the
+       two dots along it), in travel order. Trail points outside
+       the corridor are dropped — the line follows the child's
+       hand where the hand followed the letter, and goes straight
+       to the dot where it didn't. */
+    function corridorPath(prev, target) {
+      var ax = prev.x, ay = prev.y, bx = target.x, by = target.y;
+      var vx = bx - ax, vy = by - ay, len2 = vx * vx + vy * vy || 1;
+      var corridor = Math.max(tolPx, spacing * 0.8);
+      var cand = [];
+      for (var i = 0; i < trail.length; i++) {
+        var pt = trail[i];
+        var t = ((pt.x - ax) * vx + (pt.y - ay) * vy) / len2;
+        if (t < -0.05 || t > 1.12) continue;
+        var qx = ax + vx * t, qy = ay + vy * t;
+        var ddx = pt.x - qx, ddy = pt.y - qy;
+        if (ddx * ddx + ddy * ddy <= corridor * corridor) cand.push({ t: t, x: pt.x, y: pt.y });
+      }
+      cand.sort(function (a, b) { return a.t - b.t; });
+      var out = [{ x: ax, y: ay }];
+      for (var j = 0; j < cand.length; j++) {
+        var lp = out[out.length - 1];
+        var mx = cand[j].x - lp.x, my = cand[j].y - lp.y;
+        if (mx * mx + my * my > spacing * spacing * 0.02) out.push({ x: cand[j].x, y: cand[j].y });
+      }
+      out.push({ x: bx, y: by });
+      return out;
+    }
+    /* Connect dot ti: draw its segment, remember it (normalized)
+       for rebuilds, light the sparkles, advance the bead. The
+       ONLY way ink or progress ever happens. */
+    function connectDot(ti) {
+      var d = dots[ti], pts;
+      if (ti === 0) pts = [{ x: d.x, y: d.y }];
+      else pts = corridorPath(dots[ti - 1], d);
+      drawInkSeg(pts);
+      segInk.push({
+        tx: d.x / W, ty: d.y / W,
+        pts: pts.map(function (q) { return { x: q.x / W, y: q.y / W }; })
+      });
+      d.hit = true;
+      connNorm.push({ x: d.x / W, y: d.y / W });
+      syncMemory();
+      if (motionOK) spawnSparkles(d.x, d.y, 4);
+      trail = [{ x: d.x, y: d.y }];
+      nextIdx = ti + 1;
+      while (nextIdx < dots.length && dots[nextIdx].hit) nextIdx++;
+      guideDirty = true;
+      if (nextIdx >= dots.length && dots.length) setReady(true);
+      if (o.onProgress) o.onProgress(frac(), dotsLeft());
+    }
+    /* The pointer's newest sample against the bead: connect, and
+       keep connecting while the same sample already stands on
+       the next bead too (a fast drag can cross two close dots in
+       one step). A sample nowhere near the bead does nothing —
+       no ink, no progress; the guidance IS the product. */
+    function tryConnect(p) {
+      var guard = 0;
+      while (nextIdx < dots.length && guard++ < 1000) {
+        var d = dots[nextIdx];
+        var dx = p.x - d.x, dy = p.y - d.y;
+        var dd = dx * dx + dy * dy;
+        if (dd > tolPx * tolPx) break;
+        /* The tolerance (1.2 spacings at the lesson) is wider
+           than the dot spacing itself, so a finger resting ON
+           one dot is also inside the next dot's reach. A dot
+           connects only once the finger is nearer to IT than to
+           the dot just connected — the line never runs ahead of
+           the hand. */
+        if (nextIdx > 0) {
+          var pv = dots[nextIdx - 1];
+          var pdx = p.x - pv.x, pdy = p.y - pv.y;
+          if (dd >= pdx * pdx + pdy * pdy) break;
+        }
+        connectDot(nextIdx);
+      }
+    }
+    /* Redraw the remembered ink after a rebuild: each stored
+       segment whose target dot stands connected again on the
+       rebuilt dots, at the new size. Segments are matched to
+       dots by the same proximity the connections are. */
+    function redrawInk() {
+      var tol = spacing * 0.85, tol2 = tol * tol;
+      for (var i = 0; i < segInk.length; i++) {
+        var e = segInk[i], txp = e.tx * W, typ = e.ty * W, best = null, bd = Infinity;
+        for (var j = 0; j < dots.length; j++) {
+          var dx = dots[j].x - txp, dy = dots[j].y - typ, dd = dx * dx + dy * dy;
+          if (dd < bd) { bd = dd; best = dots[j]; }
+        }
+        if (!best || !best.hit || bd > tol2) continue;
+        drawInkSeg(e.pts.map(function (q) { return { x: q.x * W, y: q.y * W }; }));
+      }
+    }
     function build() {
       if (!ctx) return;
       /* A rebuild resizes the canvases and re-derives the dots;
@@ -1369,52 +1784,27 @@
       if (!rect.width) return;
       dpr = window.devicePixelRatio || 1;
       var NW = Math.max(2, Math.round(rect.width * dpr));
-      /* A resize keeps the child's ink: lift it, rescale it onto the
-         new canvas; which dots it covers is restored from
-         hitPts, by identity (see the restore below). */
-      var old = null;
-      if (canvas.width > 0 && canvas.height > 0) {
-        old = document.createElement("canvas");
-        old.width = canvas.width; old.height = canvas.height;
-        old.getContext("2d").drawImage(canvas, 0, 0);
-      }
       W = NW;
       canvas.width = W; canvas.height = W;
       guide.width = W; guide.height = W;
       /* THE MEASURED RATIO (defect fix, 2026-12-22): device px
          per CSS px, measured off the ink canvas's OWN displayed
-         size — never assumed to be window.devicePixelRatio. The
-         old code converted everything (pointer positions, stamp
-         radius, tolerances) with dpr and measured only the wrap.
+         size — never assumed to be window.devicePixelRatio.
          Wherever the canvas is actually displayed at a different
-         size than that assumption — a stylesheet, a zoom, an
-         emulator — every stamp is magnified on screen by the
-         ratio error (the "thick line"), and every stamp lands
-         displaced from the dot under the child's finger by an
-         offset that grows across the canvas, so the dot the
-         guide light sits on is never the dot being stamped (the
-         light "never advances"). Measuring the canvas itself
-         makes the pencil exactly inkWidth CSS px wide on screen
-         and puts the ink exactly under the finger, at any
-         density, under any display scaling. */
+         size than that assumption, geometry converted with dpr
+         lands displaced and measures wrong; measuring the canvas
+         itself puts the pointer exactly under the finger and the
+         marker at exactly inkWidth CSS px, at any density. */
       var crect = canvas.getBoundingClientRect();
       k = crect.width > 0 ? W / crect.width : dpr;
       spacing = Math.max(9 * k, Math.min(20 * k, o.width * k * 0.9));
-      hitR = o.width * k * 0.5 + spacing * 0.62;
-      paintR = o.width * k * 0.5 + spacing * 0.8;
+      tolPx = tolMult * spacing;
       /* Rasterize the glyph at the ghost's own computed font, then
-         center the mask by the glyph's own ink box — so the dots sit
-         exactly where the letter sits.
+         center the mask by the glyph's own ink box.
          SCALE LAW (defect fix, 2026-12-22): the canvas is sized in
          DEVICE pixels (W = CSS width × dpr) but the ghost's computed
          font-size is in CSS pixels, so the raster font must be
-         multiplied by the same factor (W / rect.width). Drawing at
-         the raw CSS size shrank the glyph as the display density
-         rose while the sampling grid grew with dpr — at dpr 3 the
-         grid found THREE dots for Aleph on the live site (2–5 in
-         harness reproduction at dpr 2–3, vs 23 at dpr 1). With the
-         factor applied, a letter rasterizes at the same relative
-         size at every density. */
+         multiplied by the same factor (W / rect.width). */
       var cs = window.getComputedStyle(ghost);
       var pxPerCss = rect.width ? W / rect.width : dpr;
       var fsDev = (parseFloat(cs.fontSize) || 0) * pxPerCss;
@@ -1450,20 +1840,10 @@
       var mask = document.createElement("canvas"); mask.width = W; mask.height = W;
       var kx = mask.getContext("2d");
       if (maxX >= 0) {
-        /* SIZE FROM THE CANVAS (defect fix, 2026-12-22): the mask
-           used to be a pure translation of the raster — the letter
-           kept the ghost's own fixed font size (12.5rem, whatever
-           the canvas), so on the real stage the dotted letter
-           filled barely a third of its canvas. The workbook
-           letter is BIG, sized FROM the canvas: the glyph's own
-           ink box is scaled so its larger dimension fills 80% of
-           the canvas (the canvas is square, so of its smaller
-           dimension too) and centred. The two sizings compose:
-           the raster above is made at the density-correct size
-           for this display (the SCALE LAW), and this step decides
-           how much of the stage the letter takes. Dot density
-           (spacing, and the floor below as a safety net) is
-           unchanged — a bigger letter simply earns more dots. */
+        /* SIZE FROM THE CANVAS (defect fix, 2026-12-22): the
+           glyph's own ink box is scaled so its larger dimension
+           fills 80% of the canvas and centred — the workbook
+           letter is BIG, sized FROM the canvas. */
         var bw = Math.max(1, maxX - minX + 1), bh = Math.max(1, maxY - minY + 1);
         var fScale = (W * 0.80) / Math.max(bw, bh);
         var dw2 = bw * fScale, dh2 = bh * fScale;
@@ -1474,131 +1854,110 @@
         if (px < 0 || py < 0 || px >= W || py >= W) return false;
         return kd[(py * W + px) * 4 + 3] > 110;
       }
-      /* Sample the mask into dots, starting on the `spacing` grid.
-         DOT FLOOR (same fix): a traceable letter needs dozens of
-         dots. If a letter ever samples below the floor, refine the
-         step and sample again — no letter may silently shrink to a
-         handful of dots again, whatever changes around it. */
-      function sampleDots(step) {
-        var out = [], gx, gy, half = Math.round(step / 2);
-        for (gy = step / 2; gy < W; gy += step) for (gx = step / 2; gx < W; gx += step) {
-          var cx = Math.round(gx), cy = Math.round(gy), ok = 0;
-          if (!opaque(cx, cy)) continue;
-          if (opaque(cx + half, cy)) ok++;
-          if (opaque(cx - half, cy)) ok++;
-          if (opaque(cx, cy + half)) ok++;
-          if (opaque(cx, cy - half)) ok++;
-          if (ok >= 1) out.push({ x: cx, y: cy, hit: false });
-        }
-        return out;
+      /* The faint letter (Round 6): the SAME mask, tinted warm
+         gold-gray once per build and blitted under the dots on
+         every guide pass. */
+      ghostTint = null;
+      if (maxX >= 0) {
+        ghostTint = document.createElement("canvas");
+        ghostTint.width = W; ghostTint.height = W;
+        var tc = ghostTint.getContext("2d");
+        tc.drawImage(mask, 0, 0);
+        tc.globalCompositeOperation = "source-in";
+        tc.fillStyle = "#d9c491";
+        tc.fillRect(0, 0, W, W);
+        tc.globalCompositeOperation = "source-over";
       }
-      dotStep = spacing;
-      dots = sampleDots(dotStep);
-      var refine = 0;
-      while (dots.length < 60 && dotStep > spacing / 6 && refine < 5) {
-        dotStep = dotStep / 1.6; refine++;
-        dots = sampleDots(dotStep);
+      /* The centreline grid: one cell ≈ one CSS pixel, whatever
+         the density — the skeleton lives at reading resolution,
+         and its dots are sampled at the tracer's dot spacing. */
+      var gw = Math.max(48, Math.min(360, Math.round(crect.width > 0 ? crect.width : rect.width)));
+      var gh = gw;
+      cell = W / gw;
+      var bin = new Uint8Array(gw * gh);
+      for (var gy2 = 0; gy2 < gh; gy2++) for (var gx2 = 0; gx2 < gw; gx2++) {
+        var sx = Math.min(W - 1, Math.round((gx2 + 0.5) * cell));
+        var sy = Math.min(W - 1, Math.round((gy2 + 0.5) * cell));
+        if (opaque(sx, sy)) bin[gy2 * gw + gx2] = 1;
       }
-      /* Ink may stick only within reach of a dot — nowhere else. */
-      PW = Math.ceil(W / CELL);
-      paint = new Uint8Array(PW * PW);
-      var cellR = Math.ceil(paintR / CELL);
-      dots.forEach(function (d) {
-        var ccx = Math.floor(d.x / CELL), ccy = Math.floor(d.y / CELL);
-        for (var yy = ccy - cellR; yy <= ccy + cellR; yy++) for (var xx = ccx - cellR; xx <= ccx + cellR; xx++) {
-          if (xx < 0 || yy < 0 || xx >= PW || yy >= PW) continue;
-          var ddx = xx * CELL + CELL / 2 - d.x, ddy = yy * CELL + CELL / 2 - d.y;
-          if (ddx * ddx + ddy * ddy <= paintR * paintR) paint[yy * PW + xx] = 1;
-        }
+      var rawDots = [];
+      try { rawDots = skeletonPaths(bin, gw, gh, spacing / cell); } catch (e) { rawDots = []; }
+      dots = rawDots.map(function (d) {
+        return { x: (d.x + 0.5) * cell, y: (d.y + 0.5) * cell, seg: d.seg, segStart: d.segStart, hit: false };
       });
-      if (old) ctx.drawImage(old, 0, 0, W, W);
-      /* Coverage survives a rebuild by IDENTITY, not by reading
-         the ink back (defect fix, 2026-12-22): hitPts remembers
-         the covered dots in normalized coordinates, and a
-         rebuilt dot is covered iff a remembered dot stood where
-         it stands — within most of a dot spacing, since a
-         rebuilt raster may sit a hair differently (above all
-         when the webfont lands and the letter is redrawn by a
-         different hand). The old read-back is DELETED: "any ink
-         pixel within hitR of the dot" marked dots the child
-         never traced, so every rebuild silently inflated
-         coverage and jumped the guide light forward over
-         un-traced dots — the bead's memory was rewritten by
-         resizes and font loads. hitPts is then re-seeded from
-         the dots as they now stand, so the memory always
-         describes the current raster. */
-      if (hitPts.length) {
-        var tol = spacing * 0.85, tol2 = tol * tol;
-        dots.forEach(function (d) {
-          if (d.hit) return;
-          for (var hi = 0; hi < hitPts.length; hi++) {
-            var hx = hitPts[hi].x * W - d.x, hy = hitPts[hi].y * W - d.y;
-            if (hx * hx + hy * hy <= tol2) { d.hit = true; break; }
-          }
-        });
+      path = dots.map(function (_, i) { return i; });
+      for (var di = 0; di < dots.length; di++) dots[di].ord = di;
+      /* Connections survive a rebuild by IDENTITY (the law from
+         the coverage rounds, unchanged): connNorm remembers the
+         connected dots in normalized coordinates, and a rebuilt
+         dot is connected iff a remembered dot stood where it
+         stands — within most of a dot spacing, since a rebuilt
+         raster may sit a hair differently (above all when the
+         webfont lands). connNorm is then re-seeded from the dots
+         as they now stand. The ink is redrawn from segInk — the
+         canvas's old picture is never lifted or rescaled. */
+      /* Restore, two routes. The usual rebuild (a resize, the
+         same font landing again) reproduces the same dots in
+         the same order: when the count matches and every dot
+         stands where its predecessor stood (within 0.35
+         spacings), the flags return BY INDEX — exact, no
+         neighbour can be swept in. When the geometry genuinely
+         moved (a different font drew the letter), the fallback
+         is proximity — but ONE-TO-ONE: remembered connections
+         and rebuilt dots are matched nearest-first and each
+         side is claimed once, so a rebuild can lose a
+         connection at a crowded junction but can never invent
+         one. (The pre-Round-6 restore let one remembered dot
+         mark every rebuilt dot within reach, and junctions
+         inflated the count on every resize.) */
+      var restoredByIndex = false;
+      if (prevPos && prevFlags && prevPos.length === dots.length && dots.length) {
+        restoredByIndex = true;
+        for (var pi = 0; pi < dots.length; pi++) {
+          var pdx2 = prevPos[pi].x * W - dots[pi].x, pdy2 = prevPos[pi].y * W - dots[pi].y;
+          if (pdx2 * pdx2 + pdy2 * pdy2 > spacing * spacing * 0.12) { restoredByIndex = false; break; }
+        }
+        if (restoredByIndex) dots.forEach(function (d, di2) { d.hit = !!prevFlags[di2]; });
       }
-      hitPts = [];
-      dots.forEach(function (d) { if (d.hit) hitPts.push({ x: d.x / W, y: d.y / W }); });
-      /* The guide path is computed from NORMALIZED coordinates,
-         after coverage has been restored onto the rebuilt dots
-         from hitPts — so a resize keeps the same ink, the same
-         coverage, and the same walk around the letter. */
-      /* The guide path is decoration on the dots: if it ever
-         fails, the dotted letter still stands (drawMarks simply
-         finds no path and draws nothing). */
-      try { computePath(); } catch (e) { path = []; }
-      ghost.classList.add("dotted");
+      if (!restoredByIndex && connNorm.length) {
+        var pairs = [];
+        connNorm.forEach(function (c, ci) {
+          dots.forEach(function (d, di3) {
+            var ddx = c.x * W - d.x, ddy = c.y * W - d.y;
+            pairs.push({ dd: ddx * ddx + ddy * ddy, ci: ci, di: di3 });
+          });
+        });
+        pairs.sort(function (a, b) { return a.dd - b.dd; });
+        var usedC = {}, usedD = {}, maxD2 = spacing * spacing * 0.72;
+        for (var qi = 0; qi < pairs.length; qi++) {
+          if (pairs[qi].dd > maxD2) break;
+          if (usedC[pairs[qi].ci] || usedD[pairs[qi].di]) continue;
+          usedC[pairs[qi].ci] = 1; usedD[pairs[qi].di] = 1;
+          dots[pairs[qi].di].hit = true;
+        }
+      }
+      connNorm = [];
+      dots.forEach(function (d) { if (d.hit) connNorm.push({ x: d.x / W, y: d.y / W }); });
+      nextIdx = 0;
+      while (nextIdx < dots.length && dots[nextIdx].hit) nextIdx++;
+      syncMemory();
+      redrawInk();
+      /* The DOM ghost is the font source only: once the engine
+         has a dotted centreline (and its canvas-drawn faint
+         letter), the ghost retires to transparent so the letter
+         never shows twice in two places. If a glyph ever yields
+         no path, the pale ghost stays as the fallback picture. */
+      if (ghost.classList && ghost.classList.toggle) ghost.classList.toggle("dotted", dots.length > 0);
+      else if (dots.length && ghost.classList) ghost.classList.add("dotted");
       drawDots();
-      setReady(frac() >= o.need);
+      setReady(dots.length > 0 && frac() >= 1);
       ensureAnim();
       if (o.onProgress) o.onProgress(frac(), dotsLeft());
-    }
-    function paintable(px, py) {
-      var cx = Math.floor(px / CELL), cy = Math.floor(py / CELL);
-      if (!paint || cx < 0 || cy < 0 || cx >= PW || cy >= PW) return false;
-      return paint[cy * PW + cx] === 1;
-    }
-    function stamp(px, py) {
-      /* One filled dot of pencil per stamp, chained by the
-         pointermove handler at one-radius steps — a single thin
-         line, no stroke pass and no highlight pass on top of it.
-         The step IS the look (pencil fix, 2026-12-22): chained at
-         quarter-width steps, each point of the line was stamped
-         four-plus times and the translucent graphite stacked
-         source-over into an opaque near-black band — a marker
-         stroke wearing a pencil's width. At one-radius steps the
-         circles still overlap into an unbroken line, but a point
-         is stamped about twice, so the gray stays a gray. The radius is
-         inkW/2 in MEASURED device px (k per CSS px), so the line
-         measures exactly inkW CSS px on screen at any density
-         and under any display scaling. Every newly covered dot
-         is remembered in hitPts, in normalized coordinates, so
-         coverage survives rebuilds by identity. */
-      ctx.fillStyle = o.color;
-      ctx.beginPath(); ctx.arc(px, py, inkW * k / 2, 0, 6.2832); ctx.fill();
-      var fresh = 0;
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i];
-        if (d.hit) continue;
-        var dx = d.x - px, dy = d.y - py;
-        if (dx * dx + dy * dy <= hitR * hitR) {
-          d.hit = true; fresh++;
-          if (W) hitPts.push({ x: d.x / W, y: d.y / W });
-        }
-      }
-      /* Sparkles celebrate only NEW dots, and only ever decorate —
-         they never touch the coverage math. The guide redraw is
-         left to the pointer handler, once per event, so a fast
-         stroke doesn't repaint the guide for every stamp. */
-      if (fresh > 0) {
-        if (motionOK) spawnSparkles(px, py, Math.min(2 + fresh, 5));
-        guideDirty = true;
-      }
     }
     function point(e) {
       /* Pointer → canvas device px by the MEASURED ratio (the
          canvas's own backing size over its own displayed size),
-         re-measured on every event: the stamp lands exactly
+         re-measured on every event: the connection lands exactly
          under the finger even if the display scaling changed
          since build(). */
       var rect = canvas.getBoundingClientRect();
@@ -1607,9 +1966,10 @@
     }
     canvas.addEventListener("pointerdown", function (e) {
       e.preventDefault();
-      if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (err) { } }
       drawing = true; last = point(e);
-      if (paintable(last.x, last.y)) { stamp(last.x, last.y); if (frac() >= o.need) setReady(true); }
+      trail = [last];
+      tryConnect(last);
       if (guideDirty) { guideDirty = false; refreshGuide(); } else ensureAnim();
     });
     canvas.addEventListener("pointermove", function (e) {
@@ -1619,18 +1979,19 @@
       var dist = Math.hypot(dx, dy);
       var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * k / 2)));
       for (var i = 1; i <= steps; i++) {
-        var px = last.x + dx * i / steps, py = last.y + dy * i / steps;
-        if (paintable(px, py)) stamp(px, py);
+        var s = { x: last.x + dx * i / steps, y: last.y + dy * i / steps };
+        trail.push(s);
+        if (trail.length > 600) trail.shift();
+        tryConnect(s);
       }
       last = p;
-      if (frac() >= o.need) setReady(true);
       if (guideDirty) { guideDirty = false; refreshGuide(); }
     });
     function end() {
       if (drawing && o.onProgress) o.onProgress(frac(), dotsLeft());
-      drawing = false; last = null;
+      drawing = false; last = null; trail = [];
       /* A rebuild deferred during the drag runs now, with the
-         pointer up: coverage rides through it on hitPts. */
+         pointer up: connections ride through it on connNorm. */
       if (buildPending) { buildPending = false; build(); }
     }
     canvas.addEventListener("pointerup", end);
@@ -1639,10 +2000,11 @@
     if (ro) ro.observe(wrap);
     build();
     /* If the page's fonts were still loading when the first build
-       rasterized the glyph, rebuild once they land — build() lifts
-       and rescales the child's ink, so the redo is invisible in
-       use. (A build that ran at zero width stays deferred to the
-       ResizeObserver above, which fires when the wrap gains size.) */
+       rasterized the glyph, rebuild once they land — build() keeps
+       the child's connections by identity, so the redo is
+       invisible in use. (A build that ran at zero width stays
+       deferred to the ResizeObserver above, which fires when the
+       wrap gains size.) */
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready && document.fonts.status !== "loaded") {
       document.fonts.ready.then(function () { build(); });
     }
@@ -1654,10 +2016,14 @@
       reset: function () {
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
         dots.forEach(function (d) { d.hit = false; });
-        hitPts = [];
+        connNorm = [];
+        segInk = [];
+        trail = [];
+        prevPos = null; prevFlags = null;
+        nextIdx = 0;
         /* The guide resets with the ink: no sparkles left hanging,
            and the light walks back to the start marker (drawDots
-           finds it through beadPos, now the path's first dot). */
+           finds it through beadPos, now the first dot). */
         sparkles = [];
         guideDirty = false;
         setReady(false);
@@ -1667,6 +2033,7 @@
       }
     };
   }
+
   function wireTrace(L) {
     var wrap = document.getElementById("traceWrap");
     var canvas = document.getElementById("traceCanvas");
@@ -1674,14 +2041,14 @@
     var panel = document.getElementById("lessonPanel");
     var cb = panel.querySelector("[data-complete]");
     var tracer = null;
-    /* The lesson trace: tolerance basis 16 (dot spacing and hit
-       reach, as tuned in Piece 5). The INK is the owner's thin
-       pencil — 4 CSS px graphite, here and in every worksheet
-       (ruling, 2026-12-22): never a marker again. The light-up in
-       the letter's own color (litColor) is separate and stays. */
+    /* The lesson trace: spacing basis 16, connection tolerance
+       1.2 dot spacings. The INK is the owner's thin marker — 5
+       CSS px warm dark gray, here and in every worksheet
+       (Round 6 ruling, 2026-12-22). The light-up in the letter's
+       own color (litColor) is separate and stays. */
     tracer = makeTracer({
       wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
-      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(122,117,111,0.75)", need: 0.98, litColor: L.color,
+      glyph: L.glyph, width: 16, inkWidth: 5, color: "rgba(79,70,60,0.88)", tol: 1.2, litColor: L.color,
       onReady: function (r) {
         if (r) {
           hint.textContent = "Beautiful tracing! 🌟 " + L.name + " lit up!";
@@ -1690,7 +2057,7 @@
         } else if (cb && !doneSet(L.order).has("trace")) cb.disabled = true;
       },
       onProgress: function (f, left) {
-        if (f > 0.45 && f < 0.98) {
+        if (f > 0.45 && f < 1) {
           hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") +
             " still waiting — connect them all and " + L.name + " lights up.";
         }
@@ -2127,10 +2494,9 @@
      one-set draft outright; the old cadence is not kept anywhere):
      under every letter sits a stack of digital worksheets. Per
      letter per day: THREE SETS OF SEVEN (21 sheets). The sets
-     escalate in what they ask — coverage and choices — while the
-     ink stays one thin pencil line at every level (owner ruling,
-     2026-12-22, superseding the marker-to-pencil width ladder
-     this port first shipped with). Activities vary across
+     escalate in what they ask — connection tolerance and
+     choices — while the ink stays one thin marker line at every
+     level (Round 6 ruling, 2026-12-22). Activities vary across
      the sets (trace first, then find / circle-the-sound / match /
      first-letter / name-it — the activity types this classroom
      already runs), the mix rotates by weekday, and the week
@@ -2177,18 +2543,19 @@
     3: "Set 3 · Pencil time",
     4: "More sheets · More pencil time"
   };
-  /* The set escalation, in numbers (owner ruling, 2026-12-22):
-     the ink NEVER changes — one 4px graphite pencil in every set.
-     What grows as the sets climb is `cover`, the share of guide
-     dots the one ink engine requires (Piece 5: the old raw
-     ink-length totals are deleted). `w` survives only as each
-     set's tolerance basis inside makeTracer (dot spacing and
-     hit/paint reach, as tuned) — it draws nothing. */
+  /* The set escalation, in numbers (Round 6, 2026-12-22): the
+     ink NEVER changes — one thin marker in every set, and every
+     set requires connecting ALL of its dots (the Piece 5 `cover`
+     shares are deleted with the coverage model). What tightens
+     as the sets climb is `tol`, the connection tolerance in dot
+     spacings (Set 1 widest → Set 3 tightest), while `w` remains
+     each set's dot-spacing basis inside makeTracer — it draws
+     nothing. */
   var SHEET_TRACE = {
-    1: { w: 26, cover: 0.85, color: "rgba(122,117,111,0.75)" },
-    2: { w: 15, cover: 0.9, color: "rgba(122,117,111,0.75)" },
-    3: { w: 7, cover: 0.95, color: "rgba(122,117,111,0.75)" },
-    4: { w: 5, cover: 0.95, color: "rgba(122,117,111,0.75)" }
+    1: { w: 26, tol: 1.5, color: "rgba(79,70,60,0.88)" },
+    2: { w: 15, tol: 1.25, color: "rgba(79,70,60,0.88)" },
+    3: { w: 7, tol: 1.0, color: "rgba(79,70,60,0.88)" },
+    4: { w: 5, tol: 1.0, color: "rgba(79,70,60,0.88)" }
   };
 
   function sheetToday() { return new Date().toISOString().slice(0, 10); }
@@ -2310,7 +2677,7 @@
     var setsToShow = [1, 2, 3];
     if (remain <= 0) setsToShow.push(4);
     var h = '<div class="sheets"><div class="sheets-head"><h4>📚 Today\'s Worksheets — ' + L.name + '</h4>' +
-      '<p class="sheets-sub">Three sets of seven sheets, all in the same thin pencil line — each set asks a little more of you. ' +
+      '<p class="sheets-sub">Three sets of seven sheets, all in the same thin marker line — each set asks a little more of you. ' +
       (remain > 0
         ? '<strong>' + remain + ' more sheet' + (remain === 1 ? '' : 's') + '</strong> today.'
         : '<strong>All of today\'s sheets are done! 🎉</strong> More practice is waiting in the stack below.') +
@@ -2504,20 +2871,20 @@
     if (bb) bb.addEventListener("click", closeSheetStage);
   }
 
-  /* The worksheet trace runs on the lesson trace's ONE ink engine
-     (makeTracer, Piece 5) — this function's old private copy of the
-     fit/pointer/ink code is deleted. What the set contributes is
-     only its parameters: ghost text (the letter, its end-of-word
-     shape, or its word), its tolerance basis and the coverage
-     asked for — the ink itself never changes: one thin 4px
-     graphite pencil in every set (owner ruling, 2026-12-22), and
-     ink sticks only on the dotted guide here too. */
+  /* The worksheet trace runs on the lesson trace's ONE ink
+     engine (makeTracer, Round 6 connect-the-dots) — this
+     function's old private copy of the fit/pointer/ink code is
+     deleted. What the set contributes is only its parameters:
+     ghost text (the letter, its end-of-word shape, or its word),
+     its dot-spacing basis and its connection tolerance — the ink
+     itself never changes: one thin marker in every set, and a
+     sheet counts only when every dot is connected. */
   function wireSheetTrace(spec, stage) {
     var T = SHEET_TRACE[spec.set] || SHEET_TRACE[2];
     var isWord = spec.type === "traceWord";
     var what = isWord ? "the word " + spec.L.wordTranslit : spec.L.name + (spec.finalForm ? " Sofit" : "");
     stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-title">' + (isWord ? "Trace the word ✏️" : "Trace " + what + " ✏️") + '</p>' +
-      '<p class="sheets-sub">' + (spec.set <= 1 ? "Your pencil line — trace right over it, nice and slow." : spec.set === 2 ? "Same pencil — stay right on the dots." : "Same pencil — slow and careful wins.") + '</p>' +
+      '<p class="sheets-sub">' + (spec.set <= 1 ? "Your marker line — follow the dots, nice and slow." : spec.set === 2 ? "Same thin marker — stay right on the dots." : "Same thin marker — follow the dots, slow and careful wins.") + '</p>' +
       '<div class="trace-wrap" id="sheetTraceWrap"><div class="trace-ghost hebrew' + (isWord ? ' sheet-ghost-word' : '') + '" lang="he" aria-hidden="true">' + spec.glyph + '</div>' +
       '<canvas id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
       '<div class="trace-row"><p class="hint" id="sheetHint" role="status">Keep tracing over the whole ' + (isWord ? "word" : "letter") + '…</p>' +
@@ -2531,13 +2898,13 @@
       wrap: document.getElementById("sheetTraceWrap"),
       canvas: document.getElementById("sheetCanvas"),
       ghost: stage.querySelector(".trace-ghost"),
-      glyph: spec.glyph, width: T.w, inkWidth: 4, color: T.color, need: T.cover, litColor: "#b8860b",
+      glyph: spec.glyph, width: T.w, inkWidth: 5, color: T.color, tol: T.tol, litColor: "#b8860b",
       onReady: function (r) {
         if (r) { hint.textContent = "Beautiful tracing! 🌟"; if (doneBtn) doneBtn.disabled = false; }
         else if (doneBtn) doneBtn.disabled = true;
       },
       onProgress: function (f, left) {
-        if (f > 0.45 && f < T.cover) {
+        if (f > 0.45 && f < 1) {
           hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") + " still waiting…";
         }
       }
