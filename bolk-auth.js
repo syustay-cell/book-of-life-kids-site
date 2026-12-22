@@ -1744,13 +1744,62 @@
       instagram: (d.instagram || []).length || 1
     };
   }
-  function shareText(channel) {
+  function shareLink() { return SITE + '/?ref=' + state.user.id; }
+  function shareVariant(channel) {
     if (!shareUI.data || !state.user) return '';
     var arr = shareUI.data[channel] || [];
     if (!arr.length) return '';
     var idx = Math.min(Math.max(0, shareUI.next[channel] || 0), arr.length - 1);
-    var link = SITE + '/?ref=' + state.user.id;
-    return String(arr[idx] || '').replace(/\{link\}/g, link);
+    return String(arr[idx] || '');
+  }
+  function shareText(channel) {
+    return shareVariant(channel).replace(/\{link\}/g, shareLink());
+  }
+  /* For the native share sheet: the variant is the text and her link is
+     the url, so the placeholder is removed to avoid showing it twice. */
+  function shareNativeText(channel) {
+    return shareVariant(channel).replace(/\s*\{link\}\s*$/, '').replace(/\s+$/, '');
+  }
+  function shareAfter(channel, box) {
+    shareAdvance(channel);
+    shareUI.states[channel] = 'waiting';
+    shareUI.note = '';
+    drawShareRow(box);
+    sb.rpc('share_record_intent', { p_channel: channel }).then(function (r) {
+      if (!r.error && r.data && r.data.state === 'done') {
+        shareUI.states[channel] = 'done';
+        drawShareRow(box);
+      }
+    }, function () {});
+  }
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  }
+  /* Instagram fallback (no Web Share API): copy the message + link, then
+     open Instagram — app handoff where the platform allows it,
+     instagram.com otherwise. */
+  function openInstagramFallback(text, box) {
+    copyText(text).then(function () {
+      shareUI.note = 'Your message is copied — paste it in your post or story.';
+      drawShareRow(box);
+    }, function () {
+      shareUI.note = 'Could not copy automatically — copy it from the link above.';
+      drawShareRow(box);
+    });
+    if (isMobileDevice()) {
+      var hidden = false;
+      var onHide = function () { if (document.visibilityState === 'hidden') hidden = true; };
+      document.addEventListener('visibilitychange', onHide);
+      window.location.href = 'instagram://';
+      setTimeout(function () {
+        document.removeEventListener('visibilitychange', onHide);
+        if (!hidden && document.visibilityState !== 'hidden') {
+          window.location.href = 'https://www.instagram.com/';
+        }
+      }, 1200);
+    } else {
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+    }
   }
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1867,42 +1916,42 @@
     if (fb) fb.addEventListener('click', function () {
       var text = shareText('facebook');
       if (!text) return;
-      var link = SITE + '/?ref=' + state.user.id;
-      window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) +
-        '&quote=' + encodeURIComponent(text), '_blank', 'noopener');
-      shareAdvance('facebook');
-      shareUI.states.facebook = 'waiting';
-      shareUI.note = '';
-      drawShareRow(box);
-      sb.rpc('share_record_intent', { p_channel: 'facebook' }).then(function (r) {
-        if (!r.error && r.data && r.data.state === 'done') {
-          shareUI.states.facebook = 'done';
-          drawShareRow(box);
-        }
-      }, function () {});
+      var link = shareLink();
+      var sharer = function () {
+        window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) +
+          '&quote=' + encodeURIComponent(text), '_blank', 'noopener');
+        shareAfter('facebook', box);
+      };
+      if (typeof navigator.share === 'function') {
+        /* Mobile first: the native share sheet with Facebook as a target. */
+        navigator.share({ text: shareNativeText('facebook'), url: link }).then(function () {
+          shareAfter('facebook', box);
+        }, function (err) {
+          if (err && err.name === 'AbortError') return;
+          sharer();
+        });
+      } else {
+        sharer();
+      }
     });
     var ig = $('bolk-share-ig');
     if (ig) ig.addEventListener('click', function () {
       var text = shareText('instagram');
       if (!text) return;
-      window.open('https://www.instagram.com/', '_blank', 'noopener');
-      shareAdvance('instagram');
-      shareUI.states.instagram = 'waiting';
-      shareUI.note = '';
-      copyText(text).then(function () {
-        shareUI.note = 'copied — paste it where you like';
-        drawShareRow(box);
-      }, function () {
-        shareUI.note = 'Could not copy automatically — copy it from the link above.';
-        drawShareRow(box);
-      });
-      drawShareRow(box);
-      sb.rpc('share_record_intent', { p_channel: 'instagram' }).then(function (r) {
-        if (!r.error && r.data && r.data.state === 'done') {
-          shareUI.states.instagram = 'done';
-          drawShareRow(box);
-        }
-      }, function () {});
+      var link = shareLink();
+      if (typeof navigator.share === 'function') {
+        /* Mobile first: the native share sheet (Instagram where offered). */
+        navigator.share({ text: shareNativeText('instagram'), url: link }).then(function () {
+          shareAfter('instagram', box);
+        }, function (err) {
+          if (err && err.name === 'AbortError') return;
+          openInstagramFallback(text, box);
+          shareAfter('instagram', box);
+        });
+      } else {
+        openInstagramFallback(text, box);
+        shareAfter('instagram', box);
+      }
     });
   }
 
