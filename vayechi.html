@@ -322,7 +322,7 @@
   </div>
 </div>
 
-<script src="content/portion-data.js?v=20261221j"></script>
+<script src="content/portion-data.js?v=20261221k"></script>
 <script>
 (function(){
   var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
@@ -397,6 +397,7 @@
   }
   function auTick(){if(!AU.audio||AU.audio.paused)return;auPaint();AU.raf=requestAnimationFrame(auTick);}
   function auStop(){
+    if(window.BOLK_AUDIO)BOLK_AUDIO.release('scroll');
     if(AU.audio)AU.audio.pause();
     cancelAnimationFrame(AU.raf);
     speakBtn.textContent='♪ Listen to Moses read';
@@ -441,7 +442,12 @@
   speakBtn.addEventListener('click',function(){
     if(!AU.audio||!AU.map)return;
     if(AU.audio.paused){
-      var pr=AU.audio.play(); bolkCountListen();
+      var pr=AU.audio.play();
+      /* One voice at a time, site-wide (Piece 2): the read-along
+         holds the governor's floor while it plays — any governed
+         voice starting stops it, and starting it stops them. */
+      if(window.BOLK_AUDIO)BOLK_AUDIO.claim('scroll',speakBtn,function(){auStop();});
+      bolkCountListen();
       speakBtn.textContent='⏸️ Pause'; AU.raf=requestAnimationFrame(auTick);
       if(pr&&pr.catch)pr.catch(function(){ /* playback refused - reset the button, stay silent */
         cancelAnimationFrame(AU.raf); speakBtn.textContent='♪ Listen to Moses read';
@@ -555,8 +561,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221j"></script>
-<script src="bolk-auth.js?v=20261221j"></script>
+      <script src="bolk-audio.js?v=20261221k"></script>
+<script src="bolk-auth.js?v=20261221k"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -749,8 +755,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221j"></script>
-<script src="bolk-kid.js?v=20261221j"></script>
+<script src="bolk-auth.js?v=20261221k"></script>
+<script src="bolk-kid.js?v=20261221k"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
