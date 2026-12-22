@@ -585,6 +585,23 @@
     if (!laneTouched) $('bolk-child-lane').value = laneFor($('bolk-child-birth').value);
   });
 
+  /* Teacher pick (Consolidated Classroom Plan, Serg 2026-12-21): who
+     teaches this child — Menachem or Rebecca. Injected here so every
+     page's panel form carries it without editing each page's markup.
+     Default: Menachem, until the parent picks. */
+  (function () {
+    var lane = $('bolk-child-lane');
+    if (!lane || $('bolk-child-teacher')) return;
+    var lab = document.createElement('label');
+    lab.setAttribute('for', 'bolk-child-teacher');
+    lab.textContent = 'Who should teach your child?';
+    var sel = document.createElement('select');
+    sel.id = 'bolk-child-teacher';
+    sel.innerHTML = '<option value="menachem">Menachem</option><option value="rebecca">Rebecca</option>';
+    lane.parentNode.insertBefore(lab, lane.nextSibling);
+    lane.parentNode.insertBefore(sel, lab.nextSibling);
+  })();
+
   function renderAccount() {
     var p = state.profile;
     $('bolk-account-title').textContent = 'Shalom, ' + (firstNameOf(activeName) || (p && p.display_name) || 'friend');
@@ -820,6 +837,7 @@
         var rec = store.profiles[key];
         if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
         rec.name = k.name || rec.name;
+        if (k.teacher) rec.teacher = k.teacher;
         if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
       });
       /* One Sergey, not two (Serg's phone, 2026-12-21): a legacy
@@ -1031,6 +1049,10 @@
     var herObj = isSelf ? 'your' : 'her';
     var h = '<div class="bolk-keybox" data-keybox="' + k.id + '" data-firstname="' + first + '"' + (isSelf ? ' data-self="1"' : '') + '>';
     h += '<div class="kb-title">🔑 ' + poss + ' Golden Key</div>';
+    var curT = (k.teacher === 'rebecca') ? 'rebecca' : 'menachem';
+    h += '<div class="kb-teacher"><span>Who teaches ' + (isSelf ? 'you' : first) + '?</span>'
+      + '<button type="button" data-teacher="menachem" data-child="' + k.id + '"' + (curT === 'menachem' ? ' class="on"' : '') + '>Menachem</button>'
+      + '<button type="button" data-teacher="rebecca" data-child="' + k.id + '"' + (curT === 'rebecca' ? ' class="on"' : '') + '>Rebecca</button></div>';
     if (!L) {
       h += '<div class="kb-state">No key yet. Make one and ' + (isSelf ? 'you get your own door — your rooms only, opened by your own PIN.' : first + ' gets her own door — her rooms only, opened by her own PIN.') + '</div>';
       h += '<div class="kb-actions"><button type="button" data-keyact="make" data-child="' + k.id + '" data-lane="' + esc(k.lane || '') + '">🔑 Make ' + herObj + ' Golden Key</button></div>';
@@ -1233,6 +1255,15 @@
     });
   }
 
+  document.addEventListener('click', function (ev) {
+    var tb = ev.target.closest ? ev.target.closest('[data-teacher][data-child]') : null;
+    if (!tb) return;
+    sb.rpc('set_child_teacher', { p_child_id: tb.getAttribute('data-child'), p_teacher: tb.getAttribute('data-teacher') }).then(function (r) {
+      if (r.error) { alert('Could not save the teacher: ' + r.error.message); return; }
+      renderChildren();
+    });
+  });
+
   $('bolk-child-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var birth = $('bolk-child-birth').value || null;
@@ -1241,6 +1272,7 @@
       parent_id: state.user.id,
       name: $('bolk-child-name').value.trim(),
       lane: $('bolk-child-lane').value,
+      teacher: ($('bolk-child-teacher') ? $('bolk-child-teacher').value : 'menachem'),
       birth_date: birth,
       born_after_sunset: sunset,
       hebrew_date_text: birth ? hebrewText(birth, sunset) : null
@@ -1594,6 +1626,9 @@
       + '#bolk-auth-root .bolk-av0{background:#1d5c46}#bolk-auth-root .bolk-av1{background:#b8860b}#bolk-auth-root .bolk-av2{background:#e07b2a}#bolk-auth-root .bolk-av3{background:#7a4a8c}#bolk-auth-root .bolk-av4{background:#2e6f8e}'
       + '#bolk-auth-root .bolk-keybox{margin:.2rem 0 .9rem;padding:.85rem 1rem;border:1.5px solid rgba(184,134,11,.4);border-radius:18px;background:linear-gradient(180deg,#fffdf2,#fdf6dd);text-align:left}'
       + '#bolk-auth-root .bolk-keybox .kb-title{font-weight:900;color:#265233;margin-bottom:.3rem}'
+      + '#bolk-auth-root .bolk-keybox .kb-teacher{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.3rem 0 .5rem;font-weight:700;color:#3a2a18}'
+      + '#bolk-auth-root .bolk-keybox .kb-teacher button{border:1.5px solid #b8860b;background:#fffdf4;color:#6b4f26;border-radius:999px;padding:.22rem .75rem;font-weight:700;font-family:inherit;cursor:pointer}'
+      + '#bolk-auth-root .bolk-keybox .kb-teacher button.on{background:#2e9e5b;border-color:#2e9e5b;color:#fff}'
       + '#bolk-auth-root .bolk-keybox .kb-state{font-size:.92rem;line-height:1.5}'
       + '#bolk-auth-root .bolk-keybox .kb-rooms{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:.55rem 0}'
       + '#bolk-auth-root .bolk-keybox .kb-rooms label{font-size:.9rem;font-weight:700;display:flex;gap:.3rem;align-items:center;cursor:pointer}'
