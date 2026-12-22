@@ -975,11 +975,13 @@
      deleted, and so is the lesson's). Workbook standard, per the
      frozen spec:
        - the guide is the ACTUAL letter (or word), full size — the
-         glyph is rasterized and sampled into DOTS at the ghost's own
-         font and size, so the dotted letter IS the letter, in the
-         letter's own place; the child traces ON it, never beside a
-         smaller ghost. The solid pale ghost retires the moment the
-         engine runs (it stays in the DOM only as the font source).
+         glyph is rasterized at the ghost's own font, then its ink
+         box is scaled to fill the canvas (80% of the stage), and
+         the result is sampled into DOTS: the dotted letter IS the
+         letter, big, in the letter's own place; the child traces
+         ON it, never beside a smaller ghost. The solid pale ghost
+         retires the moment the engine runs (it stays in the DOM
+         only as the font source).
        - ink sticks ONLY on the dots: a stroke away from the letter
          lays nothing down and counts for nothing.
        - the letter LIGHTS UP only when the dots are covered —
@@ -1122,6 +1124,15 @@
        render on the guide canvas in drawDots' own pass — no DOM
        overlays, so nothing can drift from the canvas on resize. */
     var path = [], sparkles = [], rafId = 0, guideDirty = false;
+    /* Measured display ratio + coverage memory (defect fixes,
+       2026-12-22): `k` is device px per CSS px MEASURED off the
+       ink canvas's own displayed size (build() measures it,
+       point() re-measures it per event) — geometry never assumes
+       it equals window.devicePixelRatio. `hitPts` remembers the
+       covered dots in normalized coordinates, so a rebuild
+       restores coverage by identity. `buildPending` defers a
+       rebuild that arrives mid-drag until the pointer lifts. */
+    var k = 1, hitPts = [], buildPending = false;
     var motionOK = !(typeof window !== "undefined" && window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -1189,7 +1200,7 @@
         if (ang === null) continue;
         var s = spacing * 0.36, back = 2.6;
         gtx.strokeStyle = hit[d.seg] === total[d.seg] ? "rgba(107,79,38,.13)" : "rgba(107,79,38,.42)";
-        gtx.lineWidth = Math.max(1.1 * dpr, spacing * 0.085);
+        gtx.lineWidth = Math.max(1.1 * k, spacing * 0.085);
         gtx.beginPath();
         gtx.moveTo(d.x + Math.cos(ang + back) * s, d.y + Math.sin(ang + back) * s);
         gtx.lineTo(d.x + Math.cos(ang) * s * 0.6, d.y + Math.sin(ang) * s * 0.6);
@@ -1205,7 +1216,7 @@
       if (bd.segStart) {
         gtx.beginPath();
         gtx.strokeStyle = "#b8860b";
-        gtx.lineWidth = Math.max(1.4 * dpr, spacing * 0.11);
+        gtx.lineWidth = Math.max(1.4 * k, spacing * 0.11);
         gtx.arc(bd.x, bd.y, spacing * 0.52 * pulse, 0, 6.2832);
         gtx.stroke();
         gtx.beginPath();
@@ -1222,7 +1233,7 @@
         gtx.arc(bd.x, bd.y, spacing * 0.58 * pulse, 0, 6.2832);
         gtx.fill();
         gtx.beginPath();
-        gtx.shadowColor = "rgba(46,158,91,.8)"; gtx.shadowBlur = 10 * dpr;
+        gtx.shadowColor = "rgba(46,158,91,.8)"; gtx.shadowBlur = 10 * k;
         gtx.fillStyle = "#2e9e5b";
         gtx.arc(bd.x, bd.y, spacing * 0.30 * pulse, 0, 6.2832);
         gtx.fill();
@@ -1259,7 +1270,7 @@
         var d = dots[i];
         gtx.beginPath();
         if (ready) {
-          gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * dpr;
+          gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * k;
           gtx.fillStyle = o.litColor;
           gtx.arc(d.x, d.y, dotR * 0.36, 0, 6.2832);
         } else {
@@ -1308,12 +1319,18 @@
     }
     function build() {
       if (!ctx) return;
+      /* A rebuild resizes the canvases and re-derives the dots;
+         doing one mid-drag would move the letter under the
+         child's finger. A rebuild that arrives during a drag
+         (a resize, the webfont landing) waits for the lift. */
+      if (drawing) { buildPending = true; return; }
       var rect = wrap.getBoundingClientRect();
       if (!rect.width) return;
       dpr = window.devicePixelRatio || 1;
       var NW = Math.max(2, Math.round(rect.width * dpr));
       /* A resize keeps the child's ink: lift it, rescale it onto the
-         new canvas, and re-derive which dots it already covers. */
+         new canvas; which dots it covers is restored from
+         hitPts, by identity (see the restore below). */
       var old = null;
       if (canvas.width > 0 && canvas.height > 0) {
         old = document.createElement("canvas");
@@ -1323,9 +1340,27 @@
       W = NW;
       canvas.width = W; canvas.height = W;
       guide.width = W; guide.height = W;
-      spacing = Math.max(9 * dpr, Math.min(20 * dpr, o.width * dpr * 0.9));
-      hitR = o.width * dpr * 0.5 + spacing * 0.62;
-      paintR = o.width * dpr * 0.5 + spacing * 0.8;
+      /* THE MEASURED RATIO (defect fix, 2026-12-22): device px
+         per CSS px, measured off the ink canvas's OWN displayed
+         size — never assumed to be window.devicePixelRatio. The
+         old code converted everything (pointer positions, stamp
+         radius, tolerances) with dpr and measured only the wrap.
+         Wherever the canvas is actually displayed at a different
+         size than that assumption — a stylesheet, a zoom, an
+         emulator — every stamp is magnified on screen by the
+         ratio error (the "thick line"), and every stamp lands
+         displaced from the dot under the child's finger by an
+         offset that grows across the canvas, so the dot the
+         guide light sits on is never the dot being stamped (the
+         light "never advances"). Measuring the canvas itself
+         makes the pencil exactly inkWidth CSS px wide on screen
+         and puts the ink exactly under the finger, at any
+         density, under any display scaling. */
+      var crect = canvas.getBoundingClientRect();
+      k = crect.width > 0 ? W / crect.width : dpr;
+      spacing = Math.max(9 * k, Math.min(20 * k, o.width * k * 0.9));
+      hitR = o.width * k * 0.5 + spacing * 0.62;
+      paintR = o.width * k * 0.5 + spacing * 0.8;
       /* Rasterize the glyph at the ghost's own computed font, then
          center the mask by the glyph's own ink box — so the dots sit
          exactly where the letter sits.
@@ -1373,7 +1408,26 @@
       var minX = rz.minX, minY = rz.minY, maxX = rz.maxX, maxY = rz.maxY;
       var mask = document.createElement("canvas"); mask.width = W; mask.height = W;
       var kx = mask.getContext("2d");
-      if (maxX >= 0) kx.drawImage(rz.canvas, (W - (maxX - minX)) / 2 - minX, (W - (maxY - minY)) / 2 - minY);
+      if (maxX >= 0) {
+        /* SIZE FROM THE CANVAS (defect fix, 2026-12-22): the mask
+           used to be a pure translation of the raster — the letter
+           kept the ghost's own fixed font size (12.5rem, whatever
+           the canvas), so on the real stage the dotted letter
+           filled barely a third of its canvas. The workbook
+           letter is BIG, sized FROM the canvas: the glyph's own
+           ink box is scaled so its larger dimension fills 80% of
+           the canvas (the canvas is square, so of its smaller
+           dimension too) and centred. The two sizings compose:
+           the raster above is made at the density-correct size
+           for this display (the SCALE LAW), and this step decides
+           how much of the stage the letter takes. Dot density
+           (spacing, and the floor below as a safety net) is
+           unchanged — a bigger letter simply earns more dots. */
+        var bw = Math.max(1, maxX - minX + 1), bh = Math.max(1, maxY - minY + 1);
+        var fScale = (W * 0.80) / Math.max(bw, bh);
+        var dw2 = bw * fScale, dh2 = bh * fScale;
+        kx.drawImage(rz.canvas, minX, minY, bw, bh, (W - dw2) / 2, (W - dh2) / 2, dw2, dh2);
+      }
       var kd = kx.getImageData(0, 0, W, W).data;
       function opaque(px, py) {
         if (px < 0 || py < 0 || px >= W || py >= W) return false;
@@ -1416,22 +1470,37 @@
           if (ddx * ddx + ddy * ddy <= paintR * paintR) paint[yy * PW + xx] = 1;
         }
       });
-      if (old) {
-        ctx.drawImage(old, 0, 0, W, W);
-        var inkd = ctx.getImageData(0, 0, W, W).data;
+      if (old) ctx.drawImage(old, 0, 0, W, W);
+      /* Coverage survives a rebuild by IDENTITY, not by reading
+         the ink back (defect fix, 2026-12-22): hitPts remembers
+         the covered dots in normalized coordinates, and a
+         rebuilt dot is covered iff a remembered dot stood where
+         it stands — within most of a dot spacing, since a
+         rebuilt raster may sit a hair differently (above all
+         when the webfont lands and the letter is redrawn by a
+         different hand). The old read-back is DELETED: "any ink
+         pixel within hitR of the dot" marked dots the child
+         never traced, so every rebuild silently inflated
+         coverage and jumped the guide light forward over
+         un-traced dots — the bead's memory was rewritten by
+         resizes and font loads. hitPts is then re-seeded from
+         the dots as they now stand, so the memory always
+         describes the current raster. */
+      if (hitPts.length) {
+        var tol = spacing * 0.85, tol2 = tol * tol;
         dots.forEach(function (d) {
-          var r = Math.round(hitR), sx, sy, found = false;
-          for (sy = -r; sy <= r && !found; sy += 3) for (sx = -r; sx <= r && !found; sx += 3) {
-            var px2 = d.x + sx, py2 = d.y + sy;
-            if (px2 < 0 || py2 < 0 || px2 >= W || py2 >= W) continue;
-            if (inkd[(py2 * W + px2) * 4 + 3] > 0) found = true;
+          if (d.hit) return;
+          for (var hi = 0; hi < hitPts.length; hi++) {
+            var hx = hitPts[hi].x * W - d.x, hy = hitPts[hi].y * W - d.y;
+            if (hx * hx + hy * hy <= tol2) { d.hit = true; break; }
           }
-          d.hit = found;
         });
       }
+      hitPts = [];
+      dots.forEach(function (d) { if (d.hit) hitPts.push({ x: d.x / W, y: d.y / W }); });
       /* The guide path is computed from NORMALIZED coordinates,
-         after the ink (and with it the covered dots) has been
-         re-derived — so a resize keeps the same ink, the same
+         after coverage has been restored onto the rebuilt dots
+         from hitPts — so a resize keeps the same ink, the same
          coverage, and the same walk around the letter. */
       /* The guide path is decoration on the dots: if it ever
          fails, the dotted letter still stands (drawMarks simply
@@ -1451,15 +1520,23 @@
     function stamp(px, py) {
       /* One filled dot of pencil per stamp, chained densely by
          the pointermove handler — a single thin line, no stroke
-         pass and no highlight pass on top of it. */
+         pass and no highlight pass on top of it. The radius is
+         inkW/2 in MEASURED device px (k per CSS px), so the line
+         measures exactly inkW CSS px on screen at any density
+         and under any display scaling. Every newly covered dot
+         is remembered in hitPts, in normalized coordinates, so
+         coverage survives rebuilds by identity. */
       ctx.fillStyle = o.color;
-      ctx.beginPath(); ctx.arc(px, py, inkW * dpr / 2, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, inkW * k / 2, 0, 6.2832); ctx.fill();
       var fresh = 0;
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         if (d.hit) continue;
         var dx = d.x - px, dy = d.y - py;
-        if (dx * dx + dy * dy <= hitR * hitR) { d.hit = true; fresh++; }
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          d.hit = true; fresh++;
+          if (W) hitPts.push({ x: d.x / W, y: d.y / W });
+        }
       }
       /* Sparkles celebrate only NEW dots, and only ever decorate —
          they never touch the coverage math. The guide redraw is
@@ -1471,8 +1548,14 @@
       }
     }
     function point(e) {
+      /* Pointer → canvas device px by the MEASURED ratio (the
+         canvas's own backing size over its own displayed size),
+         re-measured on every event: the stamp lands exactly
+         under the finger even if the display scaling changed
+         since build(). */
       var rect = canvas.getBoundingClientRect();
-      return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
+      if (rect.width > 0) k = canvas.width / rect.width;
+      return { x: (e.clientX - rect.left) * k, y: (e.clientY - rect.top) * k };
     }
     canvas.addEventListener("pointerdown", function (e) {
       e.preventDefault();
@@ -1486,7 +1569,7 @@
       var p = point(e);
       var dx = p.x - last.x, dy = p.y - last.y;
       var dist = Math.hypot(dx, dy);
-      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * dpr / 4)));
+      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * k / 4)));
       for (var i = 1; i <= steps; i++) {
         var px = last.x + dx * i / steps, py = last.y + dy * i / steps;
         if (paintable(px, py)) stamp(px, py);
@@ -1498,6 +1581,9 @@
     function end() {
       if (drawing && o.onProgress) o.onProgress(frac(), dotsLeft());
       drawing = false; last = null;
+      /* A rebuild deferred during the drag runs now, with the
+         pointer up: coverage rides through it on hitPts. */
+      if (buildPending) { buildPending = false; build(); }
     }
     canvas.addEventListener("pointerup", end);
     canvas.addEventListener("pointercancel", end);
@@ -1520,6 +1606,7 @@
       reset: function () {
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
         dots.forEach(function (d) { d.hit = false; });
+        hitPts = [];
         /* The guide resets with the ink: no sparkles left hanging,
            and the light walks back to the start marker (drawDots
            finds it through beadPos, now the path's first dot). */
@@ -2373,9 +2460,10 @@
      (makeTracer, Piece 5) — this function's old private copy of the
      fit/pointer/ink code is deleted. What the set contributes is
      only its parameters: ghost text (the letter, its end-of-word
-     shape, or its word), line width and the coverage asked for —
-     so Set 1 is a thick marker and Set 3 a thin pencil, and ink
-     sticks only on the dotted guide here too. */
+     shape, or its word), its tolerance basis and the coverage
+     asked for — the ink itself never changes: one thin 4px
+     graphite pencil in every set (owner ruling, 2026-12-22), and
+     ink sticks only on the dotted guide here too. */
   function wireSheetTrace(spec, stage) {
     var T = SHEET_TRACE[spec.set] || SHEET_TRACE[2];
     var isWord = spec.type === "traceWord";
