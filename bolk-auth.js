@@ -1600,6 +1600,7 @@
         '<button type="button" class="bolk-btn small" id="bolk-copy-ref">Copy</button></div>' +
         '<p class="bolk-note" style="text-align:left">A friend can also type this link or its code in the signup form on their own device.</p>' +
         '<p class="bolk-msg" id="bolk-ref-msg" role="status"></p>' +
+        '<div id="bolk-share-row" class="bolk-dd-sec" hidden></div>' +
       '</div>' +
       '<div id="bolk-refs-box" class="bolk-dd-sec" hidden></div>';
     var title = $('bolk-account-title');
@@ -1662,6 +1663,7 @@
     if (refEl && !refEl.value) refEl.value = SITE + '/?ref=' + state.user.id;
     renderMeter();
     renderReferrals();
+    renderShareRow();
     renderGifts();
   }
 
@@ -1703,6 +1705,205 @@
       box.innerHTML = h;
       box.hidden = false;
     }, function () { box.hidden = true; });
+  }
+
+  /* ----- share row (Meter Plan Slice 2 amendment, 2026-12-22): one tap
+     opens the app with her personal link already inside the message.
+     The server rotates the variant per account per channel; every tap
+     serves the next one (never the same variant back-to-back).
+     WhatsApp pays +1 on her "I sent it" word (ledger-locked once).
+     Facebook/Instagram record a pending intent; +1 pays when the first
+     referred signup lands after it. Google button held: no real BOLK
+     Google review page exists, so no URL is invented here. ----- */
+  var _shareVariantsPromise = null;
+  function shareVariantsData() {
+    if (window.BOLK_SHARE_VARIANTS) return Promise.resolve(window.BOLK_SHARE_VARIANTS);
+    if (!_shareVariantsPromise) {
+      _shareVariantsPromise = new Promise(function (res) {
+        var sc = document.createElement('script');
+        sc.src = 'share-variants.js';
+        sc.onload = function () { res(window.BOLK_SHARE_VARIANTS || null); };
+        sc.onerror = function () { res(null); };
+        document.head.appendChild(sc);
+      });
+    }
+    return _shareVariantsPromise;
+  }
+  var shareUI = {
+    data: null,
+    next: { whatsapp: 0, facebook: 0, instagram: 0 },
+    states: { whatsapp: 'open', facebook: 'open', instagram: 'open' },
+    waConfirm: false,
+    note: ''
+  };
+  function shareCounts() {
+    var d = shareUI.data || {};
+    return {
+      whatsapp: (d.whatsapp || []).length || 1,
+      facebook: (d.facebook || []).length || 1,
+      instagram: (d.instagram || []).length || 1
+    };
+  }
+  function shareText(channel) {
+    if (!shareUI.data || !state.user) return '';
+    var arr = shareUI.data[channel] || [];
+    if (!arr.length) return '';
+    var idx = Math.min(Math.max(0, shareUI.next[channel] || 0), arr.length - 1);
+    var link = SITE + '/?ref=' + state.user.id;
+    return String(arr[idx] || '').replace(/\{link\}/g, link);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (res, rej) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) res(); else rej(new Error('copy failed'));
+      } catch (e) { rej(e); }
+    });
+  }
+  function shareAdvance(channel) {
+    var counts = shareCounts();
+    sb.rpc('share_advance', { p_channel: channel, p_count: counts[channel] }).then(function (r) {
+      if (!r.error && r.data && typeof r.data.next_index === 'number') {
+        shareUI.next[channel] = r.data.next_index;
+      }
+    }, function () {});
+  }
+  function shareBtnStyle(bg) {
+    return 'display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;' +
+      'min-width:5.4rem;padding:.6rem .5rem;border-radius:1rem;border:none;cursor:pointer;font:inherit;' +
+      'font-weight:800;font-size:.82rem;color:#fff;background:' + bg + ';box-shadow:0 4px 10px rgba(0,0,0,.14)';
+  }
+  function renderShareRow() {
+    var box = $('bolk-share-row');
+    if (!box || !state.user) return;
+    shareVariantsData().then(function (data) {
+      if (!data) { box.hidden = true; return; }
+      shareUI.data = data;
+      return sb.rpc('my_share_state', { p_counts: shareCounts() }).then(function (r) {
+        if (r.error || !r.data) { box.hidden = true; return; }
+        shareUI.next = r.data.next || shareUI.next;
+        var st = r.data.states || {};
+        shareUI.states.whatsapp = st.whatsapp || 'open';
+        shareUI.states.facebook = st.facebook || 'open';
+        shareUI.states.instagram = st.instagram || 'open';
+        drawShareRow(box);
+      }, function () { box.hidden = true; });
+    });
+  }
+  function drawShareRow(box) {
+    var st = shareUI.states;
+    var h = '<div class="bolk-dd-sub">Share in one tap — the message is ready</div>' +
+      '<p class="bolk-note" style="text-align:left">Your personal link is already inside every message. Tap an app to open it.</p>' +
+      '<div style="display:flex;gap:.55rem;flex-wrap:wrap;justify-content:flex-start;margin:.35rem 0">';
+    if (st.whatsapp === 'done') {
+      h += '<button type="button" disabled style="' + shareBtnStyle('#25D366') + ';opacity:.55">✅<span>WhatsApp</span><span style="font-size:.68rem">Done</span></button>';
+    } else if (shareUI.waConfirm) {
+      h += '<button type="button" id="bolk-share-wa-sent" style="' + shareBtnStyle('#128C7E') + '">✅<span>I sent it</span><span style="font-size:.68rem">give me my drop</span></button>';
+    } else {
+      h += '<button type="button" id="bolk-share-wa" style="' + shareBtnStyle('#25D366') + '">💬<span>WhatsApp</span></button>';
+    }
+    if (st.facebook === 'done') {
+      h += '<button type="button" disabled style="' + shareBtnStyle('#1877F2') + ';opacity:.55">✅<span>Facebook</span><span style="font-size:.68rem">Done</span></button>';
+    } else if (st.facebook === 'waiting') {
+      h += '<button type="button" disabled style="' + shareBtnStyle('#1877F2') + ';opacity:.7">⏳<span>Facebook</span><span style="font-size:.68rem">Waiting for your first friend</span></button>';
+    } else {
+      h += '<button type="button" id="bolk-share-fb" style="' + shareBtnStyle('#1877F2') + '">📘<span>Facebook</span></button>';
+    }
+    if (st.instagram === 'done') {
+      h += '<button type="button" disabled style="' + shareBtnStyle('#C13584') + ';opacity:.55">✅<span>Instagram</span><span style="font-size:.68rem">Done</span></button>';
+    } else if (st.instagram === 'waiting') {
+      h += '<button type="button" disabled style="' + shareBtnStyle('#C13584') + ';opacity:.7">⏳<span>Instagram</span><span style="font-size:.68rem">Waiting for your first friend</span></button>';
+    } else {
+      h += '<button type="button" id="bolk-share-ig" style="' + shareBtnStyle('#C13584') + '">📸<span>Instagram</span></button>';
+    }
+    h += '</div>';
+    if (shareUI.waConfirm) {
+      h += '<p class="bolk-note" style="text-align:left">Did WhatsApp open with your message ready? When you send it, tap “I sent it” to get your drop.</p>';
+    }
+    if (shareUI.note) {
+      h += '<p class="bolk-note" style="text-align:left">' + esc(shareUI.note) + '</p>';
+    }
+    h += '<p class="bolk-msg" id="bolk-share-msg" role="status"></p>';
+    box.innerHTML = h;
+    box.hidden = false;
+
+    var wa = $('bolk-share-wa');
+    if (wa) wa.addEventListener('click', function () {
+      var text = shareText('whatsapp');
+      if (!text) return;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      shareAdvance('whatsapp');
+      shareUI.waConfirm = true;
+      drawShareRow(box);
+    });
+    var waSent = $('bolk-share-wa-sent');
+    if (waSent) waSent.addEventListener('click', function () {
+      waSent.disabled = true;
+      sb.rpc('share_confirm_whatsapp').then(function (r) {
+        if (r.error) { msg('bolk-share-msg', r.error.message, 'err'); waSent.disabled = false; return; }
+        shareUI.waConfirm = false;
+        shareUI.states.whatsapp = 'done';
+        drawShareRow(box);
+        var d = r.data || {};
+        msg('bolk-share-msg', d.credited ? 'Thank you! 1 drop added. 💛'
+          : (d.already ? 'Already counted — thank you! 💛' : 'Share counted.'), 'ok');
+        renderMeter();
+      }, function () {
+        msg('bolk-share-msg', 'Could not send just now — please try again.', 'err');
+        waSent.disabled = false;
+      });
+    });
+    var fb = $('bolk-share-fb');
+    if (fb) fb.addEventListener('click', function () {
+      var text = shareText('facebook');
+      if (!text) return;
+      var link = SITE + '/?ref=' + state.user.id;
+      window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link) +
+        '&quote=' + encodeURIComponent(text), '_blank', 'noopener');
+      shareAdvance('facebook');
+      shareUI.states.facebook = 'waiting';
+      shareUI.note = '';
+      drawShareRow(box);
+      sb.rpc('share_record_intent', { p_channel: 'facebook' }).then(function (r) {
+        if (!r.error && r.data && r.data.state === 'done') {
+          shareUI.states.facebook = 'done';
+          drawShareRow(box);
+        }
+      }, function () {});
+    });
+    var ig = $('bolk-share-ig');
+    if (ig) ig.addEventListener('click', function () {
+      var text = shareText('instagram');
+      if (!text) return;
+      window.open('https://www.instagram.com/', '_blank', 'noopener');
+      shareAdvance('instagram');
+      shareUI.states.instagram = 'waiting';
+      shareUI.note = '';
+      copyText(text).then(function () {
+        shareUI.note = 'copied — paste it where you like';
+        drawShareRow(box);
+      }, function () {
+        shareUI.note = 'Could not copy automatically — copy it from the link above.';
+        drawShareRow(box);
+      });
+      drawShareRow(box);
+      sb.rpc('share_record_intent', { p_channel: 'instagram' }).then(function (r) {
+        if (!r.error && r.data && r.data.state === 'done') {
+          shareUI.states.instagram = 'done';
+          drawShareRow(box);
+        }
+      }, function () {});
+    });
   }
 
   /* ----- gifts: given + received, claim + "Continue it myself" ----- */
