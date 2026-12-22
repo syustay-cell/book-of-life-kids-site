@@ -110,6 +110,7 @@
   /* ===== SAMPLE VIEWER (mirrors shop.html) ===== */
   button.cta{font-family:inherit;border:none;cursor:pointer}
   #sampleViewer{position:fixed;inset:0;z-index:2000;background:rgba(43,29,10,.93);display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+  .ptag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.09em;color:#6b4f26;background:#f7ecd2;border:1.5px solid #b8860b;border-radius:999px;padding:.14rem .55rem;vertical-align:middle;margin-left:.4rem}
   #sampleViewer.open{display:flex}
   #sampleViewer .v-head{color:#fdf3d0;text-align:center;max-width:640px}
   #sampleViewer .v-head h3{font-size:1.35rem;color:#fdf3d0}
@@ -193,7 +194,8 @@
       <div class="card">
         <h3>📖 Parshas Ha'azinu — Ages 5–12 <span class="badge soon">On the way</span></h3>
         <p class="pages-line">Ages 5–12 · page count announced when the book is final</p>
-        <p>Longer stories, word searches, and Hebrew words to trace and then write. In production now — it joins the shelf the week it is truly ready.</p>
+        <p>Longer stories, word searches, and Hebrew words to trace and then write. The book joins this shelf the week it is truly ready — its listening room and the full movie are already here.</p>
+        <p class="center"><a class="cta" href="haazinu.html">🎧 Enter the listening room</a></p>
       </div>
       <div class="card">
         <h3>📖 Parashat Vayigash — Last Week <span class="badge soon">In preparation</span></h3>
@@ -204,7 +206,7 @@
         <h3>📖 Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
         <p class="pages-line">Ages 5–12 · <strong>40 pages</strong></p>
         <p>This week's book is ready: Yaakov gathers his sons and blesses each one, the whole story told in full — then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
-        <p class="center"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button">📖 Look inside</button> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+        <p class="center"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
       </div>
       <div class="card">
         <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
@@ -258,7 +260,7 @@
         <p>Then the doing begins: the whole story told across six pages, eight coloring pages — the fish of the blessing, Yehudah's lion, Yosef's fruitful branch, Binyamin's wolf — a word search, a match-the-blessing game, a maze, and count-and-find. Seven workbook pages to trace and write the Hebrew words, drawing pages, questions to answer in your own words, and pages to do together with a parent.</p>
         <p class="center">
           <a class="cta" href="vayechi.html">🎧 Listen free</a>
-          <button class="cta vayechi-look" type="button">📖 Look inside the book</button>
+          <button class="cta vayechi-look" type="button">📖 Look inside the book</button> <span class="ptag" data-ptag>PREVIEW</span>
           <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>
         </p>
       </div>
@@ -368,6 +370,7 @@
         document.getElementById('vTitle').textContent='📖 The Full Book — Look Inside';
         document.getElementById('vSub').textContent='All 40 pages, exactly as printed — the digital comes with the printed.';
         document.getElementById('vPrint').style.display='block';
+        var tg=document.querySelectorAll('[data-ptag]'); for(var t=0;t<tg.length;t++){tg[t].style.display='none';}
         if (v.classList.contains('open')) show(cur);
       }).catch(function(){});
     } else if (tries>0) { setTimeout(function(){tryFull(tries-1);},300); }
