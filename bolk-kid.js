@@ -153,14 +153,14 @@
     bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;gap:.5rem;align-items:center;background:rgba(255,253,246,.97);border:1.5px solid rgba(184,134,11,.5);border-radius:999px;padding:.45rem .6rem;box-shadow:0 14px 32px rgba(58,42,24,.25);font-family:Nunito,-apple-system,\'Segoe UI\',Roboto,Arial,sans-serif';
     var label = document.createElement('span');
     label.textContent = '🔑 ' + (sess.first_name || 'My Room');
-    label.style.cssText = 'font-weight:900;color:#265233;padding:0 .35rem';
+    label.style.cssText = 'font-weight:900;color:#2e9e5b;padding:0 .35rem';
     var home = document.createElement('a');
     home.href = 'kid.html?t=' + encodeURIComponent(sess.token);
     home.textContent = '🏠 My Room';
     home.style.cssText = 'font-weight:900;color:#3a2a18;text-decoration:none;background:linear-gradient(180deg,#f6dd8f,#e8c96a);border-radius:999px;padding:.5rem .95rem';
     var spk = document.createElement('button');
     spk.type = 'button'; spk.id = 'bolkKidSpk'; spk.textContent = '🔊 Hear this page';
-    spk.style.cssText = 'font-weight:800;color:#265233;background:#eef7ee;border:1.5px solid rgba(38,82,51,.35);border-radius:999px;padding:.5rem .9rem;cursor:pointer;font-family:inherit';
+    spk.style.cssText = 'font-weight:800;color:#2e9e5b;background:#eef7ee;border:1.5px solid rgba(46,158,91,.35);border-radius:999px;padding:.5rem .9rem;cursor:pointer;font-family:inherit';
     spk.addEventListener('click', function () {
       var bits = [];
       var h = document.querySelector('h1') || document.querySelector('h2');

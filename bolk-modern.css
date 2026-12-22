@@ -17,7 +17,7 @@
 
 :root{
   --parchment:#f7ecd2; --ink:#3a2a18; --gold:#b8860b; --gold-soft:rgba(184,134,11,.45);
-  --flame:#e07b2a; --green:#265233; --green-d:#173a21;
+  --flame:#e07b2a; --green:#2e9e5b; --green-d:#1f7a45;
   --card-bg:rgba(255,253,246,.96); --card-line:rgba(217,190,127,.55);
   --warm-shadow:0 18px 40px rgba(120,85,20,.13),0 3px 10px rgba(120,85,20,.08);
   --cta-shadow:0 12px 26px rgba(224,123,42,.35);
@@ -93,7 +93,7 @@ input[type="submit"]:hover{ filter:brightness(1.05); transform:translateY(-1px);
 }
 .cta.ghostbtn, .btn.ghost, .ghost{
   background:#fffef9 !important; color:var(--green) !important;
-  border:1.5px solid rgba(38,82,51,.4) !important;
+  border:1.5px solid rgba(46,158,91,.4) !important;
   box-shadow:0 6px 16px rgba(120,85,20,.10) !important;
 }
 .btnrow{ gap:.6rem; }
