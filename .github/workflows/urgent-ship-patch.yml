@@ -1,0 +1,33 @@
+name: TEMP urgent ship patch
+
+on:
+  push:
+    paths:
+      - 'refs_urgent_patch/**'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: urgent-ship
+      - name: Apply the urgent corrections
+        run: |
+          python3 refs_urgent_patch/patch1.py
+          python3 refs_urgent_patch/patch2.py
+      - name: Syntax check
+        run: |
+          node --check bolk-auth.js
+          node --check letters-data.js
+          ! grep -q 'buy.stripe.com' shop.html sponsor.html membership.html
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shop.html sponsor.html membership.html index.html bolk-auth.js letters-data.js
+          git commit -m "URGENT (Detective confusion check): legacy Stripe-link buy actions paused on shop/sponsor/membership (cards keep Being connected note; calculator live; $15 book card live); $15 card shows dated opening-price line; Member promises rewritten to samples+previews (Plus opens books in full); Nesher segol-segol"
+          git push
