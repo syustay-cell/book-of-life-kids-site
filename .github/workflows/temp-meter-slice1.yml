@@ -1,0 +1,39 @@
+name: TEMP meter slice1 apply
+
+on:
+  push:
+    paths:
+      - 'refs_meter_patch/READY'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: meter-slice1
+      - name: Rebuild payload
+        run: |
+          cat refs_meter_patch/c* | base64 -d > /tmp/payload.tgz
+          mkdir -p /tmp/payload && tar -xzf /tmp/payload.tgz -C /tmp/payload
+      - name: Apply patch and migration
+        run: |
+          python3 /tmp/payload/patch_auth.py
+          cp /tmp/payload/20261222-05-meter-plan-slice1.sql supabase/migrations/20261222-05-meter-plan-slice1.sql
+          node --check bolk-auth.js
+      - name: Commit candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bolk-auth.js supabase/migrations/20261222-05-meter-plan-slice1.sql
+          if git diff --cached --quiet; then echo nothing to commit; exit 1; fi
+          git commit -m "Meter Plan Slice 1: referral core - signup drop (+1, cap 5), paying drop (+4, attach-time check), cookie capture, signup friend-code field, safe my_referrals, free-month claim path removed"
+          git push
+      - name: Remove temp tooling
+        run: |
+          git rm -r refs_meter_patch .github/workflows/temp-meter-slice1.yml
+          git commit -m "Remove temp meter-slice1 tooling"
+          git push
