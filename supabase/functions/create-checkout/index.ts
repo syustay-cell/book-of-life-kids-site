@@ -33,8 +33,8 @@
 //     n = 0  -> 1000            (Rising Star — the $10 house alone)
 //     n = 1  -> 1000 + 3600     = 4600
 //     n = 2  -> 1000 + 7200     = 8200
-//     n = 3  -> 9900 flat       (Three-Child Deal; the $10 line is GONE)
-//     n >= 4 -> 9900 + 3300 * (n - 3)   (the deal STRETCHES at $33)
+//     n = 3  -> 10000 flat      (Three-Child Deal; the $10 line is GONE)
+//     n >= 4 -> 10000 + 3300 * (n - 3)  (the deal STRETCHES at $33)
 //   tier: n = 0 -> 'member', n >= 1 -> 'plus'.
 //   Gifts: term buttons 1/2/3/6 months prepaid once at monthly(n);
 //   the FULL YEAR button charges 10 * monthly(n) for a 12-month term.
@@ -57,12 +57,12 @@ const anon = createClient(
 // --- Stripe catalog anchors (verify in RUNBOOK.md §3 before deploy) ---
 const MEMBER_PRICE_ID = "price_1UottRKmpdjwBG8daRjJw8ct"; // $10/mo Member
 const PLUS_PRODUCT_ID = "prod_Vqb5V7F9YgZufv";             // Member Plus
-const DEAL_PRICE_ID = "price_1UpEvVKmpdjwBG8dOS5kw6xy";   // $99/mo deal
+const DEAL_PRICE_ID = "price_1UpaC1KmpdjwBG8dN8Jze6k4";   // $100/mo deal
 const SITE = "https://bookoflifekids.com";
 
 const MEMBER_CENTS = 1000;
 const BOX_CENTS = 3600;
-const DEAL_CENTS = 9900;
+const DEAL_CENTS = 10000;
 const STRETCH_CENTS = 3300;
 const MAX_CHILDREN = 12;
 
