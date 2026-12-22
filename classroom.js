@@ -989,8 +989,13 @@
          ask their own escalating share (SHEET_TRACE).
      The old model — free ink anywhere, completion by raw stroke
      length — is deleted outright.
-     opts: { wrap, canvas, ghost, glyph, width (CSS px), color,
-             need, litColor, onReady(ready), onProgress(frac, left) }
+     opts: { wrap, canvas, ghost, glyph, width (CSS px — the
+             tolerance basis: dot spacing and hit/paint reach,
+             tuned per context; it no longer draws anything),
+             inkWidth (CSS px — the DRAWN line: one thin pencil,
+             4, at every level by owner ruling), color (the ink:
+             one graphite at every level), need, litColor,
+             onReady(ready), onProgress(frac, left) }
      Returns { reset, frac, isReady, canvas, guide }. */
 
   /* ----- The guide path (Trace Perfection Pass, 2026-12-22) -----
@@ -1101,6 +1106,15 @@
     var drawing = false, last = null, ready = false;
     var dots = [], paint = null, PW = 0, CELL = 4;
     var spacing = 14, hitR = 16, paintR = 16, W = 0, dpr = 1;
+    /* The grid step the dots were actually sampled on: starts at
+       `spacing` and is refined by build() whenever a letter would
+       otherwise come out with too few dots (the dot floor). */
+    var dotStep = 14;
+    /* The drawn ink (owner ruling, 2026-12-22): ONE thin pencil at
+       every level — 4 CSS px of graphite, lesson and worksheets
+       alike, never a marker. The sets escalate by coverage
+       threshold (o.need) and choices, never by ink width. */
+    var inkW = o.inkWidth || 4;
     /* Guide-path state (Perfection Pass): `path` is the traversal
        over the current dots (indices into dots, in visit order);
        each dot carries ord/seg/segStart from it. The bead, the
@@ -1240,23 +1254,27 @@
       if (!gtx || !W) return;
       now = now || 0;
       gtx.clearRect(0, 0, guide.width, guide.height);
+      var dotR = Math.min(spacing, dotStep);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         gtx.beginPath();
         if (ready) {
           gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * dpr;
           gtx.fillStyle = o.litColor;
-          gtx.arc(d.x, d.y, spacing * 0.36, 0, 6.2832);
+          gtx.arc(d.x, d.y, dotR * 0.36, 0, 6.2832);
         } else {
           gtx.shadowBlur = 0;
           gtx.fillStyle = "rgba(176,141,87,.75)";
-          gtx.arc(d.x, d.y, spacing * 0.30, 0, 6.2832);
+          gtx.arc(d.x, d.y, dotR * 0.30, 0, 6.2832);
         }
         gtx.fill();
       }
       gtx.shadowBlur = 0;
-      if (!ready) drawMarks(now);
-      drawSparkles(now);
+      /* The guide layer (bead, chevrons, sparkles) is decoration
+         riding on the dotted letter: if it ever throws, the dots
+         above still stand and the tracer keeps working. */
+      if (!ready) { try { drawMarks(now); } catch (e) { } }
+      try { drawSparkles(now); } catch (e) { sparkles = []; }
     }
     /* One quiet animation loop per tracer, alive only while it
        has something to do: the bead's breathing (motion permitting)
@@ -1310,40 +1328,81 @@
       paintR = o.width * dpr * 0.5 + spacing * 0.8;
       /* Rasterize the glyph at the ghost's own computed font, then
          center the mask by the glyph's own ink box — so the dots sit
-         exactly where the letter sits. */
+         exactly where the letter sits.
+         SCALE LAW (defect fix, 2026-12-22): the canvas is sized in
+         DEVICE pixels (W = CSS width × dpr) but the ghost's computed
+         font-size is in CSS pixels, so the raster font must be
+         multiplied by the same factor (W / rect.width). Drawing at
+         the raw CSS size shrank the glyph as the display density
+         rose while the sampling grid grew with dpr — at dpr 3 the
+         grid found THREE dots for Aleph on the live site (2–5 in
+         harness reproduction at dpr 2–3, vs 23 at dpr 1). With the
+         factor applied, a letter rasterizes at the same relative
+         size at every density. */
       var cs = window.getComputedStyle(ghost);
-      var m = document.createElement("canvas"); m.width = W; m.height = W;
-      var mx = m.getContext("2d");
-      mx.font = (cs.fontWeight || "400") + " " + cs.fontSize + " " + cs.fontFamily;
-      mx.textAlign = "center"; mx.textBaseline = "middle";
-      mx.fillStyle = "#000";
-      mx.fillText(o.glyph, W / 2, W / 2);
-      var img = mx.getImageData(0, 0, W, W).data;
-      var minX = W, minY = W, maxX = -1, maxY = -1, x, y;
-      for (y = 0; y < W; y += 2) for (x = 0; x < W; x += 2) {
-        if (img[(y * W + x) * 4 + 3] > 110) {
-          if (x < minX) minX = x; if (x > maxX) maxX = x;
-          if (y < minY) minY = y; if (y > maxY) maxY = y;
+      var pxPerCss = rect.width ? W / rect.width : dpr;
+      var fsDev = (parseFloat(cs.fontSize) || 0) * pxPerCss;
+      function raster(fontStr) {
+        var c = document.createElement("canvas"); c.width = W; c.height = W;
+        var x2 = c.getContext("2d");
+        x2.font = fontStr;
+        x2.textAlign = "center"; x2.textBaseline = "middle";
+        x2.fillStyle = "#000";
+        x2.fillText(o.glyph, W / 2, W / 2);
+        var data = x2.getImageData(0, 0, W, W).data;
+        var aX = W, aY = W, bX = -1, bY = -1, xx, yy;
+        for (yy = 0; yy < W; yy += 2) for (xx = 0; xx < W; xx += 2) {
+          if (data[(yy * W + xx) * 4 + 3] > 110) {
+            if (xx < aX) aX = xx; if (xx > bX) bX = xx;
+            if (yy < aY) aY = yy; if (yy > bY) bY = yy;
+          }
         }
+        return { canvas: c, minX: aX, minY: aY, maxX: bX, maxY: bY };
       }
+      var fontStr = fsDev > 0
+        ? (cs.fontWeight || "400") + " " + fsDev + "px " + cs.fontFamily
+        : "400 " + Math.round(W * 0.52) + "px serif";
+      var rz = raster(fontStr);
+      /* If the glyph came out empty or implausibly small for its em
+         — a rejected font string leaves the canvas sitting on its
+         tiny default font — rasterize once more with a plain serif
+         at the intended size rather than tracing a sliver. */
+      if (rz.maxX < 0 || (fsDev > 0 && rz.maxX - rz.minX < fsDev * 0.08 && rz.maxY - rz.minY < fsDev * 0.10)) {
+        rz = raster("400 " + Math.round(fsDev > 0 ? fsDev : W * 0.52) + "px serif");
+      }
+      var minX = rz.minX, minY = rz.minY, maxX = rz.maxX, maxY = rz.maxY;
       var mask = document.createElement("canvas"); mask.width = W; mask.height = W;
       var kx = mask.getContext("2d");
-      if (maxX >= 0) kx.drawImage(m, (W - (maxX - minX)) / 2 - minX, (W - (maxY - minY)) / 2 - minY);
+      if (maxX >= 0) kx.drawImage(rz.canvas, (W - (maxX - minX)) / 2 - minX, (W - (maxY - minY)) / 2 - minY);
       var kd = kx.getImageData(0, 0, W, W).data;
       function opaque(px, py) {
         if (px < 0 || py < 0 || px >= W || py >= W) return false;
         return kd[(py * W + px) * 4 + 3] > 110;
       }
-      dots = [];
-      var gx, gy;
-      for (gy = spacing / 2; gy < W; gy += spacing) for (gx = spacing / 2; gx < W; gx += spacing) {
-        var cx = Math.round(gx), cy = Math.round(gy), ok = 0, half = Math.round(spacing / 2);
-        if (!opaque(cx, cy)) continue;
-        if (opaque(cx + half, cy)) ok++;
-        if (opaque(cx - half, cy)) ok++;
-        if (opaque(cx, cy + half)) ok++;
-        if (opaque(cx, cy - half)) ok++;
-        if (ok >= 1) dots.push({ x: cx, y: cy, hit: false });
+      /* Sample the mask into dots, starting on the `spacing` grid.
+         DOT FLOOR (same fix): a traceable letter needs dozens of
+         dots. If a letter ever samples below the floor, refine the
+         step and sample again — no letter may silently shrink to a
+         handful of dots again, whatever changes around it. */
+      function sampleDots(step) {
+        var out = [], gx, gy, half = Math.round(step / 2);
+        for (gy = step / 2; gy < W; gy += step) for (gx = step / 2; gx < W; gx += step) {
+          var cx = Math.round(gx), cy = Math.round(gy), ok = 0;
+          if (!opaque(cx, cy)) continue;
+          if (opaque(cx + half, cy)) ok++;
+          if (opaque(cx - half, cy)) ok++;
+          if (opaque(cx, cy + half)) ok++;
+          if (opaque(cx, cy - half)) ok++;
+          if (ok >= 1) out.push({ x: cx, y: cy, hit: false });
+        }
+        return out;
+      }
+      dotStep = spacing;
+      dots = sampleDots(dotStep);
+      var refine = 0;
+      while (dots.length < 60 && dotStep > spacing / 6 && refine < 5) {
+        dotStep = dotStep / 1.6; refine++;
+        dots = sampleDots(dotStep);
       }
       /* Ink may stick only within reach of a dot — nowhere else. */
       PW = Math.ceil(W / CELL);
@@ -1374,7 +1433,10 @@
          after the ink (and with it the covered dots) has been
          re-derived — so a resize keeps the same ink, the same
          coverage, and the same walk around the letter. */
-      computePath();
+      /* The guide path is decoration on the dots: if it ever
+         fails, the dotted letter still stands (drawMarks simply
+         finds no path and draws nothing). */
+      try { computePath(); } catch (e) { path = []; }
       ghost.classList.add("dotted");
       drawDots();
       setReady(frac() >= o.need);
@@ -1387,8 +1449,11 @@
       return paint[cy * PW + cx] === 1;
     }
     function stamp(px, py) {
+      /* One filled dot of pencil per stamp, chained densely by
+         the pointermove handler — a single thin line, no stroke
+         pass and no highlight pass on top of it. */
       ctx.fillStyle = o.color;
-      ctx.beginPath(); ctx.arc(px, py, o.width * dpr / 2, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, inkW * dpr / 2, 0, 6.2832); ctx.fill();
       var fresh = 0;
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
@@ -1421,7 +1486,7 @@
       var p = point(e);
       var dx = p.x - last.x, dy = p.y - last.y;
       var dist = Math.hypot(dx, dy);
-      var steps = Math.max(1, Math.ceil(dist / Math.max(2, o.width * dpr / 4)));
+      var steps = Math.max(1, Math.ceil(dist / Math.max(2, inkW * dpr / 4)));
       for (var i = 1; i <= steps; i++) {
         var px = last.x + dx * i / steps, py = last.y + dy * i / steps;
         if (paintable(px, py)) stamp(px, py);
@@ -1439,6 +1504,14 @@
     var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function () { build(); }) : null;
     if (ro) ro.observe(wrap);
     build();
+    /* If the page's fonts were still loading when the first build
+       rasterized the glyph, rebuild once they land — build() lifts
+       and rescales the child's ink, so the redo is invisible in
+       use. (A build that ran at zero width stays deferred to the
+       ResizeObserver above, which fires when the wrap gains size.) */
+    if (typeof document !== "undefined" && document.fonts && document.fonts.ready && document.fonts.status !== "loaded") {
+      document.fonts.ready.then(function () { build(); });
+    }
     return {
       canvas: canvas,
       guide: guide,
@@ -1466,13 +1539,14 @@
     var panel = document.getElementById("lessonPanel");
     var cb = panel.querySelector("[data-complete]");
     var tracer = null;
-    /* The lesson trace is the thick teaching stage of the workbook:
-       a 16 CSS px amber marker (the worksheet sets then thin it
-       down — 26 → 15 → 7 → 5). Its width is the workbook standard
-       and stays. */
+    /* The lesson trace: tolerance basis 16 (dot spacing and hit
+       reach, as tuned in Piece 5). The INK is the owner's thin
+       pencil — 4 CSS px graphite, here and in every worksheet
+       (ruling, 2026-12-22): never a marker again. The light-up in
+       the letter's own color (litColor) is separate and stays. */
     tracer = makeTracer({
       wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
-      glyph: L.glyph, width: 16, color: "#f59e0b", need: 0.98, litColor: L.color,
+      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(74,74,74,0.85)", need: 0.98, litColor: L.color,
       onReady: function (r) {
         if (r) {
           hint.textContent = "Beautiful tracing! 🌟 " + L.name + " lit up!";
@@ -1917,9 +1991,11 @@
      Serg's AMENDED cadence (2026-12-21 ~19:11 — this replaces the
      one-set draft outright; the old cadence is not kept anywhere):
      under every letter sits a stack of digital worksheets. Per
-     letter per day: THREE SETS OF SEVEN (21 sheets). Set 1 is the
-     thickest and easiest, Set 2 medium, Set 3 thin like a pencil —
-     the pencil progression rides the sets. Activities vary across
+     letter per day: THREE SETS OF SEVEN (21 sheets). The sets
+     escalate in what they ask — coverage and choices — while the
+     ink stays one thin pencil line at every level (owner ruling,
+     2026-12-22, superseding the marker-to-pencil width ladder
+     this port first shipped with). Activities vary across
      the sets (trace first, then find / circle-the-sound / match /
      first-letter / name-it — the activity types this classroom
      already runs), the mix rotates by weekday, and the week
@@ -1961,20 +2037,23 @@
     name:      { icon: "🏷️", label: "Name it" }
   };
   var SHEET_SET_LABEL = {
-    1: "Set 1 · Big thick lines",
-    2: "Set 2 · A little thinner",
-    3: "Set 3 · Thin, like a pencil",
-    4: "More sheets · The thinnest pencil"
+    1: "Set 1 · First steps",
+    2: "Set 2 · Getting stronger",
+    3: "Set 3 · Pencil time",
+    4: "More sheets · More pencil time"
   };
-  /* The pencil progression, in numbers: line width shrinks and the
-     coverage of the dotted guide asked for grows as the sets climb.
-     (Piece 5: `cover` is the share of guide dots the one ink engine
-     requires — the old raw ink-length totals are deleted.) */
+  /* The set escalation, in numbers (owner ruling, 2026-12-22):
+     the ink NEVER changes — one 4px graphite pencil in every set.
+     What grows as the sets climb is `cover`, the share of guide
+     dots the one ink engine requires (Piece 5: the old raw
+     ink-length totals are deleted). `w` survives only as each
+     set's tolerance basis inside makeTracer (dot spacing and
+     hit/paint reach, as tuned) — it draws nothing. */
   var SHEET_TRACE = {
-    1: { w: 26, cover: 0.85, color: "#f59e0b" },
-    2: { w: 15, cover: 0.9, color: "#f59e0b" },
-    3: { w: 7, cover: 0.95, color: "#57534e" },
-    4: { w: 5, cover: 0.95, color: "#57534e" }
+    1: { w: 26, cover: 0.85, color: "rgba(74,74,74,0.85)" },
+    2: { w: 15, cover: 0.9, color: "rgba(74,74,74,0.85)" },
+    3: { w: 7, cover: 0.95, color: "rgba(74,74,74,0.85)" },
+    4: { w: 5, cover: 0.95, color: "rgba(74,74,74,0.85)" }
   };
 
   function sheetToday() { return new Date().toISOString().slice(0, 10); }
@@ -2096,7 +2175,7 @@
     var setsToShow = [1, 2, 3];
     if (remain <= 0) setsToShow.push(4);
     var h = '<div class="sheets"><div class="sheets-head"><h4>📚 Today\'s Worksheets — ' + L.name + '</h4>' +
-      '<p class="sheets-sub">Three sets of seven sheets: thick lines first, then thinner — like moving from a marker to a pencil. ' +
+      '<p class="sheets-sub">Three sets of seven sheets, all in the same thin pencil line — each set asks a little more of you. ' +
       (remain > 0
         ? '<strong>' + remain + ' more sheet' + (remain === 1 ? '' : 's') + '</strong> today.'
         : '<strong>All of today\'s sheets are done! 🎉</strong> More practice is waiting in the stack below.') +
@@ -2302,7 +2381,7 @@
     var isWord = spec.type === "traceWord";
     var what = isWord ? "the word " + spec.L.wordTranslit : spec.L.name + (spec.finalForm ? " Sofit" : "");
     stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-title">' + (isWord ? "Trace the word ✏️" : "Trace " + what + " ✏️") + '</p>' +
-      '<p class="sheets-sub">' + (spec.set <= 1 ? "Big thick lines — trace right over it, nice and slow." : spec.set === 2 ? "A little thinner now — stay right on it." : "Thin as a pencil — slow and careful wins.") + '</p>' +
+      '<p class="sheets-sub">' + (spec.set <= 1 ? "Your pencil line — trace right over it, nice and slow." : spec.set === 2 ? "Same pencil — stay right on the dots." : "Same pencil — slow and careful wins.") + '</p>' +
       '<div class="trace-wrap" id="sheetTraceWrap"><div class="trace-ghost hebrew' + (isWord ? ' sheet-ghost-word' : '') + '" lang="he" aria-hidden="true">' + spec.glyph + '</div>' +
       '<canvas id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
       '<div class="trace-row"><p class="hint" id="sheetHint" role="status">Keep tracing over the whole ' + (isWord ? "word" : "letter") + '…</p>' +
@@ -2316,7 +2395,7 @@
       wrap: document.getElementById("sheetTraceWrap"),
       canvas: document.getElementById("sheetCanvas"),
       ghost: stage.querySelector(".trace-ghost"),
-      glyph: spec.glyph, width: T.w, color: T.color, need: T.cover, litColor: "#b8860b",
+      glyph: spec.glyph, width: T.w, inkWidth: 4, color: T.color, need: T.cover, litColor: "#b8860b",
       onReady: function (r) {
         if (r) { hint.textContent = "Beautiful tracing! 🌟"; if (doneBtn) doneBtn.disabled = false; }
         else if (doneBtn) doneBtn.disabled = true;
