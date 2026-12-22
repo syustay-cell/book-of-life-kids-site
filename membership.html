@@ -173,7 +173,7 @@
              2026-12-21) — one buy path, priced by name, no parallel
              tracks. -->
         <p style="margin-top:.4rem;font-size:.92rem">Every child gets their own box, with their name on it — that’s why the box is per child. In the calculator below you tap the children who get a box, and it builds your exact price, child by child.</p>
-        <p style="margin-top:.55rem;font-size:.92rem"><strong>Three children? One flat $99 a month</strong> — the family membership is included, every child gets their box, and there is nothing else to add. Past three, each next child is $33. The calculator applies the deal by itself.</p>
+        <p style="margin-top:.55rem;font-size:.92rem"><strong>Three children? One flat $100 a month</strong> — the family membership is included, every child gets their box, and there is nothing else to add. Past three, each next child is $33. The calculator applies the deal by itself.</p>
         <p style="margin-top:.7rem"><a class="cta" href="#calculator">📚 Build it in the family calculator ↓</a></p>
       </div>
 
@@ -516,8 +516,8 @@
     if (n <= 0) return 1000;
     if (n === 1) return 4600;
     if (n === 2) return 8200;
-    if (n === 3) return 9900;
-    return 9900 + 3300 * (n - 3);
+    if (n === 3) return 10000;
+    return 10000 + 3300 * (n - 3);
   }
   function receiptLines(n, names) {
     var lines = [];
@@ -527,7 +527,7 @@
       for (var i = 0; i < n; i++) lines.push({ label: (names[i] || 'Child') + '’s box', cents: 3600 });
       return lines;
     }
-    lines.push({ label: 'Three-Child Deal — the whole family', cents: 9900 });
+    lines.push({ label: 'Three-Child Deal — the whole family', cents: 10000 });
     for (var j = 3; j < n; j++) lines.push({ label: (names[j] || 'Child') + '’s box (deal price)', cents: 3300 });
     return lines;
   }
