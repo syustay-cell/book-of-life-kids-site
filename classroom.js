@@ -1016,6 +1016,37 @@
          stroke picks up when the finger arrives there, lifted
          or still down. See flushRun, the junction sort in
          skeletonPaths, and the `brk` derivation in build().
+       - MULTI-STROKE PICKUP (2026-12-22): the sequence is per
+         STROKE, not global. The junction fix left a fragility:
+         which strokes the traversal emits, in which order and
+         direction, depends on the font that rasterized the
+         glyph — the same letter in the client's Times New
+         Roman orders its strokes differently than in the test
+         fonts — so a natural drag that traced one arm, then
+         the diagonal, then the other arm stalled forever at
+         the first stroke whose turn had not come, its dots
+         dead under the passing finger (seen live on Aleph:
+         both arms inked, "23 dots still waiting", the
+         diagonal dark at both ends, twice). Now any UNTOUCHED
+         stroke starts when the finger — lifted, or still down
+         from the stroke before — arrives within tolerance of
+         EITHER of its end dots, and its dots then connect in
+         order FROM THAT END: the stroke's direction is fixed
+         by the end the finger met first. One stroke is active
+         at a time; finishing it frees the finger to pick up
+         the next from wherever it stands. Inside a stroke
+         nothing changed: strict sequence, the segment test,
+         the Voronoi guard, ink only between consecutive dots
+         of the stroke, never across a break, and an arrival
+         anywhere that is not an untouched stroke's end dot
+         still does nothing. The bead stands on the active
+         stroke's next dot; with none active it stands on the
+         earliest untouched stroke's start, as before. A
+         stroke's direction survives a rebuild by derivation:
+         connections inside a stroke are always a run from one
+         end, so the hit pattern IS the direction (a run from
+         the stroke's first dot = forward, from its last =
+         backward) — there is nothing else to remember.
        - THE INK is a THIN MARKER (owner ruling, supersedes the
          pencil rounds): ~5 CSS px, warm dark gray, round caps.
          The worksheet sets escalate by CONNECTION TOLERANCE
@@ -1520,14 +1551,26 @@
     var tolMult = o.tol || 1.2;
     /* Guide state: `path` is the identity walk over `dots` (the
        dots are stored IN connection order); each dot carries
-       ord/seg/segStart from the skeleton sampling. `nextIdx` is
-       the bead — the first unconnected dot; dots connect only in
-       order, so the bead is simply that. The bead, the start
-       rings, the chevrons and the fingertip sparkles render on
-       the guide canvas in drawDots' own pass — no DOM overlays,
-       so nothing can drift from the canvas on resize. */
+       ord/seg/segStart from the skeleton sampling. The bead
+       stands on the dot the finger is being led to — the active
+       stroke's next dot, or the earliest untouched stroke's
+       start when no stroke is active (beadPos below). The bead,
+       the start rings, the chevrons and the fingertip sparkles
+       render on the guide canvas in drawDots' own pass — no DOM
+       overlays, so nothing can drift from the canvas on
+       resize. */
     var path = [], sparkles = [], rafId = 0, guideDirty = false;
-    var nextIdx = 0;
+    /* Stroke state (multi-stroke pickup, 2026-12-22): `strokes`
+       partitions the dots at the stroke breaks build() derives
+       — each entry is {a, b, dir, next, got, done}: the dot
+       range [a, b), the direction the stroke was started in
+       (0 = untouched, 1 = from its first dot, -1 = from its
+       last), the next dot to connect, how many dots stand
+       connected, and whether it is finished. `active` is the
+       one stroke in progress — a stroke stays active until it
+       is finished; only then can another stroke start. Every
+       dot also carries its stroke's index as d.stroke. */
+    var strokes = [], active = null;
     /* CONNECTION MEMORY (the coverage-by-identity law, carried
        into Round 6): `connNorm` remembers the connected dots in
        normalized coordinates. A rebuild restores connections
@@ -1556,11 +1599,49 @@
 
     function dotsLeft() { var n = 0; for (var i = 0; i < dots.length; i++) if (!dots[i].hit) n++; return n; }
     function frac() { return dots.length ? (dots.length - dotsLeft()) / dots.length : 0; }
-    /* The bead is the next dot to connect — with sequential
-       connection there is no other candidate, and the round-5
-       frontier logic (which existed because coverage could run
-       ahead of the light) is deleted with the model it served. */
-    function beadPos() { return nextIdx < dots.length ? nextIdx : -1; }
+    /* The bead is the dot the light leads to: the active
+       stroke's next dot while a stroke is in progress, else
+       the earliest untouched stroke's start dot (which wears
+       the start ring), else nowhere. The round-5 frontier
+       logic (which existed because coverage could run ahead
+       of the light) is deleted with the model it served. */
+    function beadPos() {
+      if (active) return active.next;
+      for (var i = 0; i < strokes.length; i++) if (strokes[i].dir === 0) return strokes[i].a;
+      return -1;
+    }
+    /* (Re)derive every stroke's state from the dots' hit
+       flags — after build() has laid the dots and restored
+       the connections onto them. Direction needs no memory of
+       its own: connections inside a stroke are always a run
+       from the end the stroke was started at, so a run of hit
+       dots standing at a stroke's first end means forward and
+       a run at its last end means backward, and `next` is the
+       first unconnected dot met walking from that end. A
+       stroke with hits is the active one (there can be only
+       one: a stroke stays active until finished, so at most
+       one stroke can stand part-connected). */
+    function deriveStrokeStates() {
+      active = null;
+      strokes.forEach(function (st) {
+        var len = st.b - st.a, got = 0, i;
+        for (i = st.a; i < st.b; i++) if (dots[i].hit) got++;
+        st.got = got;
+        st.done = len > 0 && got === len;
+        if (st.done) { st.next = -1; if (!st.dir) st.dir = 1; return; }
+        if (!got) { st.dir = 0; st.next = st.a; return; }
+        if (dots[st.a].hit) {
+          st.dir = 1;
+          st.next = st.a;
+          while (st.next < st.b && dots[st.next].hit) st.next++;
+        } else {
+          st.dir = -1;
+          st.next = st.b - 1;
+          while (st.next >= st.a && dots[st.next].hit) st.next--;
+        }
+        active = st;
+      });
+    }
     function spawnSparkles(x, y, n) {
       var now = performance.now();
       for (var i = 0; i < n && sparkles.length < 60; i++) {
@@ -1764,90 +1845,158 @@
        the path, because the line IS the path. The first dot
        wears a lone marker dot, as before. Connect, remember the
        connection (normalized) for rebuilds, light the sparkles,
-       advance the bead. The ONLY way ink or progress happens. */
+       advance the bead. The ONLY way ink or progress happens.
+       (Multi-stroke pickup, 2026-12-22: "the previous dot" is
+       the previously connected dot OF THE SAME STROKE in its
+       direction of travel — dots[ti − 1] for a forward stroke,
+       dots[ti + 1] for a backward one — and a stroke's first
+       connection wears the lone marker dot, so ink still never
+       crosses a break, in either direction.) */
     function connectDot(ti) {
-      var d = dots[ti], pts;
-      /* The first dot — and the first dot after a stroke break
-         — wears a lone marker dot: ink never crosses a break. */
-      if (ti === 0 || d.brk) pts = [{ x: d.x, y: d.y }];
-      else pts = [{ x: dots[ti - 1].x, y: dots[ti - 1].y }, { x: d.x, y: d.y }];
+      var d = dots[ti], st = strokes[d.stroke], pts;
+      var pv = st && st.got > 0 ? dots[ti - st.dir] : null;
+      if (pv && pv.hit) pts = [{ x: pv.x, y: pv.y }, { x: d.x, y: d.y }];
+      else pts = [{ x: d.x, y: d.y }];
       drawInkSeg(pts);
       d.hit = true;
       connNorm.push({ x: d.x / W, y: d.y / W });
       syncMemory();
       if (motionOK) spawnSparkles(d.x, d.y, 4);
-      nextIdx = ti + 1;
-      while (nextIdx < dots.length && dots[nextIdx].hit) nextIdx++;
+      if (st) {
+        st.got++;
+        if (ti === (st.dir === 1 ? st.b - 1 : st.a)) {
+          st.done = true; st.next = -1;
+          if (active === st) active = null;
+        } else st.next = ti + st.dir;
+      }
       guideDirty = true;
-      if (nextIdx >= dots.length && dots.length) setReady(true);
+      if (dots.length && dotsLeft() === 0) setReady(true);
       if (o.onProgress) o.onProgress(frac(), dotsLeft());
     }
-    /* One pointer movement (a → b) against the bead, tested as
-       a SEGMENT (Round 7, Fix B, 2026-12-22): the next dot
-       connects at the FIRST point of the movement that is both
-       within tolerance of the dot's centre and nearer the dot
-       than the dot just connected (the Voronoi guard, unchanged:
-       the tolerance is wider than the dot spacing, and the line
-       never runs ahead of the hand). Both conditions are solved
-       exactly along the segment — the within-tolerance points
-       form an interval (a quadratic in the travel parameter),
-       the nearer-than-previous points a half-line (the squared
-       terms cancel) — so the test is the exact limit of sampling
-       the movement ever finer: no event rate, however coarse,
-       can skip a dot the movement genuinely passes, and the
-       connection lands where a sampled test would first have
-       found it, never deeper into the movement. After a
-       connection the test continues along the REMAINDER of the
-       same movement, from the connection point onward, so one
-       fast drag connects every dot it passes, in order; a
-       movement that passes nowhere near the bead does nothing —
-       no ink, no progress; the guidance IS the product. */
+    /* One movement tested against ONE dot, as a SEGMENT
+       (Round 7, Fix B, 2026-12-22): the dot connects at the
+       FIRST point of the movement (sx,sy) → (bx,by) that is
+       both within tolerance of the dot's centre and nearer the
+       dot than the dot just connected (the Voronoi guard,
+       unchanged: the tolerance is wider than the dot spacing,
+       and the line never runs ahead of the hand). Both
+       conditions are solved exactly along the segment — the
+       within-tolerance points form an interval (a quadratic in
+       the travel parameter), the nearer-than-previous points a
+       half-line (the squared terms cancel) — so the test is
+       the exact limit of sampling the movement ever finer: no
+       event rate, however coarse, can skip a dot the movement
+       genuinely passes, and the connection lands where a
+       sampled test would first have found it, never deeper
+       into the movement. Returns the travel parameter s of the
+       connection point, or −1 when the movement never
+       qualifies. `pv` is the previously connected dot of the
+       same stroke (the guard's reference), or null for a
+       stroke's first dot, which has nothing to be nearer
+       than. */
+    function segDotS(sx, sy, bx, by, d, pv) {
+      var vx = bx - sx, vy = by - sy;
+      var wx = sx - d.x, wy = sy - d.y;
+      var A = vx * vx + vy * vy;
+      var B = 2 * (wx * vx + wy * vy);
+      var C = wx * wx + wy * wy - tolPx * tolPx;
+      var lo = 0, hi = 1;
+      if (A > 0) {
+        var disc = B * B - 4 * A * C;
+        if (disc < 0) return -1;
+        var sq = Math.sqrt(disc);
+        lo = Math.max(0, (-B - sq) / (2 * A));
+        hi = Math.min(1, (-B + sq) / (2 * A));
+        if (lo > hi) return -1;
+      } else if (C > 0) return -1;
+      var s = lo;
+      if (pv) {
+        var ex = sx - pv.x, ey = sy - pv.y;
+        var g0 = (wx * wx + wy * wy) - (ex * ex + ey * ey);
+        var g1 = 2 * ((wx - ex) * vx + (wy - ey) * vy);
+        if (g1 < 0) {
+          var sNeed = -g0 / g1;
+          if (sNeed >= s) s = sNeed + 1e-9;
+          if (s > hi) return -1;
+        } else if (g0 + g1 * s >= 0) return -1;
+      }
+      return s;
+    }
+    /* Start a stroke at the end dot the finger met (multi-
+       stroke pickup): the end fixes the direction — from the
+       stroke's first dot forward, from its last dot backward —
+       and the end dot connects on the spot. */
+    function activateStroke(st, endIdx) {
+      st.dir = endIdx === st.a || st.b - st.a === 1 ? 1 : -1;
+      st.next = endIdx;
+      active = st;
+      connectDot(endIdx);
+    }
+    /* One pointer movement (a → b), spent dot by dot along its
+       remainder, exactly as Fix B spent it — but the movement
+       is spent against the ACTIVE stroke's next dot, or, when
+       no stroke is active, against the END DOTS of every
+       untouched stroke: the earliest contact along the
+       movement starts that stroke (multi-stroke pickup,
+       2026-12-22), and the remainder of the same movement
+       continues inside it, so one fast drag flows stroke to
+       stroke without lifting. While a stroke is active,
+       arrivals anywhere else — even on another stroke's end
+       dot — do nothing: one stroke at a time, finished before
+       the next begins. A movement that qualifies nowhere does
+       nothing at all — no ink, no progress; the guidance IS
+       the product. */
     function tryConnectSeg(a, b) {
       var sx = a.x, sy = a.y, guard = 0;
-      while (nextIdx < dots.length && guard++ < 1000) {
-        var d = dots[nextIdx];
-        var vx = b.x - sx, vy = b.y - sy;
-        var wx = sx - d.x, wy = sy - d.y;
-        var A = vx * vx + vy * vy;
-        var B = 2 * (wx * vx + wy * vy);
-        var C = wx * wx + wy * wy - tolPx * tolPx;
-        var lo = 0, hi = 1;
-        if (A > 0) {
-          var disc = B * B - 4 * A * C;
-          if (disc < 0) break;
-          var sq = Math.sqrt(disc);
-          lo = Math.max(0, (-B - sq) / (2 * A));
-          hi = Math.min(1, (-B + sq) / (2 * A));
-          if (lo > hi) break;
-        } else if (C > 0) break;
-        var s = lo;
-        if (nextIdx > 0) {
-          var pv = dots[nextIdx - 1];
-          var ex = sx - pv.x, ey = sy - pv.y;
-          var g0 = (wx * wx + wy * wy) - (ex * ex + ey * ey);
-          var g1 = 2 * ((wx - ex) * vx + (wy - ey) * vy);
-          if (g1 < 0) {
-            var sNeed = -g0 / g1;
-            if (sNeed >= s) s = sNeed + 1e-9;
-            if (s > hi) break;
-          } else if (g0 + g1 * s >= 0) break;
+      while (guard++ < 1000) {
+        if (active) {
+          var ti = active.next;
+          var pv = active.got > 0 ? dots[ti - active.dir] : null;
+          var s = segDotS(sx, sy, b.x, b.y, dots[ti], pv);
+          if (s < 0) break;
+          connectDot(ti);
+          sx = sx + (b.x - sx) * s; sy = sy + (b.y - sy) * s;
+        } else {
+          var bestS = -1, bestSt = null, bestEnd = -1;
+          for (var si = 0; si < strokes.length; si++) {
+            var s2 = strokes[si];
+            if (s2.dir !== 0) continue;
+            for (var e = 0; e < 2; e++) {
+              var ei = e === 0 ? s2.a : s2.b - 1;
+              if (e === 1 && ei === s2.a) continue;
+              var s3 = segDotS(sx, sy, b.x, b.y, dots[ei], null);
+              if (s3 >= 0 && (bestS < 0 || s3 < bestS)) { bestS = s3; bestSt = s2; bestEnd = ei; }
+            }
+          }
+          if (!bestSt) break;
+          activateStroke(bestSt, bestEnd);
+          sx = sx + (b.x - sx) * bestS; sy = sy + (b.y - sy) * bestS;
         }
-        connectDot(nextIdx);
-        sx = sx + vx * s; sy = sy + vy * s;
       }
     }
     /* Redraw the ink after a rebuild (Round 7, Fix A): the ink
        is a pure function of the connected dots, so there is
-       nothing to remember or rescale — walk the dots in order
-       and lay the same straight segment between each pair of
-       consecutive connected dots (and the lone marker dot on
-       the first), exactly as connectDot drew them. */
+       nothing to remember or rescale — walk each stroke and
+       lay the same straight segment between each pair of
+       consecutive connected dots of the stroke, exactly as
+       connectDot drew them. A connected dot with no connected
+       neighbour in its stroke wears the lone marker dot (a
+       stroke's first connection, before its second lands);
+       under a segment the marker dot and the segment's round
+       cap are the same circle, so nothing else needs one.
+       (Multi-stroke pickup: pairs are direction-blind — a
+       stroke traced backward lays the same segments — so the
+       redraw is exact whichever end a stroke was started
+       from.) */
     function redrawInk() {
-      for (var n = 0; n < dots.length; n++) {
-        if (!dots[n].hit) continue;
-        if (n === 0 || dots[n].brk) drawInkSeg([{ x: dots[n].x, y: dots[n].y }]);
-        else if (dots[n - 1].hit) {
-          drawInkSeg([{ x: dots[n - 1].x, y: dots[n - 1].y }, { x: dots[n].x, y: dots[n].y }]);
+      for (var si = 0; si < strokes.length; si++) {
+        var st = strokes[si];
+        for (var n = st.a; n < st.b; n++) {
+          if (!dots[n].hit) continue;
+          var pvHit = n > st.a && dots[n - 1].hit;
+          var nxHit = n < st.b - 1 && dots[n + 1].hit;
+          if (nxHit) drawInkSeg([{ x: dots[n].x, y: dots[n].y }, { x: dots[n + 1].x, y: dots[n + 1].y }]);
+          else if (!pvHit) drawInkSeg([{ x: dots[n].x, y: dots[n].y }]);
         }
       }
     }
@@ -1969,16 +2118,25 @@
          sequence steps farther than ~1.5 dot spacings, the walk
          jumped — a new component, a stranded fragment, the next
          arm of the letter. That step is a stroke boundary: the
-         dot there starts a new stroke (it wears the start ring),
-         no ink ever crosses the gap (connectDot and redrawInk
-         honour `brk`), and the stroke begins when the finger —
-         lifted, or still down from the stroke before — arrives
-         within tolerance of that start dot, which is simply
-         where the bead already waits. Arriving anywhere else
-         still does nothing. */
+         dot there starts a new stroke (it wears the start ring)
+         and no ink ever crosses the gap (connectDot and
+         redrawInk honour `brk`). */
       for (var bi2 = 1; bi2 < dots.length; bi2++) {
         var bdx = dots[bi2].x - dots[bi2 - 1].x, bdy = dots[bi2].y - dots[bi2 - 1].y;
         if (bdx * bdx + bdy * bdy > spacing * spacing * 2.25) { dots[bi2].brk = true; dots[bi2].segStart = true; }
+      }
+      /* The stroke partition (multi-stroke pickup, 2026-12-22):
+         the dot ranges between the breaks. A stroke is the
+         unit that starts, runs and finishes on its own — any
+         untouched stroke may be started from either end (see
+         tryConnectSeg) — so the traversal's order across
+         strokes no longer decides what a finger can reach.
+         Each dot learns its stroke's index here. */
+      strokes = [];
+      for (var si2 = 0; si2 < dots.length; si2++) {
+        if (si2 === 0 || dots[si2].brk) strokes.push({ a: si2, b: si2 + 1, dir: 0, next: si2, got: 0, done: false });
+        else strokes[strokes.length - 1].b = si2 + 1;
+        dots[si2].stroke = strokes.length - 1;
       }
       /* Connections survive a rebuild by IDENTITY (the law from
          the coverage rounds, unchanged): connNorm remembers the
@@ -2032,8 +2190,10 @@
       }
       connNorm = [];
       dots.forEach(function (d) { if (d.hit) connNorm.push({ x: d.x / W, y: d.y / W }); });
-      nextIdx = 0;
-      while (nextIdx < dots.length && dots[nextIdx].hit) nextIdx++;
+      /* Stroke states ride through the rebuild on the hit
+         flags alone — direction included (deriveStrokeStates
+         reads it back out of the run pattern). */
+      deriveStrokeStates();
       syncMemory();
       redrawInk();
       /* The DOM ghost is the font source only: once the engine
@@ -2118,7 +2278,8 @@
         dots.forEach(function (d) { d.hit = false; });
         connNorm = [];
         prevPos = null; prevFlags = null;
-        nextIdx = 0;
+        strokes.forEach(function (st) { st.dir = 0; st.next = st.a; st.got = 0; st.done = false; });
+        active = null;
         /* The guide resets with the ink: no sparkles left hanging,
            and the light walks back to the start marker (drawDots
            finds it through beadPos, now the first dot). */
