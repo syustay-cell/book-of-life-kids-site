@@ -69,7 +69,7 @@
   .badge.preview{background:var(--flame)}
   /* Play Room (Serg's design, 2026-12-20): icon filter buttons on top,
      one grid of door cards, one stage — never a long scroll. */
-  #filters{position:sticky;top:.4rem;z-index:40;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.6rem .4rem;background:rgba(255,250,238,.94);border:2px solid #efe3c8;border-radius:999px;box-shadow:0 4px 14px rgba(58,42,24,.10);margin-top:1rem}
+  #filters{position:sticky;top:.4rem;z-index:40;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.6rem .4rem;background:#fffaf0;border:2px solid #efe3c8;border-radius:26px;box-shadow:0 4px 14px rgba(58,42,24,.10);margin-top:1rem}
   .filter-btn{font-family:inherit;font-weight:900;font-size:.98rem;padding:.55rem 1.05rem;border-radius:999px;border:2px solid #e7dcc0;background:#fffdf6;color:var(--ink);cursor:pointer}
   .filter-btn:hover{border-color:var(--gold)}
   .filter-btn.active{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 3px 0 #bd5f13}
@@ -95,16 +95,41 @@
   .share-box .names button{font:inherit;font-weight:700;padding:.35rem .8rem;border-radius:999px;border:2px solid #e7dcc0;background:#fff;cursor:pointer}
   .share-box .names button.on{background:var(--gold);border-color:var(--gold);color:#fff}
   .share-box .note{min-height:1.2em;font-weight:700;color:#8a5a12;margin-top:.6rem}
-  .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem;margin-top:1rem}
-  .door{background:#fffdf6;border:2px solid #efe3c8;border-radius:18px;padding:1rem 1rem .9rem;text-align:left;box-shadow:0 3px 0 #e7dcc0}
-  .door h4{margin:.5rem 0 .3rem;font-size:1.08rem;line-height:1.25}
-  .door .goal{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:.2rem 0 .7rem;font-size:.95rem}
-  .door .cta{width:100%}
-  .door .taste{display:inline-block;margin-top:.45rem;font-weight:800;font-size:.85rem;color:#7a5a1e}
-  #stage{margin-top:1.4rem}
+  /* Game buttons (Serg, 2026-12-22): the games are a grid of big
+     tappable buttons — icon first, name, one-line hint — so a child
+     sees what a game IS before pressing it. No long scroll of text
+     cards. The whole button is the tap target. */
+  .lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:.75rem;margin-top:1rem}
+  @media(max-width:480px){.lobby-grid{grid-template-columns:1fr 1fr}}
+  .door{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.32rem;width:100%;background:#fffdf6;border:2px solid #efe3c8;border-radius:20px;padding:.95rem .7rem .85rem;box-shadow:0 3px 0 #e7dcc0;cursor:pointer;font-family:inherit;color:var(--ink);transition:transform .12s,border-color .12s}
+  .door:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .door:active{transform:translateY(1px);box-shadow:0 1px 0 #e7dcc0}
+  .door:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .door .badges{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;min-height:1.15rem}
+  .door .dic{display:flex;align-items:center;justify-content:center;width:3.7rem;height:3.7rem;border-radius:50%;background:var(--parchment);border:2px solid #efe3c8;font-size:2.15rem;line-height:1}
+  .door .dname{display:block;font-size:1.02rem;font-weight:900;line-height:1.25}
+  .door .hint{display:block;font-size:.85rem;line-height:1.35;color:#6b4f26}
+  .door .go{display:inline-block;margin-top:auto;background:#2e9e5b;color:#fff;font-weight:900;font-size:.9rem;padding:.42rem 1.05rem;border-radius:999px;box-shadow:0 3px 0 #1f7a45}
+  .door .taste{display:block;font-weight:800;font-size:.8rem;color:#7a5a1e}
+  #lobby{scroll-margin-top:6rem}
+  #stage{margin-top:1.4rem;scroll-margin-top:6rem}
+  /* — the games-page header (modern, 2026-12-22) — */
+  .play-hero{display:flex;align-items:center;gap:1rem;max-width:680px;margin:0 auto 1rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1rem 1.2rem;box-shadow:0 6px 24px rgba(120,85,20,.12);text-align:left}
+  .play-hero-icon{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:4.2rem;height:4.2rem;border-radius:50%;background:var(--parchment);border:2px solid #efe3c8;font-size:2.5rem;line-height:1}
+  .play-hero h2{text-align:left;margin:0;font-size:clamp(1.7rem,5.5vw,2.3rem)}
+  .play-parsha{color:#6b4f26;font-size:1rem;margin-top:.1rem}
+  .shelf-sub{text-align:center;color:#6b4f26;font-size:.95rem;margin-top:.8rem}
   .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
   .stage-bar h3{margin:0;font-size:clamp(1.2rem,3.5vw,1.5rem)}
-  #vault{position:absolute;left:-100000px;top:0;width:min(880px,92vw)}
+  /* The vault holds the built game cards offscreen until one opens in
+     the stage. height:0 + overflow:hidden are LOAD-BEARING: without
+     them, the 19 stacked cards inside propagated their full height
+     into the page's scroll area — measured live 2026-12-22 at phone
+     width, the page ran to 16,057px while the footer ended at 6,519px
+     (~9,500px of blank below the footer). Clipped to zero height, the
+     cards keep their real width and internal layout but add nothing
+     to the page's height. */
+  #vault{position:absolute;left:-100000px;top:0;width:min(880px,92vw);height:0;overflow:hidden}
   .goal{text-align:center;font-style:italic;color:#6b4f26;max-width:600px;margin:0 auto .5rem}
   .howto{text-align:center;font-size:.95rem;color:#6b4f26;margin-bottom:.9rem}
   .status{text-align:center;min-height:1.6em;font-weight:bold;margin:.75rem 0 .15rem}
@@ -260,8 +285,13 @@
 <div class="wrap">
 
   <section id="play">
-    <div class="kicker">Play · This Week's Parsha — Vayigash <span lang="he">וַיִּגַּשׁ</span></div>
-    <h2>The Play Room</h2>
+    <div class="play-hero">
+      <span class="play-hero-icon" aria-hidden="true">🧩</span>
+      <div>
+        <h2>The Play Room</h2>
+        <p class="play-parsha">This week's Parsha · <strong>Vayigash</strong> <span lang="he">וַיִּגַּשׁ</span></p>
+      </div>
+    </div>
     <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. Every game marked Free preview is open for everyone, right here on this page — and the members’ shelf stands right beside it. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
     <noscript><p class="lede">These games need JavaScript turned on to play.</p></noscript>
 
@@ -1485,8 +1515,8 @@
 </script>
 </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221s"></script>
-<script src="bolk-auth.js?v=20261221s"></script>
+      <script src="bolk-audio.js?v=20261221t"></script>
+<script src="bolk-auth.js?v=20261221t"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -1679,9 +1709,9 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221s"></script>
-<script src="bolk-kid.js?v=20261221s"></script>
-<script src="bolk-play.js?v=20261221s"></script>
+<script src="bolk-auth.js?v=20261221t"></script>
+<script src="bolk-kid.js?v=20261221t"></script>
+<script src="bolk-play.js?v=20261221t"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -1708,15 +1738,18 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }catch(e){}})();
 </script>
 <script>
-/* Play Room — Serg's design (2026-12-20): icon filter buttons by game
-   type at the top; below them, one grid of door cards; one stage.
-   Click a type → only those games show, instantly. All Games shows
-   everything. No scrolling down a long list to reach the last game.
+/* Play Room — Serg's design (2026-12-20), buttons pass (2026-12-22):
+   icon filter buttons by game type at the top; below them, one grid
+   of game BUTTONS; one stage. Each door is a single <button> showing
+   badges, a big icon, the game's name and a one-line hint, so a
+   child sees what a game is BEFORE pressing it. Click a type → only
+   those games show, instantly. All Games shows everything.
    Runs after the game builders: every card is moved, built and
    intact, into an offscreen vault that keeps its real width, so
-   boards keep their geometry; tapping a door moves its card into
-   the stage; closing returns it. Free / Members / taste states stay
-   on the cards themselves. */
+   boards keep their geometry; the vault is clipped to zero height
+   (see the #vault rule) so it adds nothing to the page's height.
+   Tapping a door moves its card into the stage; closing returns it.
+   Free / Members / taste states stay on the cards themselves. */
 (function(){
   var lobby=document.getElementById('lobby'), stage=document.getElementById('stage'),
       stageBody=document.getElementById('stage-body'), stageTitle=document.getElementById('stage-title'),
@@ -1741,32 +1774,57 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
     stage.hidden=true; stageTitle.textContent='';
   }
   closeBtn.addEventListener('click',function(){ closeStage(); lobby.scrollIntoView({behavior:'smooth',block:'start'}); });
+  /* What each game button shows BEFORE anyone presses it (Serg,
+     2026-12-22): a big icon and a one-line hint of what the game is. */
+  var META={
+    'game-picture-match':['🖼️','Match big pictures to their Hebrew words'],
+    'game-memory':['🎴','Flip the cards — pair each word with its picture'],
+    'game-jigsaw':['🧩','Piece together our Ha’azinu book cover'],
+    'game-ws1':['🔍','Hunt the hidden words of Vayigash'],
+    'game-mm1':['🎴','Flip and pair — the first memory board'],
+    'game-mz1':['🗺️','Walk the wagons down the first road'],
+    'game-sc1':['🔤','Untangle the mixed-up words'],
+    'game-jg1':['🧩','Piece together the Vayigash cover'],
+    'game-ws2':['🔍','The full word hunt, with a bonus word'],
+    'game-mm2':['🏆','Three memory boards, bigger each time'],
+    'game-mz2':['🧭','The whole journey — three roads'],
+    'game-sc2':['⚡','Untangle fast and beat your best'],
+    'game-jg2':['🖼️','The full scene, with more pieces'],
+    'game-hw1':['📜','Find Hebrew words — right to left'],
+    'game-cw1':['✏️','A crossword with opening clues'],
+    'game-sc3':['🔥','Harder words to untangle'],
+    'game-hw2':['📜','The deep Hebrew grid'],
+    'game-cw2':['✍️','The full crossword grid'],
+    'game-sc4':['🏅','The scramble gauntlet']
+  };
   cards.forEach(function(card){
     var h3=card.querySelector('h3');
     var title=h3?h3.textContent:'Game';
     var isMember=!!card.querySelector('.badge.member');
     var ages=card.querySelector('.badge.ages');
-    var goal=card.querySelector('.goal');
     var kind=KIND[card.id]||'words';
+    var meta=META[card.id]||['🎮','Tap to play'];
     counts.all++; counts[kind]=(counts[kind]||0)+1;
-    var door=document.createElement('div'); door.className='door'; door.dataset.kind=kind;
+    var door=document.createElement('button'); door.type='button'; door.className='door'; door.dataset.kind=kind;
+    door.setAttribute('aria-label',title+' — '+meta[1]);
     var badges='';
     if(ages)badges+='<span class="badge ages"></span> ';
     badges+= isMember? '<span class="badge member">⭐ Members</span>' : '<span class="badge preview">Free preview</span>';
-    door.innerHTML=badges+'<h4></h4><p class="goal"></p>';
+    door.innerHTML='<span class="badges">'+badges+'</span>'
+      +'<span class="dic" aria-hidden="true">'+meta[0]+'</span>'
+      +'<span class="dname"></span>'
+      +'<span class="hint"></span>'
+      +(isMember?'<span class="taste">🍬 Free taste included</span>':'')
+      +'<span class="go">'+(isMember?'▶ Taste it free':'▶ Play')+'</span>';
     if(ages)door.querySelector('.badge.ages').textContent=ages.textContent;
-    door.querySelector('h4').textContent=title;
-    door.querySelector('.goal').textContent=goal?goal.textContent:'';
-    var btn=document.createElement('button'); btn.type='button'; btn.className='cta';
-    btn.textContent= isMember? '▶ Taste it free' : '▶ Play';
-    btn.addEventListener('click',function(){
+    door.querySelector('.dname').textContent=title;
+    door.querySelector('.hint').textContent=meta[1];
+    door.addEventListener('click',function(){
       closeStage();
       openCard=card; stageBody.appendChild(card);
       stageTitle.textContent=title; stage.hidden=false;
       stage.scrollIntoView({behavior:'smooth',block:'start'});
     });
-    door.appendChild(btn);
-    if(isMember){ var t=document.createElement('span'); t.className='taste'; t.textContent='🍬 Free taste included'; door.appendChild(t); }
     grid.appendChild(door);
     vault.appendChild(card);
   });
