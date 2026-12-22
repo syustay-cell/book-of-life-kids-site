@@ -400,12 +400,13 @@ function invoiceSubscriptionId(inv: Stripe.Invoice): string | null {
 }
 
 type MembershipRow = {
-  profile_id: string; status: string; stripe_subscription_id: string | null;
+  profile_id: string; status: string; funded_by: string;
+  stripe_subscription_id: string | null;
 };
 
 async function membershipBy(column: string, value: string): Promise<MembershipRow | null> {
   const { data, error } = await admin.from("memberships")
-    .select("profile_id, status, stripe_subscription_id").eq(column, value).maybeSingle();
+    .select("profile_id, status, funded_by, stripe_subscription_id").eq(column, value).maybeSingle();
   if (error) throw error; // unknown ownership is never treated as "no owner"
   return data as MembershipRow | null;
 }
@@ -433,9 +434,9 @@ async function writeMembership(
   profileId: string, sub: Stripe.Subscription, customerId: string, onlyIfOwned: boolean,
 ) {
   const status = sub.status === "active" || sub.status === "trialing" ? "active"
-    : sub.status === "past_due" ? "past_due"
+    : sub.status === "past_due" || sub.status === "unpaid" ? "past_due"
     : sub.status === "canceled" ? "canceled" : null;
-  if (!status) return; // incomplete / unpaid / paused: not a membership state
+  if (!status) return; // incomplete / paused: not a membership state
   // Which tier (Serg's emblem system): Plus is decided by WHAT was
   // bought, never by a dollar amount. A line item on the Member Plus
   // product means Plus — the $36 box price rides that product, and so
@@ -498,7 +499,9 @@ Deno.serve(async (req) => {
             p_payment_intent_id: (s.payment_intent as string) || null,
             p_amount_cents: s.amount_total ?? -1,
           });
-          if (error) console.error("activate_gift failed", error);
+          // The gift is paid for: a failure must be retried, never lost.
+          // activate_gift is idempotent, so a retry cannot credit twice.
+          if (error) throw error;
         } else {
           console.log("gift session completed but not paid", s.id, s.payment_status);
         }
@@ -519,9 +522,13 @@ Deno.serve(async (req) => {
           // Referral conversion: if this profile arrived by referral, this
           // may be the moment it became a paying member. The RPC checks
           // funded_by='self' + active itself and credits the referrer once.
-          const { error: refErr } = await admin.rpc(
-            "credit_referral_if_pending", { p_profile: pid });
-          if (refErr) console.error("credit_referral_if_pending failed", refErr);
+          // A takeover on trial has paid nothing yet: the invoice.paid
+          // branch credits it when her first charge goes through.
+          if (sub.status === "active") {
+            const { error: refErr } = await admin.rpc(
+              "credit_referral_if_pending", { p_profile: pid });
+            if (refErr) throw refErr;
+          }
           if (kind === "takeover" && s.metadata?.bolk_gift_id) {
             // The receiver continued her gift herself: her row now points
             // at HER subscription (upsert above). Close the gift's loop.
@@ -529,7 +536,7 @@ Deno.serve(async (req) => {
               p_gift: s.metadata.bolk_gift_id,
               p_subscription_id: sub.id,
             });
-            if (toErr) console.error("finalize_takeover failed", toErr);
+            if (toErr) throw toErr;
           }
           // ---- v4: a paid FAMILY order queues personalization ----
           // generation for the family's children. Gift sessions never
@@ -591,15 +598,19 @@ Deno.serve(async (req) => {
       if (owned) {
         await writeMembership(owned.profile_id, sub, custId, true);
       } else {
-        // No row names it. Only a live subscription may fill a missing
-        // row, or a row that names no subscription and is not active
-        // (for example after a gift ended). Anything else is untouched.
+        // No row names it. Only a live subscription may take a row, and
+        // only when there is no row, when the membership on the row has
+        // ended, or when a gift is standing in for it (her own paid
+        // membership comes first; gift_sweep restores the gift if hers
+        // ends within the term). Anything else is untouched.
         const cust = await stripe.customers.retrieve(custId);
         const email = !cust.deleted ? (cust.email || "") : "";
         const pid = email ? await profileIdByEmail(email) : null;
         const row = pid ? await membershipBy("profile_id", pid) : null;
         const live = sub.status === "active" || sub.status === "trialing";
-        if (pid && live && (!row || (!row.stripe_subscription_id && row.status !== "active"))) {
+        const free = !row || row.status === "canceled" || row.status === "none" ||
+          (row.funded_by === "gift" && !row.stripe_subscription_id);
+        if (pid && live && free) {
           await writeMembership(pid, sub, custId, false);
         } else {
           console.log("subscription.updated does not own a membership; untouched", sub.id);
@@ -618,7 +629,7 @@ Deno.serve(async (req) => {
         // A late failure notice must not undo a payment that has since
         // gone through, so act only if Stripe says it is still past due.
         const sub = await stripe.subscriptions.retrieve(failedSubId);
-        if (sub.status === "past_due") {
+        if (sub.status === "past_due" || sub.status === "unpaid") {
           const { error } = await admin.from("memberships")
             .update({ status: "past_due", updated_at: new Date().toISOString() })
             .eq("stripe_subscription_id", failedSubId).eq("status", "active");
@@ -643,6 +654,13 @@ Deno.serve(async (req) => {
           .maybeSingle();
         if (memErr) throw memErr;
         if (mem?.profile_id) {
+          if (inv.amount_paid > 0) {
+            // The first real charge after a takeover trial lands here.
+            // The RPC credits a referral at most once.
+            const { error: refErr } = await admin.rpc(
+              "credit_referral_if_pending", { p_profile: mem.profile_id });
+            if (refErr) throw refErr;
+          }
           await recordGenerationJob({
             cycleId: inv.id,
             profileId: mem.profile_id as string,
