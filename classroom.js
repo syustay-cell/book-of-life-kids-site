@@ -302,6 +302,7 @@
       var line = $("menachemLine"); if (!line) return;
       var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
       var av = document.querySelector(".menachem-av"); if (av) av.textContent = teacher().initial;
+      var spk2 = $("menachemSpeak"); if (spk2) spk2.setAttribute("aria-label", "Hear " + teacher().name);
       line.textContent = text;
       currentClip = clipFor(clipKey);
       var spk = $("menachemSpeak");
