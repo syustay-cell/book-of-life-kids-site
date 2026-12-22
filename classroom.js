@@ -1152,11 +1152,47 @@
         d.segStart = k === 0 || trav.seg[k] !== trav.seg[k - 1];
       }
     }
-    /* The path position of the next dot the light is leading to:
-       the first uncovered dot in traversal order. */
+    /* The path position of the next dot the light is leading to
+       (round-5 fix, 2026-12-22). The strict rule — the first
+       uncovered dot in traversal order — parked the light for
+       whole strokes on the real letters: the traversal is a
+       nearest-neighbour walk that serpentines across a stroke's
+       width and hops between segments, so a faithful stroke
+       (which follows the arm, not the walk's exact dot order)
+       can pass a hair wide of one early dot, and that one missed
+       dot held the bead while the child covered a third of the
+       letter — coverage climbing, light apparently dead. The
+       light now leads from the child's own work:
+         - nothing (or almost nothing) covered: the walk's first
+           uncovered dot, as before — the start ritual is intact
+           and a stray tap or two never relocates the light;
+         - otherwise the light stands at the first uncovered dot
+           at or after the covered frontier of the segment the
+           child has done the most work in (their active
+           segment), flowing into later segments as those fill;
+         - when everything from there on is covered, it comes
+           back to the earliest uncovered dot, so in the endgame
+           the light points at every remaining hole in turn.
+       The bead is guidance only: a missed dot is NEVER marked
+       covered by this — it still counts in frac() and in the
+       completion threshold exactly as traced. */
     function beadPos() {
-      for (var i = 0; i < path.length; i++) if (!dots[path[i]].hit) return i;
-      return -1;
+      var first = -1, i, d;
+      for (i = 0; i < path.length; i++) if (!dots[path[i]].hit) { first = i; break; }
+      if (first < 0) return -1;
+      var coveredTotal = 0, segCovered = {}, segFrontier = {};
+      for (i = 0; i < path.length; i++) {
+        d = dots[path[i]];
+        if (!d.hit) continue;
+        coveredTotal++;
+        segCovered[d.seg] = (segCovered[d.seg] || 0) + 1;
+        segFrontier[d.seg] = i;
+      }
+      if (coveredTotal < 3) return first;
+      var activeSeg = null, best = -1;
+      for (var sg in segCovered) if (segCovered[sg] > best) { best = segCovered[sg]; activeSeg = +sg; }
+      for (i = segFrontier[activeSeg]; i < path.length; i++) if (!dots[path[i]].hit) return i;
+      return first;
     }
     function spawnSparkles(x, y, n) {
       var now = performance.now();
@@ -1645,7 +1681,7 @@
        the letter's own color (litColor) is separate and stays. */
     tracer = makeTracer({
       wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
-      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(105,100,95,0.75)", need: 0.98, litColor: L.color,
+      glyph: L.glyph, width: 16, inkWidth: 4, color: "rgba(122,117,111,0.75)", need: 0.98, litColor: L.color,
       onReady: function (r) {
         if (r) {
           hint.textContent = "Beautiful tracing! 🌟 " + L.name + " lit up!";
@@ -2149,10 +2185,10 @@
      set's tolerance basis inside makeTracer (dot spacing and
      hit/paint reach, as tuned) — it draws nothing. */
   var SHEET_TRACE = {
-    1: { w: 26, cover: 0.85, color: "rgba(105,100,95,0.75)" },
-    2: { w: 15, cover: 0.9, color: "rgba(105,100,95,0.75)" },
-    3: { w: 7, cover: 0.95, color: "rgba(105,100,95,0.75)" },
-    4: { w: 5, cover: 0.95, color: "rgba(105,100,95,0.75)" }
+    1: { w: 26, cover: 0.85, color: "rgba(122,117,111,0.75)" },
+    2: { w: 15, cover: 0.9, color: "rgba(122,117,111,0.75)" },
+    3: { w: 7, cover: 0.95, color: "rgba(122,117,111,0.75)" },
+    4: { w: 5, cover: 0.95, color: "rgba(122,117,111,0.75)" }
   };
 
   function sheetToday() { return new Date().toISOString().slice(0, 10); }
