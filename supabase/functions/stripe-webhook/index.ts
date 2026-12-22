@@ -98,8 +98,10 @@ const FALLBACK_PACKAGE_BY_LANE: Record<string, string> = {
 
 async function packageByLane(): Promise<Record<string, string>> {
   const map: Record<string, string> = { ...FALLBACK_PACKAGE_BY_LANE };
-  const { data } = await admin.from("settings")
+  const { data, error } = await admin.from("settings")
     .select("value").eq("key", "personalization_packages").maybeSingle();
+  // A failed read must not fall back: that could make last week's book.
+  if (error) throw error;
   const v = data?.value as Record<string, unknown> | null;
   if (v && typeof v === "object") {
     for (const [lane, book] of Object.entries(v)) {
@@ -238,10 +240,12 @@ async function assembleGenChildren(
 }
 
 // recordBookJob — the ONE-TIME single-book branch (Serg, 2026-12-22:
-// the $15 personalized book). Same laws as recordGenerationJob:
-// failure-isolated (never throws into the caller), idempotent (the
-// cycle id is the checkout session id; queue_personalization_job
-// returns the existing job on a Stripe retry), and the book lands
+// the $15 personalized book). Same laws as recordGenerationJob: an
+// order that cannot be made is recorded and answered 200; an order
+// that could not be SAVED is recorded if possible, then thrown, so
+// Stripe retries it. Idempotent (the cycle id is the checkout session
+// id; queue_personalization_job returns the existing job, and revives
+// a cycle whose queueing failed). The book lands
 // HELD for the Detective. The purchased package comes from the
 // session metadata — create-checkout only sells packages the
 // generator has registered, and the child is re-read here and must
@@ -263,19 +267,21 @@ async function recordBookJob(s: Stripe.Checkout.Session): Promise<void> {
     if (error) throw error;
     const fail = async (reason: string) => {
       console.error("personalization (book):", reason, cycleId);
-      if (pkg) {
+      // The cycle row comes first: record_book_result needs it.
+      const { error: cErr } = await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+        p_source: "checkout", p_stripe_ref: cycleId, p_error: reason,
+      });
+      if (cErr) throw cErr;
+      if (pkg && kid) {
         const { error: fErr } = await admin.rpc("record_book_result", {
           p_cycle_id: cycleId, p_child_id: childId, p_book_slug: pkg,
-          p_child_name: (kid?.name as string) || "", p_book_title: null,
+          p_child_name: kid.name as string, p_book_title: null,
           p_page_count: null, p_storage_path: null, p_sha256: null,
           p_status: "failed", p_failure_reason: reason,
         });
         if (fErr) console.error("record_book_result (book) failed", fErr);
       }
-      await admin.rpc("record_invocation_failure", {
-        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
-        p_source: "checkout", p_stripe_ref: cycleId, p_error: reason,
-      });
     };
     if (!kid) return await fail("validation: the purchased child is not on the buyer's profile");
     if (!pkg) return await fail("validation: no book package on the order");
@@ -301,29 +307,36 @@ async function recordBookJob(s: Stripe.Checkout.Session): Promise<void> {
         storage_path: `personalization/${profileId}/${kid.id}/${cycleId}/${pkg}.pdf`,
       }],
     });
-    if (queueErr) {
-      console.error("queue_personalization_job (book) failed", queueErr);
-      await admin.rpc("record_invocation_failure", {
-        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
-        p_source: "checkout", p_stripe_ref: cycleId,
-        p_error: `queue write failed: ${queueErr.message}`,
-      });
-    }
+    if (queueErr) throw new Error(`queue write failed: ${queueErr.message}`);
   } catch (e) {
-    console.error("personalization book branch failed", cycleId, e);
-    try {
-      await admin.rpc("record_invocation_failure", {
-        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
-        p_source: "checkout", p_stripe_ref: cycleId,
-        p_error: e instanceof Error ? e.message : "book branch failed",
-      });
-    } catch { /* the cycle row may not exist; the log line is the record */ }
+    await recordUnsavedOrder(cycleId, profileId, tier, "checkout", cycleId, e);
+    throw e; // the book is paid for: 500, so Stripe retries
   }
 }
 
-// recordGenerationJob — the whole queue branch. FAILURE-ISOLATED by
-// construction: it catches everything itself, records what it can on
-// the cycle row, and NEVER throws into the caller. Idempotent:
+// An order that could not be saved: leave a visible record if the
+// database will take one. Never throws; the caller rethrows the cause.
+async function recordUnsavedOrder(
+  cycleId: string, profileId: string, tier: string | null,
+  source: "checkout" | "renewal", stripeRef: string, cause: unknown,
+): Promise<void> {
+  console.error("personalization order not saved", cycleId, cause);
+  try {
+    const { error } = await admin.rpc("record_invocation_failure", {
+      p_cycle_id: cycleId, p_profile_id: profileId, p_tier: tier,
+      p_source: source, p_stripe_ref: stripeRef,
+      p_error: (cause as { message?: string })?.message || String(cause),
+    });
+    if (error) console.error("record_invocation_failure failed", error);
+  } catch (e2) {
+    console.error("record_invocation_failure failed", e2);
+  }
+}
+
+// recordGenerationJob — the whole queue branch. It runs LAST, after the
+// membership work has landed. Children who cannot be made are recorded
+// and answered 200; an order that could not be SAVED is recorded if
+// possible, then thrown, so Stripe retries it. Idempotent:
 // queue_personalization_job() returns the existing job for a cycle
 // instead of queueing twice, so Stripe retries of the same event are
 // no-ops. The webhook answers Stripe as soon as the row is written;
@@ -340,11 +353,12 @@ async function recordGenerationJob(args: {
 
     if (ready.length === 0) {
       console.error("personalization: no generatable children for cycle", cycleId);
-      await admin.rpc("record_invocation_failure", {
+      const { error: cErr } = await admin.rpc("record_invocation_failure", {
         p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
         p_source: args.source, p_stripe_ref: args.stripeRef,
         p_error: "no generatable children (every child failed validation or has no package for her lane)",
       });
+      if (cErr) throw cErr;
       // Still record the per-child failures that carry a book slug,
       // so each one is a visible hold-with-notice, not a silent skip.
       // (A lane with no package has no slug and no book row can be
@@ -392,15 +406,7 @@ async function recordGenerationJob(args: {
         book_slug: c.book_id, storage_path: c.storage_path,
       })),
     });
-    if (queueErr) {
-      console.error("queue_personalization_job failed", queueErr);
-      await admin.rpc("record_invocation_failure", {
-        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
-        p_source: args.source, p_stripe_ref: args.stripeRef,
-        p_error: `queue write failed: ${queueErr.message}`,
-      });
-      return;
-    }
+    if (queueErr) throw new Error(`queue write failed: ${queueErr.message}`);
 
     // Children who could not be generated: recorded failed, by name.
     for (const f of failed) {
@@ -414,18 +420,8 @@ async function recordGenerationJob(args: {
       if (failErr) console.error("record_book_result (validation) failed", failErr);
     }
   } catch (e) {
-    // The branch's own catch: log + record, never rethrow. The
-    // membership work above us already landed; Stripe still gets 200.
-    console.error("personalization queue branch failed", cycleId, e);
-    try {
-      await admin.rpc("record_invocation_failure", {
-        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
-        p_source: args.source, p_stripe_ref: args.stripeRef,
-        p_error: `queue branch error: ${e instanceof Error ? e.message : String(e)}`,
-      });
-    } catch (e2) {
-      console.error("record_invocation_failure failed", e2);
-    }
+    await recordUnsavedOrder(cycleId, profileId, args.tier, args.source, args.stripeRef, e);
+    throw e; // paid for: 500, so Stripe retries (every step is idempotent)
   }
 }
 
@@ -551,8 +547,29 @@ async function writeMembership(
   };
   const { error } = onlyIfOwned
     ? await admin.from("memberships").update(row).eq("stripe_subscription_id", sub.id)
+      .neq("status", "canceled") // a canceled subscription never comes back
     : await admin.from("memberships").upsert(row, { onConflict: "profile_id" });
   if (error) throw error; // 500, so Stripe retries; never lose a paid change
+}
+
+// No row names this subscription. Only a live membership may take a row,
+// and only when there is no row, when the membership on the row has
+// ended, or when a gift is standing in for it (her own paid membership
+// comes first; gift_sweep restores the gift if hers ends within the
+// term). Anything else is untouched.
+async function claimFreeRow(sub: Stripe.Subscription, custId: string): Promise<void> {
+  const cust = await stripe.customers.retrieve(custId);
+  const email = !cust.deleted ? (cust.email || "") : "";
+  const pid = email ? await profileIdByEmail(email) : null;
+  const row = pid ? await membershipBy("profile_id", pid) : null;
+  const live = sub.status === "active" || sub.status === "trialing";
+  const free = !row || row.status === "canceled" || row.status === "none" ||
+    (row.funded_by === "gift" && !row.stripe_subscription_id);
+  if (pid && live && free) {
+    await writeMembership(pid, sub, custId, false);
+  } else {
+    console.log("subscription does not own a membership; untouched", sub.id);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -592,9 +609,8 @@ Deno.serve(async (req) => {
       } else if (kind === "book") {
         // ---- ONE-TIME PERSONALIZED BOOK ($15): a single payment, NO
         // subscription, NO membership change. Queue the generation
-        // job for the one child + package on the order. The branch
-        // is failure-isolated: it records its own failures and never
-        // throws into the 200 below.
+        // job for the one child + package on the order. If the order
+        // cannot be saved it throws, so Stripe retries.
         if (s.mode === "payment" && s.payment_status === "paid") {
           await recordBookJob(s);
         } else {
@@ -637,8 +653,8 @@ Deno.serve(async (req) => {
           // generation for the family's children. Gift sessions never
           // reach here (the gift arm above is mode 'payment'); this
           // branch is family / takeover / legacy subscription sessions.
-          // recordGenerationJob is failure-isolated: it cannot throw
-          // into the membership work above or the 200 below. The
+          // recordGenerationJob runs last: if the order cannot be saved
+          // it throws, and Stripe retries the whole event safely. The
           // cycle id is the session's invoice when there is one (the
           // same id the renewal branch keys on), else the session id.
           const { data: memRow } = await admin.from("memberships")
@@ -693,23 +709,7 @@ Deno.serve(async (req) => {
       if (owned) {
         await writeMembership(owned.profile_id, sub, custId, true);
       } else {
-        // No row names it. Only a live subscription may take a row, and
-        // only when there is no row, when the membership on the row has
-        // ended, or when a gift is standing in for it (her own paid
-        // membership comes first; gift_sweep restores the gift if hers
-        // ends within the term). Anything else is untouched.
-        const cust = await stripe.customers.retrieve(custId);
-        const email = !cust.deleted ? (cust.email || "") : "";
-        const pid = email ? await profileIdByEmail(email) : null;
-        const row = pid ? await membershipBy("profile_id", pid) : null;
-        const live = sub.status === "active" || sub.status === "trialing";
-        const free = !row || row.status === "canceled" || row.status === "none" ||
-          (row.funded_by === "gift" && !row.stripe_subscription_id);
-        if (pid && live && free) {
-          await writeMembership(pid, sub, custId, false);
-        } else {
-          console.log("subscription.updated does not own a membership; untouched", sub.id);
-        }
+        await claimFreeRow(sub, custId);
       }
     } else if (event.type === "invoice.payment_failed") {
       const inv = event.data.object as Stripe.Invoice;
@@ -743,6 +743,12 @@ Deno.serve(async (req) => {
       const inv = event.data.object as Stripe.Invoice;
       const cycleSubId = invoiceSubscriptionId(inv);
       if (inv.billing_reason === "subscription_cycle" && cycleSubId) {
+        // The paid invoice can arrive before subscription.updated: settle
+        // who owns the row first, so a paid renewal never loses its books.
+        if (!(await membershipBy("stripe_subscription_id", cycleSubId))) {
+          const sub = await stripe.subscriptions.retrieve(cycleSubId);
+          if (isMembershipSub(sub)) await claimFreeRow(sub, sub.customer as string);
+        }
         const { data: mem, error: memErr } = await admin.from("memberships")
           .select("profile_id, tier")
           .eq("stripe_subscription_id", cycleSubId)
