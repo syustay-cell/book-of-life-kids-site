@@ -1,0 +1,37 @@
+name: TEMP f5 create-checkout
+
+on:
+  push:
+    paths:
+      - 'refs_f5_patch/READY'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f5-create-checkout
+      - name: Rebuild patch
+        run: cat refs_f5_patch/c* | base64 -d | gunzip > /tmp/patch_remote.py
+      - name: Apply and syntax check
+        run: |
+          python3 /tmp/patch_remote.py
+          npx --yes esbuild@0.25.0 supabase/functions/create-checkout/index.ts --outfile=/tmp/f5.js --log-level=warning
+          grep -q 'price_1UpbZYKmpdjwBG8drVAN3UXG' supabase/functions/create-checkout/index.ts
+      - name: Commit candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions/create-checkout/index.ts
+          if git diff --cached --quiet; then echo nothing; exit 1; fi
+          git commit -m "F5 create-checkout: Afterpay carve-out, child-count + duplicate-membership + book lane/birth guards, box shipping, Jan-21 price switches"
+          git push
+      - name: Remove temp tooling
+        run: |
+          git rm -r refs_f5_patch .github/workflows/temp-f5.yml
+          git commit -m "Remove temp f5 tooling"
+          git push
