@@ -89,26 +89,10 @@ begin
   return jsonb_build_object('ok', true, 'accepted', n);
 end $$;
 
--- Backfill: the 2026-12-19 migration seed (the family's real baseline)
--- becomes server truth under the owner's profile, dated at the migration.
-create temp table _seed_items(child_key text, item text) on commit drop;
-insert into _seed_items(child_key, item) values
-  ('aurora yustayeva|2020-04-10', 'L:1:meet'),
-  ('aurora yustayeva|2020-04-10', 'L:1:hear'),
-  ('aurora yustayeva|2020-04-10', 'L:1:trace'),
-  ('aurora yustayeva|2020-04-10', 'L:1:color'),
-  ('aurora yustayeva|2020-04-10', 'L:1:game'),
-  ('joshua yustayeva|2022-01-28', 'L:1:game'),
-  ('joshua yustayeva|2022-01-28', 'L:1:meet'),
-  ('thalia yustayeva|2026-01-03', 'L:1:trace'),
-  ('thalia yustayeva|2026-01-03', 'L:2:meet');
-insert into public.classroom_progress(profile_id, child_key, item, done_on)
-select p.id, s.child_key, s.item, date '2026-12-19'
-  from _seed_items s
-  join public.profiles p on p.email = 'syustay@gmail.com'
-on conflict (profile_id, child_key, item) do nothing;
-
-select child_key, count(*) as items from public.classroom_progress group by 1 order by 1;
+-- REMOVED 2026-12-22 (privacy purge): the 2026-12-19 backfill seed block
+-- that originally stood here carried real children's names and birth dates.
+-- It was a one-time data backfill, already applied; the data itself lives
+-- only in the database, never in this file. No seed data in migrations.
 
 grant execute on function public.classroom_pull_all() to authenticated;
 grant execute on function public.classroom_push(text, jsonb) to authenticated;
