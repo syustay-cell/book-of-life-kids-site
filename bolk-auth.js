@@ -226,6 +226,9 @@
     var t = e.target && e.target.closest ? e.target.closest('.bolk-signup-open') : null;
     if (!t) return;
     e.preventDefault();
+    /* Keep this same tap from reaching the click-outside-to-close
+       listener below (it would close the dialog in the same tap). */
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     if (state.user) { route(); } else { show('signup'); }
   });
   document.addEventListener('click', function (e) {
