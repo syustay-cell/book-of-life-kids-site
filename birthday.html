@@ -57,6 +57,19 @@
   .exact-toggle{margin-top:.8rem}
   .exact-toggle button{background:none;border:none;color:var(--gold);font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:underline;padding:.3rem 0}
   .fineprint{font-size:.9rem;color:#6b4f26;margin-top:.6rem}
+  .bday-form input[type="text"]{width:100%;font-size:1.15rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px}
+  .when-pics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.8rem .6rem}
+  .when-pics svg{width:104px;max-width:100%;height:auto;display:block;border-radius:8px}
+  .when-label{font-weight:800}
+  .place-wrap{position:relative}
+  .place-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fffdf4;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(120,85,20,.22);list-style:none;margin:0;padding:.3rem;max-height:264px;overflow:auto;text-align:left}
+  .place-list li{padding:.55rem .7rem;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}
+  .place-list li .pl-name{font-weight:800}
+  .place-list li .pl-region{color:#6b4f26;font-size:.85rem;white-space:nowrap}
+  .place-list li.active,.place-list li:hover{background:var(--parchment)}
+  .keepsake{max-width:560px;margin:0 auto 1.2rem;background:var(--parchment);border:2px solid var(--gold);border-radius:16px;box-shadow:0 12px 32px rgba(120,90,20,.20);padding:1.25rem 1.4rem 1.15rem}
+  .keepsake-born{text-align:center;font-weight:800;color:#6b4f26;font-size:1.05rem;letter-spacing:.02em;margin-bottom:.2rem}
+  .keepsake .fact{margin-top:.55rem}
   .big-btn{width:100%;font-size:1.2rem;padding:1rem;margin-top:1.4rem}
   .reveal{display:none}
   .reveal.show{display:block;animation:rise .7s ease-out}
@@ -106,13 +119,24 @@
       <input type="date" id="birth-date" name="birth-date" required>
 
       <label>What time of day?</label>
-      <div class="sunmoon" role="group" aria-label="Time of birth">
-        <button type="button" data-when="day" aria-pressed="true">☀️ Daytime</button>
-        <button type="button" data-when="before-sunset" aria-pressed="false">🌅 Before sunset</button>
-        <button type="button" data-when="after-sunset" aria-pressed="false">🌇 After sunset</button>
-        <button type="button" data-when="night" aria-pressed="false">🌙 Nighttime</button>
+      <div class="sunmoon when-pics" role="group" aria-label="Time of birth">
+        <button type="button" data-when="before-sunset" aria-pressed="true">
+          <svg viewBox="0 0 104 60" aria-hidden="true" focusable="false"><rect width="104" height="60" rx="8" fill="#f7ecd2"/><g stroke="#b8860b" stroke-width="2.4" stroke-linecap="round"><line x1="52" y1="5" x2="52" y2="11"/><line x1="29" y1="11" x2="33" y2="16"/><line x1="75" y1="11" x2="71" y2="16"/><line x1="23" y1="27" x2="29" y2="27"/><line x1="81" y1="27" x2="75" y2="27"/></g><circle cx="52" cy="27" r="11.5" fill="#b8860b"/><path d="M0 45 Q 26 39 52 44 T 104 43 V60 H0 Z" fill="#2e9e5b"/><path d="M0 45 Q 26 39 52 44 T 104 43" fill="none" stroke="#1f7a45" stroke-width="2"/></svg>
+          <span class="when-label">Before sunset</span>
+        </button>
+        <button type="button" data-when="after-sunset" aria-pressed="false">
+          <svg viewBox="0 0 104 60" aria-hidden="true" focusable="false"><defs><linearGradient id="dusk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4f26"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs><rect width="104" height="60" rx="8" fill="url(#dusk-sky)"/><path d="M20 5l1.7 3.6 3.6 1.7-3.6 1.7L20 15.6l-1.7-3.6-3.6-1.7 3.6-1.7z" fill="#f7ecd2"/><path d="M84 3l1.3 2.8 2.8 1.3-2.8 1.3L84 11.2l-1.3-2.8-2.8-1.3 2.8-1.3z" fill="#f7ecd2"/><path d="M68 15l1.1 2.3 2.3 1.1-2.3 1.1L68 21.8l-1.1-2.3-2.3-1.1 2.3-1.1z" fill="#f7ecd2"/><circle cx="52" cy="48" r="11.5" fill="#b8860b"/><path d="M0 44 Q 26 38 52 43 T 104 42 V60 H0 Z" fill="#1f7a45"/></svg>
+          <span class="when-label">After sunset</span>
+        </button>
       </div>
       <p class="fineprint">In the Jewish calendar, the new day begins at sunset. Born after sunset? Your Jewish birthday is already the next Hebrew day — we count it that way for you.</p>
+
+      <label for="birth-place">Where were you born?</label>
+      <div class="place-wrap">
+        <input type="text" id="birth-place" name="birth-place" placeholder="Start typing a city, county, or country…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="place-list" aria-autocomplete="list">
+        <ul class="place-list" id="place-list" role="listbox" aria-label="Matching places" hidden></ul>
+      </div>
+      <p class="fineprint">Sunset comes at a different time in every place — tell us where you were born, and we'll count your Hebrew birthday by that sky.</p>
 
       <div class="exact-toggle">
         <button type="button" id="exact-toggle-btn">I know the exact time ▾</button>
@@ -120,6 +144,7 @@
           <label for="birth-time">Exact time of birth (optional)</label>
           <input type="time" id="birth-time" name="birth-time">
           <p class="fineprint">We use sunset as the turning point — if you know the exact time, we'll count it carefully. Without a birthplace we keep it simple: before 6 PM counts as the daytime side, 6 PM or later as the after-sunset side.</p>
+          <p class="fineprint" id="sunset-note" hidden></p>
         </div>
       </div>
 
@@ -130,11 +155,14 @@
 
   <section class="reveal" id="reveal" aria-live="polite">
     <div class="kicker">Your Jewish Birthday Is</div>
-    <div class="heb-big" id="heb-big" dir="rtl" lang="he"></div>
-    <div class="heb-eng" id="heb-eng"></div>
+    <div class="keepsake" id="keepsake">
+      <p class="keepsake-born" id="keepsake-born"></p>
+      <div class="heb-big" id="heb-big" dir="rtl" lang="he"></div>
+      <div class="heb-eng" id="heb-eng"></div>
+      <p class="fact" id="birth-parsha"></p>
+    </div>
 
     <p class="fact" id="this-year"></p>
-    <p class="fact" id="birth-parsha"></p>
     <p class="small-note">Birth Parsha by the Diaspora schedule.</p>
 
     <div class="teaching" id="teaching"></div>
@@ -167,23 +195,206 @@
 <script src="content/birthday-teachings.js?v=20261221w"></script>
 <script>
   // Time-of-day choice + exact-time toggle (plain script, no dependencies)
-  var chosenWhen = 'day';
-  document.querySelectorAll('.sunmoon button').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      document.querySelectorAll('.sunmoon button').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
-      btn.setAttribute('aria-pressed','true');
-      chosenWhen = btn.getAttribute('data-when');
-    });
+  var chosenWhen = 'before-sunset';
+  function setWhen(w){
+    chosenWhen = w;
+    document.querySelectorAll('[data-when]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-when') === w ? 'true' : 'false'); });
+  }
+  document.querySelectorAll('[data-when]').forEach(function(btn){
+    btn.addEventListener('click', function(){ setWhen(btn.getAttribute('data-when')); refreshSunsetDerivation(); });
   });
   document.getElementById('exact-toggle-btn').addEventListener('click', function(){
     var w = document.getElementById('exact-wrap');
     w.hidden = !w.hidden;
     this.textContent = w.hidden ? 'I know the exact time ▾' : 'I know the exact time ▴';
   });
+  // === Birthplace gazetteer + true-sunset math (bundled; a birth date is never sent off this page) ===
+  var PLACES = [
+    {n:'Suffolk County', r:'Long Island, New York', lat:40.94, lng:-72.68, tz:'America/New_York'},
+    {n:'Nassau County', r:'Long Island, New York', lat:40.73, lng:-73.59, tz:'America/New_York'},
+    {n:'New York City', r:'New York', lat:40.7128, lng:-74.006, tz:'America/New_York'},
+    {n:'Brooklyn', r:'New York City, New York', lat:40.6782, lng:-73.9442, tz:'America/New_York'},
+    {n:'Lakewood', r:'New Jersey', lat:40.0979, lng:-74.2176, tz:'America/New_York'},
+    {n:'Monsey', r:'New York', lat:41.1115, lng:-74.0685, tz:'America/New_York'},
+    {n:'Teaneck', r:'New Jersey', lat:40.8976, lng:-74.0159, tz:'America/New_York'},
+    {n:'Passaic', r:'New Jersey', lat:40.8568, lng:-74.1285, tz:'America/New_York'},
+    {n:'Miami', r:'Florida', lat:25.7617, lng:-80.1918, tz:'America/New_York'},
+    {n:'Boca Raton', r:'Florida', lat:26.3683, lng:-80.1289, tz:'America/New_York'},
+    {n:'Los Angeles', r:'California', lat:34.0522, lng:-118.2437, tz:'America/Los_Angeles'},
+    {n:'Chicago', r:'Illinois', lat:41.8781, lng:-87.6298, tz:'America/Chicago'},
+    {n:'Houston', r:'Texas', lat:29.7604, lng:-95.3698, tz:'America/Chicago'},
+    {n:'Toronto', r:'Ontario, Canada', lat:43.6532, lng:-79.3832, tz:'America/Toronto'},
+    {n:'Montreal', r:'Quebec, Canada', lat:45.5017, lng:-73.5673, tz:'America/Toronto'},
+    {n:'London', r:'England', lat:51.5074, lng:-0.1278, tz:'Europe/London'},
+    {n:'Paris', r:'France', lat:48.8566, lng:2.3522, tz:'Europe/Paris'},
+    {n:'Antwerp', r:'Belgium', lat:51.2194, lng:4.4025, tz:'Europe/Brussels'},
+    {n:'Zurich', r:'Switzerland', lat:47.3769, lng:8.5417, tz:'Europe/Zurich'},
+    {n:'Vienna', r:'Austria', lat:48.2082, lng:16.3738, tz:'Europe/Vienna'},
+    {n:'Berlin', r:'Germany', lat:52.52, lng:13.405, tz:'Europe/Berlin'},
+    {n:'Amsterdam', r:'Netherlands', lat:52.3676, lng:4.9041, tz:'Europe/Amsterdam'},
+    {n:'Rome', r:'Italy', lat:41.9028, lng:12.4964, tz:'Europe/Rome'},
+    {n:'Madrid', r:'Spain', lat:40.4168, lng:-3.7038, tz:'Europe/Madrid'},
+    {n:'Jerusalem', r:'Israel', lat:31.7683, lng:35.2137, tz:'Asia/Jerusalem'},
+    {n:'Tel Aviv', r:'Israel', lat:32.0853, lng:34.7818, tz:'Asia/Jerusalem'},
+    {n:'Bnei Brak', r:'Israel', lat:32.0807, lng:34.8338, tz:'Asia/Jerusalem'},
+    {n:'Haifa', r:'Israel', lat:32.794, lng:34.9896, tz:'Asia/Jerusalem'},
+    {n:'Tzfat (Safed)', r:'Israel', lat:32.9646, lng:35.496, tz:'Asia/Jerusalem'},
+    {n:'Beersheba', r:'Israel', lat:31.253, lng:34.7915, tz:'Asia/Jerusalem'},
+    {n:'Johannesburg', r:'South Africa', lat:-26.2041, lng:28.0473, tz:'Africa/Johannesburg'},
+    {n:'Sydney', r:'Australia', lat:-33.8688, lng:151.2093, tz:'Australia/Sydney'},
+    {n:'Melbourne', r:'Australia', lat:-37.8136, lng:144.9631, tz:'Australia/Melbourne'},
+    {n:'Buenos Aires', r:'Argentina', lat:-34.6037, lng:-58.3816, tz:'America/Argentina/Buenos_Aires'},
+    {n:'Mexico City', r:'Mexico', lat:19.4326, lng:-99.1332, tz:'America/Mexico_City'},
+    {n:'Panama City', r:'Panama', lat:8.9824, lng:-79.5199, tz:'America/Panama'},
+    {n:'São Paulo', r:'Brazil', lat:-23.5505, lng:-46.6333, tz:'America/Sao_Paulo'},
+    {n:'Israel', r:'Country', lat:31.7683, lng:35.2137, tz:'Asia/Jerusalem'},
+    {n:'United States', r:'Country', lat:40.7128, lng:-74.006, tz:'America/New_York'},
+    {n:'Canada', r:'Country', lat:45.4215, lng:-75.6972, tz:'America/Toronto'},
+    {n:'England', r:'Country', lat:51.5074, lng:-0.1278, tz:'Europe/London'},
+    {n:'France', r:'Country', lat:48.8566, lng:2.3522, tz:'Europe/Paris'}
+  ];
+  function matchPlaces(q){
+    q = (q || '').trim().toLowerCase();
+    if (q.length < 2) return [];
+    var pre = [], sub = [];
+    PLACES.forEach(function(p){
+      var n = p.n.toLowerCase(), r = p.r.toLowerCase();
+      if (n.indexOf(q) === 0) pre.push(p);
+      else if (n.indexOf(q) !== -1 || r.indexOf(q) !== -1) sub.push(p);
+    });
+    return pre.concat(sub).slice(0, 8);
+  }
+  var RAD = Math.PI / 180, DAY_MS = 86400000, J1970 = 2440588, J2000 = 2451545, OBL = RAD * 23.4397;
+  function toJulian(date){ return date.valueOf() / DAY_MS - 0.5 + J1970; }
+  function fromJulian(j){ return new Date((j + 0.5 - J1970) * DAY_MS); }
+  function toDays(date){ return toJulian(date) - J2000; }
+  function solarMeanAnomaly(d){ return RAD * (357.5291 + 0.98560028 * d); }
+  function eclipticLongitude(m){
+    var c = RAD * (1.9148 * Math.sin(m) + 0.02 * Math.sin(2 * m) + 0.0003 * Math.sin(3 * m));
+    return m + c + RAD * 102.9372 + Math.PI;
+  }
+  function sunDeclination(l){ return Math.asin(Math.sin(OBL) * Math.sin(l)); }
+  function julianCycle(d, lw){ return Math.round(d - 0.0009 - lw / (2 * Math.PI)); }
+  function approxTransit(ht, lw, n){ return 0.0009 + (ht + lw) / (2 * Math.PI) + n; }
+  function solarTransitJ(ds, m, l){ return J2000 + ds + 0.0053 * Math.sin(m) - 0.0069 * Math.sin(2 * l); }
+  function hourAngle(h, phi, dec){ return Math.acos((Math.sin(h) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec))); }
+  function sunsetUTC(date, lat, lng){
+    var lw = RAD * -lng, phi = RAD * lat;
+    var d = toDays(date), n = julianCycle(d, lw), ds = approxTransit(0, lw, n);
+    var m = solarMeanAnomaly(ds), l = eclipticLongitude(m), dec = sunDeclination(l);
+    var w = hourAngle(-0.833 * RAD, phi, dec);
+    var a = approxTransit(w, lw, n);
+    return fromJulian(solarTransitJ(a, m, l));
+  }
+  function tzOffsetMs(tz, date){
+    var parts = {};
+    new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(date).forEach(function(p){ parts[p.type] = p.value; });
+    var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, (+parts.hour) % 24, +parts.minute, +parts.second);
+    return asUTC - Math.floor(date.getTime() / 1000) * 1000;
+  }
+  function placeSunset(dateStr, place){
+    var p = (dateStr || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return null;
+    var guess = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12, 0, 0));
+    var noonUTC = new Date(guess.getTime() - tzOffsetMs(place.tz, guess));
+    var set = sunsetUTC(noonUTC, place.lat, place.lng);
+    var hp = {};
+    new Intl.DateTimeFormat('en-US', {timeZone: place.tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit'}).formatToParts(set).forEach(function(x){ hp[x.type] = x.value; });
+    var hh = ('0' + ((+hp.hour) % 24)).slice(-2);
+    var label = new Intl.DateTimeFormat('en-US', {timeZone: place.tz, hour: 'numeric', minute: '2-digit', hour12: true}).format(set);
+    return { hhmm: hh + ':' + hp.minute, label: label };
+  }
+  function fmtTime12(t){
+    var p = t.split(':').map(Number), h = p[0], ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
+    return h12 + ':' + ('0' + p[1]).slice(-2) + ' ' + ap;
+  }
+  // === Birthplace type-ahead ===
+  var pickedPlace = null;
+  var placeInput = document.getElementById('birth-place');
+  var placeList = document.getElementById('place-list');
+  var placeMatches = [], placeActive = -1;
+  function closePlaceList(){
+    placeList.hidden = true; placeList.innerHTML = ''; placeMatches = []; placeActive = -1;
+    placeInput.setAttribute('aria-expanded', 'false'); placeInput.removeAttribute('aria-activedescendant');
+  }
+  function setPlaceActive(i){
+    placeActive = i;
+    Array.prototype.forEach.call(placeList.children, function(li, j){
+      li.classList.toggle('active', j === i);
+      li.setAttribute('aria-selected', j === i ? 'true' : 'false');
+    });
+    if (i >= 0) placeInput.setAttribute('aria-activedescendant', 'place-opt-' + i);
+    else placeInput.removeAttribute('aria-activedescendant');
+  }
+  function pickPlace(p){
+    pickedPlace = p;
+    placeInput.value = p.n;
+    closePlaceList();
+    refreshSunsetDerivation();
+  }
+  function renderPlaceList(){
+    var matches = matchPlaces(placeInput.value);
+    if (!matches.length) { closePlaceList(); return; }
+    placeMatches = matches; placeActive = -1;
+    placeList.innerHTML = '';
+    matches.forEach(function(p, i){
+      var li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.id = 'place-opt-' + i;
+      var nm = document.createElement('span'); nm.className = 'pl-name'; nm.textContent = p.n;
+      var rg = document.createElement('span'); rg.className = 'pl-region'; rg.textContent = p.r;
+      li.appendChild(nm); li.appendChild(rg);
+      li.addEventListener('mousedown', function(ev){ ev.preventDefault(); pickPlace(p); });
+      li.addEventListener('mousemove', function(){ setPlaceActive(i); });
+      placeList.appendChild(li);
+    });
+    placeList.hidden = false;
+    placeInput.setAttribute('aria-expanded', 'true');
+  }
+  placeInput.addEventListener('input', function(){ pickedPlace = null; renderPlaceList(); refreshSunsetDerivation(); });
+  placeInput.addEventListener('keydown', function(ev){
+    if (placeList.hidden) return;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); setPlaceActive(Math.min(placeActive + 1, placeMatches.length - 1)); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); setPlaceActive(Math.max(placeActive - 1, 0)); }
+    else if (ev.key === 'Enter') { if (placeActive >= 0 && placeMatches[placeActive]) { ev.preventDefault(); pickPlace(placeMatches[placeActive]); } }
+    else if (ev.key === 'Escape') { closePlaceList(); }
+  });
+  placeInput.addEventListener('blur', function(){ setTimeout(closePlaceList, 120); });
+  // === True-sunset derivation: exact time + picked place + date ===
+  function refreshSunsetDerivation(){
+    var note = document.getElementById('sunset-note');
+    var t = document.getElementById('birth-time').value;
+    var dv = document.getElementById('birth-date').value;
+    if (t && pickedPlace && dv) {
+      var s = placeSunset(dv, pickedPlace);
+      if (s) {
+        var after = t >= s.hhmm;
+        setWhen(after ? 'after-sunset' : 'before-sunset');
+        note.textContent = 'Sunset in ' + pickedPlace.n + ' that day was ' + s.label + ' — so a birth at ' + fmtTime12(t) + ' counts as ' + (after ? 'after' : 'before') + ' sunset.';
+        note.hidden = false;
+        return;
+      }
+    }
+    note.hidden = true;
+  }
+  document.getElementById('birth-time').addEventListener('input', refreshSunsetDerivation);
+  document.getElementById('birth-time').addEventListener('change', refreshSunsetDerivation);
+  document.getElementById('birth-date').addEventListener('change', refreshSunsetDerivation);
+  window.bolkBirthContext = function(){
+    return { placeName: pickedPlace ? pickedPlace.n : '', afterSunset: afterSunsetSelected() };
+  };
   function afterSunsetSelected(){
     var t = document.getElementById('birth-time').value;
-    if (t) { return t >= '18:00'; }
-    return chosenWhen === 'after-sunset' || chosenWhen === 'night';
+    if (t) {
+      var dv = document.getElementById('birth-date').value;
+      if (pickedPlace && dv) {
+        var s = placeSunset(dv, pickedPlace);
+        if (s) return t >= s.hhmm;
+      }
+      return t >= '18:00';
+    }
+    return chosenWhen === 'after-sunset';
   }
 </script>
 
@@ -208,6 +419,8 @@
   }
 
   function showResult(r){
+    const ctx = (typeof window.bolkBirthContext === 'function') ? window.bolkBirthContext() : {placeName: '', afterSunset: false};
+    document.getElementById('keepsake-born').textContent = (ctx.placeName ? 'Born in ' + ctx.placeName + ' · ' : 'Born ') + (ctx.afterSunset ? 'after sunset' : 'before sunset');
     document.getElementById('heb-big').textContent = r.hebrewGematriya;
     document.getElementById('heb-eng').textContent = r.hebrewEnglish;
     const nice = r.thisYearGreg.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
