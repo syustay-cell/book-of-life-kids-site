@@ -116,7 +116,13 @@
   .edition .ed-body{padding:.85rem 1rem .95rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
   .edition .ed-body p{margin:0}
   .edition .ed-line{font-size:.98rem}
-  .edition .ed-actions{margin-top:auto;padding-top:.5rem;text-align:center}
+  .edition .ed-actions{margin-top:auto;padding-top:.5rem;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center}
+  .edition .ed-actions .cta{margin-top:0}
+  .edition .cover-soon{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;background:linear-gradient(160deg,#fdf6dd,#f3e3b3);border-bottom:1px solid var(--line);color:#6b4f26;text-align:center;padding:1rem}
+  .edition .cover-soon .cs-big{font-size:2.2rem}
+  .edition .cover-soon .cs-title{font-weight:900;font-size:1.05rem;color:#3a2a18}
+  .editions.one{max-width:540px;margin:0 auto;width:100%}
+  @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
   .age-band{background:linear-gradient(180deg,#2e9e5b,#1f7a45);color:#fff;text-align:center;font-weight:900;padding:.45rem;font-size:1rem;letter-spacing:.02em}
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
@@ -213,6 +219,7 @@
             <div class="age-band">Newborn–5</div>
           </div>
           <div class="edition">
+            <div class="cover-soon" aria-hidden="true"><span class="cs-big">📖</span><span class="cs-title">Parshas Ha'azinu</span><span>Cover comes with the book</span></div>
             <div class="ed-body">
               <p class="ed-status"><span class="badge soon">On the way</span></p>
               <p class="ed-line">Longer stories, word searches, and Hebrew words to trace and then write — it joins the shelf the week it is truly ready.</p>
@@ -275,7 +282,7 @@
       </div>
       <div class="card book-group">
         <h3>📖 Parshas Shemot — Names — Moshe Is Born</h3>
-        <div class="editions">
+        <div class="editions one">
           <div class="edition">
             <img class="cover" src="book-shemot-5-12/page-01.jpg" alt="Cover of Parshas Shemot — Names — Moshe Is Born, a coloring and activity book for ages 5–12">
             <div class="ed-body">
