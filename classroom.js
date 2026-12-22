@@ -547,6 +547,7 @@
       });
     }
     document.getElementById("badgeRow").innerHTML = html;
+    renderCertificates();
   }
 
   /* ---------- The 90-Day Pace (Route B port, Piece 4 — 2026-12-21) ----------
@@ -1283,6 +1284,7 @@
       try { window.BOLK.classroomPush(identity.key, [{ item: key, done_on: dateStr }]); } catch (e) {}
     }
     renderSnap(L);
+    renderCertificates();
   }
   function renderSnap(L) {
     var zone = document.getElementById("snapZone");
@@ -1292,13 +1294,169 @@
     var url = p && p.snaps ? p.snaps[key] : null;
     if (!url) { zone.innerHTML = ""; return; }
     var dateStr = key.slice(key.lastIndexOf(":") + 1);
-    zone.innerHTML = '<figure class="snap-frame"><img class="snap-img" alt="A framed photo of the finished trace of ' + L.name + '" src="' + url + '">' +
-      '<figcaption class="snap-cap">🏆 ' + L.name + " · " + snapPretty(dateStr) + '</figcaption></figure>' +
+    /* Piece 6: the saved picture IS her letter certificate now — the
+       plain snap-frame card that stood here is REPLACED by the
+       certificate component (certHTML, below), not layered over it.
+       "Reset picture" keeps its exact Piece 5 meaning: it clears
+       ONLY the image; the trace, the star and the day's T: key stay. */
+    var c = { key: key, order: L.order, date: dateStr, url: url, letter: L };
+    zone.innerHTML = certHTML(c, "") +
+      '<p class="snap-tap">Tap the certificate to see it big — and print it. 🖨️</p>' +
       '<button type="button" class="btn ghost snap-reset" id="snapReset">Reset picture</button>';
+    var certEl = zone.querySelector(".bolk-cert");
+    if (certEl) certEl.addEventListener("click", function () { openCert(c); });
     document.getElementById("snapReset").addEventListener("click", function () {
       var pp = prof();
       if (pp && pp.snaps) { delete pp.snaps[key]; save(); }
       renderSnap(L);
+      renderCertificates();
+    });
+  }
+
+  /* ----- Letter Certificates + the Growth Gallery (Piece 6 —
+     2026-12-22, Serg's GO 2026-12-21 ~17:03) -----
+     A child's saved picture (Piece 5's trophy snap) IS her letter
+     certificate. One component, three homes, one source of truth:
+       - the Trace panel, the moment a trace lights up (renderSnap
+         above renders this same certificate — the old snap-frame
+         card format is deleted, replaced in the same change);
+       - the Growth Gallery section on this page (renderCertificates):
+         the child's certificates in a folder per letter — this is
+         the classroom's "Things [Name] Made" surface;
+       - the kid room's Growth door (kid.html carries the same
+         component for her own room).
+     Pictures come ONLY from p.snaps, keyed by the same
+     T:<order>:<YYYY-MM-DD> keys the ledger carries — the ledger
+     holds the keys, this device holds the pictures, exactly as
+     Piece 5 designed it. The name on the certificate is the active
+     profile's name, as stored (first + last when given). The Jewish
+     date of birth is that profile's birthDate run through the site's
+     own Hebrew-calendar conversion — Intl with the hebrew calendar,
+     noon-anchored, the same code path as bolk-auth.js's hebrewText.
+     A profile with no birthDate gets the name alone: a date is
+     never invented. KIDS MODE design (lighter kids-book colors,
+     polished) — the band, seal and paper live in bolk-modern.css. */
+  function certEsc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function certLetter(order) {
+    for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].order === order) return LETTERS[i];
+    return null;
+  }
+  function jewishDobText() {
+    var bd = identity && identity.birthDate;
+    if (!bd || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) return "";
+    try {
+      var d = new Date(bd + "T12:00:00");
+      if (isNaN(d.getTime())) return "";
+      return new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" }).format(d);
+    } catch (e) { return ""; }
+  }
+  function certList() {
+    var p = prof(), out = [];
+    if (!p || !p.snaps) return out;
+    Object.keys(p.snaps).forEach(function (key) {
+      var m = /^T:(\d+):(\d{4}-\d{2}-\d{2})$/.exec(key);
+      if (!m || !p.snaps[key]) return;
+      var L = certLetter(Number(m[1]));
+      if (!L) return;
+      out.push({ key: key, order: Number(m[1]), date: m[2], url: p.snaps[key], letter: L });
+    });
+    out.sort(function (a, b) { return a.order - b.order || (a.date < b.date ? 1 : -1); });
+    return out;
+  }
+  function certHTML(c, cls) {
+    var dob = jewishDobText();
+    return '<article class="bolk-cert' + (cls ? " " + cls : "") + '">' +
+      '<span class="bc-bh" lang="he" aria-hidden="true">ב״ה</span>' +
+      '<div class="bc-band"><span class="bc-brand">Book of Life Kids</span><span class="bc-kind">Letter Certificate</span></div>' +
+      '<div class="bc-art"><img src="' + c.url + '" alt="The finished trace of ' + certEsc(c.letter.name) + '">' +
+      '<span class="bc-seal" aria-hidden="true"><span class="bc-seal-in"><span class="bc-seal-star">✡</span><small>TORAH</small></span></span></div>' +
+      '<div class="bc-foot"><div class="bc-name">' + certEsc(identity ? identity.name : "") + '</div>' +
+      (dob ? '<div class="bc-dob">Born on ' + certEsc(dob) + '</div>' : "") +
+      '</div>' +
+      '<span class="bc-done">Done · ' + snapPretty(c.date) + '</span>' +
+      '</article>';
+  }
+
+  /* The enlarged view: tap a certificate and it opens big and
+     fitted; the Print button prints THAT node — the print rules in
+     bolk-modern.css show the open certificate and nothing else, on
+     exactly one page. What enlarges is what prints. */
+  var certModal = null;
+  function ensureCertModal() {
+    if (certModal) return certModal;
+    var m = document.createElement("div");
+    m.id = "certModal";
+    m.className = "cert-modal";
+    m.hidden = true;
+    m.setAttribute("role", "dialog");
+    m.setAttribute("aria-modal", "true");
+    m.setAttribute("aria-label", "Letter certificate");
+    m.innerHTML = '<div class="cert-modal-box"><div class="cert-modal-stage"></div>' +
+      '<div class="cert-modal-bar"><button type="button" class="btn cert-print-btn">🖨️ Print this certificate</button>' +
+      '<button type="button" class="btn ghost cert-close-btn">Close</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", function (ev) { if (ev.target === m) closeCert(); });
+    m.querySelector(".cert-close-btn").addEventListener("click", closeCert);
+    m.querySelector(".cert-print-btn").addEventListener("click", function () { window.print(); });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && certModal && !certModal.hidden) closeCert();
+    });
+    certModal = m;
+    return m;
+  }
+  function openCert(c) {
+    var m = ensureCertModal();
+    m.querySelector(".cert-modal-stage").innerHTML = certHTML(c, "big");
+    m.hidden = false;
+    document.body.classList.add("cert-open");
+    var b = m.querySelector(".cert-close-btn");
+    if (b) b.focus();
+  }
+  function closeCert() {
+    if (!certModal) return;
+    certModal.hidden = true;
+    document.body.classList.remove("cert-open");
+  }
+
+  /* The Growth Gallery on the classroom page: her certificates in
+     a folder per letter, in letter order, newest first inside each
+     folder. Re-renders with the summary (identity switches, sync
+     merges, new snaps) so it can never drift from the ledger. */
+  function renderCertificates() {
+    var mount = document.getElementById("certGallery");
+    if (!mount) return;
+    var title = document.getElementById("certTitle");
+    var first = identity && identity.name ? identity.name.trim().split(/\s+/)[0] : "";
+    if (title) title.textContent = first ? ("Things " + first + " Made") : "Things You Made";
+    var list = certList();
+    if (!list.length) {
+      mount.innerHTML = '<p class="cert-empty">No certificates yet. When a finished trace lights up in a lesson, its picture becomes a letter certificate — and it lives right here. 🌟</p>';
+      return;
+    }
+    var byOrder = {};
+    list.forEach(function (c) { (byOrder[c.order] = byOrder[c.order] || []).push(c); });
+    var html = "";
+    Object.keys(byOrder).map(Number).sort(function (a, b) { return a - b; }).forEach(function (ord) {
+      var L = certLetter(ord), items = byOrder[ord];
+      html += '<div class="cert-folder"><div class="cert-folder-head">' +
+        '<span class="cert-folder-glyph hebrew" lang="he" aria-hidden="true">' + L.glyph + '</span>' +
+        '<span class="cert-folder-name">' + certEsc(L.name) + '</span>' +
+        '<span class="cert-folder-count">' + items.length + (items.length === 1 ? " certificate" : " certificates") + '</span></div>' +
+        '<div class="cert-folder-row">';
+      items.forEach(function (c) {
+        html += '<button type="button" class="cert-thumb" data-cert-open="' + c.key + '" aria-label="Open the ' + certEsc(L.name) + ' certificate from ' + snapPretty(c.date) + '">' + certHTML(c, "mini") + '</button>';
+      });
+      html += '</div></div>';
+    });
+    mount.innerHTML = html;
+    mount.querySelectorAll("[data-cert-open]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var key = b.getAttribute("data-cert-open"), hit = null;
+        certList().forEach(function (c) { if (c.key === key) hit = c; });
+        if (hit) openCert(hit);
+      });
     });
   }
 
