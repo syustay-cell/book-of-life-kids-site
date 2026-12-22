@@ -10,6 +10,7 @@ This repo is the single production home for **bookoflifekids.com** (owner decisi
 
 - Site live on GitHub Pages; cache stamp 20261221w.
 - Stripe webhook **v4 live and proven end to end**; create-checkout live; welcome-email built, **not deployed** (waits on the dashboard sitting below).
+- **F1 tier gate (candidate, branch `f1-tier-gate`, NOT deployed, NOT applied):** full-book generation never queues for a $10 Member cycle — the webhook's membership queue paths (family checkout, renewal) skip non-Plus cycles unless the profile role is `owner`; the $15 one-time book arm passes `p_tier = null` and is never gated; `supabase/migrations/20261222-03-personalization-tier-gate.sql` adds the same gate at queue time. Goes to Claude's check first.
 - Personalization chain test-proven: order → generated personalized book → held → released only through the Detective gate.
 - Membership, gifting, and the Three-Child Deal are live. Prices are the owner's — never change them without him.
 - Classroom trace (stamp w) is live and **awaiting the owner's finger test** — it is not frozen, and nobody touches the trace code without his word.
@@ -23,6 +24,7 @@ This repo is the single production home for **bookoflifekids.com** (owner decisi
 - [ ] Detective two-account signed-in pass (free test account + owner) — still owed
 - [ ] Phase 2 classroom port: Symbols Class + blue shading ride this window
 - [ ] GitHub Support history-erasure filing — awaiting the owner's go
+- [ ] F1 tier gate: Claude check → deploy stripe-webhook + apply `20261222-03-personalization-tier-gate.sql`. **Hard requirement:** the future automated runner must re-check the same gate before claiming a job (membership cycle = tier `plus` or role `owner`; tier null = one-time book arm).
 
 ## Standing rules (short form)
 
