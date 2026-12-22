@@ -1003,6 +1003,19 @@
          away from the path draws nothing at all. Completion =
          every dot connected, and it cannot be reached any
          other way.
+       - JUNCTION FIX (2026-12-22): the run sampler's carry
+         never accumulated across polyline steps, so dots came
+         out as fragment endpoints joined by 100px+ jumps and
+         a natural fast drag stalled at the first junction
+         while a slow bead-hunting drag finished. The carry is
+         fixed; branches at a junction are ordered smoothest-
+         continuation first (spurs last); and wherever the
+         sequence still steps over ~1.5 spacings, that step is
+         a STROKE BREAK — no ink crosses it, the bead waits on
+         the next stroke's start dot (start ring), and the
+         stroke picks up when the finger arrives there, lifted
+         or still down. See flushRun, the junction sort in
+         skeletonPaths, and the `brk` derivation in build().
        - THE INK is a THIN MARKER (owner ruling, supersedes the
          pencil rounds): ~5 CSS px, warm dark gray, round caps.
          The worksheet sets escalate by CONNECTION TOLERANCE
@@ -1306,7 +1319,7 @@
          the walk. `chained` marks a segment that starts where
          the previous one ended. */
       var picked = [];
-      var curPt = null, curEndIdx = -1;
+      var curPt = null, curEndIdx = -1, prevPt = null;
       while (remaining.length) {
         var pickSi, chained = false;
         if (startSi >= 0) { pickSi = startSi; startSi = -1; }
@@ -1316,7 +1329,30 @@
             return sp[0] === curEndIdx || sp[sp.length - 1] === curEndIdx;
           });
           if (adj.length) {
-            adj.sort(function (a2, b2) { var ta = segTop(a2), tb = segTop(b2); return (ta.y - tb.y) || (tb.x - ta.x); });
+            /* Junction order (junction fix, 2026-12-22): at a
+               branch, the walk takes first the branch that
+               continues SMOOTHEST from the direction it arrived
+               on — the smallest turn — because that is the
+               branch a tracing finger naturally follows into;
+               short dead-end spurs go last in the group, and
+               the old topmost rule breaks the remaining ties. */
+            var inDx = 0, inDy = 0;
+            if (prevPt && curPt) { inDx = curPt.x - prevPt.x; inDy = curPt.y - prevPt.y; }
+            function branchScore(si) {
+              var sp2 = segs[si].pts;
+              var far = sp2[0] === curEndIdx ? sp2[sp2.length - 1] : sp2[0];
+              var odx = gx(far) - curPt.x, ody = gy(far) - curPt.y;
+              var spur = (cnum[far] === 1 && segLen(sp2) < spacing * 2) ? 1 : 0;
+              var cos = 0, m1 = Math.hypot(inDx, inDy), m2 = Math.hypot(odx, ody);
+              if (m1 > 0 && m2 > 0) cos = (inDx * odx + inDy * ody) / (m1 * m2);
+              return { spur: spur, cos: cos };
+            }
+            adj.sort(function (a2, b2) {
+              var sa = branchScore(a2), sb = branchScore(b2);
+              if (sa.spur !== sb.spur) return sa.spur - sb.spur;
+              if (Math.abs(sb.cos - sa.cos) > 1e-9) return sb.cos - sa.cos;
+              var ta = segTop(a2), tb = segTop(b2); return (ta.y - tb.y) || (tb.x - ta.x);
+            });
             pickSi = adj[0]; chained = true;
           } else {
             var bestD = Infinity;
@@ -1357,8 +1393,12 @@
         if (seg.loop) {
           curPt = { x: gx(ptsIdx[0]), y: gy(ptsIdx[0]) };
           curEndIdx = -2;
+          prevPt = null;
         } else {
           var lastIdx = ptsIdx[ptsIdx.length - 1];
+          prevPt = ptsIdx.length > 1
+            ? { x: gx(ptsIdx[ptsIdx.length - 2]), y: gy(ptsIdx[ptsIdx.length - 2]) }
+            : curPt;
           curPt = { x: gx(lastIdx), y: gy(lastIdx) };
           curEndIdx = lastIdx;
         }
@@ -1385,13 +1425,26 @@
         out.push({ x: prev.x, y: prev.y, seg: prev.seg, segStart: false });
         for (var a2 = 1; a2 < P.length; a2++) {
           var p = P[a2], d = Math.hypot(p.x - prev.x, p.y - prev.y), t = spacing - carry;
+          var sampled = false;
           while (t <= d && d > 0) {
             var qq = { x: prev.x + (p.x - prev.x) * (t / d), y: prev.y + (p.y - prev.y) * (t / d), seg: prev.seg };
             out.push(qq);
             prev = { x: qq.x, y: qq.y, seg: prev.seg };
             d = Math.hypot(p.x - prev.x, p.y - prev.y); t = spacing;
+            sampled = true;
           }
-          carry = d; prev = p;
+          /* The carry is the arc length walked since the last
+             dot: what remains after a sample fell in this step,
+             or everything walked since the last dot when none
+             did. (Junction fix, 2026-12-22: this was a bare
+             `carry = d` — the last step's length alone — so on
+             pixel-step polylines the distance since the last dot
+             never accumulated, the sampling never fired, and the
+             "dots" came out as run endpoints only: sparse,
+             uneven, joined by jumps of 100px and more. That,
+             not the child's finger, is what stalled a natural
+             fast drag while a bead-hunting slow drag finished.) */
+          carry = sampled ? d : carry + d; prev = p;
         }
         var lastP = P[P.length - 1], lastDot = out[out.length - 1];
         if (Math.hypot(lastP.x - lastDot.x, lastP.y - lastDot.y) > spacing * 0.45) out.push({ x: lastP.x, y: lastP.y, seg: lastP.seg, segStart: false });
@@ -1410,17 +1463,36 @@
        (a stroke's first dot may stay at 0.40, so a junction
        never quite swallows a stroke start; anything closer is
        a near-duplicate the junction dot already serves — a pair
-       3px apart is an unteachable micro-step). segStart is then
-       RE-DERIVED: the first kept dot of each stroke wears the
-       ring, wherever thinning left it. */
+       3px apart is an unteachable micro-step), and a dot that
+       lands that close to ANY dot already kept goes too (the
+       junction-fix paragraph inside the loop). segStart is
+       then RE-DERIVED: the first kept dot of each stroke wears
+       the ring, wherever thinning left it. */
     var keptDots = [];
     for (var kd2 = 0; kd2 < out.length; kd2++) {
       var dd2 = out[kd2];
       if (!keptDots.length) { keptDots.push(dd2); continue; }
       var lk = keptDots[keptDots.length - 1];
       var distK = Math.hypot(dd2.x - lk.x, dd2.y - lk.y);
-      if (distK >= spacing * 0.45) keptDots.push(dd2);
-      else if (dd2.seg !== lk.seg && distK >= spacing * 0.40) keptDots.push(dd2);
+      var keepK = distK >= spacing * 0.45 || (dd2.seg !== lk.seg && distK >= spacing * 0.40);
+      if (keepK) {
+        /* Junction fix: a dot that lands within 0.55 spacings
+           of ANY dot already kept — not only the previous one —
+           is a near-duplicate too. The skeleton's side strands
+           and bend loops mint late fragments whose dots sit a
+           few pixels from dots placed long before; left in,
+           they strand the bead on territory the finger crossed
+           half a letter ago. The dot already there serves
+           that spot. (0.55, not the 0.45 of the previous-dot
+           rule: the strays this hunts sit ~7px — half a
+           spacing — off the line, still a micro-step next to
+           the dot that serves their spot.) */
+        for (var kd3 = 0; kd3 < keptDots.length - 1; kd3++) {
+          var dxk = dd2.x - keptDots[kd3].x, dyk = dd2.y - keptDots[kd3].y;
+          if (dxk * dxk + dyk * dyk < spacing * spacing * 0.3025) { keepK = false; break; }
+        }
+      }
+      if (keepK) keptDots.push(dd2);
     }
     var seenSeg = {};
     keptDots.forEach(function (d) { d.segStart = !seenSeg[d.seg]; seenSeg[d.seg] = 1; });
@@ -1695,7 +1767,9 @@
        advance the bead. The ONLY way ink or progress happens. */
     function connectDot(ti) {
       var d = dots[ti], pts;
-      if (ti === 0) pts = [{ x: d.x, y: d.y }];
+      /* The first dot — and the first dot after a stroke break
+         — wears a lone marker dot: ink never crosses a break. */
+      if (ti === 0 || d.brk) pts = [{ x: d.x, y: d.y }];
       else pts = [{ x: dots[ti - 1].x, y: dots[ti - 1].y }, { x: d.x, y: d.y }];
       drawInkSeg(pts);
       d.hit = true;
@@ -1771,7 +1845,7 @@
     function redrawInk() {
       for (var n = 0; n < dots.length; n++) {
         if (!dots[n].hit) continue;
-        if (n === 0) drawInkSeg([{ x: dots[0].x, y: dots[0].y }]);
+        if (n === 0 || dots[n].brk) drawInkSeg([{ x: dots[n].x, y: dots[n].y }]);
         else if (dots[n - 1].hit) {
           drawInkSeg([{ x: dots[n - 1].x, y: dots[n - 1].y }, { x: dots[n].x, y: dots[n].y }]);
         }
@@ -1891,6 +1965,21 @@
       });
       path = dots.map(function (_, i) { return i; });
       for (var di = 0; di < dots.length; di++) dots[di].ord = di;
+      /* STROKE BREAKS (junction fix, 2026-12-22): wherever the
+         sequence steps farther than ~1.5 dot spacings, the walk
+         jumped — a new component, a stranded fragment, the next
+         arm of the letter. That step is a stroke boundary: the
+         dot there starts a new stroke (it wears the start ring),
+         no ink ever crosses the gap (connectDot and redrawInk
+         honour `brk`), and the stroke begins when the finger —
+         lifted, or still down from the stroke before — arrives
+         within tolerance of that start dot, which is simply
+         where the bead already waits. Arriving anywhere else
+         still does nothing. */
+      for (var bi2 = 1; bi2 < dots.length; bi2++) {
+        var bdx = dots[bi2].x - dots[bi2 - 1].x, bdy = dots[bi2].y - dots[bi2 - 1].y;
+        if (bdx * bdx + bdy * bdy > spacing * spacing * 2.25) { dots[bi2].brk = true; dots[bi2].segStart = true; }
+      }
       /* Connections survive a rebuild by IDENTITY (the law from
          the coverage rounds, unchanged): connNorm remembers the
          connected dots in normalized coordinates, and a rebuilt
