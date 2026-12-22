@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://bookoflifekids.com/classroom.html">
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="classroom.css?v=20261221j">
+<link rel="stylesheet" href="classroom.css?v=20261221k">
 <link rel="stylesheet" href="yeshiva.css">
 </head>
 <body>
@@ -85,7 +85,7 @@
         <div class="menachem-name">Menachem the Helper</div>
         <p class="menachem-line" id="menachemLine"></p>
       </div>
-      <button type="button" class="spk menachem-spk" id="menachemSpeak" aria-label="Hear Menachem">🔊</button>
+      <button type="button" class="spk menachem-spk" id="menachemSpeak" data-bolk-voice-switch aria-label="Teacher's voice" title="Turn the teacher's voice on or off">🔊</button>
       <div class="menachem-redo" id="menachemRedo" style="display:none">
         <span id="menachemRedoText"></span>
         <button type="button" class="btn small" id="menachemRedoBtn">↻ Play it fresh</button>
@@ -99,12 +99,14 @@
       </div>
       <div class="badges" id="badgeRow"></div>
     </div>
+
+    <div class="card pace-strip" id="paceStrip" style="display:none" aria-live="polite"></div>
   </section>
 
   <section id="pathSection">
     <div class="kicker">The Letter Path · Aleph to Tav</div>
     <h2>Pick a Letter</h2>
-    <p class="lede">The letters in their order, from Aleph all the way to Tav. Tap any letter to open its lesson. The little stars under a letter show the activities already finished for it.</p>
+    <p class="lede">The letters in their order, from Aleph all the way to Tav. They open week by week — about two a week, so in 90 days the whole Aleph-Bet is yours. Tap an open letter to start its lesson; a resting letter will tell you when its week comes.</p>
     <div class="path" id="letterPath"></div>
   </section>
 
@@ -125,6 +127,7 @@
       <div class="newbadge" id="newBadge" role="status" style="display:none"></div>
       <div class="tabs" id="lessonTabs" role="tablist" aria-label="Lesson activities"></div>
       <div id="lessonPanel"></div>
+      <div id="sheetMount"></div>
       <div class="lesson-nav">
         <button type="button" class="btn ghost" id="prevLetter">←</button>
         <span class="mastered-note" id="masteredNote"></span>
@@ -213,19 +216,19 @@
   }catch(e){}
 })();
 </script>
-<script src="bolk-audio.js?v=20261221j"></script>
-<script src="letters-data.js?v=20261221j"></script>
-<script src="yeshiva.js?v=20261221j"></script>
-<script src="classroom.js?v=20261221j"></script>
-<script src="words-data.js?v=20261221j"></script>
-<script src="words.js?v=20261221j"></script>
+<script src="bolk-audio.js?v=20261221k"></script>
+<script src="letters-data.js?v=20261221k"></script>
+<script src="yeshiva.js?v=20261221k"></script>
+<script src="classroom.js?v=20261221k"></script>
+<script src="words-data.js?v=20261221k"></script>
+<script src="words.js?v=20261221k"></script>
 <!-- ============================================================================
   Book of Life Kids — corner login panel (HTML + CSS snippet)
   DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-auth.js?v=20261221j"></script>
+      <script src="bolk-auth.js?v=20261221k"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -418,8 +421,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221j"></script>
-<script src="bolk-kid.js?v=20261221j"></script>
+<script src="bolk-auth.js?v=20261221k"></script>
+<script src="bolk-kid.js?v=20261221k"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "10cc35f0f1014411abef370a2178202f"}'></script><!-- End Cloudflare Web Analytics -->
 <script>
 (function(){try{

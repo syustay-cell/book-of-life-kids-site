@@ -109,11 +109,17 @@
     <h2>One Family, One Journey</h2>
     <p class="lede">Book of Life Kids is one connected house, and every family walks the same path through it — start free, open everything when you're ready, hold the real books in your hands if you love them — and every step of it can be one family's kindness to another. Here is the whole journey, stop by stop:</p>
 
+    <!-- FEELING LAW (2026-12-21): the moment a membership lands, this
+         strip names the tier, what they now have, and what happens
+         next — and their card on the journey is badged "This is you."
+         Filled by the page script at the bottom of this file. -->
+    <div id="bolk-welcome-strip" hidden></div>
+
     <div class="journey">
 
-      <div class="stop">
+      <div class="stop" data-tier="free">
         <div class="medal" aria-hidden="true">🌿</div>
-        <h3>Start Free <span class="badge">Open now</span></h3>
+        <h3>Sprout <span class="badge">Free · Open now</span> <span class="this-you" hidden>✓ This is you</span></h3>
         <p class="point">Come in, look around, and read — this is where every family starts.</p>
         <ul class="points">
           <li>Create a free account and <strong>read this week's Parsha scroll</strong> — the whole scroll, with the reader who reads it aloud word by word.</li>
@@ -128,9 +134,9 @@
 
       <p class="next-line">When your family is ready for the whole house…</p>
 
-      <div class="stop">
+      <div class="stop" data-tier="member">
         <div class="medal" aria-hidden="true">⭐</div>
-        <h3>Member <span class="badge">Open now</span></h3>
+        <h3>Rising Star 📜 <span class="badge">Member · Open now</span> <span class="this-you" hidden>✓ This is you</span></h3>
         <p class="point">Everything digital opens — for the whole family, every child included.</p>
         <ul class="points">
           <li><strong>Every book, open in full</strong> — and a new Parsha book every single week, at each child's own level.</li>
@@ -139,20 +145,21 @@
           <li><strong>All the games</strong>, the drawing pages, and the practice room — read along word by word until the Parsha is theirs.</li>
           <li>Saved work, stars, and ranks for <strong>every child in the family</strong> — one membership covers them all.</li>
         </ul>
-        <span class="price-slot">$10 a month — the whole family, every child included — or $100 a year, two months free</span>
-        <!-- Stripe Pricing Table (created 2026-12-21): Member, monthly/yearly
-             selector built in. Prices edited in Stripe update this table. -->
+        <span class="price-slot">$10 a month — the whole family, every child included</span>
+        <!-- The family Pricing Table that lived here was REPLACED by the
+             family calculator below (Membership Build, 2026-12-21): the
+             calculator IS the buy path now. The Stripe pricing-table
+             script stays loaded for the Sponsor table further down. -->
         <script async src="https://js.stripe.com/v3/pricing-table.js"></script>
-        <stripe-pricing-table pricing-table-id="prctbl_1Up0o5KmpdjwBG8dB3PbuBBE" publishable-key="pk_live_51UnrgmKmpdjwBG8dDkOeWUB6BNUTa5eopj6HXpBnR4P1w7wnCnmAlSTeBmYNqIQqd1amaRfh0dZpMoF4NtmMLxN800JYbTMYF2">
-        </stripe-pricing-table>
-        <p style="margin-top:.4rem;font-size:.92rem">Pay securely with Stripe — your card is entered on Stripe’s own page, never on this site.</p>
+        <p style="margin-top:.7rem"><a class="cta" href="#calculator">⭐ Start with the family calculator ↓</a></p>
+        <p style="margin-top:.4rem;font-size:.92rem">The calculator builds your family's exact price — and the total it shows is the total it charges. Your card is entered on Stripe’s own secure page, never on this site.</p>
       </div>
 
       <p class="next-line">And if your family loves the real book in your hands…</p>
 
-      <div class="stop plus">
+      <div class="stop plus" data-tier="plus">
         <div class="medal" aria-hidden="true">📚</div>
-        <h3>Member Plus <span class="badge">Open now</span></h3>
+        <h3>The Library <span class="badge">Member Plus · Open now</span> <span class="this-you" hidden>✓ This is you</span></h3>
         <p class="point">Everything in Member — plus the printed books, delivered to your door.</p>
         <ul class="points">
           <li>The month's <strong>printed books arrive at your door</strong> — for <strong>each child</strong>, with their name on the cover, at their level. When a child outgrows a level, the books level up with them.</li>
@@ -160,10 +167,13 @@
           <li>The full digital house is included, exactly as in Member — the books and the screen tell the same week's story together.</li>
         </ul>
         <span class="price-slot">Family membership — $10 a month · Each child’s box — $36 a month</span>
-        <p style="margin-top:.7rem"><a class="cta" href="https://buy.stripe.com/4gMaEY4DRdie8YW80meIw03" target="_blank" rel="noopener">📚 Start Member Plus →</a></p>
-        <p style="margin-top:.4rem;font-size:.92rem">Every child gets their own box, with their name on it — that’s why the box is per child. On Stripe’s secure page you simply choose how many boxes your family needs.</p>
-        <p style="margin-top:.55rem;font-size:.92rem"><strong>Three children? One flat $99 a month</strong> — the family membership is included, every child gets their box, and there is nothing else to add.</p>
-        <p style="margin-top:.45rem"><a class="cta" href="https://buy.stripe.com/4gMeVec6jemifnkfsOeIw09" target="_blank" rel="noopener">📚 Start the three-child bundle — $99 a month →</a></p>
+        <!-- The two Stripe payment-link buttons that lived here were
+             REPLACED by the family calculator below (Membership Build,
+             2026-12-21) — one buy path, priced by name, no parallel
+             tracks. -->
+        <p style="margin-top:.4rem;font-size:.92rem">Every child gets their own box, with their name on it — that’s why the box is per child. In the calculator below you tap the children who get a box, and it builds your exact price, child by child.</p>
+        <p style="margin-top:.55rem;font-size:.92rem"><strong>Three children? One flat $99 a month</strong> — the family membership is included, every child gets their box, and there is nothing else to add. Past three, each next child is $33. The calculator applies the deal by itself.</p>
+        <p style="margin-top:.7rem"><a class="cta" href="#calculator">📚 Build it in the family calculator ↓</a></p>
       </div>
 
       <p class="next-line">And nobody walks this path alone…</p>
@@ -189,6 +199,61 @@
 
     </div>
 
+    <!-- ============ THE FAMILY CALCULATOR (Membership Build, 2026-12-21) ============
+         The calculator IS the buy path: it replaces the family Pricing
+         Table and the old payment-link buttons (deleted above, in the
+         same change). Prices are recomputed server-side by the
+         create-checkout function; the receipt below mirrors those
+         exact rules, so the total on the button is the total charged. -->
+    <div id="calculator" class="calc-wrap">
+      <div class="kicker">The Family Calculator</div>
+      <h2>Build your family's membership</h2>
+      <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens the whole digital house.</p>
+      <div class="card calc-card">
+        <div id="calc-kids"></div>
+        <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
+        <p class="center" style="margin-top:1rem"><button class="cta" id="calc-start" type="button">Start — $10 a month</button></p>
+        <p class="calc-msg" id="calc-msg" role="status"></p>
+        <p class="calc-note">Your card is entered on Stripe's own secure page, never on this site. The total on the button is the total that is charged.</p>
+      </div>
+    </div>
+
+    <!-- ============ THE GIFT DOOR (Membership Build, 2026-12-21) ============
+         A separate door from "add a child": the giver pays ONE charge
+         for exactly the chosen term; no subscription is ever created
+         on her card (Billing-Integrity Law). The friend claims the
+         gift inside her own account. -->
+    <div id="gift" class="calc-wrap">
+      <div class="kicker">Gift a Membership</div>
+      <h2>Gift Book of Life Kids to a friend</h2>
+      <p class="lede">Her family, your kindness. Choose how many of her children get a box and how long the gift runs — she claims it inside her own free account, and her children get their own keys, progress, and certificates. You never see their progress; the gift is the whole of it.</p>
+      <div class="card calc-card">
+        <label class="calc-label" for="gift-name">Her name</label>
+        <input class="calc-input" type="text" id="gift-name" autocomplete="name" placeholder="Her name">
+        <label class="calc-label" for="gift-email">Her email</label>
+        <input class="calc-input" type="email" id="gift-email" autocomplete="email" placeholder="Her email — her gift waits for this address">
+        <span class="calc-label">How many of her children get a box?</span>
+        <div class="calc-stepper">
+          <button type="button" id="gift-minus" aria-label="One fewer child">−</button>
+          <span id="gift-count">1</span>
+          <button type="button" id="gift-plus" aria-label="One more child">+</button>
+        </div>
+        <div id="gift-kidnames"></div>
+        <span class="calc-label">How long should the gift run?</span>
+        <div class="gift-terms" role="group" aria-label="Gift length">
+          <button type="button" data-term="1">1 month</button>
+          <button type="button" data-term="2">2 months</button>
+          <button type="button" data-term="3" class="on">3 months</button>
+          <button type="button" data-term="6">6 months</button>
+          <button type="button" data-term="12" class="gift-year">Full year — pay for 10 months, she gets 12</button>
+        </div>
+        <div class="calc-receipt" id="gift-receipt" aria-live="polite"></div>
+        <p class="gift-once">One charge today for the whole gift. It never renews on your card.</p>
+        <p class="center"><button class="cta" id="gift-start" type="button">Give the gift</button></p>
+        <p class="calc-msg" id="gift-msg" role="status"></p>
+      </div>
+    </div>
+
     <p class="lede" style="margin-top:1.2rem">The prices above are the prices — no surprises. Membership is open now: start above whenever your family is ready, and write to us any time with questions.</p>
     <div class="center">
       <a class="cta" href="join.html">Tell us about your children →</a>
@@ -211,8 +276,8 @@
 
   Paste this whole block ONCE per page, just before </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221j"></script>
-<script src="bolk-auth.js?v=20261221j"></script>
+      <script src="bolk-audio.js?v=20261221k"></script>
+<script src="bolk-auth.js?v=20261221k"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -404,9 +469,9 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221j"></script>
+<script src="tzedakah.js?v=20261221k"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221j"></script>
+<script src="bolk-auth.js?v=20261221k"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -418,6 +483,287 @@
       radios[i].addEventListener('change', function () { hidden.value = this.value; });
     }
   })();
+</script>
+<script>
+/* ============================================================================
+   Membership Build (2026-12-21) — the family calculator, the gift door,
+   and the feeling law on return. The calculator IS the buy path: every
+   price is recomputed server-side by create-checkout; the receipts
+   below mirror those exact rules line for line, so the total on the
+   button is the total that is charged. Nothing here invents a price.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var BOLK = window.BOLK;
+  if (!BOLK || !BOLK.client) return;
+  var sb = BOLK.client;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function dollars(cents) { return '$' + (cents / 100).toLocaleString('en-US'); }
+
+  /* The calculator rules (Serg's rulings — the server recomputes the
+     same numbers; this mirror exists so the receipt can build live). */
+  function monthlyCents(n) {
+    if (n <= 0) return 1000;
+    if (n === 1) return 4600;
+    if (n === 2) return 8200;
+    if (n === 3) return 9900;
+    return 9900 + 3300 * (n - 3);
+  }
+  function receiptLines(n, names) {
+    var lines = [];
+    if (n <= 0) { lines.push({ label: 'Family membership', cents: 1000 }); return lines; }
+    if (n <= 2) {
+      lines.push({ label: 'Family membership', cents: 1000 });
+      for (var i = 0; i < n; i++) lines.push({ label: (names[i] || 'Child') + '’s box', cents: 3600 });
+      return lines;
+    }
+    lines.push({ label: 'Three-Child Deal — the whole family', cents: 9900 });
+    for (var j = 3; j < n; j++) lines.push({ label: (names[j] || 'Child') + '’s box (deal price)', cents: 3300 });
+    return lines;
+  }
+  function receiptHTML(n, names) {
+    var lines = receiptLines(n, names);
+    var h = lines.map(function (L) {
+      return '<div class="calc-line"><span>' + esc(L.label) + '</span><strong>' + dollars(L.cents) + ' a month</strong></div>';
+    }).join('');
+    h += '<div class="calc-line calc-line-total"><span>Total</span><strong>' + dollars(monthlyCents(n)) + ' a month</strong></div>';
+    return h;
+  }
+
+  var session = null;
+  var kids = [];            // signed-in children (non-parent rows)
+  var useStepper = true;    // signed-out (or no children yet): a count
+  var stepCount = 0;
+
+  function selectedNames() {
+    if (!useStepper) {
+      var out = [];
+      document.querySelectorAll('#calc-kids input[data-box-for]').forEach(function (cb) {
+        if (cb.checked) out.push(cb.getAttribute('data-box-for'));
+      });
+      return out;
+    }
+    var out2 = [];
+    for (var i = 0; i < stepCount; i++) out2.push('Child ' + (i + 1));
+    return out2;
+  }
+  function renderCalc() {
+    var names = selectedNames();
+    $('calc-receipt').innerHTML = receiptHTML(names.length, names);
+    $('calc-start').textContent = 'Start — ' + dollars(monthlyCents(names.length)) + ' a month';
+  }
+  function renderCalcKids() {
+    var box = $('calc-kids');
+    if (!useStepper && kids.length) {
+      box.innerHTML = '<span class="calc-label">Who gets a monthly box?</span>' + kids.map(function (k) {
+        return '<label class="calc-kid"><input type="checkbox" data-box-for="' + esc(k.name) + '"> ' +
+          '<span><strong>' + esc(k.name) + '</strong> gets a box</span></label>';
+      }).join('');
+      box.querySelectorAll('input[data-box-for]').forEach(function (cb) {
+        cb.addEventListener('change', renderCalc);
+      });
+    } else {
+      box.innerHTML = '<span class="calc-label">How many children get a monthly box?</span>' +
+        '<div class="calc-stepper"><button type="button" id="calc-minus" aria-label="One fewer child">−</button>' +
+        '<span id="calc-count">0</span>' +
+        '<button type="button" id="calc-plus" aria-label="One more child">+</button></div>' +
+        '<p class="calc-note" style="text-align:left">Signed in, your children appear here by name — each with their own box switch.</p>';
+      $('calc-minus').addEventListener('click', function () { if (stepCount > 0) stepCount--; $('calc-count').textContent = stepCount; renderCalc(); });
+      $('calc-plus').addEventListener('click', function () { if (stepCount < 12) stepCount++; $('calc-count').textContent = stepCount; renderCalc(); });
+    }
+    renderCalc();
+  }
+  function openSignup() {
+    var b = $('bolk-corner-btn');
+    if (b) b.click();
+    var t = $('bolk-to-signup');
+    if (t) setTimeout(function () { t.click(); }, 60);
+  }
+  $('calc-start').addEventListener('click', function () {
+    var names = selectedNames();
+    if (!session) {
+      $('calc-msg').textContent = 'First, create your free account — it takes a minute, and this exact plan will be waiting for you.';
+      openSignup();
+      return;
+    }
+    var btn = $('calc-start');
+    btn.disabled = true;
+    $('calc-msg').textContent = 'Opening your secure checkout…';
+    BOLK.startCheckout({ mode: 'family', child_count: names.length, box_child_names: names })
+      .catch(function (e) {
+        $('calc-msg').textContent = e.message || 'Checkout could not start just now — please try again.';
+        btn.disabled = false;
+      });
+  });
+
+  /* ---------------- the gift door ---------------- */
+  var giftCount = 1, giftTerm = 3;
+  function giftNames() {
+    var out = [];
+    for (var i = 0; i < giftCount; i++) {
+      var inp = $('gift-kid-' + i);
+      var v = inp ? inp.value.trim() : '';
+      out.push(v || 'Child ' + (i + 1));
+    }
+    return out;
+  }
+  function renderGift() {
+    var namesBox = $('gift-kidnames');
+    var prev = [];
+    namesBox.querySelectorAll('input').forEach(function (inp) { prev.push(inp.value); });
+    if (giftCount > 0) {
+      var h = '<span class="calc-label">Their names, for the receipt (optional)</span>';
+      for (var i = 0; i < giftCount; i++) {
+        h += '<input class="calc-input" type="text" id="gift-kid-' + i + '" placeholder="Child ' + (i + 1) + '’s name" value="' + esc(prev[i] || '') + '">';
+      }
+      namesBox.innerHTML = h;
+      namesBox.querySelectorAll('input').forEach(function (inp) { inp.addEventListener('input', renderGiftReceipt); });
+    } else {
+      namesBox.innerHTML = '';
+    }
+    renderGiftReceipt();
+  }
+  function renderGiftReceipt() {
+    var names = giftNames();
+    var monthly = monthlyCents(giftCount);
+    var chargedMonths = giftTerm === 12 ? 10 : giftTerm;
+    var total = monthly * chargedMonths;
+    var h = receiptLines(giftCount, names).map(function (L) {
+      return '<div class="calc-line"><span>' + esc(L.label) + '</span><strong>' + dollars(L.cents) + ' a month</strong></div>';
+    }).join('');
+    h += '<div class="calc-line"><span>' + (giftTerm === 12 ? 'For 12 months — you pay for 10' : 'For ' + giftTerm + ' month' + (giftTerm === 1 ? '' : 's')) + '</span><strong>' + dollars(monthly) + ' × ' + chargedMonths + '</strong></div>';
+    h += '<div class="calc-line calc-line-total"><span>One charge today</span><strong>' + dollars(total) + '</strong></div>';
+    $('gift-receipt').innerHTML = h;
+    $('gift-start').textContent = 'Give the gift — ' + dollars(total) + ' today';
+  }
+  $('gift-minus').addEventListener('click', function () { if (giftCount > 0) giftCount--; $('gift-count').textContent = giftCount; renderGift(); });
+  $('gift-plus').addEventListener('click', function () { if (giftCount < 12) giftCount++; $('gift-count').textContent = giftCount; renderGift(); });
+  document.querySelectorAll('.gift-terms [data-term]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      giftTerm = parseInt(b.getAttribute('data-term'), 10);
+      document.querySelectorAll('.gift-terms [data-term]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderGiftReceipt();
+    });
+  });
+  $('gift-start').addEventListener('click', function () {
+    var name = $('gift-name').value.trim();
+    var email = $('gift-email').value.trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      $('gift-msg').textContent = 'Her name and a valid email, please — her gift waits for that exact email address.';
+      return;
+    }
+    if (!session) {
+      $('gift-msg').textContent = 'First, create your free account — it takes a minute, and your gift will be ready to give.';
+      openSignup();
+      return;
+    }
+    var btn = $('gift-start');
+    btn.disabled = true;
+    $('gift-msg').textContent = 'Opening your secure checkout…';
+    BOLK.startCheckout({
+      mode: 'gift', child_count: giftCount, box_child_names: giftNames(),
+      term_months: giftTerm, receiver_name: name, receiver_email: email
+    }).catch(function (e) {
+      $('gift-msg').textContent = e.message || 'Checkout could not start just now — please try again.';
+      btn.disabled = false;
+    });
+  });
+
+  /* ---------------- the feeling law on this page ---------------- */
+  var TIER_TEXT = {
+    member: { name: 'Rising Star ⭐', have: 'every book opens in full, every movie plays, and listening is unlimited — for every child in your family', next: 'Just roam the house; everything is open. Your Rising Star card above is marked “This is you.”' },
+    plus: { name: 'The Library 📚', have: 'the whole digital house is open in full — and each child on your plan gets their own printed box, with their name on the cover', next: 'Your first boxes are being prepared; watch your email for their journey to your door. Your Library card above is marked “This is you.”' }
+  };
+  function myTier() {
+    return sb.auth.getSession().then(function (s) {
+      var u = s && s.data && s.data.session && s.data.session.user;
+      if (!u) return null;
+      return sb.from('profiles').select('role').eq('id', u.id).maybeSingle().then(function (pr) {
+        if (pr.data && pr.data.role === 'owner') return 'owner';
+        return sb.from('memberships').select('status,tier,current_period_end,updated_at').eq('profile_id', u.id).maybeSingle()
+          .then(function (m) {
+            if (m.data && m.data.status === 'active' && (!m.data.current_period_end || new Date(m.data.current_period_end) > new Date())) {
+              return { tier: m.data.tier === 'plus' ? 'plus' : 'member', updated_at: m.data.updated_at };
+            }
+            return 'free';
+          }, function () { return 'free'; });
+      }, function () { return 'free'; });
+    }, function () { return null; });
+  }
+  function markCard(tier) {
+    if (!tier || tier === 'owner') return;
+    var stop = document.querySelector('.stop[data-tier="' + tier + '"]');
+    if (!stop) return;
+    stop.classList.add('is-you');
+    var tag = stop.querySelector('.this-you');
+    if (tag) tag.hidden = false;
+  }
+  function showStrip(tier) {
+    var strip = $('bolk-welcome-strip');
+    var info = TIER_TEXT[tier];
+    if (!strip || !info) return;
+    strip.innerHTML = '<div class="bws-sun" aria-hidden="true">☀️</div>' +
+      '<p><strong>Welcome to ' + info.name + ' — your membership is live.</strong> ' +
+      'You now have: ' + info.have + '. What happens next: ' + info.next + '</p>';
+    strip.hidden = false;
+  }
+  function feelingLaw() {
+    var q = new URLSearchParams(window.location.search);
+    if (q.get('gift') === 'success') {
+      var strip = $('bolk-welcome-strip');
+      if (strip) {
+        strip.innerHTML = '<div class="bws-sun" aria-hidden="true">💝</div>' +
+          '<p><strong>Your gift is given.</strong> When your friend signs in with the email you gave, her gift is waiting inside her own account — her children get their own keys, progress, and certificates. You will find the gift any time under <strong>Gifts you\'ve given</strong> in your account corner.</p>';
+        strip.hidden = false;
+      }
+    }
+    var returning = q.get('checkout') === 'success' || q.get('takeover') === 'success' || q.get('joined') === '1';
+    myTier().then(function (t) {
+      if (!t) return;
+      if (t === 'owner' || t === 'free') { markCard(t); return; }
+      var tier = typeof t === 'object' ? t.tier : t;
+      if (!returning) { markCard(tier); showStrip(tier); return; }
+      /* Just paid: the webhook writes the membership row a breath
+         after Stripe sends her back — poll her own row until it
+         lands, then celebrate. (RUNBOOK §8.) */
+      var firstStamp = (typeof t === 'object' && t.updated_at) || null;
+      var tries = 0;
+      (function poll() {
+        tries++;
+        myTier().then(function (t2) {
+          var tier2 = t2 && typeof t2 === 'object' ? t2.tier : t2;
+          var stamp2 = t2 && typeof t2 === 'object' ? t2.updated_at : null;
+          if (tier2 === 'member' || tier2 === 'plus') { markCard(tier2); showStrip(tier2); return; }
+          if (stamp2 && firstStamp && stamp2 !== firstStamp) { markCard(tier); showStrip(tier); return; }
+          if (tries < 12) setTimeout(poll, 2500);
+          else { markCard(tier); showStrip(tier); }
+        });
+      })();
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  sb.auth.getSession().then(function (s) {
+    session = s && s.data && s.data.session;
+    if (session) {
+      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).order('created_at')
+        .then(function (r) {
+          kids = (r && r.data) || [];
+          useStepper = !kids.length;
+          renderCalcKids();
+        }, function () { renderCalcKids(); });
+    } else {
+      renderCalcKids();
+    }
+    renderGift();
+    feelingLaw();
+  });
+})();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "10cc35f0f1014411abef370a2178202f"}'></script><!-- End Cloudflare Web Analytics -->
 <script>

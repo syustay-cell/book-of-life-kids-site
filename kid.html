@@ -37,9 +37,6 @@
   .room .ic{font-size:2.2rem}
   .room .nm{font-weight:900;font-size:1.12rem}
   .room .ds{font-size:.92rem;line-height:1.45}
-  .spk.bolk-speaking{background:#ffe1a8;border-color:var(--flame);box-shadow:0 0 0 4px rgba(224,123,42,.25);animation:spkpulse 1s ease-in-out infinite}
-  @keyframes spkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-  .spk{position:absolute;top:.5rem;right:.5rem;width:2.6rem;height:2.6rem;border-radius:50%;border:1.5px solid rgba(46,158,91,.4);background:#eef7ee;font-size:1.25rem;cursor:pointer}
   .welcome{font-size:1.25rem;font-weight:900;color:var(--green)}
   .menachem{background:#eef7ee;border:1.5px solid rgba(46,158,91,.3);border-radius:18px;padding:.8rem 1rem;margin-top:1rem;font-size:1.02rem;line-height:1.55;text-align:left}
   .done-btn{margin-top:1.3rem;background:none;border:none;font-family:inherit;font-weight:800;font-size:1rem;color:#7b1d12;text-decoration:underline;cursor:pointer}
@@ -81,7 +78,8 @@
 <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-audio.js?v=20261221j"></script>
+<script src="bolk-audio.js?v=20261221k"></script>
+<script src="bolk-kid.js?v=20261221k"></script>
 <script>
 (function () {
   "use strict";
@@ -89,18 +87,13 @@
   var SUPABASE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  /* The speaker: one swap-point for the voice. Today it reads English
-     room labels aloud so a child who can't read yet can still find her
-     way; when Menachem's recorded sentences exist, this is the single
-     function to point at them. Hebrew and Torah text never go through
-     here — those are the real recordings, as always. */
-  window.BOLK_speak = function (text, btn) {
-    /* Speaker = play/stop toggle (Serg's rule, 2026-12-21): tap to
-       hear it, tap the same speaker again to stop it. The governor
-       (bolk-audio.js) owns the one-voice-at-a-time rule and the
-       .bolk-speaking glow on the button that is playing. */
-    window.BOLK_AUDIO.speakToggle(btn || null, text);
-  };
+  /* SPEAKER REDESIGN (Piece 2, 2026-12-21): the door reader is
+     DELETED. It read the English door labels in the device voice;
+     no recorded clips of the door labels exist, so under the
+     recorded-clips-only rule the doors are silent text now — no
+     speaker is drawn on them at all (flagged by name in the Piece 2
+     report for the Content lane, should door clips be recorded).
+     Hebrew and Torah audio remain the real recordings, as always. */
 
   var token = new URLSearchParams(location.search).get('t') || '';
   var padCard = document.getElementById('padCard'),
@@ -216,8 +209,7 @@
     padCard.hidden = true; roomCard.hidden = false;
     document.getElementById('welcomeLine').textContent = 'Shalom, ' + (d.first_name || 'friend') + '! 💛';
     document.getElementById('menachemLine').innerHTML =
-      '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> Welcome to your room! Everything here is yours — tap a door to start.' +
-      ((d.rooms || {}).speakers === false ? '' : ' Tap the little speaker 🔊 on any door and I will read it to you.');
+      '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> Welcome to your room! Everything here is yours — tap a door to start.';
     var rooms = d.rooms || {}, box = document.getElementById('rooms');
     box.innerHTML = '';
     ROOMS.forEach(function (rm) {
@@ -226,18 +218,6 @@
       var a = document.createElement('a');
       a.className = 'room'; a.href = rm.href;
       a.innerHTML = '<span class="ic">' + rm.ic + '</span><span class="nm">' + rm.nm + '</span><span class="ds">' + rm.ds + '</span>';
-      /* The parent's speaker choice (set on the Golden Key): if she
-         turned speakers off, this child reads on her own — no speaker
-         buttons are drawn at all. */
-      if (rooms.speakers === false) { box.appendChild(a); return; }
-      var spk = document.createElement('button');
-      spk.type = 'button'; spk.className = 'spk'; spk.textContent = '🔊';
-      spk.setAttribute('aria-label', 'Hear this door read aloud');
-      spk.addEventListener('click', function (ev) {
-        ev.preventDefault(); ev.stopPropagation();
-        window.BOLK_speak(rm.nm + '. ' + rm.ds, spk);
-      });
-      a.appendChild(spk);
       if (rm.key === 'growth') {
         a.addEventListener('click', function (ev) { ev.preventDefault(); showGrowth(d); });
       }
@@ -274,7 +254,7 @@
 
   document.getElementById('doneBtn').addEventListener('click', function () {
     try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
-    if (window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (e) {}
+    if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
     roomCard.hidden = true; padCard.hidden = false;
     mode = 'enter'; setPin('');
     padText.textContent = 'Your room is closed. Type your PIN when you want to come back. 💛';
