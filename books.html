@@ -101,11 +101,24 @@
   .verse .en{display:block;margin-top:.15rem;font-size:1.02rem}
   body.bigletters .verse .he{font-size:1.8rem}
   body.bigletters .verse .en{font-size:1.2rem}
-  .shelf{display:grid;grid-template-columns:1fr;gap:1.2rem}
-  @media(min-width:760px){.shelf{grid-template-columns:1fr 1fr}}
   .shelf .card h3{font-size:1.2rem;margin-bottom:.35rem}
   .shelf .card img.cover{width:100%;display:block;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,85,20,.25);margin-bottom:.8rem}
   .pages-line{color:#6b4f26;font-size:.95rem}
+  /* ===== SHELF ROWS (2026-12-22, Serg's shape): one row per book; the
+     editions sit in the same row, split only by name and the age band
+     at the bottom; one explanatory line per age. ===== */
+  .shelf{display:grid;grid-template-columns:1fr;gap:1.2rem}
+  .book-group h3{font-size:1.25rem;margin-bottom:.8rem}
+  .editions{display:grid;grid-template-columns:1fr;gap:1rem}
+  @media(min-width:700px){.editions{grid-template-columns:1fr 1fr}}
+  .edition{display:flex;flex-direction:column;background:rgba(255,255,255,.45);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .edition img.cover{width:100%;display:block;border-bottom:1px solid var(--line)}
+  .edition .ed-body{padding:.85rem 1rem .95rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+  .edition .ed-body p{margin:0}
+  .edition .ed-line{font-size:.98rem}
+  .edition .ed-actions{margin-top:auto;padding-top:.5rem;text-align:center}
+  .edition .ed-status{margin-bottom:.15rem}
+  .age-band{background:linear-gradient(180deg,#2e9e5b,#1f7a45);color:#fff;text-align:center;font-weight:900;padding:.45rem;font-size:1rem;letter-spacing:.02em}
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
   /* ===== SAMPLE VIEWER (mirrors shop.html) ===== */
@@ -179,65 +192,108 @@
   <section id="featured">
     <div class="kicker">Books</div>
     <h2>The Book of Life Kids Torah Collection</h2>
-    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Five books are ready — peek inside them all, free. And for Ha'azinu, you can hear it read aloud and watch the movie, too.</p>
+    <p class="lede">A Torah coloring book for <strong>every week's Parsha</strong>, at <strong>every age</strong>. Six books are ready — peek inside them all, free. And for Ha'azinu, you can hear it read aloud and watch the movie, too.</p>
 
   <section id="shelf">
     <div class="kicker">The Shelf</div>
     <h2>Books on the Shelf</h2>
     <p class="lede">Not one lonely book — a shelf that grows, one Parsha at a time. What is here is here; what is still on its way says so, right on its card. We never dress up a book that isn't ready.</p>
     <div class="shelf">
-      <div class="card">
-        <h3>📖 Parshas Ha'azinu — Little Ones <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Newborn–5 · <strong>50 pages</strong></p>
-        <p>Moshe's song for the littlest hands: one big item to color on every page, Hebrew big on the page, and the whole book read aloud from the corner code.</p>
-        <p class="center"><a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#showcase-haazinu-little">🛍️ Buy this book</a></p>
+      <div class="card book-group">
+        <h3>📖 Parshas Ha'azinu — Moshe Sings to Heaven and Earth</h3>
+        <div class="editions">
+          <div class="edition">
+            <img class="cover" src="images/haazinu-cover.jpg" alt="Cover of Parshas Ha'azinu — Moshe Sings to Heaven and Earth, a coloring book for little ones, ages newborn–5">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">Big pictures to color first — then puzzles, counting, and games that grow with the child.</p>
+              <p class="pages-line"><strong>50 pages</strong></p>
+              <p class="ed-actions"><a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#showcase-haazinu-little">🛍️ Buy this book</a></p>
+            </div>
+            <div class="age-band">Newborn–5</div>
+          </div>
+          <div class="edition">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge soon">On the way</span></p>
+              <p class="ed-line">Longer stories, word searches, and Hebrew words to trace and then write — it joins the shelf the week it is truly ready.</p>
+              <p class="pages-line">Page count announced when the book is final</p>
+              <p class="ed-actions"><a class="cta" href="haazinu.html">🎧 Enter the listening room</a></p>
+            </div>
+            <div class="age-band">Ages 5–12</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>📖 Parshas Ha'azinu — Ages 5–12 <span class="badge soon">On the way</span></h3>
-        <p class="pages-line">Ages 5–12 · page count announced when the book is final</p>
-        <p>Longer stories, word searches, and Hebrew words to trace and then write. The book joins this shelf the week it is truly ready — its listening room and the full movie are already here.</p>
-        <p class="center"><a class="cta" href="haazinu.html">🎧 Enter the listening room</a></p>
+      <div class="card book-group">
+        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef!</h3>
+        <div class="editions">
+          <div class="edition">
+            <img class="cover" src="book-vayigash-0-5/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring book for little ones, ages newborn–5">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">Big pictures to color first — then first tracing, writing, and matching games as they grow.</p>
+              <p class="pages-line"><strong>50 pages</strong></p>
+              <p class="ed-actions"><button class="cta book-look" type="button" data-book="vayigash-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+            </div>
+            <div class="age-band">Newborn–5</div>
+          </div>
+          <div class="edition">
+            <img class="cover" src="book-vayigash-5-12/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring and activity book for ages 5–12">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">The whole story in full, plus coloring, word games, and workbook pages.</p>
+              <p class="pages-line"><strong>50 pages</strong></p>
+              <p class="ed-actions"><button class="cta book-look" type="button" data-book="vayigash-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+            </div>
+            <div class="age-band">Ages 5–12</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <img class="cover" src="book-vayigash-0-5/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring book for little ones, ages newborn–5">
-        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef! · Little Ones <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Newborn–5 · <strong>50 pages</strong></p>
-        <p>Yosef and his brothers, for the littlest hands: one big item to color on every page, with its Hebrew name big on the page. Peek inside right here.</p>
-        <p class="center"><button class="cta book-look" type="button" data-book="vayigash-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+      <div class="card book-group">
+        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children</h3>
+        <div class="editions">
+          <div class="edition">
+            <img class="cover" src="book-vayechi-0-5/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring book for little ones, ages newborn–5">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">Big pictures to color first — then first tracing, writing, and matching games as they grow.</p>
+              <p class="pages-line"><strong>50 pages</strong></p>
+              <p class="ed-actions"><button class="cta book-look" type="button" data-book="vayechi-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+            </div>
+            <div class="age-band">Newborn–5</div>
+          </div>
+          <div class="edition">
+            <img class="cover" src="book-vayechi-5-12/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring and activity book for ages 5–12">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">The whole story in full, plus coloring, word games, and workbook pages.</p>
+              <p class="pages-line"><strong>40 pages</strong></p>
+              <p class="ed-actions"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button" data-book="vayechi-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+            </div>
+            <div class="age-band">Ages 5–12</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <img class="cover" src="book-vayigash-5-12/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring and activity book for ages 5–12">
-        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef! <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Ages 5–12 · <strong>50 pages</strong></p>
-        <p>Last week's book is ready: Yosef reveals himself to his brothers — "Ani Yosef — I am Yosef!" The whole story told in full, then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
-        <p class="center"><button class="cta book-look" type="button" data-book="vayigash-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+      <div class="card book-group">
+        <h3>📖 Parshas Shemot — Names — Moshe Is Born</h3>
+        <div class="editions">
+          <div class="edition">
+            <img class="cover" src="book-shemot-5-12/page-01.jpg" alt="Cover of Parshas Shemot — Names — Moshe Is Born, a coloring and activity book for ages 5–12">
+            <div class="ed-body">
+              <p class="ed-status"><span class="badge">Ready now</span></p>
+              <p class="ed-line">The whole story in full, plus coloring, word games, and workbook pages.</p>
+              <p class="pages-line"><strong>50 pages</strong></p>
+              <p class="ed-actions"><button class="cta book-look" type="button" data-book="shemot-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
+            </div>
+            <div class="age-band">Ages 5–12</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Ages 5–12 · <strong>40 pages</strong></p>
-        <p>This week's book is ready: Yaakov gathers his sons and blesses each one, the whole story told in full — then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
-        <p class="center"><a class="cta" href="vayechi.html">🎧 Listen free</a> <button class="cta vayechi-look" type="button" data-book="vayechi-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-      </div>
-      <div class="card">
-        <img class="cover" src="book-vayechi-0-5/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring book for little ones, ages newborn–5">
-        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children · Little Ones <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Newborn–5 · <strong>50 pages</strong></p>
-        <p>Yaakov's blessings, for the littlest hands: one big item to color on every page, with its Hebrew name big on the page. Peek inside right here.</p>
-        <p class="center"><button class="cta book-look" type="button" data-book="vayechi-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-      </div>
-      <div class="card">
-        <img class="cover" src="book-shemot-5-12/page-01.jpg" alt="Cover of Parshas Shemot — Names — Moshe Is Born, a coloring and activity book for ages 5–12">
-        <h3>📖 Parshas Shemot — Names — Moshe Is Born <span class="badge">Ready now</span></h3>
-        <p class="pages-line">Ages 5–12 · <strong>50 pages</strong></p>
-        <p>Next week's book is ready early: a new king arises in Egypt, and a baby is born who will lead Israel out. The whole story told in full, then coloring, word games, and workbook pages to make it your own. Peek inside right here.</p>
-        <p class="center"><button class="cta book-look" type="button" data-book="shemot-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-      </div>
-      <div class="card">
-        <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
-        <p class="pages-line">One book for each week of the month · giftable</p>
-        <p>The month's four Parsha books together in one package — for your child, or as a gift for a friend's. Side by side with the single book in the shop, so the better deal is easy to see.</p>
-        <p class="center"><a class="cta" href="shop.html">🛍️ See it in the shop</a></p>
-      </div>
+    </div>
+    <div class="card" style="margin-top:1.2rem">
+      <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
+      <p class="pages-line">One book for each week of the month · giftable</p>
+      <p>The month's four Parsha books together in one package — for your child, or as a gift for a friend's. Side by side with the single book in the shop, so the better deal is easy to see.</p>
+      <p class="center"><a class="cta" href="shop.html">🛍️ See it in the shop</a></p>
     </div>
   </section>
 
@@ -249,7 +305,7 @@
       <div class="card">
         <h3>Parshas Ha'azinu — Moshe Sings to Heaven and Earth <span class="badge">Ready now</span></h3>
         <p>The little-ones edition, ages newborn–5: <strong>50 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Moshe's song, with one code in the corner that reads the whole book aloud.</p>
-        <p>Then the doing begins: one big item to color on every page — the eagle, the rock, the honey, the grapes of the good Land — each with its Hebrew name big on the page, how to say it underneath, and room to date and sign your work. Plus mazes, puzzles, counting, and games that grow with the child.</p>
+        <p>Then the doing begins: one big item to color on page after page — the eagle, the rock, the honey, the grapes of the good Land — each with its Hebrew name big on the page, how to say it underneath, and room to date and sign your work. And then mazes, puzzles, counting, and games that grow with the child.</p>
         <p class="center">
           <a class="cta" href="haazinu-little.html">🎧 Listen free</a>
           <a class="cta" href="listen.html">🎬 Watch the movie</a>
