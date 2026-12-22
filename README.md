@@ -11,6 +11,7 @@ This repo is the single production home for **bookoflifekids.com** (owner decisi
 - Site live on GitHub Pages; cache stamp 20261221w.
 - Stripe webhook **v4 live and proven end to end**; create-checkout live; welcome-email built, **not deployed** (waits on the dashboard sitting below).
 - Personalization chain test-proven: order → generated personalized book → held → released only through the Detective gate.
+- **Trace dot gaps (candidate, branch `trace-dot-gaps`, NOT live):** dot placement only — wide gaps inside a stroke are filled and every stroke tip gets a dot; tracing rules unchanged. Goes to Serg's finger test; the trace stays unfrozen until he passes.
 - Membership, gifting, and the Three-Child Deal are live. Prices are the owner's — never change them without him.
 - Classroom trace (stamp w) is live and **awaiting the owner's finger test** — it is not frozen, and nobody touches the trace code without his word.
 - Cursor reads this repo (agent session "Book of Life repo"). Advisors work from the live site + this repo only.
@@ -23,6 +24,7 @@ This repo is the single production home for **bookoflifekids.com** (owner decisi
 - [ ] Detective two-account signed-in pass (free test account + owner) — still owed
 - [ ] Phase 2 classroom port: Symbols Class + blue shading ride this window
 - [ ] GitHub Support history-erasure filing — awaiting the owner's go
+- [ ] Trace dot gaps: harness green (27/27 letters, 0 stranded), then Serg's finger test → freeze the trace on his pass
 
 ## Standing rules (short form)
 
