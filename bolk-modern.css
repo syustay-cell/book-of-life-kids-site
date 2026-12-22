@@ -464,3 +464,65 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 .snap-img{ width:100%; height:auto; display:block; border-radius:10px; box-shadow:var(--warm-shadow); }
 .snap-cap{ font-weight:800; color:var(--gold); margin-top:.45rem; }
 .snap-reset{ margin-top:.55rem; font-size:.82rem; padding:.35rem .75rem; }
+
+/* ================= LETTER CERTIFICATES + GROWTH GALLERY (Route B Piece 6, 2026-12-22) =================
+   Serg's certificate spec: a child's saved picture IS her letter
+   certificate. KIDS MODE — lighter kids-book colors, polished, never
+   the dark house mode. One component (.bolk-cert) serves the Trace
+   panel, the per-letter folder thumbnails and the enlarged view:
+   every inner size is in em, so the context sets one font-size and
+   the whole certificate scales as a single piece of paper.
+   The band reads "Book of Life Kids" on one line, never broken;
+   the ב״ה sits top-right, smaller and semi-transparent, on
+   certificates ONLY; the gold Torah seal stamps the side of the
+   art; the art runs full — there is NO white bottom stripe; the
+   completion date is a small "Done · [date]" in the corner. */
+.cert-empty{ font-weight:700; color:#8a7a5c; max-width:560px; line-height:1.55; }
+.cert-folder{ margin:0 0 1.5rem; }
+.cert-folder-head{ display:flex; align-items:baseline; gap:.55rem; margin-bottom:.6rem; }
+.cert-folder-glyph{ font-size:1.8rem; line-height:1; color:var(--gold); }
+.cert-folder-name{ font-weight:900; font-size:1.15rem; color:var(--ink); }
+.cert-folder-count{ font-weight:700; font-size:.88rem; color:#8a7a5c; }
+.cert-folder-row{ display:flex; flex-wrap:wrap; gap:.85rem; }
+.cert-thumb{ background:none; border:none; padding:0; margin:0; cursor:pointer; font:inherit; border-radius:14px; }
+.cert-thumb:focus-visible{ outline:3px solid var(--flame); outline-offset:2px; }
+.cert-thumb .bolk-cert{ transition:transform .15s ease, box-shadow .15s ease; }
+.cert-thumb:hover .bolk-cert{ transform:translateY(-3px); }
+.snap-tap{ font-size:.85rem; font-weight:700; color:#8a7a5c; margin-top:.55rem; }
+.snap-zone .bolk-cert{ cursor:pointer; margin:0 auto; text-align:center; }
+
+.bolk-cert{ position:relative; width:22em; max-width:100%; font-size:15px; background:#fffdf6; border:2px solid #ecd9a8; border-radius:1em; overflow:hidden; box-shadow:var(--warm-shadow); color:#3a2a18; font-family:'Nunito',-apple-system,'Segoe UI',Roboto,Arial,sans-serif; text-align:center; }
+.bolk-cert.mini{ font-size:6.4px; width:23em; box-shadow:0 6px 16px rgba(120,85,20,.13),0 2px 6px rgba(120,85,20,.08); }
+.bolk-cert.big{ font-size:clamp(13px,3.2vw,19px); width:min(86vw,30em); }
+.bc-band{ display:flex; align-items:center; justify-content:center; gap:.6em; padding:.55em 2.4em .5em .8em; background:linear-gradient(180deg,#fdf3d0,#f7ecd2); border-bottom:2px solid #ecd9a8; }
+.bc-brand{ font-weight:900; font-size:1.06em; letter-spacing:.01em; color:#6b4f26; white-space:nowrap; }
+.bc-kind{ font-size:.6em; font-weight:900; letter-spacing:.18em; text-transform:uppercase; color:var(--green); white-space:nowrap; }
+.bc-bh{ position:absolute; top:.5em; right:.65em; z-index:3; font-size:.78em; font-weight:700; color:#6b4f26; opacity:.5; }
+.bc-art{ position:relative; line-height:0; }
+.bc-art img{ width:100%; height:auto; display:block; }
+.bc-seal{ position:absolute; right:.45em; top:50%; transform:translateY(-50%) rotate(-9deg); width:4.1em; height:4.1em; border-radius:50%; background:radial-gradient(circle at 34% 30%,#f6dd8f,#d9a92f 58%,#b8860b); box-shadow:0 .18em .5em rgba(120,85,20,.35),inset 0 0 0 .14em rgba(255,253,246,.65); display:flex; align-items:center; justify-content:center; opacity:.96; }
+.bc-seal::after{ content:""; position:absolute; inset:.34em; border-radius:50%; border:.09em solid rgba(107,79,38,.55); }
+.bc-seal-in{ display:flex; flex-direction:column; align-items:center; line-height:1; color:#6b4f26; }
+.bc-seal-star{ font-size:1.35em; }
+.bc-seal-in small{ font-size:.44em; font-weight:900; letter-spacing:.22em; margin-top:.3em; }
+.bc-foot{ padding:.6em .8em .9em; background:linear-gradient(180deg,#fffdf6,#fdf6dd); }
+.bc-name{ font-weight:900; font-size:1.12em; color:#3a2a18; }
+.bc-dob{ font-size:.82em; font-weight:700; color:#8a6d3b; margin-top:.15em; }
+.bc-done{ position:absolute; right:.7em; bottom:.55em; font-size:.66em; font-weight:800; color:#8a6d3b; }
+
+/* The enlarged view — and the print path. When a certificate is
+   open, printing shows THAT certificate and nothing else, fitted
+   to exactly one page: what enlarges is what prints. */
+.cert-modal{ position:fixed; inset:0; z-index:1200; background:rgba(58,42,24,.55); display:flex; align-items:center; justify-content:center; padding:1rem; overflow:auto; }
+.cert-modal[hidden]{ display:none !important; }
+.cert-modal-box{ display:flex; flex-direction:column; align-items:center; gap:1rem; }
+.cert-modal-bar{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+@media print{
+  body.cert-open > *:not(#certModal){ display:none !important; }
+  body.cert-open #certModal{ position:static !important; background:#fff !important; padding:0 !important; overflow:visible !important; display:block !important; }
+  body.cert-open .cert-modal-box{ display:block !important; }
+  body.cert-open .cert-modal-bar{ display:none !important; }
+  body.cert-open #certModal .bolk-cert{ width:6.3in !important; max-width:100% !important; margin:0 auto !important; box-shadow:none !important; font-size:17px !important; page-break-inside:avoid; }
+  .bolk-cert, .bc-band, .bc-seal, .bc-foot{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  @page{ size:letter; margin:.5in; }
+}

@@ -47,6 +47,12 @@
         fBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
       fBtn.addEventListener('click', function () { fToggle(fPanel.hidden); });
+      /* Any further corner-contract buttons on the page (a footer
+         copy, say) toggle the same panel — none is left dead. */
+      var fExtras = document.querySelectorAll('.bolk-corner-btn');
+      for (var fi = 0; fi < fExtras.length; fi++) {
+        if (fExtras[fi] !== fBtn) fExtras[fi].addEventListener('click', function () { fToggle(fPanel.hidden); });
+      }
       document.addEventListener('click', function (e) {
         if (!fPanel.hidden && !fRoot.contains(e.target)) fToggle(false);
       });
@@ -74,11 +80,28 @@
        keep the panel they have always had. */
     panel.classList.toggle('bolk-dropdown', view === 'account' || view === 'progress');
     panel.hidden = false;
-    cornerBtn.setAttribute('aria-expanded', 'true');
+    setCornerExpanded(true);
   }
   function closePanel() {
     panel.hidden = true;
-    cornerBtn.setAttribute('aria-expanded', 'false');
+    setCornerExpanded(false);
+  }
+  /* EVERY element carrying the corner-button contract follows the
+     one session state (Wave-2 fix, 2026-12-21): the panel block's own
+     #bolk-corner-btn is the primary, but a page may carry another
+     .bolk-corner-btn (a footer copy was seen on the live site still
+     reading "📖 Log in" while the corner showed the account) — it
+     gets the same label, the same expanded state, and the same click.
+     getElementById alone only ever reached the first one. */
+  function allCornerBtns() {
+    var list = [cornerBtn];
+    var extra = document.querySelectorAll('.bolk-corner-btn');
+    for (var i = 0; i < extra.length; i++) if (extra[i] !== cornerBtn) list.push(extra[i]);
+    return list;
+  }
+  function setCornerExpanded(open) {
+    var btns = allCornerBtns();
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   /* The dropdown's X (Membership Build, 2026-12-21): injected once,
      here, so every page's panel carries it without editing each
@@ -110,6 +133,18 @@
   cornerBtn.addEventListener('click', function () {
     if (panel.hidden) { route(); } else { closePanel(); }
   });
+  /* Extra corner-contract buttons (see allCornerBtns) open and close
+     the same panel — a footer copy is an account entry too, never a
+     dead "Log in" label. */
+  (function bindCornerExtras() {
+    var extra = document.querySelectorAll('.bolk-corner-btn');
+    for (var i = 0; i < extra.length; i++) {
+      if (extra[i] === cornerBtn) continue;
+      extra[i].addEventListener('click', function () {
+        if (panel.hidden) { route(); } else { closePanel(); }
+      });
+    }
+  })();
 
   /* ---------- the guest preview funnel (Serg's model, 2026-12-21) ----
      A visitor tastes the site with NO signup for a few HOURS — Serg's
@@ -495,6 +530,7 @@
   var activeName = '';
   function firstNameOf(n) { return (n || '').trim().split(/\s+/)[0] || ''; }
   function setCorner() {
+    var label;
     if (state.user && state.user.email_confirmed_at) {
       // Compact corner label (Serg, 2026-12-19): first name only -
       // never the full email; the email lives inside the panel.
@@ -504,10 +540,15 @@
       // Free — one corner, one identity block.
       var dn = activeName || (state.profile && state.profile.display_name) || '';
       var short = dn ? dn.split(/\s+/)[0] : 'Account';
-      cornerBtn.innerHTML = emblemFor(tierOf()) + ' ' + esc(short);
+      label = emblemFor(tierOf()) + ' ' + esc(short);
     } else {
-      cornerBtn.innerHTML = '📖 Log in';
+      label = '📖 Log in';
     }
+    /* The label lands on EVERY corner-contract button (Wave-2 fix):
+       signed in they all become the account entry; signed out they
+       all read "📖 Log in" — no copy is left behind by the session. */
+    var btns = allCornerBtns();
+    for (var i = 0; i < btns.length; i++) btns[i].innerHTML = label;
   }
   function syncChrome() {
     setCorner();
@@ -1373,7 +1414,7 @@
 
   $('bolk-logout').addEventListener('click', function () {
     sb.auth.signOut().then(function () {
-      state.user = null; state.profile = null;
+      state.user = null; state.profile = null; state.membership = null;
       state.kidsPitchDone = false; state.kidsPitchPending = false;
       /* No learner survives a logout (privacy rule): wipe the
          classroom/words device stores, and on the Classroom page
@@ -1381,7 +1422,16 @@
       try {
         localStorage.removeItem('bolkClassroomSite.v2');
         localStorage.removeItem('bolkClassroomWords.v1');
+        /* The feeling-law marker described the account that just
+           left — it goes too, so the next account on this browser
+           is greeted (or silently recorded) on its own record. */
+        localStorage.removeItem(WELCOME_KEY);
       } catch (e) {}
+      /* And no membership marking survives it either (Wave-2 fix):
+         "This is you" badges, the welcome strip, the toast — cleared
+         here; the membership page's calculator follows via the
+         SIGNED_OUT reload in onAuthStateChange below. */
+      clearMembershipMarking();
       setCorner(); closePanel();
       if (/classroom\.html/.test(window.location.pathname)) window.location.reload();
     });
@@ -1706,6 +1756,29 @@
      only fire on a real change — and a first sight on a new device
      is remembered silently, never celebrated by mistake. */
   var WELCOME_KEY = 'bolk_seen_membership';
+  /* The feeling law, reversed (Wave-2 fix, 2026-12-21): the moment
+     there is NO session, every "this is yours" marking on the page
+     clears — the tier cards' "✓ This is you" badges hide, the
+     welcome strip hides and empties, and any welcome toast goes.
+     membership.html renders those markings itself (its feelingLaw /
+     markCard / showStrip), so this is the contract from this side:
+     bolk-auth.js owns the session, and on sign-out it un-marks what
+     the session had marked. The calculator's by-name list is the one
+     piece this cannot reach — it lives in the page script's own
+     closure (its kids/useStepper state, re-read from getSession()
+     only at boot) — so a SIGNED_OUT on membership.html reloads the
+     page (below), and its boot renders the signed-out calculator:
+     the count stepper and the plain sign-up note. */
+  function clearMembershipMarking() {
+    var tags = document.querySelectorAll('.this-you');
+    for (var i = 0; i < tags.length; i++) tags[i].hidden = true;
+    var stops = document.querySelectorAll('.stop.is-you');
+    for (var j = 0; j < stops.length; j++) stops[j].classList.remove('is-you');
+    var strip = document.getElementById('bolk-welcome-strip');
+    if (strip) { strip.hidden = true; strip.innerHTML = ''; }
+    var toast = document.getElementById('bolk-welcome-toast');
+    if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+  }
   function checkMembershipWelcome() {
     if (!state.user || !state.profile) return;
     var cur = { status: 'none', tier: 'free' };
@@ -1754,7 +1827,25 @@
        instead of half the page still saying "log in" (drive-proven
        defect, 2026-12-21). Only pages that set the flag reload. */
     if (event === 'SIGNED_IN' && window.BOLK_GUEST_LOCK) { location.reload(); return; }
-    if (state.user) { loadProfile().then(setCorner); } else { state.profile = null; state.kidsPitchDone = false; state.kidsPitchPending = false; setCorner(); }
+    if (state.user) { loadProfile().then(setCorner); } else {
+      state.profile = null; state.membership = null;
+      state.kidsPitchDone = false; state.kidsPitchPending = false;
+      /* Any render with no session shows no membership marking
+         (Wave-2 fix) — badges, strip and toast clear here, whoever
+         signed out and from whichever tab. */
+      clearMembershipMarking();
+      setCorner();
+      if (event === 'SIGNED_OUT') {
+        try { localStorage.removeItem(WELCOME_KEY); } catch (e) {}
+        /* membership.html reads its session exactly once, at boot,
+           through its own getSession() — its calculator (children by
+           name vs. the signed-out count stepper) can only re-render
+           by booting again. Same remedy the Classroom page already
+           gets on logout: reload, and the page comes back in its
+           signed-out presentation, badges and strip already gone. */
+        if (/membership\.html/.test(window.location.pathname)) window.location.reload();
+      }
+    }
   });
 
   /* ---------- public hooks for the listen/play pages (later wiring) ------
