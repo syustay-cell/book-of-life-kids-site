@@ -377,7 +377,6 @@
       .concat([{ url: null, gapAfter: 200 }])
       .concat(wordSaidSteps(word));
   }
-  function playWordHear(word) { return runSteps(wordHearSteps(word)); }
   function syllableSteps(word, syllableIndex) {
     var syllable = word.syllables[syllableIndex];
     if (!syllable) return [];
@@ -392,7 +391,6 @@
     return runSteps(syllableSteps(word, syllableIndex));
   }
   function wordPartsSteps(word) { return letterSteps(word); }
-  function playWordParts(word) { return runSteps(wordPartsSteps(word)); }
 
   /* ---------- shared pieces ---------- */
   function glyphForRef(ref) {

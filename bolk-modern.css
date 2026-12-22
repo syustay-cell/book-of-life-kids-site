@@ -460,9 +460,6 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 .trace-wrap.trace-lit{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(184,134,11,.25), 0 0 26px rgba(184,134,11,.35); }
 .snap-zone{ max-width:380px; margin:1rem auto 0; text-align:center; }
 .snap-zone:empty{ margin:0; }
-.snap-frame{ margin:0; }
-.snap-img{ width:100%; height:auto; display:block; border-radius:10px; box-shadow:var(--warm-shadow); }
-.snap-cap{ font-weight:800; color:var(--gold); margin-top:.45rem; }
 .snap-reset{ margin-top:.55rem; font-size:.82rem; padding:.35rem .75rem; }
 
 /* ================= LETTER CERTIFICATES + GROWTH GALLERY (Route B Piece 6, 2026-12-22) =================
