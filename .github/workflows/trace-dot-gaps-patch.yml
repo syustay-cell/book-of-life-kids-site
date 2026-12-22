@@ -1,0 +1,29 @@
+name: TEMP trace dot-gap patch
+
+on:
+  push:
+    paths:
+      - 'refs_trace_patch/**'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: trace-dot-gaps
+      - name: Apply the trace dot-gap fix to classroom.js
+        run: python3 refs_trace_patch/patch_classroom.py classroom.js
+      - name: Syntax check
+        run: node --check classroom.js
+      - name: Commit the patched classroom.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add classroom.js
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Trace dot gaps: fill wide gaps inside a stroke and put a dot at each stroke tip (dot placement only)"
+          git push
