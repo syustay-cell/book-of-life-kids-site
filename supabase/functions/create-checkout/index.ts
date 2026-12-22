@@ -58,7 +58,7 @@ const anon = createClient(
 const MEMBER_PRICE_ID = "price_1UottRKmpdjwBG8daRjJw8ct"; // $10/mo Member
 const PLUS_PRODUCT_ID = "prod_Vqb5V7F9YgZufv";             // Member Plus
 const DEAL_PRICE_ID = "price_1UpaC1KmpdjwBG8dN8Jze6k4";   // $100/mo deal
-const BOOK_PRICE_ID = "price_1UpaG3KmpdjwBG8dZi3JOg1n";   // $15 one-time book
+const BOOK_PRICE_ID = "price_1UpaG3KmpdjwBG8dZi3JOg1n"; // $15 one-time book
 const BOOK_CENTS = 1500;
 // The single-book packages the generator can actually make today
 // (its registered books.json set). A package outside this list is
@@ -278,7 +278,7 @@ Deno.serve(async (req) => {
                 name: term === 12
                   ? "Book of Life Kids — a full year of membership, as a gift"
                   : `Book of Life Kids — ${term} month${term > 1 ? "s" : ""} of membership, as a gift`,
-                description: `For ${receiverName}'s family — one payment, no renewal.`,
+              description: `For ${receiverName}'s family — one payment, no renewal.`,
               },
               unit_amount: amount,
             },
@@ -363,50 +363,50 @@ Deno.serve(async (req) => {
       });
     }
 
-    // ================================================================
-    // BOOK — ONE personalized book, ONE one-time charge (Serg,
-    // 2026-12-22). Not a trial, not a subscription: a payment session
-    // for the $15 catalog price. The webhook's book arm queues the
-    // personalization job for exactly this child + package; the book
-    // lands HELD for the Detective, like every generated book.
-    // ================================================================
-    if (mode === "book") {
-      const childId = String(body.child_id || "");
-      const pkg = String(body.package || "");
-      if (!BOOK_PACKAGES[pkg]) {
-        return json({ error: "that book is not available as a single book yet" }, 400);
-      }
-      const { data: child, error: cErr } = await admin.from("children")
-        .select("id, name")
-        .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
-        .maybeSingle();
-      if (cErr || !child) {
-        return json({ error: "pick one of your children first" }, 400);
-      }
-      const meta = {
-        bolk_kind: "book",
-        bolk_profile_id: profileId,
-        bolk_child_id: child.id as string,
-        bolk_package: pkg,
-      };
-      const session = await stripe.checkout.sessions.create({
-        mode: "payment", // <-- one-time. No subscription_data, ever.
-        line_items: [{ price: BOOK_PRICE_ID, quantity: 1 }],
-        customer_email: email,
-        client_reference_id: profileId,
-        metadata: meta,
-        payment_intent_data: { metadata: meta },
-        success_url: `${SITE}/shop.html?book=success`,
-        cancel_url: `${SITE}/shop.html?book=cancelled`,
-      });
-      return json({
-        url: session.url, session_id: session.id,
-        amount_cents: BOOK_CENTS, package: pkg,
-        child_name: child.name as string,
-      });
+    // ================================================================================
+  // BOOK — ONE personalized book, ONE one-time charge (Serg,
+  // 2026-12-22). Not a trial, not a subscription: a payment session
+  // for the $15 catalog price. The webhook's book arm queues the
+  // personalization job for exactly this child + package; the book
+  // lands HELD for the Detective, like every generated book.
+  // ================================================================================
+  if (mode === "book") {
+    const childId = String(body.child_id || "");
+    const pkg = String(body.package || "");
+    if (!BOOK_PACKAGES[pkg]) {
+      return json({ error: "that book is not available as a single book yet" }, 400);
     }
+    const { data: child, error: cErr } = await admin.from("children")
+      .select("id, name")
+      .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
+      .maybeSingle();
+    if (cErr || !child) {
+      return json({ error: "pick one of your children first" }, 400);
+    }
+    const meta = {
+      bolk_kind: "book",
+      bolk_profile_id: profileId,
+      bolk_child_id: child.id as string,
+      bolk_package: pkg,
+    };
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment", // <-- one-time. No subscription_data, ever.
+      line_items: [{ price: BOOK_PRICE_ID, quantity: 1 }],
+      customer_email: email,
+      client_reference_id: profileId,
+      metadata: meta,
+      payment_intent_data: { metadata: meta },
+      success_url: `${SITE}/shop.html?book=success`,
+      cancel_url: `${SITE}/shop.html?book=cancelled`,
+    });
+    return json({
+      url: session.url, session_id: session.id,
+      amount_cents: BOOK_CENTS, package: pkg,
+      child_name: child.name as string,
+    });
+  }
 
-    return json({ error: "mode must be 'family', 'gift', 'takeover' or 'book'" }, 400);
+  return json({ error: "mode must be 'family', 'gift', 'takeover' or 'book'" }, 400);
   } catch (e) {
     console.error("create-checkout error", e);
     return json({ error: e instanceof Error ? e.message : "checkout failed" }, 500);
