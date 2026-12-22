@@ -150,7 +150,7 @@ window.BOLK_CLASSROOM_DATA = {
    "order": 8,
    "glyph": "ח",
    "name": "Chet",
-   "sound": "Ch — a throaty H, like in Challah",
+   "sound": "Kh — a throaty H, like in Khallah",
    "word": "חַלָּה",
    "wordTranslit": "Khallah",
    "wordMeaning": "Shabbat bread",
