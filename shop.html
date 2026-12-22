@@ -286,6 +286,71 @@
         <p class="btnrow"><button class="cta add-cart-btn" type="button" data-product="monthly-box">🛒 Add to Cart</button> <button class="cta buy-btn" type="button" data-product="monthly-box">🛍️ Buy the Monthly Box</button></p>
       </div>
 
+      <div class="product" id="buy-one-book">
+        <div class="stage">
+          <div class="stack" aria-hidden="true">
+            <div class="bk b1"></div><div class="bk b2"></div>
+            <div class="bk b3"><div class="bk-title">One Book</div><div class="bk-sub">Made for your child</div></div>
+          </div>
+        </div>
+        <div class="shelf-board" aria-hidden="true"></div>
+        <h3>📖 One Personalized Coloring Book</h3>
+        <p class="meta">One book · one time · made for your child</p>
+        <div class="inside"><b>What's inside:</b>
+          <ul>
+            <li>One full Parsha coloring book, made for your child — their name on the cover, the belongs-to page, and the keepsake pages</li>
+            <li>Made after you order, and checked before it reaches your account</li>
+            <li>Delivered to your account as a digital book — print it at home as often as you like</li>
+            <li>Not a subscription — one book, one payment, yours to keep</li>
+          </ul>
+        </div>
+        <p class="price-line">Price: <s style="font-size:.82em;color:#8a6d3b">$20</s> <strong>$15</strong> — one time</p>
+        <div class="book-buy">
+          <p style="margin:.4rem 0"><label style="font-weight:700">For which child?<br>
+            <select id="oneBookChild" style="font-size:1rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;max-width:100%"></select></label></p>
+          <p style="margin:.4rem 0"><label style="font-weight:700">Which book?<br>
+            <select id="oneBookPick" style="font-size:1rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;max-width:100%">
+              <option value="vayechi-5-12">Parshas Vayechi — this week's Parsha (ages 5–12)</option>
+              <option value="vayigash-5-12">Parshas Vayigash (ages 5–12)</option>
+            </select></label></p>
+          <p class="btnrow"><button class="cta" id="oneBookBuy" type="button">🛍️ Buy this book — $15</button></p>
+          <p class="meta" id="oneBookMsg" role="status"></p>
+        </div>
+      </div>
+      <script>
+      (function(){
+        var childSel=document.getElementById('oneBookChild'), pickSel=document.getElementById('oneBookPick'),
+            btn=document.getElementById('oneBookBuy'), msg=document.getElementById('oneBookMsg');
+        if(!childSel||!btn) return;
+        function say(t){ if(msg) msg.textContent=t; }
+        var qs=window.location.search||'';
+        if(qs.indexOf('book=success')>-1){ say('Thank you! Your book is being made — it will appear in your account once it has been checked.'); }
+        else if(qs.indexOf('book=cancelled')>-1){ say('No charge — checkout was cancelled.'); }
+        function load(){
+          if(!window.BOLK||!window.BOLK.getProfile||!window.BOLK.myChildren) return;
+          var p=window.BOLK.getProfile();
+          if(!p){ childSel.innerHTML=''; btn.disabled=true;
+            say('Sign in first (top corner) — the book is made from your child\u2019s profile and delivered to your account.'); return; }
+          window.BOLK.myChildren().then(function(kids){
+            childSel.innerHTML='';
+            if(!kids||!kids.length){ btn.disabled=true;
+              say('Add your child in your account first — their name and level make the book.'); return; }
+            kids.forEach(function(k){ var o=document.createElement('option'); o.value=k.id; o.textContent=k.name; childSel.appendChild(o); });
+            btn.disabled=false; if(qs.indexOf('book=')<0) say('');
+          });
+        }
+        btn.addEventListener('click',function(){
+          var cid=childSel.value;
+          if(!cid){ say('Pick your child first.'); return; }
+          btn.disabled=true; say('Taking you to secure checkout\u2026');
+          window.BOLK.startCheckout({mode:'book', child_id:cid, package:pickSel.value}).catch(function(e){
+            btn.disabled=false; say((e&&e.message)||'Checkout could not start just now.');
+          });
+        });
+        load(); setTimeout(load,1200); setTimeout(load,3000);
+      })();
+      </script>
+
       <div class="product" id="buy-member">
         <div class="stage">
           <div class="stack" aria-hidden="true">
@@ -1083,7 +1148,7 @@ window.bolkDetails=(function(){
 </body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261222a"></script>
   (If bolk-auth.js is in a subfolder, adjust the src path.)
 
   Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
@@ -1278,7 +1343,7 @@ window.bolkDetails=(function(){
 </div>
 <script src="tzedakah.js?v=20261221w"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261222a"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
