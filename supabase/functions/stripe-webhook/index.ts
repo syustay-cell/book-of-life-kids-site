@@ -358,18 +358,65 @@ async function profileIdByEmail(email: string): Promise<string | null> {
   }
 }
 
+// ---- Membership identity (architect-reviewed, 2026-12-22) ----
+// A subscription is a FAMILY MEMBERSHIP only if it carries the Member
+// product, the Member Plus product, or the Three-Child Deal price.
+// Sponsorships live on their own products and — like everything else —
+// never create, change, or cancel a membership row.
+const MEMBER_PRODUCT_ID = "prod_Vqb5jOiXS13uyw";
+const PLUS_PRODUCT_ID = "prod_Vqb5V7F9YgZufv";
+const DEAL_PRICE_ID = "price_1UpEvVKmpdjwBG8dOS5kw6xy";
+// Prices that live on the Plus product but are house-only (no box rides
+// them), so they never make a family Plus by themselves.
+const PLUS_HOUSE_PRICE_IDS = new Set([
+  "price_1UottSKmpdjwBG8dHsRMa9jd", // $10/mo on the Plus product
+  "price_1UottZKmpdjwBG8dKnLxTdAd", // $100/yr on the Plus product
+]);
+function isMembershipSub(sub: Stripe.Subscription): boolean {
+  return sub.items.data.some((it) =>
+    it.price?.product === MEMBER_PRODUCT_ID ||
+    it.price?.product === PLUS_PRODUCT_ID ||
+    it.price?.id === DEAL_PRICE_ID
+  );
+}
+
+// The endpoint's API version (2026-11-18) no longer carries
+// invoice.subscription: a subscription invoice names its subscription
+// under parent.subscription_details.subscription. Read both shapes.
+// An invoice whose subscription cannot be resolved is logged and
+// never mutates a membership — no customer/email fallback (lead
+// advisor directive, 2026-12-22).
+function invoiceSubscriptionId(inv: Stripe.Invoice): string | null {
+  const o = inv as unknown as Record<string, unknown>;
+  if (typeof o.subscription === "string" && o.subscription) {
+    return o.subscription;
+  }
+  const parent = o.parent as
+    | { subscription_details?: { subscription?: unknown } }
+    | undefined;
+  const sub = parent?.subscription_details?.subscription;
+  return typeof sub === "string" && sub ? sub : null;
+}
+
 async function upsertMembership(profileId: string, sub: Stripe.Subscription, customerId: string) {
   const status = sub.status === "active" || sub.status === "trialing" ? "active"
     : sub.status === "past_due" ? "past_due"
     : sub.status === "canceled" ? "canceled" : null;
   if (!status) return; // incomplete / unpaid / paused: not a membership state
-  // Which tier (Serg's emblem system): the $36 box price — or the
-  // $99 three-child bundle price — on the subscription means Plus;
-  // the $10 house alone means Member.
-  const isPlus = sub.items.data.some((it) => {
-    const amt = it.price?.unit_amount ?? 0;
-    return amt === 3600 || amt === 9900;
-  });
+  // Which tier (Serg's emblem system): Plus is decided by WHAT was
+  // bought, never by a dollar amount. A line item on the Member Plus
+  // product means Plus — the $36 box price rides that product, and so
+  // does the computed 4+-child stretch price — as does the $99
+  // Three-Child Deal price itself; the house-only Plus-product prices
+  // above never count. The $10 house alone means Member. (The old
+  // amount match — exactly $36 or exactly $99 — broke twice: a
+  // 4+-child family at $132+ fell through to Member, and a $36 sponsor
+  // subscription could read as Plus.)
+  const isPlus = sub.items.data.some((it) =>
+    it.price?.id === DEAL_PRICE_ID ||
+    (it.price?.product === PLUS_PRODUCT_ID &&
+      !PLUS_HOUSE_PRICE_IDS.has(it.price?.id ?? ""))
+  );
   const row = {
     profile_id: profileId,
     status,
@@ -421,7 +468,12 @@ Deno.serve(async (req) => {
         const sub = await stripe.subscriptions.retrieve(s.subscription as string);
         const email = s.customer_details?.email || s.customer_email || "";
         const pid = email ? await profileIdByEmail(email) : null;
-        if (pid) {
+        if (!isMembershipSub(sub)) {
+          // A sponsorship (or any non-membership subscription) bought
+          // with an account's email is NOT a membership: no membership
+          // write, no referral credit, no book job.
+          console.log("checkout completed; not a membership subscription, skipped", sub.id);
+        } else if (pid) {
           await upsertMembership(pid, sub, (s.customer as string) || (sub.customer as string));
           // Referral conversion: if this profile arrived by referral, this
           // may be the moment it became a paying member. The RPC checks
@@ -485,17 +537,46 @@ Deno.serve(async (req) => {
         pid = email ? (await profileIdByEmail(email)) || undefined : undefined;
       }
       if (pid) {
+        const { data: row } = await admin.from("memberships")
+          .select("stripe_subscription_id").eq("profile_id", pid).maybeSingle();
         if (event.type === "customer.subscription.deleted") {
-          await admin.from("memberships")
-            .update({ status: "canceled", updated_at: new Date().toISOString() })
-            .eq("profile_id", pid);
-        } else await upsertMembership(pid, sub, custId);
+          // Cancel the membership ONLY when the deleted subscription is
+          // the one on the family's row — cancelling a sponsorship (or
+          // any other subscription of the same customer) must never
+          // cancel the family's membership.
+          if (row?.stripe_subscription_id === sub.id) {
+            await admin.from("memberships")
+              .update({ status: "canceled", updated_at: new Date().toISOString() })
+              .eq("profile_id", pid);
+          } else {
+            console.log("subscription.deleted for a different subscription; membership untouched", sub.id);
+          }
+        } else if (!isMembershipSub(sub)) {
+          console.log("subscription.updated for a non-membership subscription; skipped", sub.id);
+        } else if (row?.stripe_subscription_id && row.stripe_subscription_id !== sub.id) {
+          // A delayed update from a REPLACED subscription must never
+          // overwrite the membership the family actually holds now.
+          // (Checkout stays the one door that may point the row at a
+          // new subscription.)
+          console.log("subscription.updated for a replaced subscription; membership untouched", sub.id);
+        } else {
+          await upsertMembership(pid, sub, custId);
+        }
       }
     } else if (event.type === "invoice.payment_failed") {
       const inv = event.data.object as Stripe.Invoice;
-      await admin.from("memberships")
-        .update({ status: "past_due", updated_at: new Date().toISOString() })
-        .eq("stripe_customer_id", inv.customer as string).eq("status", "active");
+      // Match the family's MEMBERSHIP subscription exactly — a failed
+      // sponsorship payment must never mark the family's membership
+      // past due, and an invoice whose subscription cannot be
+      // resolved mutates nothing.
+      const failedSubId = invoiceSubscriptionId(inv);
+      if (!failedSubId) {
+        console.log("invoice.payment_failed without a resolvable subscription; membership untouched", inv.id);
+      } else {
+        await admin.from("memberships")
+          .update({ status: "past_due", updated_at: new Date().toISOString() })
+          .eq("stripe_subscription_id", failedSubId).eq("status", "active");
+      }
     } else if (event.type === "invoice.paid") {
       // ---- v4: a paid RENEWAL invoice is a new personalization ----
       // cycle. billing_reason 'subscription_cycle' ONLY:
@@ -506,10 +587,11 @@ Deno.serve(async (req) => {
       // must be subscribed to invoice.paid for this branch to ever
       // fire — that is a deploy step (RUNBOOK.md), not code.
       const inv = event.data.object as Stripe.Invoice;
-      if (inv.billing_reason === "subscription_cycle" && inv.subscription) {
+      const cycleSubId = invoiceSubscriptionId(inv);
+      if (inv.billing_reason === "subscription_cycle" && cycleSubId) {
         const { data: mem } = await admin.from("memberships")
           .select("profile_id, tier")
-          .eq("stripe_subscription_id", inv.subscription as string)
+          .eq("stripe_subscription_id", cycleSubId)
           .maybeSingle();
         if (mem?.profile_id) {
           await recordGenerationJob({
@@ -520,7 +602,7 @@ Deno.serve(async (req) => {
             stripeRef: inv.id,
           });
         } else {
-          console.log("invoice.paid cycle; no membership for subscription", inv.subscription);
+          console.log("invoice.paid cycle; no membership for subscription", cycleSubId);
         }
       }
     } else if (event.type === "checkout.session.expired") {
