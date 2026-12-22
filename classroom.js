@@ -260,7 +260,7 @@
     return "audio/" + teacherKey() + "/" + key + (tok ? "-" + tok : "") + ".mp3";
   }
   var Menachem = (function () {
-    var greetedKey = "__none__", stallTimer = null, currentClip = null;
+    var greetedKey = "__none__", stallTimer = null, currentClip = null, avTalkTimer = null;
     /* SPEAKER REDESIGN (Piece 2, 2026-12-21): his voice state is no
        longer a private flag here. The ONE voice switch on his card
        (the governor's gate, bolk-audio.js) governs the whole
@@ -307,7 +307,15 @@
     function say(text, clipKey) {
       var line = $("menachemLine"); if (!line) return;
       var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
-      var av = document.querySelector(".menachem-av"); if (av) av.textContent = teacher().initial;
+      /* The avatar is the teacher's animated character (2026-12-22):
+         show the ACTIVE teacher's face and set him/her talking. */
+      var av = document.querySelector(".menachem-av");
+      if (av) {
+        av.setAttribute("data-teacher", teacherKey());
+        av.classList.add("talking");
+        if (avTalkTimer) clearTimeout(avTalkTimer);
+        avTalkTimer = setTimeout(function () { av.classList.remove("talking"); }, clipKey ? 3200 : 1600);
+      }
       line.textContent = text;
       currentClip = clipFor(clipKey);
       /* The voice switch on his card is drawn and synced by the
