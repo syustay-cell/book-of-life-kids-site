@@ -1,0 +1,541 @@
+// stripe-webhook — Stripe → memberships sync (v4, 2026-12-22)
+// v4 = v3 + the order-time personalization QUEUE branch
+// (personalization-generator-2026-12-22/INTERFACE.md, piece (b), as
+// reconciled with the generator's BUILD-NOTE 2026-12-22). EVERY v3
+// path — family / gift / takeover / legacy Payment Link,
+// subscription.updated/deleted, invoice.payment_failed,
+// checkout.session.expired — is preserved byte-for-byte; the v3→v4
+// diff is additions only, plus this header.
+// What v4 adds:
+//   checkout.session.completed  -> after the v3 membership work, a paid
+//                                  FAMILY order (kind family / takeover
+//                                  / legacy subscription session — never
+//                                  a gift) also queues generation
+//   invoice.paid (billing_reason = subscription_cycle only)
+//                               -> a renewal is a new cycle: queue
+//                                  generation for the family's children
+// AS-BUILT INVOCATION (BUILD-NOTE): the generator is a Python CLI
+// (generate.py) that runs in OUR workspace — there is NO endpoint to
+// POST to and this function never calls it. The webhook RECORDS the
+// invocation: one row in public.personalization_jobs (status 'queued')
+// whose payload is EXACTLY the generator's family input shape
+// ({order_id, children:[{child_id, child_name, birthdate, lane,
+// birth_parsha, book_id}]}), written by queue_personalization_job().
+// A runner on our side (RUNBOOK.md) claims queued rows, runs
+// generate.py, uploads the PDFs, and ingests the results. An earlier
+// draft of v4 POSTed to a GENERATOR_URL with a shared secret and took
+// a result callback on this URL; that design was REPLACED before
+// delivery when the generator landed as a local CLI — no trace of it
+// remains in this file.
+// FAILURE ISOLATION (contract law): the queue branch runs in its own
+// try/catch AFTER the membership work, records its failures on the
+// cycle row (record_invocation_failure), and can never throw into the
+// membership path or change the 200 Stripe receives.
+// =====================================================================
+// (v3 header continues below, unchanged)
+// stripe-webhook — Stripe → memberships sync (v3, 2026-12-21)
+// The memberships table was designed for exactly this writer
+// ("Written ONLY by the owner (or, later, by a Stripe webhook
+// running as service_role)"). Events handled:
+//   checkout.session.completed    -> activate the buyer's membership;
+//                                    gift sessions fund the gift row
+//                                    (activate_gift) and NEVER upsert a
+//                                    membership; takeover sessions upsert
+//                                    the receiver's own row, then close
+//                                    the gift (finalize_takeover)
+//   checkout.session.expired      -> mark an unpaid gift checkout expired
+//                                    (endpoint must be subscribed to this
+//                                    event — see RUNBOOK.md §4)
+//   customer.subscription.updated -> keep status + period end true
+//   customer.subscription.deleted -> canceled
+//   invoice.payment_failed        -> past_due
+// The buyer is matched to a site account by the email they used at
+// checkout (their auth account email). One row per profile, upserted.
+// Sessions stamped by create-checkout carry metadata.bolk_kind
+// (family | gift | takeover). Sessions with NO bolk_kind (the existing
+// Payment Links) keep the exact v2 behavior — that fall-through is
+// load-bearing (Serg's live $10 subscription arrived that way).
+// Secrets (Supabase Edge Function secrets): STRIPE_SECRET_KEY,
+// STRIPE_WEBHOOK_SECRET. SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are
+// provided by the platform. JWT verification: OFF (Stripe calls it).
+// v4 needs NO new secrets: the generator is invoked by queue row, not
+// by network call (see the v4 header).
+import Stripe from "npm:stripe@17";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { HDate, getSedra } from "npm:@hebcal/core@5";
+
+const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
+  apiVersion: "2024-06-20",
+  httpClient: Stripe.createFetchHttpClient(),
+});
+const cryptoProvider = Stripe.createSubtleCryptoProvider();
+const admin = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+
+// =====================================================================
+// PERSONALIZATION QUEUE (v4) — everything in this section is new;
+// nothing in the v3 code below it was changed.
+// =====================================================================
+
+// PACKAGE RESOLUTION — the webhook computes each child's book_id at
+// trigger time: the CURRENT cycle's package for the child's lane
+// (agreed contract, INTERFACE.md). The registry (Content's books.json)
+// today holds exactly two packages, both lane '5-12':
+// 'vayechi-5-12' and 'vayigash-5-12'. The cycle's book rotates with
+// the weekly Parsha, so the live mapping is a SETTING, not a constant:
+// public.settings key 'personalization_packages', value a JSON object
+// {lane: book_id}. The constant below is only the fallback for when
+// the setting is absent — it names the package that was current when
+// v4 was written (the Vayechi cycle). Content owns the registry; the
+// Sunday rotation updates the setting (RUNBOOK.md). A lane with no
+// package is a 'source package' failure for that child — recorded,
+// never guessed.
+const FALLBACK_PACKAGE_BY_LANE: Record<string, string> = {
+  "5-12": "vayechi-5-12",
+};
+
+async function packageByLane(): Promise<Record<string, string>> {
+  const map: Record<string, string> = { ...FALLBACK_PACKAGE_BY_LANE };
+  const { data } = await admin.from("settings")
+    .select("value").eq("key", "personalization_packages").maybeSingle();
+  const v = data?.value as Record<string, unknown> | null;
+  if (v && typeof v === "object") {
+    for (const [lane, book] of Object.entries(v)) {
+      if (typeof book === "string" && book) map[lane] = book;
+    }
+  }
+  return map;
+}
+
+// ---------------------------------------------------------------------
+// BIRTH PARSHA — ported from the site's finder, which is the single
+// source of truth this mirrors: birthday.html, computeWithLibrary()
+// (site mirror: github-repo/birthday.html). The rules, copied exactly:
+//   * Hebrew date = the Gregorian birth date, +1 day when the child
+//     was born after sunset (children.born_after_sunset).
+//   * The birth Parsha is the reading for the Shabbat of the birth
+//     week on the DIASPORA schedule: getSedra(year, false).lookup().
+//   * A name counts as a REGULAR weekly Parsha iff it is one of the
+//     names the finder tests against — the keys of
+//     content/birthday-teachings.js (the 54 parshiyot, in @hebcal/core
+//     transliteration). Festival weeks return a holiday reading
+//     instead (e.g. "Pesach VII"), which is not in the set, so the
+//     finder steps forward one week at a time (up to 5) until a
+//     regular Parsha is found.
+// Port choice: the SAME library does the calendar work on both sides
+// (@hebcal/core v5 — the page imports @hebcal/core@5 from CDN; this
+// function imports npm:@hebcal/core@5), so no Parsha table data is
+// ported at all. The only client-side data the algorithm touches is
+// the teachings key set, ported below as the constant it reduces to.
+// If the teachings file ever gains/loses a key, this set must change
+// with it — the finder remains the source of truth. The generator
+// passes the value through verbatim and validates lane only
+// (BUILD-NOTE), so this computation is the only one that exists.
+// Returns the display string the site itself stores/joins with " & "
+// (doubled parshiyot), or null when no regular Parsha is found.
+// ---------------------------------------------------------------------
+const REGULAR_PARSHA_NAMES = new Set<string>([
+  "Bereshit", "Noach", "Lech-Lecha", "Vayera", "Chayei Sara", "Toldot",
+  "Vayetzei", "Vayishlach", "Vayeshev", "Miketz", "Vayigash", "Vayechi",
+  "Shemot", "Vaera", "Bo", "Beshalach", "Yitro", "Mishpatim", "Terumah",
+  "Tetzaveh", "Ki Tisa", "Vayakhel", "Pekudei", "Vayikra", "Tzav",
+  "Shmini", "Tazria", "Metzora", "Achrei Mot", "Kedoshim", "Emor",
+  "Behar", "Bechukotai", "Bamidbar", "Nasso", "Beha'alotcha", "Sh'lach",
+  "Korach", "Chukat", "Balak", "Pinchas", "Matot", "Masei", "Devarim",
+  "Vaetchanan", "Eikev", "Re'eh", "Shoftim", "Ki Teitzei", "Ki Tavo",
+  "Nitzavim", "Vayeilech", "Ha'azinu", "Vezot Haberakhah",
+]);
+
+function birthParshaFor(birthDateISO: string, bornAfterSunset: boolean): string | null {
+  const parts = birthDateISO.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+  // Noon-anchored UTC: the finder builds a local-midnight Date in the
+  // visitor's browser; Deno runs in UTC, so anchor at noon UTC to keep
+  // the Gregorian day unambiguous (the site noon-anchors dates the
+  // same way elsewhere, e.g. laneFor's 'T12:00:00').
+  const adj = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+  if (bornAfterSunset) adj.setUTCDate(adj.getUTCDate() + 1);
+  const hd = new HDate(adj);
+  const regularNames = (lk: { parsha?: string[] } | null | undefined): string[] | null => {
+    const names = (lk && lk.parsha) || [];
+    return names.some((n) => REGULAR_PARSHA_NAMES.has(n)) ? names.slice() : null;
+  };
+  let parshaNames = regularNames(getSedra(hd.getFullYear(), false).lookup(hd)) || [];
+  let probe = hd;
+  for (let step = 0; step < 5 && parshaNames.length === 0; step++) {
+    const gNext = probe.greg();
+    gNext.setDate(gNext.getDate() + 7);
+    probe = new HDate(gNext);
+    parshaNames = regularNames(getSedra(probe.getFullYear(), false).lookup(probe)) || [];
+  }
+  return parshaNames.length ? parshaNames.join(" & ") : null;
+}
+
+// One generatable child of the payload, or the named reason she
+// cannot be generated. Failure classes are the generator's own
+// (BUILD-NOTE): 'validation: …' (no birth date / no birth Parsha —
+// missing is a failure, never a guess) and 'source package: …' (no
+// package registered for her lane). Ungeneratable children are NOT
+// put in the generator payload; their book rows are recorded 'failed'
+// with the reason (the hold-with-notice).
+type GenChild = {
+  child_id: string; child_name: string; birthdate: string;
+  lane: string; birth_parsha: string; book_id: string;
+  storage_path: string;
+};
+type GenFailure = {
+  child_id: string; book_slug: string; child_name: string; reason: string;
+};
+
+async function assembleGenChildren(
+  profileId: string, cycleId: string,
+): Promise<{ ready: GenChild[]; failed: GenFailure[] }> {
+  const ready: GenChild[] = [];
+  const failed: GenFailure[] = [];
+  const packages = await packageByLane();
+  const { data: kids, error } = await admin.from("children")
+    .select("id, name, birth_date, born_after_sunset, lane")
+    .eq("parent_id", profileId).eq("is_parent", false)
+    .order("created_at");
+  if (error) throw error;
+  for (const k of kids || []) {
+    const bookId = packages[k.lane as string] || "";
+    if (!bookId) {
+      failed.push({
+        child_id: k.id, book_slug: "", child_name: k.name,
+        reason: `source package: no package registered for lane ${k.lane}`,
+      });
+      continue;
+    }
+    if (!k.birth_date) {
+      failed.push({
+        child_id: k.id, book_slug: bookId, child_name: k.name,
+        reason: "validation: no birth_date on the child profile — birth Parsha cannot be computed",
+      });
+      continue;
+    }
+    const bp = birthParshaFor(k.birth_date as string, !!k.born_after_sunset);
+    if (!bp) {
+      failed.push({
+        child_id: k.id, book_slug: bookId, child_name: k.name,
+        reason: "validation: no regular birth Parsha found for the birth date",
+      });
+      continue;
+    }
+    ready.push({
+      child_id: k.id,
+      child_name: k.name,               // verbatim, as profiled (contract)
+      birthdate: k.birth_date as string,
+      lane: k.lane as string,
+      birth_parsha: bp,
+      book_id: bookId,
+      storage_path: `personalization/${profileId}/${k.id}/${cycleId}/${bookId}.pdf`,
+    });
+  }
+  return { ready, failed };
+}
+
+// recordGenerationJob — the whole queue branch. FAILURE-ISOLATED by
+// construction: it catches everything itself, records what it can on
+// the cycle row, and NEVER throws into the caller. Idempotent:
+// queue_personalization_job() returns the existing job for a cycle
+// instead of queueing twice, so Stripe retries of the same event are
+// no-ops. The webhook answers Stripe as soon as the row is written;
+// the runner does the rest, whenever it next wakes.
+async function recordGenerationJob(args: {
+  cycleId: string; profileId: string; tier: string | null;
+  source: "checkout" | "renewal"; stripeRef: string;
+  shipName?: string | null; shipAddress?: unknown;
+  shipTo?: Record<string, unknown> | null;
+}): Promise<void> {
+  const { cycleId, profileId } = args;
+  try {
+    const { ready, failed } = await assembleGenChildren(profileId, cycleId);
+
+    if (ready.length === 0) {
+      console.error("personalization: no generatable children for cycle", cycleId);
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
+        p_source: args.source, p_stripe_ref: args.stripeRef,
+        p_error: "no generatable children (every child failed validation or has no package for her lane)",
+      });
+      // Still record the per-child failures that carry a book slug,
+      // so each one is a visible hold-with-notice, not a silent skip.
+      // (A lane with no package has no slug and no book row can be
+      // keyed for it; that failure lives on the cycle's last_error.)
+      for (const f of failed) {
+        if (!f.book_slug) continue;
+        const { error: failErr } = await admin.rpc("record_book_result", {
+          p_cycle_id: cycleId, p_child_id: f.child_id, p_book_slug: f.book_slug,
+          p_child_name: f.child_name, p_book_title: null, p_page_count: null,
+          p_storage_path: null, p_sha256: null, p_status: "failed",
+          p_failure_reason: f.reason,
+        });
+        if (failErr) console.error("record_book_result (validation) failed", failErr);
+      }
+      return;
+    }
+
+    // The payload is the generator's family input shape, EXACTLY
+    // (BUILD-NOTE): {order_id, children:[{child_id, child_name,
+    // birthdate, lane, birth_parsha, book_id}]} — plus ship_to when
+    // the order carried shipping details (the runner passes
+    // --printer-manifest only then; the printer manifest stays
+    // name/address-only by the generator's own shape).
+    const payload: Record<string, unknown> = {
+      order_id: cycleId,
+      children: ready.map((c) => ({
+        child_id: c.child_id,
+        child_name: c.child_name,
+        birthdate: c.birthdate,
+        lane: c.lane,
+        birth_parsha: c.birth_parsha,
+        book_id: c.book_id,
+      })),
+    };
+    if (args.shipTo) payload.ship_to = args.shipTo;
+
+    const { error: queueErr } = await admin.rpc("queue_personalization_job", {
+      p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
+      p_source: args.source, p_stripe_ref: args.stripeRef,
+      p_ship_name: args.shipName ?? null,
+      p_ship_address: args.shipAddress ?? null,
+      p_payload: payload,
+      p_books: ready.map((c) => ({
+        child_id: c.child_id, child_name: c.child_name,
+        book_slug: c.book_id, storage_path: c.storage_path,
+      })),
+    });
+    if (queueErr) {
+      console.error("queue_personalization_job failed", queueErr);
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
+        p_source: args.source, p_stripe_ref: args.stripeRef,
+        p_error: `queue write failed: ${queueErr.message}`,
+      });
+      return;
+    }
+
+    // Children who could not be generated: recorded failed, by name.
+    for (const f of failed) {
+      if (!f.book_slug) continue;
+      const { error: failErr } = await admin.rpc("record_book_result", {
+        p_cycle_id: cycleId, p_child_id: f.child_id, p_book_slug: f.book_slug,
+        p_child_name: f.child_name, p_book_title: null, p_page_count: null,
+        p_storage_path: null, p_sha256: null, p_status: "failed",
+        p_failure_reason: f.reason,
+      });
+      if (failErr) console.error("record_book_result (validation) failed", failErr);
+    }
+  } catch (e) {
+    // The branch's own catch: log + record, never rethrow. The
+    // membership work above us already landed; Stripe still gets 200.
+    console.error("personalization queue branch failed", cycleId, e);
+    try {
+      await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
+        p_source: args.source, p_stripe_ref: args.stripeRef,
+        p_error: `queue branch error: ${e instanceof Error ? e.message : String(e)}`,
+      });
+    } catch (e2) {
+      console.error("record_invocation_failure failed", e2);
+    }
+  }
+}
+
+async function profileIdByEmail(email: string): Promise<string | null> {
+  let page = 1;
+  for (;;) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error || !data) return null;
+    for (const u of data.users) {
+      if ((u.email || "").toLowerCase() === email.toLowerCase()) return u.id;
+    }
+    if (data.users.length < 200) return null;
+    page++;
+  }
+}
+
+async function upsertMembership(profileId: string, sub: Stripe.Subscription, customerId: string) {
+  const status = sub.status === "active" || sub.status === "trialing" ? "active"
+    : sub.status === "past_due" ? "past_due"
+    : sub.status === "canceled" ? "canceled" : null;
+  if (!status) return; // incomplete / unpaid / paused: not a membership state
+  // Which tier (Serg's emblem system): the $36 box price — or the
+  // $99 three-child bundle price — on the subscription means Plus;
+  // the $10 house alone means Member.
+  const isPlus = sub.items.data.some((it) => {
+    const amt = it.price?.unit_amount ?? 0;
+    return amt === 3600 || amt === 9900;
+  });
+  const row = {
+    profile_id: profileId,
+    status,
+    tier: isPlus ? "plus" : "member",
+    stripe_customer_id: customerId,
+    stripe_subscription_id: sub.id,
+    current_period_end: sub.current_period_end
+      ? new Date(sub.current_period_end * 1000).toISOString() : null,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await admin.from("memberships").upsert(row, { onConflict: "profile_id" });
+  if (error) console.error("membership upsert failed", error);
+}
+
+Deno.serve(async (req) => {
+  const sig = req.headers.get("stripe-signature");
+  const body = await req.text();
+  let event: Stripe.Event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(
+      body, sig!, Deno.env.get("STRIPE_WEBHOOK_SECRET")!, undefined, cryptoProvider,
+    );
+  } catch (e) {
+    console.error("signature check failed", e);
+    return new Response("bad signature", { status: 400 });
+  }
+  try {
+    if (event.type === "checkout.session.completed") {
+      const s = event.data.object as Stripe.Checkout.Session;
+      const kind = (s.metadata?.bolk_kind || "") as string;
+
+      if (kind === "gift") {
+        // ---- GIFT: a one-time payment. There is NO subscription to
+        // retrieve — do not look for one. activate_gift() verifies the
+        // amount against the gifts row, starts the term, and credits the
+        // GIVER's meter. Idempotent: Stripe retries no-op.
+        if (s.mode === "payment" && s.payment_status === "paid") {
+          const { error } = await admin.rpc("activate_gift", {
+            p_checkout_session_id: s.id,
+            p_payment_intent_id: (s.payment_intent as string) || null,
+            p_amount_cents: s.amount_total ?? -1,
+          });
+          if (error) console.error("activate_gift failed", error);
+        } else {
+          console.log("gift session completed but not paid", s.id, s.payment_status);
+        }
+      } else if (s.mode === "subscription" && s.subscription) {
+        // ---- FAMILY + TAKEOVER + legacy Payment Links (v2 behavior) ----
+        const sub = await stripe.subscriptions.retrieve(s.subscription as string);
+        const email = s.customer_details?.email || s.customer_email || "";
+        const pid = email ? await profileIdByEmail(email) : null;
+        if (pid) {
+          await upsertMembership(pid, sub, (s.customer as string) || (sub.customer as string));
+          // Referral conversion: if this profile arrived by referral, this
+          // may be the moment it became a paying member. The RPC checks
+          // funded_by='self' + active itself and credits the referrer once.
+          const { error: refErr } = await admin.rpc(
+            "credit_referral_if_pending", { p_profile: pid });
+          if (refErr) console.error("credit_referral_if_pending failed", refErr);
+          if (kind === "takeover" && s.metadata?.bolk_gift_id) {
+            // The receiver continued her gift herself: her row now points
+            // at HER subscription (upsert above). Close the gift's loop.
+            const { error: toErr } = await admin.rpc("finalize_takeover", {
+              p_gift: s.metadata.bolk_gift_id,
+              p_subscription_id: sub.id,
+            });
+            if (toErr) console.error("finalize_takeover failed", toErr);
+          }
+          // ---- v4: a paid FAMILY order queues personalization ----
+          // generation for the family's children. Gift sessions never
+          // reach here (the gift arm above is mode 'payment'); this
+          // branch is family / takeover / legacy subscription sessions.
+          // recordGenerationJob is failure-isolated: it cannot throw
+          // into the membership work above or the 200 below. The
+          // cycle id is the session's invoice when there is one (the
+          // same id the renewal branch keys on), else the session id.
+          const { data: memRow } = await admin.from("memberships")
+            .select("tier").eq("profile_id", pid).maybeSingle();
+          const ship = s.shipping_details;
+          const shipAddr = ship?.address || s.customer_details?.address || null;
+          await recordGenerationJob({
+            cycleId: typeof s.invoice === "string" ? s.invoice : s.id,
+            profileId: pid,
+            tier: (memRow?.tier as string) || null,
+            source: "checkout",
+            stripeRef: s.id,
+            shipName: ship?.name || s.customer_details?.name || null,
+            shipAddress: shipAddr,
+            shipTo: shipAddr ? {
+              ship_name: ship?.name || s.customer_details?.name || "",
+              address1: shipAddr.line1 || "",
+              address2: shipAddr.line2 || "",
+              city: shipAddr.city || "",
+              state: shipAddr.state || "",
+              postal_code: shipAddr.postal_code || "",
+              country: shipAddr.country || "",
+            } : null,
+          });
+        } else {
+          console.log("checkout completed; no site account for email", email);
+        }
+      }
+    } else if (event.type === "customer.subscription.updated" ||
+               event.type === "customer.subscription.deleted") {
+      const sub = event.data.object as Stripe.Subscription;
+      const custId = sub.customer as string;
+      const { data: existing } = await admin.from("memberships")
+        .select("profile_id").eq("stripe_customer_id", custId).maybeSingle();
+      let pid = existing?.profile_id as string | undefined;
+      if (!pid) {
+        const cust = await stripe.customers.retrieve(custId);
+        const email = !cust.deleted ? (cust.email || "") : "";
+        pid = email ? (await profileIdByEmail(email)) || undefined : undefined;
+      }
+      if (pid) {
+        if (event.type === "customer.subscription.deleted") {
+          await admin.from("memberships")
+            .update({ status: "canceled", updated_at: new Date().toISOString() })
+            .eq("profile_id", pid);
+        } else await upsertMembership(pid, sub, custId);
+      }
+    } else if (event.type === "invoice.payment_failed") {
+      const inv = event.data.object as Stripe.Invoice;
+      await admin.from("memberships")
+        .update({ status: "past_due", updated_at: new Date().toISOString() })
+        .eq("stripe_customer_id", inv.customer as string).eq("status", "active");
+    } else if (event.type === "invoice.paid") {
+      // ---- v4: a paid RENEWAL invoice is a new personalization ----
+      // cycle. billing_reason 'subscription_cycle' ONLY:
+      // 'subscription_create' is the first invoice of a checkout (the
+      // checkout branch queues that cycle — keying both on the same
+      // invoice id would make this a no-op anyway), and manual /
+      // one-off invoices are not cycles. NOTE: the Stripe endpoint
+      // must be subscribed to invoice.paid for this branch to ever
+      // fire — that is a deploy step (RUNBOOK.md), not code.
+      const inv = event.data.object as Stripe.Invoice;
+      if (inv.billing_reason === "subscription_cycle" && inv.subscription) {
+        const { data: mem } = await admin.from("memberships")
+          .select("profile_id, tier")
+          .eq("stripe_subscription_id", inv.subscription as string)
+          .maybeSingle();
+        if (mem?.profile_id) {
+          await recordGenerationJob({
+            cycleId: inv.id,
+            profileId: mem.profile_id as string,
+            tier: (mem.tier as string) || null,
+            source: "renewal",
+            stripeRef: inv.id,
+          });
+        } else {
+          console.log("invoice.paid cycle; no membership for subscription", inv.subscription);
+        }
+      }
+    } else if (event.type === "checkout.session.expired") {
+      const s = event.data.object as Stripe.Checkout.Session;
+      if (s.metadata?.bolk_kind === "gift") {
+        const { error } = await admin.rpc("expire_gift_checkout", {
+          p_checkout_session_id: s.id,
+        });
+        if (error) console.error("expire_gift_checkout failed", error);
+      }
+    }
+  } catch (e) {
+    console.error("handler error", e);
+    return new Response("handler error", { status: 500 });
+  }
+  return new Response(JSON.stringify({ received: true }),
+    { status: 200, headers: { "Content-Type": "application/json" } });
+});
