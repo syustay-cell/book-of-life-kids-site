@@ -1,5 +1,9 @@
-// create-checkout — the calculator IS the buy path (2026-12-21, PREP —
-// not deployed). One authenticated endpoint behind every membership
+// create-checkout — the calculator IS the buy path. LIVE since
+// 2026-12-21; hardened 2026-12-22 (F5): instant-only payment methods
+// with the Afterpay subscription carve-out, server-derived child count,
+// duplicate-membership block, shipping collection on box sessions, the
+// book lane + birth-date guard, and the 2027-01-21 price switches.
+// One authenticated endpoint behind every membership
 // purchase button on the site:
 //
 //   mode 'family'   -> a Stripe SUBSCRIPTION Checkout Session for the
@@ -38,6 +42,9 @@
 //   tier: n = 0 -> 'member', n >= 1 -> 'plus'.
 //   Gifts: term buttons 1/2/3/6 months prepaid once at monthly(n);
 //   the FULL YEAR button charges 10 * monthly(n) for a 12-month term.
+//   Dated switch (2027-01-21T00:00:00Z, new checkouts only — running
+//   subscriptions are untouched): Member monthly $10 -> $15, Member
+//   yearly $100 -> $150, single book $15 -> $19.99.
 import Stripe from "npm:stripe@17";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -55,30 +62,64 @@ const anon = createClient(
 );
 
 // --- Stripe catalog anchors (verify in RUNBOOK.md §3 before deploy) ---
-const MEMBER_PRICE_ID = "price_1UottRKmpdjwBG8daRjJw8ct"; // $10/mo Member
 const PLUS_PRODUCT_ID = "prod_Vqb5V7F9YgZufv";             // Member Plus
 const DEAL_PRICE_ID = "price_1UpaC1KmpdjwBG8dN8Jze6k4";   // $100/mo deal
-const BOOK_PRICE_ID = "price_1UpaG3KmpdjwBG8dZi3JOg1n"; // $15 one-time book
-const BOOK_CENTS = 1500;
+const SITE = "https://bookoflifekids.com";
+
+// Three dated price switches ride ONE date, 2027-01-21 (UTC): new
+// checkouts use the new catalog; running subscriptions keep their
+// existing Stripe price. The yearly Member price also governs the
+// 12-month gift term (10 x monthly(n)).
+const PRICE_SWITCH_AT = Date.UTC(2027, 0, 21, 0, 0, 0); // 2027-01-21T00:00:00Z
+const MEMBER_PRICE_ID_BEFORE = "price_1UottRKmpdjwBG8daRjJw8ct"; // $10/mo Member
+const MEMBER_PRICE_ID_AFTER = "price_1UpbXXKmpdjwBG8dV2TSyyfH"; // $15/mo Member
+const MEMBER_YEARLY_PRICE_ID_BEFORE = "price_1UottSKmpdjwBG8deMl3T88y"; // $100/yr Member
+const MEMBER_YEARLY_PRICE_ID_AFTER = "price_1UpbZYKmpdjwBG8drVAN3UXG"; // $150/yr Member
+const BOOK_PRICE_ID_BEFORE = "price_1UpaG3KmpdjwBG8dZi3JOg1n"; // $15 one-time book
+const BOOK_PRICE_ID_AFTER = "price_1UpaQsKmpdjwBG8dGDTQLkj"; // $19.99 one-time book
+const MEMBER_CENTS_BEFORE = 1000;
+const MEMBER_CENTS_AFTER = 1500;
+const BOOK_CENTS_BEFORE = 1500;
+const BOOK_CENTS_AFTER = 1999;
+
+function afterPriceSwitch(now = Date.now()): boolean {
+  return now >= PRICE_SWITCH_AT;
+}
+function memberPriceId(): string {
+  return afterPriceSwitch() ? MEMBER_PRICE_ID_AFTER : MEMBER_PRICE_ID_BEFORE;
+}
+function memberYearlyPriceId(): string {
+  return afterPriceSwitch() ? MEMBER_YEARLY_PRICE_ID_AFTER : MEMBER_YEARLY_PRICE_ID_BEFORE;
+}
+function memberCents(): number {
+  return afterPriceSwitch() ? MEMBER_CENTS_AFTER : MEMBER_CENTS_BEFORE;
+}
+function bookPriceId(): string {
+  return afterPriceSwitch() ? BOOK_PRICE_ID_AFTER : BOOK_PRICE_ID_BEFORE;
+}
+function bookCents(): number {
+  return afterPriceSwitch() ? BOOK_CENTS_AFTER : BOOK_CENTS_BEFORE;
+}
+
 // The single-book packages the generator can actually make today
 // (its registered books.json set). A package outside this list is
 // refused here, so a paid order can never name an unmakeable book.
-const BOOK_PACKAGES: Record<string, string> = {
-  "vayechi-5-12": "Parshas Vayechi",
-  "vayigash-5-12": "Parshas Vayigash",
+// Each package belongs to one lane; a book can only be bought for a
+// child in that lane.
+const BOOK_PACKAGES: Record<string, { title: string; lane: string }> = {
+  "vayechi-5-12": { title: "Parshas Vayechi", lane: "5-12" },
+  "vayigash-5-12": { title: "Parshas Vayigash", lane: "5-12" },
 };
-const SITE = "https://bookoflifekids.com";
 
-const MEMBER_CENTS = 1000;
 const BOX_CENTS = 3600;
 const DEAL_CENTS = 10000;
 const STRETCH_CENTS = 3300;
 const MAX_CHILDREN = 12;
 
 function monthlyCents(n: number): number {
-  if (n <= 0) return MEMBER_CENTS;
-  if (n === 1) return MEMBER_CENTS + BOX_CENTS;
-  if (n === 2) return MEMBER_CENTS + 2 * BOX_CENTS;
+  if (n <= 0) return memberCents();
+  if (n === 1) return memberCents() + BOX_CENTS;
+  if (n === 2) return memberCents() + 2 * BOX_CENTS;
   if (n === 3) return DEAL_CENTS;
   return DEAL_CENTS + STRETCH_CENTS * (n - 3);
 }
@@ -91,9 +132,9 @@ function tierFor(n: number): "member" | "plus" {
 // it (Serg's ruling); the total here is the total that gets charged.
 type Line = { label: string; cents: number };
 function receiptLines(n: number, names: string[]): Line[] {
-  if (n <= 0) return [{ label: "Family membership", cents: MEMBER_CENTS }];
+  if (n <= 0) return [{ label: "Family membership", cents: memberCents() }];
   if (n <= 2) {
-    const lines: Line[] = [{ label: "Family membership", cents: MEMBER_CENTS }];
+    const lines: Line[] = [{ label: "Family membership", cents: memberCents() }];
     for (let i = 0; i < n; i++) {
       lines.push({ label: `${names[i] || "Child"}'s box`, cents: BOX_CENTS });
     }
@@ -127,10 +168,10 @@ async function boxPriceId(): Promise<string> {
 // 4+ is a computed price_data on the Plus product (no catalog price
 // exists for the stretch, by design — the deal stretches dynamically).
 async function subscriptionLineItems(n: number): Promise<Stripe.Checkout.SessionCreateParams.LineItem[]> {
-  if (n <= 0) return [{ price: MEMBER_PRICE_ID, quantity: 1 }];
+  if (n <= 0) return [{ price: memberPriceId(), quantity: 1 }];
   if (n <= 2) {
     return [
-      { price: MEMBER_PRICE_ID, quantity: 1 },
+      { price: memberPriceId(), quantity: 1 },
       { price: await boxPriceId(), quantity: n },
     ];
   }
@@ -151,6 +192,132 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+// Instant-only payment methods. Afterpay/Clearpay does not support
+// subscriptions, so FAMILY and TAKEOVER sessions exclude it; GIFT and
+// BOOK are one-time payments and may carry all six.
+const SUBSCRIPTION_PAYMENT_METHODS: Stripe.Checkout.SessionCreateParams.PaymentMethodType[] = [
+  "card", "link", "cashapp", "klarna", "amazon_pay",
+];
+const ONE_TIME_PAYMENT_METHODS: Stripe.Checkout.SessionCreateParams.PaymentMethodType[] = [
+  "card", "link", "cashapp", "klarna", "amazon_pay", "afterpay_clearpay",
+];
+
+// Physical Member Plus boxes need a ship-to; Rising Star (n = 0) does not.
+const SHIP_COUNTRIES = ["US", "CA"] as const;
+function shippingParams(n: number): Pick<
+  Stripe.Checkout.SessionCreateParams,
+  "shipping_address_collection"
+> {
+  if (n < 1) return {};
+  return {
+    shipping_address_collection: {
+      allowed_countries: [...SHIP_COUNTRIES],
+    },
+  };
+}
+
+type MembershipGuardRow = {
+  status: string;
+  funded_by: string;
+  stripe_subscription_id: string | null;
+  stripe_customer_id: string | null;
+  current_period_end: string | null;
+};
+
+// Same expiry rule as record_listen() / spend_tokens() in rls-policies.sql:
+// status = 'active' with a stale current_period_end is not a live membership.
+function membershipIsLive(row: MembershipGuardRow | null): boolean {
+  if (!row) return false;
+  if (row.status === "past_due") return true;
+  if (row.status !== "active") return false;
+  if (!row.current_period_end) return true;
+  return new Date(row.current_period_end) > new Date();
+}
+
+const LIVE_STRIPE_SUB_STATUSES = new Set([
+  "active", "trialing", "past_due", "unpaid",
+]);
+
+async function stripeSubStillBilling(subId: string): Promise<Stripe.Subscription | null> {
+  try {
+    const sub = await stripe.subscriptions.retrieve(subId);
+    return LIVE_STRIPE_SUB_STATUSES.has(sub.status) ? sub : null;
+  } catch (e) {
+    if ((e as { code?: string }).code === "resource_missing") return null;
+    throw e;
+  }
+}
+
+// Family checkout must not mint a second paid subscription. Send
+// existing self-pay subscribers to the Stripe Customer Portal to change
+// plan instead; block gift/sponsor-covered families with a clear path.
+async function redirectFamilyToPortal(
+  mem: MembershipGuardRow,
+  liveSub: Stripe.Subscription | null,
+): Promise<Response | null> {
+  let customerId = mem.stripe_customer_id;
+  if (!customerId && liveSub) {
+    customerId = typeof liveSub.customer === "string"
+      ? liveSub.customer
+      : liveSub.customer?.id ?? null;
+  }
+  if (!customerId) {
+    return json({
+      error: "you already have an active membership — use Membership to manage it",
+      code: "already_subscribed",
+    }, 409);
+  }
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${SITE}/membership.html`,
+  });
+  return json({
+    url: portal.url,
+    billing_portal: true,
+    note: "manage your existing subscription to add boxes or change your plan",
+  });
+}
+
+async function blockDuplicateFamilySubscription(profileId: string): Promise<Response | null> {
+  const { data, error } = await admin.from("memberships")
+    .select("status, funded_by, stripe_subscription_id, stripe_customer_id, current_period_end")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (error) {
+    console.error("membership lookup failed", error);
+    return json({ error: "could not verify membership" }, 500);
+  }
+  const mem = data as MembershipGuardRow | null;
+  if (!membershipIsLive(mem)) return null;
+
+  if (mem!.funded_by === "self" && mem!.stripe_subscription_id) {
+    const liveSub = await stripeSubStillBilling(mem!.stripe_subscription_id);
+    if (liveSub) return redirectFamilyToPortal(mem!, liveSub);
+    // Row names a sub Stripe no longer bills — allow a fresh checkout.
+    return null;
+  }
+  if (mem!.funded_by === "self" && !mem!.stripe_subscription_id) {
+    // Rare inconsistent row; still block to avoid parallel paid paths.
+    return json({
+      error: "you already have an active membership — contact support before starting another checkout",
+      code: "already_subscribed",
+    }, 409);
+  }
+  if (mem!.funded_by === "gift") {
+    return json({
+      error: "your membership is covered by a gift — use Continue it myself on that gift, or wait until it ends",
+      code: "gift_active",
+    }, 409);
+  }
+  if (mem!.funded_by === "sponsor_pool") {
+    return json({
+      error: "your membership is covered by sponsorship — no separate checkout is needed",
+      code: "sponsored_active",
+    }, 409);
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -186,6 +353,20 @@ Deno.serve(async (req) => {
       if (names.length !== n) {
         return json({ error: "box_child_names must name every box child" }, 400);
       }
+      const blocked = await blockDuplicateFamilySubscription(profileId);
+      if (blocked) return blocked;
+      // Server-derived child count: price from the caller's real
+      // children rows, never the client. Refuse any mismatch.
+      const { count: realChildCount, error: kidsErr } = await admin.from("children")
+        .select("id", { count: "exact", head: true })
+        .eq("parent_id", profileId).eq("is_parent", false);
+      if (kidsErr || realChildCount === null) {
+        console.error("children count failed", kidsErr);
+        return json({ error: "could not verify your children" }, 500);
+      }
+      if (n !== realChildCount) {
+        return json({ error: "child_count does not match your children" }, 400);
+      }
       const monthly = monthlyCents(n);
       const meta = {
         bolk_kind: "family",
@@ -195,11 +376,13 @@ Deno.serve(async (req) => {
       };
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
+        payment_method_types: SUBSCRIPTION_PAYMENT_METHODS,
         line_items: await subscriptionLineItems(n),
         customer_email: email,
         client_reference_id: profileId,
         metadata: meta,
         subscription_data: { metadata: meta },
+        ...shippingParams(n),
         success_url: `${SITE}/membership.html?checkout=success`,
         cancel_url: `${SITE}/membership.html?checkout=cancelled`,
       });
@@ -271,6 +454,7 @@ Deno.serve(async (req) => {
           mode: "payment", // <-- one-time. There is no subscription_data
                            //     here, on purpose, ever (Billing-
                            //     Integrity Law). Do not add it.
+          payment_method_types: ONE_TIME_PAYMENT_METHODS,
           line_items: [{
             price_data: {
               currency: "usd",
@@ -288,6 +472,7 @@ Deno.serve(async (req) => {
           client_reference_id: profileId,
           metadata: meta,
           payment_intent_data: { metadata: meta },
+          ...shippingParams(n),
           success_url: `${SITE}/membership.html?gift=success`,
           cancel_url: `${SITE}/membership.html?gift=cancelled`,
         });
@@ -341,6 +526,7 @@ Deno.serve(async (req) => {
       };
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
+        payment_method_types: SUBSCRIPTION_PAYMENT_METHODS,
         line_items: await subscriptionLineItems(n),
         customer_email: email,
         client_reference_id: profileId,
@@ -352,6 +538,7 @@ Deno.serve(async (req) => {
           ...(trialEnd && trialEnd > Math.floor(Date.now() / 1000)
             ? { trial_end: trialEnd } : {}),
         },
+        ...shippingParams(n),
         success_url: `${SITE}/membership.html?takeover=success`,
         cancel_url: `${SITE}/membership.html?takeover=cancelled`,
       });
@@ -364,47 +551,61 @@ Deno.serve(async (req) => {
     }
 
     // ================================================================================
-  // BOOK — ONE personalized book, ONE one-time charge (Serg,
-  // 2026-12-22). Not a trial, not a subscription: a payment session
-  // for the $15 catalog price. The webhook's book arm queues the
-  // personalization job for exactly this child + package; the book
-  // lands HELD for the Detective, like every generated book.
-  // ================================================================================
-  if (mode === "book") {
-    const childId = String(body.child_id || "");
-    const pkg = String(body.package || "");
-    if (!BOOK_PACKAGES[pkg]) {
-      return json({ error: "that book is not available as a single book yet" }, 400);
+    // BOOK — ONE personalized book, ONE one-time charge (Serg,
+    // 2026-12-22). Not a trial, not a subscription: a payment session
+    // for the dated single-book price. The webhook's book arm queues
+    // the personalization job for exactly this child + package; the
+    // book lands HELD for the Detective, like every generated book.
+    // ================================================================================
+    if (mode === "book") {
+      const childId = String(body.child_id || "");
+      const pkg = String(body.package || "");
+      const bookPkg = BOOK_PACKAGES[pkg];
+      if (!bookPkg) {
+        return json({ error: "that book is not available as a single book yet" }, 400);
+      }
+      const { data: child, error: cErr } = await admin.from("children")
+        .select("id, name, lane, birth_date")
+        .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
+        .maybeSingle();
+      if (cErr || !child) {
+        return json({ error: "pick one of your children first" }, 400);
+      }
+      // A single book belongs to its lane, and the book is made from
+      // the child's birth date — check both BEFORE payment.
+      if (child.lane !== bookPkg.lane) {
+        return json({ error: `this book is for a child in the ${bookPkg.lane} level — pick a child in that level` }, 400);
+      }
+      if (!child.birth_date) {
+        return json({ error: "add your child's birth date before buying this book" }, 400);
+      }
+      const birthMs = Date.parse(`${child.birth_date}T12:00:00Z`);
+      if (!Number.isFinite(birthMs) || birthMs > Date.now()) {
+        return json({ error: "add a valid birth date before buying this book" }, 400);
+      }
+      const meta = {
+        bolk_kind: "book",
+        bolk_profile_id: profileId,
+        bolk_child_id: child.id as string,
+        bolk_package: pkg,
+      };
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment", // <-- one-time. No subscription_data, ever.
+        payment_method_types: ONE_TIME_PAYMENT_METHODS,
+        line_items: [{ price: bookPriceId(), quantity: 1 }],
+        customer_email: email,
+        client_reference_id: profileId,
+        metadata: meta,
+        payment_intent_data: { metadata: meta },
+        success_url: `${SITE}/shop.html?book=success`,
+        cancel_url: `${SITE}/shop.html?book=cancelled`,
+      });
+      return json({
+        url: session.url, session_id: session.id,
+        amount_cents: bookCents(), package: pkg,
+        child_name: child.name as string,
+      });
     }
-    const { data: child, error: cErr } = await admin.from("children")
-      .select("id, name")
-      .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
-      .maybeSingle();
-    if (cErr || !child) {
-      return json({ error: "pick one of your children first" }, 400);
-    }
-    const meta = {
-      bolk_kind: "book",
-      bolk_profile_id: profileId,
-      bolk_child_id: child.id as string,
-      bolk_package: pkg,
-    };
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment", // <-- one-time. No subscription_data, ever.
-      line_items: [{ price: BOOK_PRICE_ID, quantity: 1 }],
-      customer_email: email,
-      client_reference_id: profileId,
-      metadata: meta,
-      payment_intent_data: { metadata: meta },
-      success_url: `${SITE}/shop.html?book=success`,
-      cancel_url: `${SITE}/shop.html?book=cancelled`,
-    });
-    return json({
-      url: session.url, session_id: session.id,
-      amount_cents: BOOK_CENTS, package: pkg,
-      child_name: child.name as string,
-    });
-  }
 
   return json({ error: "mode must be 'family', 'gift', 'takeover' or 'book'" }, 400);
   } catch (e) {
