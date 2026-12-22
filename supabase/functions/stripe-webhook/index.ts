@@ -349,7 +349,8 @@ async function profileIdByEmail(email: string): Promise<string | null> {
   let page = 1;
   for (;;) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
-    if (error || !data) return null;
+    // A failed lookup is not "no account": throw, so Stripe retries.
+    if (error || !data) throw error ?? new Error("listUsers returned no data");
     for (const u of data.users) {
       if ((u.email || "").toLowerCase() === email.toLowerCase()) return u.id;
     }
@@ -398,7 +399,39 @@ function invoiceSubscriptionId(inv: Stripe.Invoice): string | null {
   return typeof sub === "string" && sub ? sub : null;
 }
 
-async function upsertMembership(profileId: string, sub: Stripe.Subscription, customerId: string) {
+type MembershipRow = {
+  profile_id: string; status: string; stripe_subscription_id: string | null;
+};
+
+async function membershipBy(column: string, value: string): Promise<MembershipRow | null> {
+  const { data, error } = await admin.from("memberships")
+    .select("profile_id, status, stripe_subscription_id").eq(column, value).maybeSingle();
+  if (error) throw error; // unknown ownership is never treated as "no owner"
+  return data as MembershipRow | null;
+}
+
+// May this checkout point the family's row at its subscription? Yes
+// when there is no row or the row already names it. Otherwise only a
+// live subscription may, and only if it is newer than the one the row
+// names, so a replayed old checkout can never take the row back.
+async function checkoutMayOwnRow(row: MembershipRow | null, sub: Stripe.Subscription): Promise<boolean> {
+  if (!row || row.stripe_subscription_id === sub.id) return true;
+  if (sub.status !== "active" && sub.status !== "trialing") return false;
+  if (!row.stripe_subscription_id) return true;
+  try {
+    const current = await stripe.subscriptions.retrieve(row.stripe_subscription_id);
+    return sub.created > current.created;
+  } catch (e) {
+    if ((e as { code?: string }).code === "resource_missing") return true;
+    throw e;
+  }
+}
+
+// onlyIfOwned: write only while the row still names this subscription
+// (one atomic statement), used by every path except checkout.
+async function writeMembership(
+  profileId: string, sub: Stripe.Subscription, customerId: string, onlyIfOwned: boolean,
+) {
   const status = sub.status === "active" || sub.status === "trialing" ? "active"
     : sub.status === "past_due" ? "past_due"
     : sub.status === "canceled" ? "canceled" : null;
@@ -421,14 +454,20 @@ async function upsertMembership(profileId: string, sub: Stripe.Subscription, cus
     profile_id: profileId,
     status,
     tier: isPlus ? "plus" : "member",
+    // The family's own subscription now funds this row (a takeover ends
+    // the gift's funding of it).
+    funded_by: "self",
+    gift_id: null,
     stripe_customer_id: customerId,
     stripe_subscription_id: sub.id,
     current_period_end: sub.current_period_end
       ? new Date(sub.current_period_end * 1000).toISOString() : null,
     updated_at: new Date().toISOString(),
   };
-  const { error } = await admin.from("memberships").upsert(row, { onConflict: "profile_id" });
-  if (error) console.error("membership upsert failed", error);
+  const { error } = onlyIfOwned
+    ? await admin.from("memberships").update(row).eq("stripe_subscription_id", sub.id)
+    : await admin.from("memberships").upsert(row, { onConflict: "profile_id" });
+  if (error) throw error; // 500, so Stripe retries; never lose a paid change
 }
 
 Deno.serve(async (req) => {
@@ -473,8 +512,10 @@ Deno.serve(async (req) => {
           // with an account's email is NOT a membership: no membership
           // write, no referral credit, no book job.
           console.log("checkout completed; not a membership subscription, skipped", sub.id);
+        } else if (pid && !(await checkoutMayOwnRow(await membershipBy("profile_id", pid), sub))) {
+          console.log("checkout for an older or ended subscription; membership untouched", sub.id);
         } else if (pid) {
-          await upsertMembership(pid, sub, (s.customer as string) || (sub.customer as string));
+          await writeMembership(pid, sub, (s.customer as string) || (sub.customer as string), false);
           // Referral conversion: if this profile arrived by referral, this
           // may be the moment it became a paying member. The RPC checks
           // funded_by='self' + active itself and credits the referrer once.
@@ -500,7 +541,10 @@ Deno.serve(async (req) => {
           // same id the renewal branch keys on), else the session id.
           const { data: memRow } = await admin.from("memberships")
             .select("tier").eq("profile_id", pid).maybeSingle();
-          const ship = s.shipping_details;
+          // Newer API versions moved this under collected_information.
+          const ship = (s as unknown as {
+            collected_information?: { shipping_details?: typeof s.shipping_details };
+          }).collected_information?.shipping_details || s.shipping_details;
           const shipAddr = ship?.address || s.customer_details?.address || null;
           await recordGenerationJob({
             cycleId: typeof s.invoice === "string" ? s.invoice : s.id,
@@ -524,43 +568,41 @@ Deno.serve(async (req) => {
           console.log("checkout completed; no site account for email", email);
         }
       }
-    } else if (event.type === "customer.subscription.updated" ||
-               event.type === "customer.subscription.deleted") {
+    } else if (event.type === "customer.subscription.deleted") {
+      // One atomic statement: only the row that names this subscription.
       const sub = event.data.object as Stripe.Subscription;
+      const { error } = await admin.from("memberships")
+        .update({ status: "canceled", updated_at: new Date().toISOString() })
+        .eq("stripe_subscription_id", sub.id);
+      if (error) throw error;
+    } else if (event.type === "customer.subscription.updated") {
+      // Events can arrive late or out of order, and the endpoint's API
+      // version has no subscription-level current_period_end. Read the
+      // subscription as it is NOW, through the pinned client.
+      const sub = await stripe.subscriptions.retrieve(
+        (event.data.object as Stripe.Subscription).id);
       const custId = sub.customer as string;
-      const { data: existing } = await admin.from("memberships")
-        .select("profile_id").eq("stripe_customer_id", custId).maybeSingle();
-      let pid = existing?.profile_id as string | undefined;
-      if (!pid) {
+      if (!isMembershipSub(sub)) {
+        console.log("subscription.updated for a non-membership subscription; skipped", sub.id);
+        return new Response(JSON.stringify({ received: true }),
+          { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      const owned = await membershipBy("stripe_subscription_id", sub.id);
+      if (owned) {
+        await writeMembership(owned.profile_id, sub, custId, true);
+      } else {
+        // No row names it. Only a live subscription may fill a missing
+        // row, or a row that names no subscription and is not active
+        // (for example after a gift ended). Anything else is untouched.
         const cust = await stripe.customers.retrieve(custId);
         const email = !cust.deleted ? (cust.email || "") : "";
-        pid = email ? (await profileIdByEmail(email)) || undefined : undefined;
-      }
-      if (pid) {
-        const { data: row } = await admin.from("memberships")
-          .select("stripe_subscription_id").eq("profile_id", pid).maybeSingle();
-        if (event.type === "customer.subscription.deleted") {
-          // Cancel the membership ONLY when the deleted subscription is
-          // the one on the family's row — cancelling a sponsorship (or
-          // any other subscription of the same customer) must never
-          // cancel the family's membership.
-          if (row?.stripe_subscription_id === sub.id) {
-            await admin.from("memberships")
-              .update({ status: "canceled", updated_at: new Date().toISOString() })
-              .eq("profile_id", pid);
-          } else {
-            console.log("subscription.deleted for a different subscription; membership untouched", sub.id);
-          }
-        } else if (!isMembershipSub(sub)) {
-          console.log("subscription.updated for a non-membership subscription; skipped", sub.id);
-        } else if (row?.stripe_subscription_id && row.stripe_subscription_id !== sub.id) {
-          // A delayed update from a REPLACED subscription must never
-          // overwrite the membership the family actually holds now.
-          // (Checkout stays the one door that may point the row at a
-          // new subscription.)
-          console.log("subscription.updated for a replaced subscription; membership untouched", sub.id);
+        const pid = email ? await profileIdByEmail(email) : null;
+        const row = pid ? await membershipBy("profile_id", pid) : null;
+        const live = sub.status === "active" || sub.status === "trialing";
+        if (pid && live && (!row || (!row.stripe_subscription_id && row.status !== "active"))) {
+          await writeMembership(pid, sub, custId, false);
         } else {
-          await upsertMembership(pid, sub, custId);
+          console.log("subscription.updated does not own a membership; untouched", sub.id);
         }
       }
     } else if (event.type === "invoice.payment_failed") {
@@ -573,9 +615,15 @@ Deno.serve(async (req) => {
       if (!failedSubId) {
         console.log("invoice.payment_failed without a resolvable subscription; membership untouched", inv.id);
       } else {
-        await admin.from("memberships")
-          .update({ status: "past_due", updated_at: new Date().toISOString() })
-          .eq("stripe_subscription_id", failedSubId).eq("status", "active");
+        // A late failure notice must not undo a payment that has since
+        // gone through, so act only if Stripe says it is still past due.
+        const sub = await stripe.subscriptions.retrieve(failedSubId);
+        if (sub.status === "past_due") {
+          const { error } = await admin.from("memberships")
+            .update({ status: "past_due", updated_at: new Date().toISOString() })
+            .eq("stripe_subscription_id", failedSubId).eq("status", "active");
+          if (error) throw error;
+        }
       }
     } else if (event.type === "invoice.paid") {
       // ---- v4: a paid RENEWAL invoice is a new personalization ----
@@ -589,10 +637,11 @@ Deno.serve(async (req) => {
       const inv = event.data.object as Stripe.Invoice;
       const cycleSubId = invoiceSubscriptionId(inv);
       if (inv.billing_reason === "subscription_cycle" && cycleSubId) {
-        const { data: mem } = await admin.from("memberships")
+        const { data: mem, error: memErr } = await admin.from("memberships")
           .select("profile_id, tier")
           .eq("stripe_subscription_id", cycleSubId)
           .maybeSingle();
+        if (memErr) throw memErr;
         if (mem?.profile_id) {
           await recordGenerationJob({
             cycleId: inv.id,
