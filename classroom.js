@@ -992,6 +992,104 @@
      opts: { wrap, canvas, ghost, glyph, width (CSS px), color,
              need, litColor, onReady(ready), onProgress(frac, left) }
      Returns { reset, frac, isReady, canvas, guide }. */
+
+  /* ----- The guide path (Trace Perfection Pass, 2026-12-22) -----
+     traceTraversal(pts) takes a letter's dots in NORMALIZED
+     coordinates (0..1 across the canvas, so the same letter at any
+     size walks the same path) and returns the order a guide light
+     should visit them: { order: [point indices], seg: [segment
+     number per path step], unit: the set's own dot spacing }.
+     Rules:
+       - a segment starts at the topmost remaining dot (Hebrew
+         letters begin at the top); ties within half a spacing
+         break right-to-left.
+       - the walk then steps to the nearest remaining dot,
+         preferring steps that keep the recent direction (a step
+         that continues straight costs less than its raw length;
+         a step that doubles back costs more), and only looking
+         at candidates near the nearest one — so the light flows
+         along a stroke instead of zig-zagging across it.
+       - when the nearest remaining dot is far — more than twice
+         the set's own spacing — that is a genuine break between
+         strokes: a new segment begins, again at the topmost
+         remaining dot.
+     This path is a TEACHING GUIDE — simply how the light leads a
+     child's finger around the letter. It is not, and no copy may
+     call it, a letter's correct or traditional stroke order. */
+  function traceTraversal(pts) {
+    var n = pts.length;
+    if (!n) return { order: [], seg: [], unit: 0 };
+    /* The set's own spacing: the median nearest-neighbour distance. */
+    var nns = [], i, j;
+    for (i = 0; i < n; i++) {
+      var best = Infinity;
+      for (j = 0; j < n; j++) {
+        if (j === i) continue;
+        var dx = pts[j].x - pts[i].x, dy = pts[j].y - pts[i].y, dd = dx * dx + dy * dy;
+        if (dd < best) best = dd;
+      }
+      if (isFinite(best)) nns.push(Math.sqrt(best));
+    }
+    nns.sort(function (a, b) { return a - b; });
+    var unit = nns.length ? nns[Math.floor(nns.length / 2)] : 0.05;
+    if (!(unit > 0)) unit = 0.05;
+    var breakDist = unit * 2.0;
+    var remaining = [];
+    for (i = 0; i < n; i++) remaining.push(i);
+    function topmost() {
+      var minY = Infinity, k, pick = -1;
+      for (k = 0; k < remaining.length; k++) if (pts[remaining[k]].y < minY) minY = pts[remaining[k]].y;
+      for (k = 0; k < remaining.length; k++) {
+        var idx = remaining[k];
+        if (pts[idx].y <= minY + unit * 0.5 && (pick < 0 || pts[idx].x > pts[pick].x)) pick = idx;
+      }
+      return pick;
+    }
+    var order = [], seg = [], segNo = 0;
+    while (remaining.length) {
+      var cur = topmost();
+      var dirx = 0, diry = 0, haveDir = false;
+      while (true) {
+        order.push(cur); seg.push(segNo);
+        remaining.splice(remaining.indexOf(cur), 1);
+        if (!remaining.length) break;
+        /* Nearest remaining dot, by raw distance. */
+        var bi = -1, bd = Infinity, k2, c, ex, ey, ed;
+        for (k2 = 0; k2 < remaining.length; k2++) {
+          c = remaining[k2];
+          ex = pts[c].x - pts[cur].x; ey = pts[c].y - pts[cur].y;
+          ed = Math.sqrt(ex * ex + ey * ey);
+          if (ed < bd) { bd = ed; bi = c; }
+        }
+        if (bd > breakDist) { segNo++; break; }
+        /* Among the near candidates, the one that best continues
+           the walk's direction wins; ties break topmost, then
+           rightmost — the same rule that starts a segment. */
+        var reach = Math.max(bd * 1.6, bd + unit * 0.75);
+        var pickC = bi, pickScore = Infinity;
+        for (k2 = 0; k2 < remaining.length; k2++) {
+          c = remaining[k2];
+          ex = pts[c].x - pts[cur].x; ey = pts[c].y - pts[cur].y;
+          ed = Math.sqrt(ex * ex + ey * ey);
+          if (ed > reach) continue;
+          var score = ed;
+          if (haveDir && ed > 0) score = ed * (1 - 0.3 * ((ex * dirx + ey * diry) / ed));
+          if (score < pickScore - 1e-9 ||
+            (Math.abs(score - pickScore) <= 1e-9 &&
+              (pts[c].y < pts[pickC].y - 1e-9 ||
+                (Math.abs(pts[c].y - pts[pickC].y) <= 1e-9 && pts[c].x > pts[pickC].x)))) {
+            pickScore = score; pickC = c;
+          }
+        }
+        var nx = pts[pickC].x - pts[cur].x, ny = pts[pickC].y - pts[cur].y;
+        var nl = Math.sqrt(nx * nx + ny * ny);
+        if (nl > 0) { dirx = nx / nl; diry = ny / nl; haveDir = true; }
+        cur = pickC;
+      }
+    }
+    return { order: order, seg: seg, unit: unit };
+  }
+
   function makeTracer(o) {
     var canvas = o.canvas, wrap = o.wrap, ghost = o.ghost;
     var ctx = canvas.getContext("2d");
@@ -1003,11 +1101,144 @@
     var drawing = false, last = null, ready = false;
     var dots = [], paint = null, PW = 0, CELL = 4;
     var spacing = 14, hitR = 16, paintR = 16, W = 0, dpr = 1;
+    /* Guide-path state (Perfection Pass): `path` is the traversal
+       over the current dots (indices into dots, in visit order);
+       each dot carries ord/seg/segStart from it. The bead, the
+       start marker, the chevrons and the fingertip sparkles all
+       render on the guide canvas in drawDots' own pass — no DOM
+       overlays, so nothing can drift from the canvas on resize. */
+    var path = [], sparkles = [], rafId = 0, guideDirty = false;
+    var motionOK = !(typeof window !== "undefined" && window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     function dotsLeft() { var n = 0; for (var i = 0; i < dots.length; i++) if (!dots[i].hit) n++; return n; }
     function frac() { return dots.length ? (dots.length - dotsLeft()) / dots.length : 0; }
-    function drawDots() {
+    function computePath() {
+      path = [];
+      if (!dots.length || !W) return;
+      var pts = [];
+      for (var i = 0; i < dots.length; i++) pts.push({ x: dots[i].x / W, y: dots[i].y / W });
+      var trav = traceTraversal(pts);
+      path = trav.order;
+      for (var k = 0; k < path.length; k++) {
+        var d = dots[path[k]];
+        d.ord = k;
+        d.seg = trav.seg[k];
+        d.segStart = k === 0 || trav.seg[k] !== trav.seg[k - 1];
+      }
+    }
+    /* The path position of the next dot the light is leading to:
+       the first uncovered dot in traversal order. */
+    function beadPos() {
+      for (var i = 0; i < path.length; i++) if (!dots[path[i]].hit) return i;
+      return -1;
+    }
+    function spawnSparkles(x, y, n) {
+      var now = performance.now();
+      for (var i = 0; i < n && sparkles.length < 60; i++) {
+        var a = Math.random() * 6.2832;
+        var v = spacing * (0.0012 + Math.random() * 0.0028);
+        sparkles.push({
+          x: x, y: y,
+          vx: Math.cos(a) * v, vy: Math.sin(a) * v - spacing * 0.0009,
+          born: now + Math.random() * 70,
+          r: spacing * (0.09 + Math.random() * 0.09),
+          gold: i % 2 === 0
+        });
+      }
+    }
+    function drawMarks(now) {
+      if (!path.length) return;
+      var bp = beadPos();
+      if (bp < 0) return;
+      var ph = motionOK ? Math.sin(now / 360) : 0;
+      /* Per-segment coverage, for the chevron fade. */
+      var total = {}, hit = {}, i, d;
+      for (i = 0; i < path.length; i++) {
+        d = dots[path[i]];
+        total[d.seg] = (total[d.seg] || 0) + 1;
+        if (d.hit) hit[d.seg] = (hit[d.seg] || 0) + 1;
+      }
+      /* Direction chevrons — small and quiet (the classy-and-small
+         law), one every sixth dot along the path, pointing the way
+         the light travels; a finished segment's arrows rest. */
+      gtx.lineCap = "round"; gtx.lineJoin = "round";
+      for (i = 2; i < path.length; i += 6) {
+        if (i === bp) continue;
+        d = dots[path[i]];
+        var ang = null, nb;
+        if (i + 1 < path.length && dots[path[i + 1]].seg === d.seg) {
+          nb = dots[path[i + 1]]; ang = Math.atan2(nb.y - d.y, nb.x - d.x);
+        } else if (i > 0 && dots[path[i - 1]].seg === d.seg) {
+          nb = dots[path[i - 1]]; ang = Math.atan2(d.y - nb.y, d.x - nb.x);
+        }
+        if (ang === null) continue;
+        var s = spacing * 0.36, back = 2.6;
+        gtx.strokeStyle = hit[d.seg] === total[d.seg] ? "rgba(107,79,38,.13)" : "rgba(107,79,38,.42)";
+        gtx.lineWidth = Math.max(1.1 * dpr, spacing * 0.085);
+        gtx.beginPath();
+        gtx.moveTo(d.x + Math.cos(ang + back) * s, d.y + Math.sin(ang + back) * s);
+        gtx.lineTo(d.x + Math.cos(ang) * s * 0.6, d.y + Math.sin(ang) * s * 0.6);
+        gtx.lineTo(d.x + Math.cos(ang - back) * s, d.y + Math.sin(ang - back) * s);
+        gtx.stroke();
+      }
+      /* The light itself. On the first dot of the stretch being
+         led it wears the start marker — a gold ring with a green
+         heart; everywhere else it is a soft green bead with a
+         cream glint. Both breathe gently; under reduced motion
+         both sit still. */
+      var bd = dots[path[bp]], pulse = 1 + 0.13 * ph;
+      if (bd.segStart) {
+        gtx.beginPath();
+        gtx.strokeStyle = "#b8860b";
+        gtx.lineWidth = Math.max(1.4 * dpr, spacing * 0.11);
+        gtx.arc(bd.x, bd.y, spacing * 0.52 * pulse, 0, 6.2832);
+        gtx.stroke();
+        gtx.beginPath();
+        gtx.fillStyle = "#2e9e5b";
+        gtx.arc(bd.x, bd.y, spacing * 0.30, 0, 6.2832);
+        gtx.fill();
+        gtx.beginPath();
+        gtx.fillStyle = "#f7ecd2";
+        gtx.arc(bd.x, bd.y, spacing * 0.12, 0, 6.2832);
+        gtx.fill();
+      } else {
+        gtx.beginPath();
+        gtx.fillStyle = "rgba(46,158,91,.28)";
+        gtx.arc(bd.x, bd.y, spacing * 0.58 * pulse, 0, 6.2832);
+        gtx.fill();
+        gtx.beginPath();
+        gtx.shadowColor = "rgba(46,158,91,.8)"; gtx.shadowBlur = 10 * dpr;
+        gtx.fillStyle = "#2e9e5b";
+        gtx.arc(bd.x, bd.y, spacing * 0.30 * pulse, 0, 6.2832);
+        gtx.fill();
+        gtx.shadowBlur = 0;
+        gtx.beginPath();
+        gtx.fillStyle = "#f7ecd2";
+        gtx.arc(bd.x - spacing * 0.09, bd.y - spacing * 0.09, spacing * 0.10, 0, 6.2832);
+        gtx.fill();
+      }
+    }
+    function drawSparkles(now) {
+      for (var i = 0; i < sparkles.length; i++) {
+        var sp = sparkles[i], age = now - sp.born;
+        if (age < 0 || age > 420) continue;
+        var x = sp.x + sp.vx * age, y = sp.y + sp.vy * age;
+        var r = sp.r * (0.55 + 0.45 * Math.sin(3.1416 * age / 420));
+        var fade = (0.9 * (1 - age / 420)).toFixed(3);
+        gtx.beginPath();
+        gtx.fillStyle = sp.gold ? "rgba(184,134,11," + fade + ")" : "rgba(233,199,103," + fade + ")";
+        gtx.moveTo(x, y - r);
+        gtx.quadraticCurveTo(x, y, x + r, y);
+        gtx.quadraticCurveTo(x, y, x, y + r);
+        gtx.quadraticCurveTo(x, y, x - r, y);
+        gtx.quadraticCurveTo(x, y, x, y - r);
+        gtx.fill();
+      }
+    }
+    function drawDots(now) {
       if (!gtx || !W) return;
+      now = now || 0;
       gtx.clearRect(0, 0, guide.width, guide.height);
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
@@ -1024,6 +1255,31 @@
         gtx.fill();
       }
       gtx.shadowBlur = 0;
+      if (!ready) drawMarks(now);
+      drawSparkles(now);
+    }
+    /* One quiet animation loop per tracer, alive only while it
+       has something to do: the bead's breathing (motion permitting)
+       or sparkles still fading. It stops itself when the canvas
+       leaves the page or the tab hides; the next touch restarts
+       it through refreshGuide. */
+    function tick(now) {
+      rafId = 0;
+      if (!document.contains(canvas) || document.hidden) return;
+      for (var i = sparkles.length - 1; i >= 0; i--) {
+        if (now - sparkles[i].born > 420) sparkles.splice(i, 1);
+      }
+      drawDots(now);
+      if (sparkles.length || (motionOK && !ready && dots.length)) rafId = requestAnimationFrame(tick);
+    }
+    function ensureAnim() {
+      if (!rafId && typeof requestAnimationFrame !== "undefined" && (motionOK || sparkles.length)) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    function refreshGuide() {
+      drawDots(typeof performance !== "undefined" ? performance.now() : 0);
+      ensureAnim();
     }
     function setReady(r) {
       if (r === ready) return;
@@ -1114,9 +1370,15 @@
           d.hit = found;
         });
       }
+      /* The guide path is computed from NORMALIZED coordinates,
+         after the ink (and with it the covered dots) has been
+         re-derived — so a resize keeps the same ink, the same
+         coverage, and the same walk around the letter. */
+      computePath();
       ghost.classList.add("dotted");
       drawDots();
       setReady(frac() >= o.need);
+      ensureAnim();
       if (o.onProgress) o.onProgress(frac(), dotsLeft());
     }
     function paintable(px, py) {
@@ -1127,11 +1389,20 @@
     function stamp(px, py) {
       ctx.fillStyle = o.color;
       ctx.beginPath(); ctx.arc(px, py, o.width * dpr / 2, 0, 6.2832); ctx.fill();
+      var fresh = 0;
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         if (d.hit) continue;
         var dx = d.x - px, dy = d.y - py;
-        if (dx * dx + dy * dy <= hitR * hitR) d.hit = true;
+        if (dx * dx + dy * dy <= hitR * hitR) { d.hit = true; fresh++; }
+      }
+      /* Sparkles celebrate only NEW dots, and only ever decorate —
+         they never touch the coverage math. The guide redraw is
+         left to the pointer handler, once per event, so a fast
+         stroke doesn't repaint the guide for every stamp. */
+      if (fresh > 0) {
+        if (motionOK) spawnSparkles(px, py, Math.min(2 + fresh, 5));
+        guideDirty = true;
       }
     }
     function point(e) {
@@ -1143,6 +1414,7 @@
       if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
       drawing = true; last = point(e);
       if (paintable(last.x, last.y)) { stamp(last.x, last.y); if (frac() >= o.need) setReady(true); }
+      if (guideDirty) { guideDirty = false; refreshGuide(); } else ensureAnim();
     });
     canvas.addEventListener("pointermove", function (e) {
       if (!drawing || !last) return;
@@ -1156,6 +1428,7 @@
       }
       last = p;
       if (frac() >= o.need) setReady(true);
+      if (guideDirty) { guideDirty = false; refreshGuide(); }
     });
     function end() {
       if (drawing && o.onProgress) o.onProgress(frac(), dotsLeft());
@@ -1174,8 +1447,14 @@
       reset: function () {
         if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
         dots.forEach(function (d) { d.hit = false; });
+        /* The guide resets with the ink: no sparkles left hanging,
+           and the light walks back to the start marker (drawDots
+           finds it through beadPos, now the path's first dot). */
+        sparkles = [];
+        guideDirty = false;
         setReady(false);
         drawDots();
+        ensureAnim();
         if (o.onProgress) o.onProgress(0, dots.length);
       }
     };
