@@ -1492,6 +1492,16 @@
     }).then(function (j) { window.location.href = j.url; });
   }
 
+  /* The signed-in parent's children (id, name, lane, birth_date) — the
+     pickers that personalize an order (e.g. the one-time book) read
+     this. Empty array when signed out. */
+  function myChildren() {
+    if (!state.user) return Promise.resolve([]);
+    return sb.from('children').select('id,name,lane,birth_date')
+      .eq('parent_id', state.user.id).eq('is_parent', false).order('created_at')
+      .then(function (r) { return (r && r.data) || []; });
+  }
+
   function tierName(t) {
     return t === 'plus' ? 'The Library 📚'
       : t === 'member' ? 'Rising Star ⭐'
@@ -1857,6 +1867,7 @@
     /* The membership calculator + gift door (membership.html) ride
        the same checkout door as the dropdown's takeover button. */
     startCheckout: startCheckout,
+    myChildren: myChildren,
     getProfile: function () { return state.profile; },
     recordListen: function () {
       return sb.rpc('record_listen').then(function (r) {
