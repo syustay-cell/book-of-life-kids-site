@@ -23,7 +23,7 @@ jobs:
           p = pathlib.Path('bolk-auth.js')
           s = p.read_text(encoding='utf-8')
           start = s.index("      var units = d.units || 0, full = d.full_at || 10;")
-          tail = "friends who become members, and gifts you give fill it.</p>' ;".replace(" ' ;", "';")
+          tail = "friends who become members, and gifts you give fill it.</p>';"
           end = s.index(tail, start) + len(tail)
           new = '''      var units = d.units || 0, full = d.full_at || 10;
                 if (!(full > 0)) full = 10;
