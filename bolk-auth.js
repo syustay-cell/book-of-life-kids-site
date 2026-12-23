@@ -1031,34 +1031,26 @@
     } catch (e) {}
     return '';
   }
-  function keyForKid(k) { return (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''); }
-  /* Most recently active child: newest classroom_progress done_on, falling
-     back to game_scores last_played_at, then the first child in account
-     order. Same-day ties go to a child with game activity, then the later
-     game timestamp, then creation order. Read-time only — writes nothing. */
-  function mostRecentChildKey(kidRows, cpByChild, gameLast) {
-    var best = null;
-    kidRows.forEach(function (k, idx) {
-      var key = keyForKid(k);
-      var cpMax = null;
-      (cpByChild[key] || []).forEach(function (r) { if (r.done_on && (!cpMax || r.done_on > cpMax)) cpMax = r.done_on; });
-      var gm = gameLast[key] || '';
-      var gmTs = gm ? (Date.parse(gm) || 0) : 0;
-      var day = cpMax || (gm ? gm.slice(0, 10) : null);
-      var cand = { key: key, day: day, gmTs: gmTs, idx: idx };
-      if (!best) { best = cand; return; }
-      if (cand.day && !best.day) { best = cand; return; }
-      if (best.day && !cand.day) return;
-      if (cand.day && best.day) {
-        if (cand.day > best.day) { best = cand; return; }
-        if (cand.day < best.day) return;
-      }
-      if (cand.gmTs && !best.gmTs) { best = cand; return; }
-      if (best.gmTs && !cand.gmTs) return;
-      if (cand.gmTs > best.gmTs) { best = cand; return; }
-      /* otherwise keep the earlier child (first in account order) */
-    });
-    return best ? best.key : '';
+  /* The parent profile's ledger key is the literal 'parent'. Before that
+     profile existed, the parent's own learning could sit in the server
+     ledger under his legacy name-key (name|birthdate; birth_date is null
+     on the parent row, so the key is usually 'name|'). The local store
+     already treats them as one person ("One Sergey, not two"), so every
+     parent progress read merges BOTH keys: 'parent' and any key carrying
+     the parent's name. Reads only — new writes stay under 'parent'. */
+  function isParentLedgerKey(childKey, parentName) {
+    var k = childKey || '';
+    if (k === 'parent') return true;
+    if (!parentName) return false;
+    var cut = k.lastIndexOf('|');
+    var nm = (cut >= 0 ? k.slice(0, cut) : k).trim().toLowerCase();
+    return !!nm && nm === parentName;
+  }
+  /* Game scores: '' is the account holder (the parent), plus the parent
+     key and any legacy name-key. */
+  function isParentGameKey(childKey, parentName) {
+    if (!childKey) return true;
+    return isParentLedgerKey(childKey, parentName);
   }
   /* Switch the active profile for the whole site session on this
      device — no PIN, no re-login: the parent session is already
@@ -1174,7 +1166,7 @@
   function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
-      sb.from('game_scores').select('child_key,best_points,last_played_at').eq('profile_id', state.user.id),
+      sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id),
       sb.from('child_links').select('id,child_id,revoked,last_used_at,rooms,pin_hash').eq('parent_id', state.user.id),
       sb.rpc('classroom_pull_all').then(function (x) { return x; }, function () { return { data: null }; })
     ]).then(function (res) {
@@ -1189,12 +1181,11 @@
         var linkByChild = {};
         links.forEach(function (L) { linkByChild[L.child_id] = L; });
         lastLinkByChild = linkByChild;
-        var totals = {}, gameLast = {};
+        var totals = {};
         scores.forEach(function (s) {
           if (!totals[s.child_key]) totals[s.child_key] = { points: 0, games: 0 };
           totals[s.child_key].points += s.best_points;
           totals[s.child_key].games += 1;
-          if (s.last_played_at && (!gameLast[s.child_key] || s.last_played_at > gameLast[s.child_key])) gameLast[s.child_key] = s.last_played_at;
         });
         var list = $('bolk-children-list');
         var parentRow = null, kidRows = [], removedKids = [];
@@ -1208,14 +1199,32 @@
         });
         lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
-        /* Read-time identity resolution (no explicit choice on the device):
-           under a signed-in parent session, the Classroom and the
-           family-top open on the most recently active child. The device
-           store is not written — the choice stays unset. */
+        /* One Sergey, not two (B''): the parent's own progress reads cover
+           BOTH ledger keys — 'parent' and his legacy name-key — and his
+           game scores merge the account-holder '' key and name-key too. */
+        if (parentRow) {
+          var pn = (parentRow.name || '').trim().toLowerCase();
+          cpRows.forEach(function (row) {
+            if (row.child_key !== 'parent' && isParentLedgerKey(row.child_key, pn)) {
+              if (!cpByChild['parent']) cpByChild['parent'] = [];
+              cpByChild['parent'].push(row);
+            }
+          });
+          var pTotals = { points: 0, games: 0 };
+          Object.keys(totals).forEach(function (tk) {
+            if (isParentGameKey(tk, pn)) { pTotals.points += totals[tk].points; pTotals.games += totals[tk].games; delete totals[tk]; }
+          });
+          if (pTotals.games) totals['parent'] = pTotals;
+        }
+        /* Default identity = HIS OWN NAME (Serg's 2:24 PM correction):
+           with no explicit switch on this device, the parent lands on his
+           own profile ('parent') and his own progress, zero taps. A
+           deliberate tap on a child is his choice and persists. The
+           device store is not written — the default stays read-time. */
         var explicitKey = explicitProfileKey();
-        var resolvedKey = explicitKey || (kidRows.length ? mostRecentChildKey(kidRows, cpByChild, gameLast) : '');
-        if (!explicitKey && resolvedKey && window.BOLK_applyResolvedChild) {
-          try { window.BOLK_applyResolvedChild(resolvedKey); } catch (e) {}
+        var resolvedKey = explicitKey || 'parent';
+        if (!explicitKey && window.BOLK_applyDefaultProfile) {
+          try { window.BOLK_applyDefaultProfile('parent'); } catch (e) {}
         }
         if (!list) return;
         if (r.error || !kidRows.length) {

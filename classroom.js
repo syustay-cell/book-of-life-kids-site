@@ -461,6 +461,20 @@
      parent sessions ride the account RPCs. BOLK loads after this
      script, so the first sync waits for it. Signed-out: local only. */
   var syncBusy = false;
+  /* 'parent' and the parent's legacy name-key are ONE learner (B''): the
+     server ledger may hold his rows under 'name|' from before the parent
+     profile existed. Parent identity reads both keys; new pushes still go
+     under 'parent'. Children match only their own key. */
+  function recMatchesLedgerKey(rec, key, childKey) {
+    if (childKey === key) return true;
+    if (key === "parent" && rec && rec.name) {
+      var pn = (rec.name || "").trim().toLowerCase();
+      var cut = (childKey || "").lastIndexOf("|");
+      var nm = (cut >= 0 ? childKey.slice(0, cut) : (childKey || "")).trim().toLowerCase();
+      if (pn && nm === pn) return true;
+    }
+    return false;
+  }
   function syncClassroom() {
     if (!identity || syncBusy) return;
     if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
@@ -471,7 +485,7 @@
       if (!p.doneDates) p.doneDates = {};
       var serverHas = {};
       (rows || []).forEach(function (r) {
-        if (r.child_key !== identity.key) return;
+        if (!recMatchesLedgerKey(p, identity.key, r.child_key)) return;
         serverHas[r.item] = r.done_on;
         if (/^S:/.test(r.item)) {
           /* Worksheet completions (Piece 3) ride the same ledger:
@@ -536,12 +550,12 @@
     setIdentity(rec.name, rec.birthDate);
     return true;
   };
-  /* Read-time resolution (parent session, no explicit choice on device):
-     bolk-auth.js calls this after binding profiles. It opens the Classroom
-     under the most recently active child, pulls her ledger and renders.
-     It never writes lastKey; an explicit choice wins and is respected. */
-  window.BOLK_applyResolvedChild = function (key) {
-    if (GUEST_LOCK || !key || key === "parent") return false;
+  /* Default identity = HIS OWN NAME (parent session, no explicit choice on
+     the device): bolk-auth.js calls this after binding profiles. It opens
+     the Classroom on 'parent' with his own progress and never writes
+     lastKey; an explicit choice (parent or child) wins and is respected. */
+  window.BOLK_applyDefaultProfile = function (key) {
+    if (GUEST_LOCK || !key) return false;
     try {
       var stored = JSON.parse(localStorage.getItem(LS_KEY) || "null");
       if (stored && stored.lastKey && stored.profiles && stored.profiles[stored.lastKey] && !stored.profiles[stored.lastKey].removed) return false;
@@ -551,9 +565,8 @@
     var rec = store.profiles[key];
     if (rec && rec.removed) return false;
     if (!rec) {
-      var cut = (key || "").lastIndexOf("|");
-      if (cut <= 0) return false;
-      rec = { name: key.slice(0, cut), birthDate: key.slice(cut + 1), done: {} };
+      if (key !== "parent") return false;
+      rec = { name: "You", birthDate: "", done: {} };
       store.profiles[key] = rec;
     }
     autoResolved = true;
