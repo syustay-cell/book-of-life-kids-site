@@ -66,11 +66,14 @@
     identity = { name: "Guest friend", birthDate: "", key: "__guest__" };
     store.profiles["__guest__"] = { name: "Guest friend", birthDate: "", done: {} };
   }
-
+  /* True while the identity came from read-time resolution (no explicit
+     choice on the device): save() then never writes lastKey, so the
+     resolution stays read-time and can follow the ledger next visit. */
+  var autoResolved = false;
 
   function save() {
     if (GUEST_LOCK) return; /* a guest's classroom writes nothing, anywhere */
-    store.lastKey = identity ? identity.key : "";
+    if (!autoResolved && identity) store.lastKey = identity.key;
     try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
   }
   save();
@@ -157,6 +160,7 @@
     if (pk) { pk.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
   function setIdentity(name, birthDate, keyOverride) {
+    autoResolved = false;
     identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
     prof(); save();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
@@ -532,6 +536,35 @@
     setIdentity(rec.name, rec.birthDate);
     return true;
   };
+  /* Read-time resolution (parent session, no explicit choice on device):
+     bolk-auth.js calls this after binding profiles. It opens the Classroom
+     under the most recently active child, pulls her ledger and renders.
+     It never writes lastKey; an explicit choice wins and is respected. */
+  window.BOLK_applyResolvedChild = function (key) {
+    if (GUEST_LOCK || !key || key === "parent") return false;
+    try {
+      var stored = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (stored && stored.lastKey && stored.profiles && stored.profiles[stored.lastKey] && !stored.profiles[stored.lastKey].removed) return false;
+      if (stored && stored.profiles) store = stored;
+    } catch (e) {}
+    if (store.lastKey && store.profiles[store.lastKey] && !store.profiles[store.lastKey].removed) return false;
+    var rec = store.profiles[key];
+    if (rec && rec.removed) return false;
+    if (!rec) {
+      var cut = (key || "").lastIndexOf("|");
+      if (cut <= 0) return false;
+      rec = { name: key.slice(0, cut), birthDate: key.slice(cut + 1), done: {} };
+      store.profiles[key] = rec;
+    }
+    autoResolved = true;
+    identity = { name: rec.name || "", birthDate: rec.birthDate || "", key: key };
+    prof();
+    renderPicker(); renderSummary(); renderPath(); closeLesson();
+    if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(identity.name, identity.birthDate);
+    if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
+    syncWhenReady(0);
+    return true;
+  };
   window.BOLK_refreshSummary = renderSummary;
 
   /* ---------- summary ---------- */
@@ -724,8 +757,58 @@
 
   /* ---------- letter path ---------- */
   var pathEl = document.getElementById("letterPath");
+  /* ---------- Continue card (resume at the next undone step) ----------
+     Same gate as the board: letterState() + paceFor(). Finds the first
+     unlocked, unmastered letter and the first undone step inside it;
+     one tap opens that lesson at that step. When everything open is
+     done, it says so warmly and names what unlocks next and when. */
+  var continueEl = document.getElementById("continueCard");
+  function actLabel(k) {
+    for (var i = 0; i < ACTIVITIES.length; i++) if (ACTIVITIES[i].key === k) return ACTIVITIES[i].label;
+    return k;
+  }
+  function renderContinue() {
+    if (!continueEl) return;
+    if (GUEST_LOCK || !identity) { continueEl.style.display = "none"; continueEl.innerHTML = ""; return; }
+    var rec = prof();
+    var pace = paceFor(rec);
+    var target = null, nextComing = null;
+    for (var i = 0; i < LETTERS.length; i++) {
+      var L = LETTERS[i];
+      var st = letterState(rec, L.order, pace);
+      if (st.state === "coming") { if (!nextComing) nextComing = { L: L, st: st }; continue; }
+      if (st.state !== "open" || target) continue;
+      var done = doneSet(L.order);
+      var step = ACT_KEYS.find(function (k) { return !done.has(k); });
+      if (step) target = { L: L, step: step, done: done };
+    }
+    var html;
+    if (target) {
+      var first = (identity.name || "").split(/\s+/)[0];
+      html = '<div class="continue-kicker">Continue where you left off</div>'
+        + '<div class="continue-row"><span class="continue-glyph hebrew" lang="he" aria-hidden="true">' + target.L.glyph + '</span>'
+        + '<span class="continue-text"><strong>' + (first ? first + ", next: " : "Next: ") + target.L.name + " — " + actLabel(target.step) + '</strong>'
+        + '<span class="continue-sub">' + target.done.size + ' of 5 stars in ' + target.L.name + '</span></span>'
+        + '<button type="button" class="btn accent continue-go" id="continueGo">▶ Continue</button></div>';
+    } else {
+      var msg;
+      if (nextComing) {
+        msg = nextComing.st.reason === "week"
+          ? "You finished everything open — beautiful work! " + nextComing.L.name + " opens the week of " + nextComing.st.opens + ". Come back then for the next letter."
+          : "You finished everything open — beautiful work! " + nextComing.L.name + " opens as soon as " + nextComing.st.prev.name + " is finished (all five stars, or 14 of today’s worksheets).";
+      } else {
+        msg = "You finished everything open — every letter is mastered! The whole Aleph-Bet is yours. 🎉";
+      }
+      html = '<div class="continue-kicker">Continue where you left off</div><div class="continue-row"><span class="continue-text"><strong>' + msg + '</strong></span></div>';
+    }
+    continueEl.innerHTML = html;
+    continueEl.style.display = "";
+    var go = document.getElementById("continueGo");
+    if (go && target) go.addEventListener("click", function () { openLesson(target.L.order, target.step); });
+  }
   function renderPath() {
     renderPace();
+    renderContinue();
     var rec = prof();
     var pace = paceFor(rec);
     pathEl.innerHTML = "";
@@ -773,7 +856,7 @@
     lessonCard.style.display = "none";
     if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
-  function openLesson(order) {
+  function openLesson(order, tab) {
     /* The pace gate lives here too — the same letterState() the
        grid draws from — so the prev/next arrows cannot walk into
        a resting letter either. One gate, one render path. */
@@ -782,7 +865,7 @@
     if (st.state === "coming") { lockedLine(letterByOrder(order), st); return; }
     currentOrder = order;
     var done = doneSet(order);
-    currentTab = ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet";
+    currentTab = (tab && ACT_KEYS.indexOf(tab) >= 0) ? tab : (ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet");
     newBadges = [];
     lessonCard.style.display = "";
     renderLesson();

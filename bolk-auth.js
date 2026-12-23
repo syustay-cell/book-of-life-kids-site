@@ -1014,15 +1014,51 @@
           }
         });
       }
-      if (!store.lastKey || !store.profiles[store.lastKey] || store.profiles[store.lastKey].removed) store.lastKey = 'parent';
+      /* Never manufacture a choice: with no explicit profile tap on this
+         device, leave lastKey unset. The Classroom and the family-top
+         resolve it at read time (most recently active child) instead of
+         defaulting to the parent's empty ledger. A removed child's key is
+         dropped (it already left the switcher). */
+      if (store.lastKey && (!store.profiles[store.lastKey] || store.profiles[store.lastKey].removed)) delete store.lastKey;
       localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
     } catch (e) {}
   }
-  function activeProfileKey() {
+  /* The device's explicit choice only — '' when none was ever made. */
+  function explicitProfileKey() {
     try {
       var store = JSON.parse(localStorage.getItem('bolkClassroomSite.v2') || '{}');
-      return (store && store.lastKey) || 'parent';
-    } catch (e) { return 'parent'; }
+      if (store && store.lastKey && store.profiles && store.profiles[store.lastKey] && !store.profiles[store.lastKey].removed) return store.lastKey;
+    } catch (e) {}
+    return '';
+  }
+  function keyForKid(k) { return (k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''); }
+  /* Most recently active child: newest classroom_progress done_on, falling
+     back to game_scores last_played_at, then the first child in account
+     order. Same-day ties go to a child with game activity, then the later
+     game timestamp, then creation order. Read-time only — writes nothing. */
+  function mostRecentChildKey(kidRows, cpByChild, gameLast) {
+    var best = null;
+    kidRows.forEach(function (k, idx) {
+      var key = keyForKid(k);
+      var cpMax = null;
+      (cpByChild[key] || []).forEach(function (r) { if (r.done_on && (!cpMax || r.done_on > cpMax)) cpMax = r.done_on; });
+      var gm = gameLast[key] || '';
+      var gmTs = gm ? (Date.parse(gm) || 0) : 0;
+      var day = cpMax || (gm ? gm.slice(0, 10) : null);
+      var cand = { key: key, day: day, gmTs: gmTs, idx: idx };
+      if (!best) { best = cand; return; }
+      if (cand.day && !best.day) { best = cand; return; }
+      if (best.day && !cand.day) return;
+      if (cand.day && best.day) {
+        if (cand.day > best.day) { best = cand; return; }
+        if (cand.day < best.day) return;
+      }
+      if (cand.gmTs && !best.gmTs) { best = cand; return; }
+      if (best.gmTs && !cand.gmTs) return;
+      if (cand.gmTs > best.gmTs) { best = cand; return; }
+      /* otherwise keep the earlier child (first in account order) */
+    });
+    return best ? best.key : '';
   }
   /* Switch the active profile for the whole site session on this
      device — no PIN, no re-login: the parent session is already
@@ -1059,7 +1095,7 @@
      parent's own profile block, rendered ABOVE the "My children"
      heading — his name first, his initial icon like the kids', his own
      progress report, and his own Golden Key box beneath his name. */
-  function renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild) {
+  function renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild, activeKey) {
     var list = $('bolk-children-list');
     if (!list) return;
     var top = $('bolk-family-top');
@@ -1072,7 +1108,7 @@
       if (h3 && h3.parentElement) h3.parentElement.insertBefore(top, h3);
       else list.parentElement.insertBefore(top, list);
     }
-    var active = activeProfileKey();
+    var active = activeKey || explicitProfileKey() || 'parent';
     function chipFor(key, name, birth) {
       var nm = (name || '?').trim();
       var h = 0; for (var i = 0; i < nm.length; i++) h += nm.charCodeAt(i);
@@ -1138,7 +1174,7 @@
   function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
-      sb.from('game_scores').select('child_key,best_points').eq('profile_id', state.user.id),
+      sb.from('game_scores').select('child_key,best_points,last_played_at').eq('profile_id', state.user.id),
       sb.from('child_links').select('id,child_id,revoked,last_used_at,rooms,pin_hash').eq('parent_id', state.user.id),
       sb.rpc('classroom_pull_all').then(function (x) { return x; }, function () { return { data: null }; })
     ]).then(function (res) {
@@ -1153,11 +1189,12 @@
         var linkByChild = {};
         links.forEach(function (L) { linkByChild[L.child_id] = L; });
         lastLinkByChild = linkByChild;
-        var totals = {};
+        var totals = {}, gameLast = {};
         scores.forEach(function (s) {
           if (!totals[s.child_key]) totals[s.child_key] = { points: 0, games: 0 };
           totals[s.child_key].points += s.best_points;
           totals[s.child_key].games += 1;
+          if (s.last_played_at && (!gameLast[s.child_key] || s.last_played_at > gameLast[s.child_key])) gameLast[s.child_key] = s.last_played_at;
         });
         var list = $('bolk-children-list');
         var parentRow = null, kidRows = [], removedKids = [];
@@ -1171,6 +1208,16 @@
         });
         lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
+        /* Read-time identity resolution (no explicit choice on the device):
+           under a signed-in parent session, the Classroom and the
+           family-top open on the most recently active child. The device
+           store is not written — the choice stays unset. */
+        var explicitKey = explicitProfileKey();
+        var resolvedKey = explicitKey || (kidRows.length ? mostRecentChildKey(kidRows, cpByChild, gameLast) : '');
+        if (!explicitKey && resolvedKey && window.BOLK_applyResolvedChild) {
+          try { window.BOLK_applyResolvedChild(resolvedKey); } catch (e) {}
+        }
+        if (!list) return;
         if (r.error || !kidRows.length) {
           /* A load that failed — or raced the session restore (e.g.
              right after a password-reset return) — must never pose as
@@ -1186,7 +1233,7 @@
             return;
           }
           list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML() + removedKidsHTML(removedKids);
-          renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
+          renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild, resolvedKey);
           wireKidKeys();
           wireProgressDoor();
           return;
@@ -1212,7 +1259,7 @@
         }).join('') + progressDoorHTML() + removedKidsHTML(removedKids);
         wireKidKeys();
         wireProgressDoor();
-        renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
+        renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild, resolvedKey);
       });
   }
 
@@ -1967,7 +2014,12 @@
     /* Credit the friend on arrival, not only once she has walked the
        whole welcome and opened her account panel. */
     if (state.user) tryAttachReferral();
-    if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); }); else setCorner();
+    if (state.user) loadProfile().then(function () {
+      setCorner(); checkMembershipWelcome();
+      /* Bind profiles and resolve the active child on Classroom entry too,
+         without waiting for the account panel to be opened. */
+      if ($('bolk-children-list') || /classroom\.html/i.test(window.location.pathname)) renderChildren();
+    }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
   sb.auth.onAuthStateChange(function (event, session) {
@@ -1979,7 +2031,12 @@
        instead of half the page still saying "log in" (drive-proven
        defect, 2026-12-21). Only pages that set the flag reload. */
     if (event === 'SIGNED_IN' && window.BOLK_GUEST_LOCK) { location.reload(); return; }
-    if (state.user) { loadProfile().then(setCorner); } else {
+    if (state.user) {
+      loadProfile().then(function () {
+        setCorner();
+        if ($('bolk-children-list') || /classroom\.html/i.test(window.location.pathname)) renderChildren();
+      });
+    } else {
       state.profile = null; state.membership = null;
       state.kidsPitchDone = false; state.kidsPitchPending = false;
       /* Any render with no session shows no membership marking
