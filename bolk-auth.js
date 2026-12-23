@@ -1108,7 +1108,17 @@
         var parentRow = null, kidRows = [];
         (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
         lastKidRows = kidRows; lastParentRow = parentRow;
-        if (!r.error && r.data) bindProfilesToStore(r.data);
+        if (!r.error && r.data) {
+          bindProfilesToStore(r.data);
+          /* Active child's teacher may have changed on the server: tell
+             the classroom to re-render the helper at once. */
+          try {
+            var ak = activeProfileKey();
+            var stT = JSON.parse(localStorage.getItem('bolkClassroomSite.v2') || '{}');
+            var tt = stT && stT.profiles && stT.profiles[ak] ? stT.profiles[ak].teacher : '';
+            if (tt) window.dispatchEvent(new CustomEvent('bolk-teacher-change', { detail: { key: ak, teacher: tt } }));
+          } catch (e) {}
+        }
         if (r.error || !kidRows.length) {
           /* A load that failed — or raced the session restore (e.g.
              right after a password-reset return) — must never pose as
@@ -1383,8 +1393,45 @@
   document.addEventListener('click', function (ev) {
     var tb = ev.target.closest ? ev.target.closest('[data-teacher][data-child]') : null;
     if (!tb) return;
-    sb.rpc('set_child_teacher', { p_child_id: tb.getAttribute('data-child'), p_teacher: tb.getAttribute('data-teacher') }).then(function (r) {
-      if (r.error) { alert('Could not save the teacher: ' + r.error.message); return; }
+    var childId = tb.getAttribute('data-child');
+    var teacher = tb.getAttribute('data-teacher') === 'rebecca' ? 'rebecca' : 'menachem';
+    var row = null;
+    if (lastParentRow && String(lastParentRow.id) === String(childId)) row = lastParentRow;
+    lastKidRows.forEach(function (k) { if (String(k.id) === String(childId)) row = k; });
+    var key = row ? (row.is_parent ? 'parent' : ((row.name || '').trim().toLowerCase() + '|' + (row.birth_date || ''))) : '';
+    var prev = row ? row.teacher : '';
+    function paintStore(t) {
+      if (!key) return;
+      try {
+        var raw = localStorage.getItem('bolkClassroomSite.v2');
+        var st = raw ? JSON.parse(raw) : {};
+        if (!st.profiles) st.profiles = {};
+        if (!st.profiles[key]) st.profiles[key] = { name: row.name || '', birthDate: row.birth_date || '', done: {} };
+        st.profiles[key].teacher = t;
+        localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(st));
+      } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('bolk-teacher-change', { detail: { key: key, teacher: t } })); } catch (e) {}
+    }
+    function paintButtons(t) {
+      var box = tb.parentElement;
+      if (!box) return;
+      box.querySelectorAll('[data-teacher]').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-teacher') === t);
+      });
+    }
+    /* Immediate re-render (2026-12-22): the face, name and soon-to-play
+       clip switch with the tap; the server save follows. */
+    if (row) row.teacher = teacher;
+    paintStore(teacher);
+    paintButtons(teacher);
+    sb.rpc('set_child_teacher', { p_child_id: childId, p_teacher: teacher }).then(function (r) {
+      if (r.error) {
+        alert('Could not save the teacher: ' + r.error.message);
+        if (row) row.teacher = prev;
+        paintStore(prev || 'menachem');
+        paintButtons(prev || 'menachem');
+        return;
+      }
       renderChildren();
     });
   });
@@ -1951,7 +1998,7 @@
         var store = JSON.parse(raw);
         if (store && store.lastKey && store.profiles && store.profiles[store.lastKey]) {
           var rec = store.profiles[store.lastKey];
-          return { key: store.lastKey, name: rec.name || '' };
+          return { key: store.lastKey, name: rec.name || '', teacher: rec.teacher || '' };
         }
       } catch (e) {}
       return null;
@@ -2273,6 +2320,16 @@
     }
     return TEACHERS[t] ? t : 'menachem';
   }
+
+  /* Keep an already-open bubble in step with an immediate teacher switch. */
+  function paintBubble() {
+    var box = document.getElementById('bolk-cover-bubble');
+    if (!box) return;
+    var t = TEACHERS[coverTeacherKey()];
+    var av = box.querySelector('.bcb-avatar'); if (av) av.textContent = t.initial;
+    var who = box.querySelector('.bcb-text strong'); if (who) who.textContent = t.name + ' says: ';
+  }
+  window.addEventListener('bolk-teacher-change', paintBubble);
 
   var shown = false;
   function showBubble(variant) {

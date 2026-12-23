@@ -46,7 +46,10 @@
   var BEAT_KEYS = BEATS.map(function (b) { return b.key; });
   var LETTERS = window.BOLK_CLASSROOM_DATA.letters;
   var LS_KEY = "bolkClassroomWords.v1";
-  var CLIP_BASE = "audio/classroom/";
+  /* ONE clip resolver (2026-12-22): classroom.js's window.BOLK_clipUrl
+     picks the active teacher's library. This file never builds a
+     teacher path of its own. */
+  function teacherClip(file) { return window.BOLK_clipUrl(file); }
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -297,9 +300,9 @@
        Serg's catch, 2026-12-21: Berachah's Kaf has no dot, so it must
        sound "khah" — the base clip (the dotted "Ka") is wrong there. */
     if (kind === "sound" && form === "soft" && !ref.sofit) {
-      return CLIP_BASE + nn + "-" + slug + "-soft-sound.mp3";
+      return teacherClip(nn + "-" + slug + "-soft-sound.mp3");
     }
-    return CLIP_BASE + nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3";
+    return teacherClip(nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3");
   }
   /* Which form does this letter take in THIS syllable? The pointed
      syllable text carries the truth: pair its grapheme clusters with
@@ -347,9 +350,9 @@
     /* The site's own whole-word recording where one exists (Aba, Bayit,
        Gamal, Delet); otherwise the word-<id>.mp3 clip shared with the
        Classroom space. */
-    return word.wordClip ? CLIP_BASE + word.wordClip : CLIP_BASE + "word-" + word.id + ".mp3";
+    return teacherClip(word.wordClip ? word.wordClip : "word-" + word.id + ".mp3");
   }
-  function meaningUrl(word) { return CLIP_BASE + "meaning-" + word.id + ".mp3"; }
+  function meaningUrl(word) { return teacherClip("meaning-" + word.id + ".mp3"); }
   /* The owner's word-hearing rule, as step lists: the Hebrew word
      read aloud, then the quiet pause, then the English translation
      spoken in the same voice — nothing in between (no "means", no

@@ -60,6 +60,20 @@
       if (sess.rooms.speakers === false) { var mSpk = document.getElementById('menachemSpk'); if (mSpk) mSpk.remove(); }
       sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane; sess.teacher = d.teacher || sess.teacher || 'menachem';
       save();
+      /* The parent may have switched her teacher: refresh the device
+         store and tell the classroom helper to re-render at once. */
+      try {
+        var rawT = localStorage.getItem('bolkClassroomSite.v2');
+        var stT = rawT ? JSON.parse(rawT) : {};
+        if (!stT.profiles) stT.profiles = {};
+        var tk = sess.child_key || '';
+        if (tk) {
+          if (!stT.profiles[tk]) stT.profiles[tk] = { name: sess.first_name || '', birthDate: '', done: {} };
+          stT.profiles[tk].teacher = sess.teacher;
+          localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(stT));
+          window.dispatchEvent(new CustomEvent('bolk-teacher-change', { detail: { key: tk, teacher: sess.teacher } }));
+        }
+      } catch (e) {}
       if (!sess.rooms[room]) location.replace('kid.html?t=' + encodeURIComponent(sess.token));
     }).catch(function () {});
   }
