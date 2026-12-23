@@ -13,11 +13,11 @@ const VERSES = [{"ref": "47:28", "he": "וַיְחִ֤י יַעֲקֹב֙ בְּ
 
 /* ===== Words of the Week: the approved Vayechi 5–12 package's workbook pages ===== */
 const WORDS = [
-  {he:"ברכה", name:"Berachah", gloss:"Blessing", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
+  {he:"ברכה", name:"Berakhah", gloss:"Blessing", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
   {he:"אפרים", name:"Ephraim", gloss:"Ephraim — the younger brother", act:"From the workbook: Trace, then write the Hebrew word"},
   {he:"מנשה", name:"Menasheh", gloss:"Menasheh — the firstborn", act:"From the workbook: Matching — Hebrew word to picture and English"},
   {he:"דג", name:"Dag", gloss:"Fish", act:"From the workbook: Count, match, and trace — short phrase practice"},
-  {he:"חסד", name:"Chesed", gloss:"Kindness", act:"From the workbook: Match and do — a kindness mitzvah you can do today"}
+  {he:"חסד", name:"Khesed", gloss:"Kindness", act:"From the workbook: Match and do — a kindness mitzvah you can do today"}
 ];
 
 /* ===== Flagship test, ages 5–12: the package's own quiz + workbook + story,
@@ -25,9 +25,9 @@ const WORDS = [
 const KIDS_Q = [
   {skill:"The Story of Vayechi",
    q:"Where did Yaakov ask Yosef to bury him?",
-   options:["In Mitzrayim, close to Yosef","In Ma'arat HaMachpelah, in Eretz Yisrael","By a spring, like a fruitful branch"],
+   options:["In Mitzrayim, close to Yosef","In Ma'arat HaMakhpelah, in Eretz Yisrael","By a spring, like a fruitful branch"],
    answer:1,
-   model:"Yaakov asked to rest with his fathers in Ma'arat HaMachpelah, in Eretz Yisrael — not in Mitzrayim.",
+   model:"Yaakov asked to rest with his fathers in Ma'arat HaMakhpelah, in Eretz Yisrael — not in Mitzrayim.",
    hint:"Think about the promise Yaakov asked Yosef to make. Listen again: he did NOT want to stay in Mitzrayim."},
   {skill:"The Story of Vayechi",
    q:"What were the names of Yosef's two sons whom Yaakov blessed?",
@@ -43,9 +43,9 @@ const KIDS_Q = [
    hint:"Each son got the picture that fit him. One was a lion, one a fruitful branch, one a wolf."},
   {skill:"Finishing the Book",
    q:"What do we call out when we finish Sefer Bereishit?",
-   options:["Shabbat Shalom!","Chazak, chazak, v'nitchazek — be strong!","L'chaim!"],
+   options:["Shabbat Shalom!","Khazak, khazak, v'nitkhazek — be strong!","L'chaim!"],
    answer:1,
-   model:"“Chazak, chazak, v'nitchazek — be strong!” We finish Sefer Bereishit and grow stronger together.",
+   model:"“Khazak, khazak, v'nitkhazek — be strong!” We finish Sefer Bereishit and grow stronger together.",
    hint:"Vayechi is the very last Parsha of Bereishit. We call out words that mean: be strong!"},
   {skill:"Hebrew Words of Vayechi", bighe:"דג",
    q:"What does this Hebrew word mean?",
@@ -57,7 +57,7 @@ const KIDS_Q = [
    q:"What does this Hebrew word mean?",
    options:["Fish","Kindness","Blessing"],
    answer:1,
-   model:"Chesed means kindness — like Yosef, who fed and forgave his brothers.",
+   model:"Khesed means kindness — like Yosef, who fed and forgave his brothers.",
    hint:"It is the word for what Yosef did for his brothers at the end of the story."},
   {skill:"The Story of Vayechi",
    q:"Why do parents bless boys to be like Ephraim and Menasheh?",
@@ -90,7 +90,7 @@ const ADULT_Q = [
   {skill:"Vayechi Vocabulary",
    q:"What does the word ברכה mean?",
    options:["Blessing","Fish","Kindness"], answer:0,
-   model:"Berachah — a blessing: Hashem's gift passed on with loving words, as Yaakov blessed his children."},
+   model:"Berakhah — a blessing: Hashem's gift passed on with loving words, as Yaakov blessed his children."},
   {skill:"Vayechi Vocabulary",
    q:"Menasheh was…",
    options:["Yosef's younger son","Yaakov's youngest brother","Yosef's firstborn — the older son"], answer:2,
@@ -100,13 +100,13 @@ const ADULT_Q = [
    options:["Because his eyes were dim and he could not see","To place his right hand on Ephraim, the younger","So that he could bless Yosef first"], answer:1,
    model:"Yaakov crossed his hands on purpose — his right hand on Ephraim, the younger, and his left on Menasheh."},
   {skill:"Understanding the Story",
-   q:"Yaakov was buried in Ma'arat HaMachpelah, beside…",
+   q:"Yaakov was buried in Ma'arat HaMakhpelah, beside…",
    options:["Sarah","Rivkah","Leah"], answer:2,
    model:"Beside Leah — just as he had asked, in the cave where Avraham and Sarah, Yitzchak and Rivkah rested."},
   {skill:"Understanding the Story",
    q:"Which mitzvah do we learn from Yosef hurrying to visit his father when Yaakov was sick?",
-   options:["Lo Titor — not holding a grudge","Bikur Cholim — visiting the sick","Chesed Shel Emes — kindness for someone who has died"], answer:1,
-   model:"Bikur Cholim. When Yosef heard Yaakov was sick, he hurried to him — and brought his sons along."},
+   options:["Lo Titor — not holding a grudge","Bikur Kholim — visiting the sick","Khesed Shel Emes — kindness for someone who has died"], answer:1,
+   model:"Bikur Kholim. When Yosef heard Yaakov was sick, he hurried to him — and brought his sons along."},
   {skill:"Understanding the Story",
    q:"After Yaakov's death, how did Yosef answer his brothers' fear that he would punish them?",
    options:["He punished them for selling him","He sent them back to the land of Canaan","He comforted them, and promised to provide for them and their little ones"], answer:2,
@@ -300,7 +300,7 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
     {type:"say",
      title:"Game 2 · Say the Word",
      grown:"Grown-up: this one is all voice. Your child says the word out loud — then you tap what you heard.",
-     bighe:"ברכה", bigcap:"Berachah — Blessing",
+     bighe:"ברכה", bigcap:"Berakhah — Blessing",
      prompt:"Say this word out loud!"},
     {type:"picture",
      title:"Game 3 · Find the Word",
@@ -318,7 +318,7 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
       "<h3>You showed what you know!</h3><p>Kol hakavod — what a learner you are!</p>" +
       "<button class='yv-btn' id='littleAgain' type='button'>Play again</button></div>" +
       "<details class='parentnotes'><summary>For grown-ups — today's showing</summary><div id='littleSummary'></div></details>";
-    const p = prof(); const names = {1:"Heard the word Dag and found the fish", 2:"Said the word Berachah out loud", 3:"Found the word Dag in the Parsha line"};
+    const p = prof(); const names = {1:"Heard the word Dag and found the fish", 2:"Said the word Berakhah out loud", 3:"Found the word Dag in the Parsha line"};
     let s = "<ul style='margin:8px 0;padding-left:20px'>";
     [1,2,3].forEach(function(n){ s += "<li>" + names[n] + ": " + (p && p.little.heard[n] ? "Heard it ✓" : "Not yet — a good thing to practice together") + "</li>"; });
     s += "</ul><p style='font-size:14px'>Saved under the learning name above. Nothing here is a score — it is a note of what to celebrate and what to practice.</p>";
