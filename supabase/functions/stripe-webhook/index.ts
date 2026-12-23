@@ -1,8 +1,11 @@
 // stripe-webhook — Stripe → memberships sync (v4 + webhook follow-up, 2026-12-23)
 // WEBHOOK FOLLOW-UP PATCH (candidate, not deployed; builds on live main):
-//   (a) gift active-months cap-12: activate_gift() (migration) clamps the
-//       active term at 12 months — the webhook stores the gift-box ship-to
-//       on the gifts row (d) when the gift is paid.
+//   (a) gift active-months cap-12 PER GIFT (no cap across stacked gifts):
+//       activate_gift() (migration) clamps one gift at 12 months — the
+//       webhook stores the gift-box ship-to on the gifts row (d) when paid.
+//   Claude review follow-ups (2026-12-23): server-side gift amount check
+//   on every gift activation; gift term extends from paid-through date and
+//   gifts queue sequentially (migration); receiver never sees buyer address.
 //   (b) a canceled family keeps access to period end: deleted/updated
 //       store status canceled WITH current_period_end; access checks treat
 //       canceled + future current_period_end as live (migration + JS).
@@ -156,6 +159,21 @@ function shipToFromSaved(
     postal_code: a.postal_code || "",
     country: a.country || "",
   };
+}
+
+// Expected monthly price for a gift, matching create-checkout's rules
+// (monthly(n) with the dated 2027-01-21 05:00 UTC price switch). Used to
+// verify the gift amount server-side on every activation (review case 5).
+const GIFT_PRICE_SWITCH_AT = Date.UTC(2027, 0, 21, 5, 0, 0);
+function giftExpectedMonthly(childCount: number, purchaseISO: string): number {
+  const at = Date.parse(purchaseISO);
+  const member = (Number.isFinite(at) ? at : Date.now()) >= GIFT_PRICE_SWITCH_AT
+    ? 1500 : 1000;
+  if (childCount <= 0) return member;
+  if (childCount === 1) return member + 3600;
+  if (childCount === 2) return member + 7200;
+  if (childCount === 3) return 10000;
+  return 10000 + 3300 * (childCount - 3);
 }
 
 // Read shipping from the paid checkout session. Newer API versions moved
@@ -706,13 +724,45 @@ Deno.serve(async (req) => {
       if (kind === "gift") {
         // ---- GIFT: a one-time payment. There is NO subscription to
         // retrieve — do not look for one. activate_gift() verifies the
-        // amount against the gifts row, starts the term, and credits the
-        // GIVER's meter. Idempotent: Stripe retries no-op.
+        // amount against our own price rules, starts the term, and credits
+        // the GIVER's meter. Idempotent: Stripe retries no-op.
         if (s.mode === "payment" && s.payment_status === "paid") {
+          // (review case 5) SERVER-SIDE AMOUNT VERIFICATION before any gift
+          // is activated: the paid amount must match the gift row, the row
+          // must match our own price rules (child count + term + purchase
+          // date), and the Stripe session must be the one that owns the row.
+          // activate_gift() repeats the check inside the database too.
+          const { data: giftRow, error: giftRowErr } = await admin
+            .from("gifts")
+            .select("id, child_count, term_months, charged_months, monthly_cents, amount_cents, created_at")
+            .eq("stripe_checkout_session_id", s.id).maybeSingle();
+          if (giftRowErr) throw giftRowErr;
+          if (!giftRow) {
+            throw new Error(`gift amount check: no gift row for session ${s.id}`);
+          }
+          if (s.metadata?.bolk_gift_id && s.metadata.bolk_gift_id !== giftRow.id) {
+            throw new Error(`gift amount check: session names a different gift (${s.id})`);
+          }
+          const gCount = Number(giftRow.child_count);
+          const gTerm = Number(giftRow.term_months);
+          const gMonthly = giftExpectedMonthly(gCount, String(giftRow.created_at));
+          const gCharged = gTerm === 12 ? 10 : gTerm;
+          const gExpected = gMonthly * gCharged;
+          const paid = s.amount_total ?? 0;
+          if (!Number.isInteger(gCount) || gCount < 0 || gCount > 12 ||
+              ![1, 2, 3, 6, 12].includes(gTerm) ||
+              Number(giftRow.monthly_cents) !== gMonthly ||
+              Number(giftRow.charged_months) !== gCharged ||
+              Number(giftRow.amount_cents) !== gExpected ||
+              paid <= 0 || paid !== gExpected) {
+            throw new Error(
+              `gift amount verification failed for session ${s.id}: paid ${paid}, expected ${gExpected}`,
+            );
+          }
           const { error } = await admin.rpc("activate_gift", {
             p_checkout_session_id: s.id,
             p_payment_intent_id: (s.payment_intent as string) || null,
-            p_amount_cents: s.amount_total ?? -1,
+            p_amount_cents: paid,
           });
           // The gift is paid for: a failure must be retried, never lost.
           // activate_gift is idempotent, so a retry cannot credit twice.
