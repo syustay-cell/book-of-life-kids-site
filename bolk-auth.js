@@ -2288,45 +2288,40 @@
 })();
 
 /* =====================================================================
-   HEAD-COVERING REMINDER BUBBLE (Serg, 2026-12-21) — append-only section.
-   A small bubble with the child's teacher (animated, a gentle bob and
-   sway) kindly invites everyone to cover their head before learning —
-   most of all before the Parsha scroll opens. It is an INVITATION,
-   never a gate: nothing is blocked, hidden, or changed whether or not
-   it is dismissed, and the scroll and the site work exactly the same
-   without it.
+   HEAD-COVERING REMINDER BUBBLE — ENTRY MOMENTS ONLY (Serg, 2026-12-23).
+   A small note with the child's teacher kindly invites everyone to
+   cover their head before learning. It is an INVITATION, never a gate:
+   nothing is blocked, hidden, or changed whether or not it is dismissed.
 
    Shows at most ONCE per browser session (sessionStorage flag
-   'bolkCoverBubble.v1', set the moment it appears):
-     1. on arrival at a learning surface — classroom, listen, the two
-        Ha'azinu pages, the Vayechi scroll page. (kid.html is in the
-        page list too, but kid.html loads neither this file nor
-        bolk-modern.css today, so there it waits on a follow-up that
-        adds the script tag — flagged in the build report.)
-     2. when the Parsha scroll first opens (the #scrollOverlay overlay
-        gaining its 'open' class), if it has not shown yet — observed
-        only, via MutationObserver; this section never touches the
-        scroll's own code or controls.
-   Never on shop / checkout / membership pages (allowlist below).
+   'bolkCoverBubble.v1' = '1', set the moment it appears), shared by
+   every trigger and across all pages. It shows ONLY at these entry
+   moments, and never logged-out (a live account session or a Golden
+   Key session is required):
+     1. Entering the Classroom (classroom.html) — a clean entry moment
+        in normal page flow at the top of the page, inside
+        #bolk-cover-entry, never floating over the steps overview.
+     2. Entering a letter lesson at its first step — classroom.js calls
+        window.BOLK_showCoverBubble('learn') from openLesson().
+     3. Opening a Parsha book reader — the #scrollOverlay gaining the
+        'open' class (books.html, vayechi.html), observed only.
+     4. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
+        'open' signal on bar-mitzvah.html, observed only.
+   Never on the overview/steps page as a floating pop-up, never while
+   browsing logged-out, never mid-activity. No arrival timers.
 
-   Teacher purity: the helper IS the child's teacher, resolved from
-   the same records the site already uses — the Golden Key session's
-   teacher first (sessionStorage 'bolkKid', the record bolk-kid.js
-   reads), then the Classroom store's active profile (localStorage
-   'bolkClassroomSite.v2' -> profiles[lastKey].teacher, the record
-   bindProfilesToStore writes and BOLK.activeChild reads), normalized
-   exactly like classroom.js teacherKey(): anything that is not
-   'rebecca' is Menachem. Guests get Menachem.
+   Teacher purity: the note IS the child's teacher, resolved from the
+   same records the site already uses — the Golden Key session's teacher
+   first (sessionStorage 'bolkKid'), then the Classroom's active profile
+   (localStorage 'bolkClassroomSite.v2' -> profiles[lastKey].teacher).
+   Anything that is not 'rebecca' is Menachem. Guests get Menachem.
 
-   Sound: the bubble is text only and NEVER makes a sound, so a Golden
-   Key session with speakers-off needs no gate here — it shows the
-   same, silently, like every other visit.
+   Sound: the bubble is text only and NEVER makes a sound.
    ===================================================================== */
 (function () {
   "use strict";
 
   var FLAG = 'bolkCoverBubble.v1';
-  var LEARNING_PAGE = /(?:^|\/)(classroom|listen|haazinu|haazinu-little|vayechi|kid)\.html$/;
   var TEACHERS = {
     menachem: { name: 'Menachem', face: 'teachers/menachem/face.webp' },
     rebecca: { name: 'Rebecca', face: 'teachers/rebecca/face.webp' }
@@ -2336,8 +2331,23 @@
     learn: 'Before we learn, let\u2019s cover our heads \u2014 a kippah, a hat, or a scarf, whatever you have at home. It helps us remember Who we\u2019re learning with.'
   };
 
-  if (!LEARNING_PAGE.test(window.location.pathname || '')) return;
+  function pageName() { return ((window.location.pathname || '').split('/').pop() || '').toLowerCase(); }
 
+  /* Logged-out visitors never see the note: a live account session or a
+     Golden Key session is required (same token rule classroom.js uses). */
+  function hasLiveSession() {
+    try { if (sessionStorage.getItem('bolkKid')) return true; } catch (e) {}
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('sb-') === 0 && k.indexOf('-auth-token') > 0) {
+          var v = JSON.parse(localStorage.getItem(k) || 'null');
+          if (v && v.access_token && (!v.expires_at || v.expires_at * 1000 > Date.now())) return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
   function alreadyShown() {
     try { return sessionStorage.getItem(FLAG) === '1'; } catch (e) { return false; }
   }
@@ -2365,8 +2375,12 @@
   }
 
   var shown = false;
-  function showBubble(variant) {
+  function showBubble(variant, opts) {
     if (shown || alreadyShown()) return;
+    if (!hasLiveSession()) return;
+    var inline = !!(opts && opts.inline);
+    var mount = (inline && opts.container) ? opts.container : null;
+    if (inline && !mount) return;
     shown = true;
     markShown();
     var teacher = TEACHERS[coverTeacherKey()];
@@ -2374,12 +2388,13 @@
     var box = document.createElement('div');
     box.id = 'bolk-cover-bubble';
     box.setAttribute('role', 'note');
+    if (inline) box.className = 'inline';
 
     var x = document.createElement('button');
     x.type = 'button';
     x.className = 'bcb-x';
     x.setAttribute('aria-label', 'Close');
-    x.textContent = '✕';
+    x.textContent = '\u2715';
 
     var av = document.createElement('div');
     av.className = 'bcb-avatar';
@@ -2406,13 +2421,17 @@
        the note carries no second picture of the same teacher. */
     if (!document.getElementById('helperSlot')) box.appendChild(av);
     box.appendChild(body);
-    document.body.appendChild(box);
+    if (inline) mount.appendChild(box);
+    else document.body.appendChild(box);
 
-    /* Slide/fade in on the next frame so the transition runs. */
-    var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 30); };
-    raf(function () { box.className += ' in'; });
+    if (!inline) {
+      /* Slide/fade in on the next frame so the transition runs. */
+      var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 30); };
+      raf(function () { box.className += ' in'; });
+    }
 
     function dismiss() {
+      if (inline) { if (box.parentNode) box.parentNode.removeChild(box); return; }
       box.className += ' out';
       setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 300);
     }
@@ -2420,23 +2439,29 @@
     ready.addEventListener('click', dismiss);
   }
 
+  /* The classroom letter-lesson first-step trigger (classroom.js openLesson). */
+  window.BOLK_showCoverBubble = function (variant) { showBubble(variant || 'learn'); };
+
   function onReady(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
 
   onReady(function () {
-    var page = (window.location.pathname || '').split('/').pop();
-    /* (1) Arrival on a learning surface — a gentle moment after the
-       page settles. On the Vayechi page the scroll wording is used,
-       since that page IS the scroll. */
-    setTimeout(function () { showBubble(page === 'vayechi.html' ? 'scroll' : 'learn'); }, 900);
+    var page = pageName();
+    /* (1) Entering the Classroom — a clean entry moment in normal page
+       flow at the top of the page, never a floating pop-up. */
+    if (page === 'classroom.html') {
+      var entry = document.getElementById('bolk-cover-entry');
+      if (entry) showBubble('learn', { inline: true, container: entry });
+      return;
+    }
 
-    /* (2) The Parsha scroll opening — observe-only. The scroll lives
-       in an overlay (#scrollOverlay) that gains the class 'open';
-       watching the class never touches the scroll's own behaviour,
-       and if the overlay is already open when we arrive, that counts
-       as the opening. */
+    /* (2/3) The Parsha reader and the Bar Mitzvah practice scroll —
+       observe-only. The scroll lives in an overlay (#scrollOverlay)
+       that gains the class 'open'; watching the class never touches
+       the scroll's own behaviour, and if the overlay is already open
+       when we arrive, that counts as the opening. */
     var overlay = document.getElementById('scrollOverlay');
     if (overlay && window.MutationObserver) {
       var watch = new MutationObserver(function () {
