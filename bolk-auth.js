@@ -1706,14 +1706,11 @@
       // cycle, so this never freezes at 100%.
       var cycleUnits = ((units % full) + full) % full;
       var pct = Math.round(100 * cycleUnits / full);
-      var remaining = full - cycleUnits;
-      var remWord = remaining === 1 ? 'drop' : 'drops';
       box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
-        '<div class="bolk-meter-lead" style="font-size:2rem;font-weight:800;line-height:1.2;color:#1f6d3a;margin:.15rem 0 .35rem">' +
-        '<span class="bolk-meter-pct" style="font-size:2.8rem;font-weight:900">' + pct + '%</span> — ' + remaining + ' more ' + remWord + ' to your book</div>' +
-        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + cycleUnits + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter">' +
-        '<div class="bolk-meter-fill" style="width:' + pct + '%"></div></div>' +
-        '<p class="bolk-note" style="text-align:left">' + cycleUnits + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
+        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + cycleUnits + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter" style="position:relative;height:28px;border-radius:999px;overflow:hidden;background:#f7ecd2;border:1.5px solid rgba(184,134,11,.4);margin:.5rem 0 .35rem">' +
+        '<div class="bolk-meter-fill" style="width:' + pct + '%"></div>' +
+        '<span class="bolk-meter-pct" aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;letter-spacing:.03em;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(31,61,43,.35);pointer-events:none">' + pct + '%</span></div>' +
+        '<p class="bolk-note" style="text-align:left;margin:.1rem 0 0;font-size:.72rem;line-height:1.35;color:#7c6a4d">' + cycleUnits + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
 
       box.hidden = false;
     }, function () { box.hidden = true; });
