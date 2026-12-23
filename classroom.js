@@ -795,6 +795,10 @@
       try { window.BOLK_AUDIO.playClip(CLIP_BASE + L0.clips.name); } catch (e) {}
     }
     lessonCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    /* Entering a letter lesson at its first step: the head-covering
+       note may greet the child here (once per session, logged-in only;
+       bolk-auth.js owns the bubble and the sessionStorage flag). */
+    if (window.BOLK_showCoverBubble) window.BOLK_showCoverBubble("learn");
   }
   document.getElementById("backToPath").addEventListener("click", function () {
     closeLesson();
