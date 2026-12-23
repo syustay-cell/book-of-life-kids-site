@@ -1,0 +1,42 @@
+name: TEMP audio wiring patch
+
+on:
+  push:
+    branches: [audio-repoint]
+    paths:
+      - 'refs_ar_wire/READY'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: audio-repoint
+          fetch-depth: 0
+      - name: Merge main, apply patch, check syntax, commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge --no-edit origin/main
+          cat refs_ar_wire/chunk_* | tr -d '\n' | base64 -d | gunzip > /tmp/ar.patch
+          git apply /tmp/ar.patch
+          node --check words.js
+          node --check classroom.js
+          git add words.js
+          git commit -m "Audio re-point: wire Rebecca's four younger-lane clips (little-1, little-2, note-heading, wrap-heading)"
+          git push origin HEAD:audio-repoint
+      - name: Remove the temporary patch tooling
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r refs_ar_wire
+          git rm .github/workflows/temp-audio-wire.yml
+          git commit -m "Clean up temporary audio-wire patch tooling"
+          git push origin HEAD:audio-repoint
