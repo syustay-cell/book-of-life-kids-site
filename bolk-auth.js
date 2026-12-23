@@ -1694,8 +1694,6 @@
         var term = (g.term_months || 1) + ' month' + (g.term_months === 1 ? '' : 's');
         var fromWho = g.giver_email_hint ? ('from ' + g.giver_email_hint) : 'from a friend';
         var famName = g.receiver_name ? ('the ' + g.receiver_name + ' family') : 'your family';
-        var when = (g.starts_at || g.ends_at)
-          ? (' · ' + esc(fmtDate(g.starts_at)) + ' through ' + esc(fmtDate(g.ends_at))) : '';
         if (!g.claimed_by_me && g.status === 'funded') {
           h += '<div class="bolk-gift-row"><span>🎁 A gift for ' + esc(famName) + ' ' + esc(fromWho) + ' — ' + term + ' of Book of Life Kids. It starts ' + esc(fmtDate(g.starts_at)) + ' and runs through ' + esc(fmtDate(g.ends_at)) + '.</span>' +
             '<button type="button" class="bolk-btn small" data-claim-gift="' + esc(g.gift_id) + '">Claim it</button></div>';
@@ -1705,7 +1703,10 @@
               ? '<button type="button" class="bolk-btn small" data-takeover-gift="' + esc(g.gift_id) + '">Continue it myself</button>' : '') +
             '</div>';
         } else if (g.claimed_by_me) {
-          h += '<div class="bolk-gift-row"><span>🎁 Gift ' + esc(fromWho) + ' — ' + term + ' · ' + esc(g.status) + when + '</span></div>';
+          /* Gifts run end to end: a waiting gift shows its start date. */
+          var waits = g.status === 'claimed' && g.starts_at && new Date(g.starts_at) > new Date();
+          h += '<div class="bolk-gift-row"><span>🎁 Gift ' + esc(fromWho) + ' — ' + term + ' · ' +
+            (waits ? 'starts ' + esc(fmtDate(g.starts_at)) : esc(g.status)) + '</span></div>';
         }
       });
       if (given.length) {
@@ -1735,8 +1736,11 @@
       claimBtn.disabled = true;
       sb.rpc('claim_gift', { p_gift: claimBtn.getAttribute('data-claim-gift') }).then(function (r) {
         if (r.error) { msg('bolk-gift-msg', r.error.message, 'err'); claimBtn.disabled = false; return; }
+        var starts = r.data && r.data.starts_at;
         var claimNote = r.data && r.data.note;
-        msg('bolk-gift-msg', claimNote || 'The gift is yours — welcome! 💛', 'ok');
+        msg('bolk-gift-msg', starts
+          ? 'The gift is yours 💛 It starts ' + fmtDate(starts) + ', when your other gift ends.'
+          : (claimNote || 'The gift is yours — welcome! 💛'), 'ok');
         loadProfile().then(function () { renderAccount(); checkMembershipWelcome(); });
       });
       return;
