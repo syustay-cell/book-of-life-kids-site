@@ -177,6 +177,7 @@
     var parentRec = store.profiles["parent"];
     var parentName = parentRec ? (parentRec.name || "").trim().toLowerCase() : "";
     var keys = Object.keys(store.profiles).filter(function (k) {
+      if (store.profiles[k].removed) return false; // removed in the account; restorable for 30 days
       if (k === "parent" || !parentName) return true;
       return (store.profiles[k].name || "").trim().toLowerCase() !== parentName;
     });

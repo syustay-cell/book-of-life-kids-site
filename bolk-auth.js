@@ -319,7 +319,7 @@
     if (!body || !state.user) return;
     body.innerHTML = '<p class="bolk-note" style="text-align:left">Loading progress…</p>';
     Promise.all([
-      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).order('created_at'),
+      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).is('removed_at', null).order('created_at'),
       sb.rpc('classroom_pull_all'),
       window.BOLK.myScores(),
       lettersData()
@@ -484,7 +484,7 @@
        Shown once (the choice is remembered on the profile). */
     if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && !state.kidsPitchDone && !state.kidsPitchPending) {
       state.kidsPitchPending = true;
-      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).limit(1).then(function (r) {
+      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).limit(1).then(function (r) {
         state.kidsPitchPending = false;
         state.kidsPitchDone = true;
         if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
@@ -981,10 +981,20 @@
       var raw = localStorage.getItem('bolkClassroomSite.v2');
       var store = raw ? JSON.parse(raw) : {};
       if (!store.profiles) store.profiles = {};
+      /* A removed child keeps the local record (Restore brings it back)
+         but leaves the classroom's switcher. Removed rows go first, so a
+         child removed and then added again counts as active. */
       rows.forEach(function (k) {
+        if (!k.removed_at) return;
+        var gone = store.profiles[(k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')];
+        if (gone) gone.removed = true;
+      });
+      rows.forEach(function (k) {
+        if (k.removed_at) return;
         var key = k.is_parent ? 'parent' : ((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''));
         var rec = store.profiles[key];
         if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
+        delete rec.removed;
         rec.name = k.name || rec.name;
         if (k.teacher) rec.teacher = k.teacher;
         if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
@@ -1004,7 +1014,7 @@
           }
         });
       }
-      if (!store.lastKey || !store.profiles[store.lastKey]) store.lastKey = 'parent';
+      if (!store.lastKey || !store.profiles[store.lastKey] || store.profiles[store.lastKey].removed) store.lastKey = 'parent';
       localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
     } catch (e) {}
   }
@@ -1153,7 +1163,10 @@
         var parentRow = null, kidRows = [], removedKids = [];
         (r.data || []).forEach(function (k) {
           if (k.is_parent) parentRow = k;
-          else if (k.removed_at) removedKids.push(k);
+          else if (k.removed_at) {
+            /* Past 30 days Restore is refused, so the row is not offered. */
+            if (new Date(k.removed_at).getTime() + 30 * 864e5 > Date.now()) removedKids.push(k);
+          }
           else kidRows.push(k);
         });
         lastKidRows = kidRows; lastParentRow = parentRow;
@@ -1603,7 +1616,7 @@
   function myChildren() {
     if (!state.user) return Promise.resolve([]);
     return sb.from('children').select('id,name,lane,birth_date')
-      .eq('parent_id', state.user.id).eq('is_parent', false).order('created_at')
+      .eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
       .then(function (r) { return (r && r.data) || []; });
   }
 
@@ -1846,7 +1859,7 @@
       var row = null;
       lastKidRows.forEach(function (k) { if (k.id === childId) row = k; });
       var nm = row ? row.name : 'this child';
-      if (!window.confirm('Remove ' + nm + '? Their Golden Key pauses, and their record is kept for 30 days so you can restore them with one tap. Their books stay in Your Books.')) return;
+      if (!window.confirm('Remove ' + nm + '? Their Golden Key pauses, and their record is kept for 30 days so you can restore them with one tap. Their books stay in Your Books. A paid monthly box does not stop by itself: to change your plan, write to hello@bookoflifekids.com.')) return;
       rmBtn.disabled = true;
       /* Soft removal (2026-12-23): the child record is kept for 30 days
          and is restorable with a tap; paid books stay in Your Books

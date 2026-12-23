@@ -723,7 +723,7 @@
   sb.auth.getSession().then(function (s) {
     session = s && s.data && s.data.session;
     if (session) {
-      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).order('created_at')
+      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
         .then(function (r) {
           kids = (r && r.data) || [];
           useStepper = !kids.length;
