@@ -75,12 +75,6 @@
 </style>
 <style>
   button.cta{border:none;cursor:pointer;font-family:inherit}
-  .meter-card{max-width:760px;margin:0 auto;text-align:center}
-  .meter-grid{display:grid;grid-template-columns:1fr;gap:1rem}
-  @media(min-width:640px){.meter-grid{grid-template-columns:1fr 1fr 1fr}}
-  .meter-num{font-size:2.6rem;font-weight:900;color:#7a4a12;line-height:1.1}
-  .meter-label{font-weight:800;color:#6b4f26;font-size:.98rem}
-  .meter-note{margin-top:1rem;font-size:.98rem}
   .lane .lane-price{font-size:1.08rem;color:#7a4a12;margin-bottom:.5rem}
   .disclosure{margin-top:.8rem;border:1.5px dashed var(--gold);background:rgba(255,248,225,.75);border-radius:12px;padding:.6rem .85rem;font-size:.92rem;font-weight:700;color:#6b4f26}
   .tz-added{min-height:1.3em;text-align:center;font-weight:800;color:#4a6b1f;margin-top:.4rem}
@@ -117,14 +111,6 @@
     <h2>No Child Stands Outside</h2>
     <p class="lede">Every week there is a new Parsha, and every child should be holding it. Sponsors make sure of it: you fund books for children whose families have joined the sponsored-books list, and the books go out morning by morning, in the order families joined. Sponsors and families never learn each other's names — the kindness is pooled, and the dignity runs in both directions.</p>
 
-    <div class="card meter-card" aria-label="The sponsor meter">
-      <div class="meter-grid">
-        <div class="meter-cell"><div class="meter-num" data-meter="booksSponsored">0</div><div class="meter-label">Books sponsored</div></div>
-        <div class="meter-cell"><div class="meter-num" data-meter="booksDelivered">0</div><div class="meter-label">Books delivered</div></div>
-        <div class="meter-cell"><div class="meter-num" data-meter="barMitzvahTracks">0</div><div class="meter-label">Bar Mitzvah tracks sponsored</div></div>
-      </div>
-      <p class="meter-note">The meter counts <strong>books, never dollars</strong> — and it opens with our very first sponsors. Every number here is a real count of books that were funded and books that reached a child's hands.</p>
-    </div>
   </section>
 
   <section id="how-it-works">
@@ -449,7 +435,7 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221w"></script>
+<script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261223b"></script>
 <script>
