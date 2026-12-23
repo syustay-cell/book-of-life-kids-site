@@ -470,7 +470,7 @@ Deno.serve(async (req) => {
                 name: term === 12
                   ? "Book of Life Kids — a full year of membership, as a gift"
                   : `Book of Life Kids — ${term} month${term > 1 ? "s" : ""} of membership, as a gift`,
-              description: `For ${receiverName}'s family — membership only, no printed boxes. One payment, no renewal.`,
+              description: `For ${receiverName}'s family — a membership gift: samples and previews, no printed boxes. One payment, no renewal.`,
               },
               unit_amount: amount,
             },
