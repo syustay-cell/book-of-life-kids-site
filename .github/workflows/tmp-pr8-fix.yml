@@ -1,0 +1,31 @@
+name: tmp-pr8-fix
+on:
+  push:
+    branches: [delivery-ui]
+permissions:
+  contents: write
+jobs:
+  fix:
+    if: github.event.head_commit.message == 'tmp pr8 fix'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: delivery-ui
+          fetch-depth: 1
+      - run: |
+          python3 - <<'PYEOF'
+          tag = '<script src="bolk-auth.js?v=20261223c"></script>' + chr(10)
+          book = '<script src="bolk-books.js?v=20261222a"></script>' + chr(10)
+          for f in ['books.html', 'classroom.html', 'index.html', 'membership.html']:
+              s = open(f, encoding='utf-8').read()
+              s = s.replace(tag + book, tag)
+              i = s.rfind(tag)
+              assert i >= 0, f
+              s = s[:i+len(tag)] + book + s[i+len(tag):]
+              open(f, 'w', encoding='utf-8').write(s)
+          print('fixed')
+          PYEOF
+          git add -A
+          git -c user.email=syustay@gmail.com -c user.name=syustay-cell commit -m "Place the bolk-books tag after the live bolk-auth tag on the 4 panel pages"
+          git push origin HEAD:delivery-ui
