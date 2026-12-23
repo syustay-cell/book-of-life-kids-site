@@ -66,7 +66,7 @@
   var cornerBtn = document.getElementById('bolk-corner-btn');
   var panel = document.getElementById('bolk-panel');
   if (panel) panel.hidden = true; /* never trust a restored DOM: start put away */
-  var state = { user: null, profile: null, membership: null };
+  var state = { user: null, profile: null, membership: null, digitalAccess: null };
 
   function $(id) { return document.getElementById(id); }
   function show(view) {
@@ -506,6 +506,14 @@
         return sb.from('memberships').select('status,tier,current_period_end').eq('profile_id', state.user.id).maybeSingle()
           .then(function (m) { state.membership = m.data || null; }, function () { state.membership = null; });
       })
+      .then(function () {
+        /* The one digital-access rule (migration 20261223-04): the database
+           answers owner / plan / grant / none. A free grant is Member-level
+           digital only; full books and print stay with Plan Plus. Fails soft. */
+        return sb.rpc('my_digital_access').then(function (a) {
+          state.digitalAccess = (!a.error && a.data) ? a.data : null;
+        }, function () { state.digitalAccess = null; });
+      })
       .then(function () { return state.profile; });
   }
   /* A membership is live while the paid period runs — active, or canceled
@@ -528,6 +536,7 @@
     if (membershipLive(m)) {
       return m.tier === 'plus' ? 'plus' : 'member';
     }
+    if (state.digitalAccess === 'grant') return 'member';
     return 'free';
   }
   function emblemFor(tier) {
@@ -617,11 +626,15 @@
     /* The code travels with the account, so confirming the email in
        another browser or device still credits the friend. */
     var friendRef = getRefStash();
+    var freeTok = getFreeStash();
+    var signupData = {};
+    if (friendRef) signupData.bolk_ref = friendRef;
+    if (freeTok) signupData.bolk_free = freeTok;
     sb.auth.signUp({
       email: email,
       password: $('bolk-signup-password').value,
-      options: friendRef
-        ? { emailRedirectTo: SITE + '/', data: { bolk_ref: friendRef } }
+      options: Object.keys(signupData).length
+        ? { emailRedirectTo: SITE + '/', data: signupData }
         : { emailRedirectTo: SITE + '/' }
     }).then(function (r) {
       if (r.error) { msg('bolk-signup-msg', r.error.message, 'err'); return; }
@@ -759,6 +772,7 @@
     jobs.push(sb.from('memberships').select('status,tier,current_period_end').eq('profile_id', state.user.id).maybeSingle()
       .then(function (r) {
         if (p && p.role === 'owner') summary.membership = 'Owner — everything is open';
+        else if (state.digitalAccess === 'grant') summary.membership = 'Free digital access — the digital home is open';
         else if (r.data && membershipLive(r.data)) summary.membership = (r.data.tier === 'plus' ? 'The Library 📚' : 'Rising Star ⭐') + ' — everything is open';
       }));
     jobs.push(sb.from('listens').select('count').eq('profile_id', state.user.id)
@@ -901,16 +915,203 @@
         });
     } else if (p.role === 'owner') {
       // No label, no special door — the owner simply sees more in the same
-      // panel. Counts only in this first build.
+      // panel. The digital-access box is drawn only when the database says
+      // my_digital_access() = 'owner' (and owner_grants() is owner-gated).
       Promise.all([
         sb.from('profiles').select('id', { count: 'exact', head: true }),
-        sb.from('memberships').select('id', { count: 'exact', head: true }).eq('status', 'active')
+        sb.from('memberships').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+        sb.rpc('my_digital_access').then(function (a) { return (!a.error && a.data) || null; }, function () { return null; })
       ]).then(function (rs) {
         box.innerHTML = '<h3 style="margin-top:1rem">The whole house</h3>' +
           '<div class="bolk-row"><span>Accounts</span><strong>' + (rs[0].count || 0) + '</strong></div>' +
-          '<div class="bolk-row"><span>Active memberships</span><strong>' + (rs[1].count || 0) + '</strong></div>';
+          '<div class="bolk-row"><span>Active memberships</span><strong>' + (rs[1].count || 0) + '</strong></div>' +
+          (rs[2] === 'owner' ? '<div id="bolk-grants-wrap"></div>' : '');
+        if (rs[2] === 'owner') renderOwnerGrants();
       });
     }
+  }
+
+  /* ----- Free digital access (owner only, 2026-12-23) ----------------------
+     Migration 20261223-04 is LIVE. A grant is its own record: no memberships
+     rows, no Stripe objects. The owner makes a link, the family taps it on
+     membership.html, and the returned token shows ONCE as a full link.
+     owner_grant_create / new_link / switch / owner_grants are owner-gated in
+     the database; this box is drawn only when my_digital_access()='owner'. */
+  var GRANT_BASE = SITE + '/membership.html#free=';
+  function ensureGrantStyle() {
+    if ($('bolk-grant-style')) return;
+    var st = document.createElement('style');
+    st.id = 'bolk-grant-style';
+    st.textContent =
+      '#bolk-grants-box{margin-top:.75rem;border:1.5px solid #efe7d3;border-radius:16px;background:#fffdf4;padding:.2rem .7rem}'
+      + '#bolk-grants-box>summary{cursor:pointer;padding:.65rem .1rem;font-weight:900;color:#6b4f26;outline:none}'
+      + '#bolk-grants-box[open]>summary{border-bottom:1px solid #f2ead3}'
+      + '#bolk-grants-box label{display:block;font-weight:800;margin:.7rem 0 .3rem;font-size:.88rem;color:#6b4f26}'
+      + '#bolk-grants-box input{width:100%;min-height:46px;font-size:.95rem;font-family:inherit;font-weight:700;padding:.5rem .8rem;border:2px solid #efe7d3;border-radius:12px;background:#fff;color:#3a2a18;margin-bottom:.35rem}'
+      + '#bolk-grants-box .bolk-btn{width:100%;margin-top:.35rem}'
+      + '#bolk-grant-fresh{margin:.6rem 0 .2rem;padding:.65rem .7rem;border:1.5px solid rgba(46,158,91,.5);border-radius:14px;background:#eef7ee}'
+      + '#bolk-grant-list{margin-top:.6rem}'
+      + '#bolk-grants-box .bolk-grant-row{border-top:1px solid #f2ead3;padding:.6rem 0;text-align:left}'
+      + '#bolk-grants-box .gr-top{display:flex;gap:.5rem;justify-content:space-between;align-items:flex-start}'
+      + '#bolk-grants-box .gr-label{font-weight:900;color:#3a2a18;word-break:break-word}'
+      + '#bolk-grants-box .gr-badge{flex:0 0 auto;font-size:.78rem;font-weight:900;border-radius:999px;padding:.18rem .6rem;background:#f7ecd2;color:#6b4f26;white-space:nowrap}'
+      + '#bolk-grants-box .gr-badge.on{background:#e7f4e4;color:#2e6b34}'
+      + '#bolk-grants-box .gr-badge.off{background:#f4e4e2;color:#8a3b2e}'
+      + '#bolk-grants-box .gr-meta{font-size:.86rem;color:#8a7a5c;line-height:1.5;margin-top:.15rem;word-break:break-word}'
+      + '#bolk-grants-box .gr-acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}'
+      + '#bolk-grants-box .gr-acts .bolk-btn{width:auto;margin-top:0;padding:.35rem .8rem;min-height:40px;font-size:.88rem}'
+      + '#bolk-grants-box .gr-acts .bolk-btn.ghost{background:#fff;color:#3a2a18;border:1.5px solid #e7dcc0;box-shadow:none}';
+    document.head.appendChild(st);
+  }
+  var lastGrants = [];
+  function grantErr(e) {
+    var m = (e && e.message) ? e.message : '';
+    if (/only the owner/i.test(m)) return 'Only the owner account can do this.';
+    if (/already used/i.test(m)) return 'This link was already used. Use the switch beside the row instead.';
+    if (/that email does not look right/i.test(m)) return 'That email does not look right — check it, or leave it empty.';
+    if (/grant not found/i.test(m)) return 'That grant was not found — close the account panel and open it again.';
+    return 'Could not do that just now. Please try again.';
+  }
+  function grantStateWords(g) {
+    if (g.state === 'offered') return { badge: 'waiting', cls: '' };
+    if (g.state === 'active') return { badge: 'on', cls: 'on' };
+    if (g.state === 'off') return { badge: 'off', cls: 'off' };
+    if (g.state === 'paid') return { badge: 'ended (they pay now)', cls: '' };
+    return { badge: String(g.state || ''), cls: '' };
+  }
+  function showGrantLink(token) {
+    var box = $('bolk-grant-fresh');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = '<div class="bolk-dd-sub" style="margin-top:0">New link — copy it now</div>' +
+      '<p class="bolk-note" style="text-align:left;margin:0 0 .35rem">This full link shows once. We keep only its fingerprint, so it cannot be shown again — if it is lost, make a fresh link.</p>' +
+      '<div class="bolk-ref-row"><input type="text" id="bolk-grant-link" readonly aria-label="Free digital access link">' +
+      '<button type="button" class="bolk-btn small" id="bolk-copy-grant">Copy</button></div>' +
+      '<p class="bolk-msg" id="bolk-grant-copy-msg" role="status"></p>';
+    var inp = $('bolk-grant-link');
+    if (inp) inp.value = GRANT_BASE + token;
+    var cp = $('bolk-copy-grant');
+    if (cp) cp.addEventListener('click', function () {
+      var done = function () { msg('bolk-grant-copy-msg', 'Copied.', 'ok'); };
+      if (inp) {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, done);
+        else { inp.select(); try { document.execCommand('copy'); } catch (e) {} done(); }
+      }
+    });
+  }
+  function renderGrantRows() {
+    var list = $('bolk-grant-list');
+    if (!list) return;
+    if (!lastGrants.length) { list.innerHTML = '<p class="bolk-note" style="text-align:left">No links yet. Make one above.</p>'; return; }
+    var h = '';
+    lastGrants.forEach(function (g) {
+      var st = grantStateWords(g);
+      var meta = [];
+      if (g.for_email) meta.push('locked to ' + esc(g.for_email));
+      if (g.account_email || g.account_name) {
+        var acct = (g.account_name ? esc(g.account_name) : '') + (g.account_name && g.account_email ? ' · ' : '') + (g.account_email ? esc(g.account_email) : '');
+        meta.push('account: ' + acct);
+      }
+      if (g.created_at) meta.push('made ' + esc(fmtDate(g.created_at)));
+      if (g.claimed_at) meta.push('claimed ' + esc(fmtDate(g.claimed_at)));
+      if (g.state === 'offered' && g.link_expires_at) meta.push('link waits until ' + esc(fmtDate(g.link_expires_at)));
+      if (g.changed_at && g.changed_at !== g.created_at) meta.push('last change ' + esc(fmtDate(g.changed_at)));
+      var acts = '';
+      var unclaimed = !g.claimed_at;
+      if (g.state === 'offered' || (g.state === 'off' && unclaimed)) {
+        acts += '<button type="button" class="bolk-btn small' + (g.state === 'offered' ? '' : ' ghost') + '" data-grant-act="new-link" data-grant="' + esc(g.grant_id) + '">Make a fresh link</button>';
+      }
+      if (g.state === 'offered' || g.state === 'active') {
+        acts += '<button type="button" class="bolk-btn small ghost" data-grant-act="off" data-grant="' + esc(g.grant_id) + '">Switch off</button>';
+      }
+      if (g.state === 'off' && !unclaimed) {
+        acts += '<button type="button" class="bolk-btn small" data-grant-act="on" data-grant="' + esc(g.grant_id) + '">Switch on</button>';
+      }
+      h += '<div class="bolk-grant-row" data-grant-row="' + esc(g.grant_id) + '">'
+        + '<div class="gr-top"><span class="gr-label">' + esc(g.label || 'Untitled link') + '</span>'
+        + '<span class="gr-badge ' + st.cls + '">' + esc(st.badge) + '</span></div>'
+        + '<div class="gr-meta">' + meta.join(' · ') + '</div>'
+        + (acts ? '<div class="gr-acts">' + acts + '</div>' : '')
+        + '</div>';
+    });
+    list.innerHTML = h;
+  }
+  function ownerGrantsMessage(text, kind) { msg('bolk-grants-msg', text, kind); }
+  function loadOwnerGrants() {
+    return sb.rpc('owner_grants').then(function (r) {
+      if (r.error) {
+        lastGrants = []; renderGrantRows();
+        ownerGrantsMessage('Could not read the list just now.', 'err'); return;
+      }
+      lastGrants = r.data || [];
+      renderGrantRows();
+    }, function () {
+      lastGrants = []; renderGrantRows();
+      ownerGrantsMessage('Could not read the list just now.', 'err');
+    });
+  }
+  function renderOwnerGrants() {
+    var wrap = $('bolk-grants-wrap');
+    if (!wrap || $('bolk-grants-box')) return;
+    ensureGrantStyle();
+    wrap.innerHTML =
+      '<details id="bolk-grants-box" class="bolk-dd-sec">'
+      + '<summary class="bolk-dd-title">Free digital access</summary>'
+      + '<p class="bolk-note" style="text-align:left">Give a family Member-level digital access — all the games, unlimited listens, monthly AI tokens, and Golden Keys. No card, no membership, nothing printed. One link works once, for one account.</p>'
+      + '<label for="bolk-grant-label">Name on this link</label>'
+      + '<input type="text" id="bolk-grant-label" maxlength="60" placeholder="e.g. Rivka’s family">'
+      + '<label for="bolk-grant-email">Their account email (optional)</label>'
+      + '<input type="email" id="bolk-grant-email" placeholder="Only this email can use the link">'
+      + '<button type="button" class="bolk-btn small" id="bolk-grant-create">Create link</button>'
+      + '<p class="bolk-msg" id="bolk-grants-msg" role="status"></p>'
+      + '<div id="bolk-grant-fresh" hidden></div>'
+      + '<div id="bolk-grant-list"></div>'
+      + '</details>';
+    $('bolk-grant-create').addEventListener('click', function () {
+      var label = ($('bolk-grant-label').value || '').trim();
+      var email = ($('bolk-grant-email').value || '').trim();
+      if (!label) { ownerGrantsMessage('Give this link a name first — like the family’s name.', 'err'); return; }
+      var btn = $('bolk-grant-create');
+      btn.disabled = true;
+      ownerGrantsMessage('Making the link…');
+      sb.rpc('owner_grant_create', { p_label: label, p_email: email || null }).then(function (r) {
+        btn.disabled = false;
+        if (r.error || !r.data || !r.data.token) { ownerGrantsMessage(grantErr(r.error), 'err'); return; }
+        ownerGrantsMessage('Link made. Copy it now.', 'ok');
+        showGrantLink(r.data.token);
+        $('bolk-grant-label').value = ''; $('bolk-grant-email').value = '';
+        loadOwnerGrants();
+        loadProfile();
+      }, function () { btn.disabled = false; ownerGrantsMessage('Could not make the link just now. Please try again.', 'err'); });
+    });
+    $('bolk-grant-list').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-grant-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-grant-act');
+      var id = b.getAttribute('data-grant');
+      b.disabled = true;
+      if (act === 'new-link') {
+        sb.rpc('owner_grant_new_link', { p_grant: id }).then(function (r) {
+          if (r.error || !r.data || !r.data.token) { ownerGrantsMessage(grantErr(r.error), 'err'); b.disabled = false; return; }
+          ownerGrantsMessage('Fresh link made. The old link stopped working.', 'ok');
+          showGrantLink(r.data.token);
+          loadOwnerGrants();
+        }, function () { b.disabled = false; ownerGrantsMessage('Could not make a fresh link just now. Please try again.', 'err'); });
+      } else {
+        var on = act === 'on';
+        sb.rpc('owner_grant_switch', { p_grant: id, p_on: on }).then(function (r) {
+          if (r.error) { b.disabled = false; ownerGrantsMessage(grantErr(r.error), 'err'); return; }
+          var st = r.data && r.data.status;
+          if (st === 'needs_link') ownerGrantsMessage('This link was never used. Make a fresh link instead.', 'err');
+          else if (st === 'has_own_plan') ownerGrantsMessage('They have their own plan now — the grant stays ended.', 'err');
+          else if (st === 'already_on') ownerGrantsMessage('They already have another free digital access grant on.', 'err');
+          else ownerGrantsMessage(on ? 'Free digital access is on again.' : 'Free digital access is switched off.', 'ok');
+          loadOwnerGrants();
+          loadProfile();
+        }, function () { b.disabled = false; ownerGrantsMessage('Could not change that just now. Please try again.', 'err'); });
+      }
+    });
+    loadOwnerGrants();
   }
 
   /* Progress comes from the ONE ledger: the server table
@@ -1559,6 +1760,123 @@
     var refParam = parseRefCode(new URLSearchParams(window.location.search).get('ref'));
     if (refParam) setRefStash(refParam);
   } catch (e) {}
+
+  /* Free digital access links (2026-12-23): the link is
+     membership.html#free=<token>. It travels exactly like bolk_ref: stashed
+     on arrival in localStorage and a 30-day first-party cookie (bolk_free),
+     carried in the account metadata at signup so confirming the email on
+     another device keeps it, then claimed once by a verified signed-in
+     account. The token is never put in a query string. */
+  function parseFreeToken(raw) {
+    if (!raw) return null;
+    raw = String(raw).trim();
+    try { raw = decodeURIComponent(raw); } catch (e) {}
+    return /^[0-9a-f]{64}$/i.test(raw) ? raw.toLowerCase() : null;
+  }
+  function setFreeStash(tok) {
+    tok = parseFreeToken(tok);
+    if (!tok) return false;
+    try { localStorage.setItem('bolk_free', tok); } catch (e) {}
+    try {
+      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'bolk_free=' + encodeURIComponent(tok) +
+        '; Max-Age=' + REF_MAX_AGE + '; Path=/; SameSite=Lax' + sec;
+    } catch (e) {}
+    return true;
+  }
+  function getFreeStash() {
+    var tok = null;
+    try { tok = localStorage.getItem('bolk_free'); } catch (e) {}
+    if (!tok) {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)bolk_free=([^;]+)/);
+        if (m) tok = decodeURIComponent(m[1]);
+      } catch (e) {}
+    }
+    return parseFreeToken(tok);
+  }
+  function clearFreeStash() {
+    try { localStorage.removeItem('bolk_free'); } catch (e) {}
+    try {
+      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'bolk_free=; Max-Age=0; Path=/; SameSite=Lax' + sec;
+    } catch (e) {}
+  }
+  function freeTokenFromHash() {
+    try {
+      var m = /(?:^#|[#&])free=([^&]+)/.exec(window.location.hash || '');
+      if (m) return parseFreeToken(m[1]);
+    } catch (e) {}
+    return null;
+  }
+  function stampFreeFromHash() {
+    var tok = freeTokenFromHash();
+    if (tok) setFreeStash(tok);
+    return tok;
+  }
+  try { stampFreeFromHash(); } catch (e) {}
+  window.addEventListener('hashchange', function () { try { stampFreeFromHash(); } catch (e) {} });
+  function freeDoneKey() {
+    return state.user && state.user.id ? 'bolk_free_done_' + state.user.id : null;
+  }
+  function freeClaimDone() {
+    var k = freeDoneKey();
+    if (!k) return false;
+    try { return !!localStorage.getItem(k); } catch (e) { return false; }
+  }
+  function markFreeClaimDone() {
+    var k = freeDoneKey();
+    if (!k) return;
+    try { localStorage.setItem(k, '1'); } catch (e) {}
+  }
+  /* For claiming: a live link or stash first, then the signup copy of the
+     token in the account metadata (the cross-device path), unless this
+     browser already finished this account's claim. */
+  function currentFreeToken() {
+    var tok = freeTokenFromHash() || getFreeStash();
+    if (tok) return tok;
+    if (freeClaimDone()) return null;
+    var meta = state.user && state.user.user_metadata;
+    return parseFreeToken(meta && meta.bolk_free);
+  }
+  var freeClaimPromise = null;
+  function claimFreeGrant() {
+    if (freeClaimPromise) return freeClaimPromise;
+    var tok = currentFreeToken();
+    if (!tok) return Promise.resolve(null);
+    /* Do not wait on the page bootstrap: read the session if state.user is
+       not filled yet. A signed-out or unverified visitor keeps the token. */
+    var getUser = state.user ? Promise.resolve(state.user)
+      : sb.auth.getSession().then(function (s) {
+          return (s && s.data && s.data.session) ? s.data.session.user : null;
+        }, function () { return null; });
+    freeClaimPromise = getUser.then(function (u) {
+      if (!u) { freeClaimPromise = null; return { status: 'needs_account', signedIn: false }; }
+      if (!u.email_confirmed_at) { freeClaimPromise = null; return { status: 'needs_account', signedIn: true }; }
+      if (!state.user) state.user = u;
+      return sb.rpc('claim_digital_grant', { p_token: tok }).then(function (r) {
+        if (r.error) { freeClaimPromise = null; return { status: 'error' }; }
+        var res = r.data || { status: 'error' };
+        var st = res.status || 'error';
+        /* Keep the token only for a wrong-email or unreadable answer: the same
+           browser may sign in with the right email next. Terminal answers clear
+           the stash and mark this account done on this browser; the account
+           metadata keeps its copy harmlessly for the cross-device path. */
+        if (st !== 'wrong_email' && st !== 'error' && st !== 'needs_account') { clearFreeStash(); markFreeClaimDone(); }
+        state.freeClaim = res;
+        loadProfile().then(function () { setCorner(); });
+        try { window.dispatchEvent(new CustomEvent('bolk-free-claim', { detail: res })); } catch (e) {}
+        return res;
+      }, function () { freeClaimPromise = null; return { status: 'error' }; });
+    }, function () { freeClaimPromise = null; return { status: 'error' }; });
+    return freeClaimPromise;
+  }
+  function maybeClaimFree() {
+    freeClaimPromise = null;
+    if (!state.user || !state.user.email_confirmed_at) return;
+    if (!currentFreeToken()) return;
+    claimFreeGrant();
+  }
   function tryAttachReferral() {
     if (!state.user || !state.user.email_confirmed_at) return;
     var uid = state.user.id, doneKey = 'bolk_ref_done_' + uid, done = null;
@@ -1967,7 +2285,7 @@
     /* Credit the friend on arrival, not only once she has walked the
        whole welcome and opened her account panel. */
     if (state.user) tryAttachReferral();
-    if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); }); else setCorner();
+    if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); maybeClaimFree(); }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
   sb.auth.onAuthStateChange(function (event, session) {
@@ -1979,7 +2297,7 @@
        instead of half the page still saying "log in" (drive-proven
        defect, 2026-12-21). Only pages that set the flag reload. */
     if (event === 'SIGNED_IN' && window.BOLK_GUEST_LOCK) { location.reload(); return; }
-    if (state.user) { loadProfile().then(setCorner); } else {
+    if (state.user) { freeClaimPromise = null; loadProfile().then(function () { setCorner(); maybeClaimFree(); }); } else {
       state.profile = null; state.membership = null;
       state.kidsPitchDone = false; state.kidsPitchPending = false;
       /* Any render with no session shows no membership marking
@@ -2011,6 +2329,10 @@
     startCheckout: startCheckout,
     myChildren: myChildren,
     getProfile: function () { return state.profile; },
+    /* The token that came with a link on this device (for the membership page);
+       claimFreeGrant() also reads the signup metadata copy. */
+    freeToken: function () { return freeTokenFromHash() || getFreeStash(); },
+    claimFreeGrant: claimFreeGrant,
     recordListen: function () {
       return sb.rpc('record_listen').then(function (r) {
         if (r.error) throw r.error;
@@ -2046,15 +2368,22 @@
       return sb.auth.getSession().then(function (s) {
         var user = s && s.data && s.data.session && s.data.session.user;
         if (!user) return false;
-        return sb.from('profiles').select('role').eq('id', user.id).maybeSingle()
-          .then(function (pr) {
-            if (pr.data && pr.data.role === 'owner') return true;
-            return sb.from('memberships').select('status,current_period_end')
-              .eq('profile_id', user.id).maybeSingle()
-              .then(function (r) {
-                return membershipLive(r.data);
-              }, function () { return false; });
-          }, function () { return false; });
+        var legacy = function () {
+          return sb.from('profiles').select('role').eq('id', user.id).maybeSingle()
+            .then(function (pr) {
+              if (pr.data && pr.data.role === 'owner') return true;
+              return sb.from('memberships').select('status,current_period_end')
+                .eq('profile_id', user.id).maybeSingle()
+                .then(function (r) {
+                  return membershipLive(r.data);
+                }, function () { return false; });
+            }, function () { return false; });
+        };
+        /* The one digital rule (20261223-04): owner, live plan, or an active
+           free grant. A switched-off grant answers 'none' at the next check. */
+        return sb.rpc('my_digital_access').then(function (a) {
+          return (!a.error && a.data) ? a.data !== 'none' : legacy();
+        }, legacy);
       }, function () { return false; });
     },
     /* Top tier = Member Plus, or the owner (who stands above every
