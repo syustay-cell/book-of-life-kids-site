@@ -182,9 +182,9 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
   background:radial-gradient(circle at 50% 32%, #fdf6dd, #e9f4e4);
   box-shadow:0 4px 12px rgba(120,85,20,.25), inset 0 0 0 2px rgba(184,134,11,.55); }
 .menachem-av svg{ width:100%; height:100%; display:block; }
-.menachem-av .av-rebecca{ display:none; }
+.menachem-av .av-menachem, .menachem-av .av-rebecca{ display:none; }
+.menachem-av[data-teacher="menachem"] .av-menachem{ display:block; }
 .menachem-av[data-teacher="rebecca"] .av-rebecca{ display:block; }
-.menachem-av[data-teacher="rebecca"] .av-menachem{ display:none; }
 .menachem-av .av-bob{ animation:avBob 3.4s ease-in-out infinite; }
 .menachem-av .av-eyes{ transform-box:fill-box; transform-origin:center; animation:avBlink 4.8s infinite; }
 .menachem-av .av-wave{ transform-box:fill-box; transform-origin:15% 85%; animation:avWave 6.5s ease-in-out infinite; }
