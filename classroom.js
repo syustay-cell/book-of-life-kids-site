@@ -48,6 +48,24 @@
     try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
     if (!store.profiles) store.profiles = {};
   }
+  /* Kid mode (Golden Key): the key says who is learning before any
+     network answer, so HER profile and HER teacher are in place for
+     the first paint and the first greeting. bolk-kid.js still sets
+     the same profile later and refreshes the teacher from kid_check. */
+  (function () {
+    var kid = null;
+    try { kid = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); } catch (e) {}
+    if (!kid || !kid.token || !kid.grant || !kid.child_key) return;
+    var kk = kid.child_key, cut = kk.lastIndexOf("|");
+    if (kk !== "parent" && cut <= 0) return;
+    if (!store.profiles[kk]) {
+      store.profiles[kk] = kk === "parent"
+        ? { name: kid.first_name || "Parent", birthDate: "", done: {} }
+        : { name: kk.slice(0, cut), birthDate: kk.slice(cut + 1), done: {} };
+    }
+    if (kid.teacher) store.profiles[kk].teacher = kid.teacher;
+    store.lastKey = kk;
+  })();
   var identity = null; // {name, birthDate, key}
   if (store.lastKey && store.profiles[store.lastKey]) {
     var lr = store.profiles[store.lastKey];

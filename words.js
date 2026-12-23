@@ -50,26 +50,27 @@
      picks the active teacher's library. This file never builds a
      teacher path of its own. */
   function teacherClip(file) { return window.BOLK_clipUrl(file); }
-  /* Rebecca's younger-lane clips (2026-12-23): the four Rebecca-only
-     Little Ones clips — the set intro (little-1, little-2), the
-     grown-ups note heading (note-heading) and the set wrap-up heading
-     (wrap-heading). They are hers by design for the 0–5 lane; a child
-     with another teacher gets the same surfaces text-only, never a
-     wrong voice substituted. Every URL still goes through the ONE
-     resolver (teacherClip -> window.BOLK_clipUrl), and every sound
-     goes through the audio governor (window.BOLK_AUDIO). */
-  function teacherKeyNow() {
-    return typeof window.BOLK_teacherKey === "function" ? window.BOLK_teacherKey() : "menachem";
+  /* Little Ones set lines (2026-12-23): the welcome (little-1, the
+     set's own words, little-2), the grown-ups note heading and the
+     wrap-up heading. Menachem and Rebecca each have their own
+     recordings; Moses has none, so his headings are plain text. */
+  var LITTLE_NAMES = { menachem: "Menachem", rebecca: "Rebecca" };
+  function littleTeacher() {
+    return LITTLE_NAMES[typeof window.BOLK_teacherKey === "function" ? window.BOLK_teacherKey() : "menachem"] || "";
   }
-  function littleClipSteps(kind) {
-    if (teacherKeyNow() !== "rebecca") return [];
+  function littleClipSteps(kind, setWords) {
+    if (!littleTeacher()) return [];
     if (kind === "intro") {
-      return [
-        { url: teacherClip("little-1.mp3"), gapAfter: 200 },
-        { url: teacherClip("little-2.mp3") }
-      ];
+      /* little-1 ends "In this set, we meet" — the words complete it. */
+      var steps = [{ url: teacherClip("little-1.mp3"), gapAfter: 200 }];
+      setWords.forEach(function (w) {
+        var said = wordSaidSteps(w);
+        said[said.length - 1].gapAfter = 350;
+        steps = steps.concat(said);
+      });
+      return steps.concat([{ url: teacherClip("little-2.mp3") }]);
     }
-    if (kind === "note") return [{ url: teacherClip("note-heading.mp3"), gapAfter: 250 }];
+    if (kind === "note") return [{ url: teacherClip("note-heading.mp3") }];
     if (kind === "wrap") return [{ url: teacherClip("wrap-heading.mp3") }];
     return [];
   }
@@ -1189,11 +1190,10 @@
     lastNewBadges = [];
     renderSet();
     scrollToWords();
-    /* Rebecca's set welcome (little-1, then little-2): once when the set
-       opens, through the governor's gate (voice switch + speakers off). */
+    /* The teacher's set welcome: once when the set opens, through the governor's gate (voice switch + speakers off). */
     if (!view.setState.introPlayed) {
       view.setState.introPlayed = true;
-      var introSteps = littleClipSteps("intro");
+      var introSteps = littleClipSteps("intro", ALL.slice(setIndex * 3, setIndex * 3 + 3));
       if (introSteps.length) runSteps(introSteps);
     }
   }
@@ -1205,13 +1205,14 @@
     var sum = summarize();
     var entryMap = {};
     sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
-    var rTeacher = teacherKeyNow() === "rebecca";
+    var lt = littleTeacher();
+    function hearAttrs(label) { return lt ? ' taphear" role="button" tabindex="0" aria-label="' + label + '"' : '"'; }
     var h = '<div style="margin-bottom:1rem"><button type="button" class="btn ghost" id="wBack">← Words</button></div>' +
       '<h3 class="w-set-title">Set ' + (setIndex + 1) + " — together time 💛</h3>" +
-      '<p class="w-instr taphear" id="wLittleHello" role="button" tabindex="0" aria-label="Hear the set welcome">' +
-        (rTeacher ? "👋 Tap to hear Rebecca say hello — no rushing, no wrong way, just together." : "👋 No rushing, no wrong way — just together.") + '</p>' +
-      '<p class="w-panel-title taphear" id="wNoteHeading" role="button" tabindex="0" aria-label="Hear the grown-ups note heading">' +
-        (rTeacher ? "Rebecca's note" : "For grown-ups") + '</p>' +
+      '<p class="w-instr' + hearAttrs("Hear the set welcome") + ' id="wLittleHello">' +
+        (lt ? "👋 Tap to hear " + lt + " say hello — no rushing, no wrong way, just together." : "👋 No rushing, no wrong way — just together.") + '</p>' +
+      '<p class="w-panel-title' + hearAttrs("Hear the grown-ups note heading") + ' id="wNoteHeading">' +
+        (lt ? lt + "'s note" : "For grown-ups") + '</p>' +
       '<p class="w-instr" style="text-align:left">Grown-ups: read the words aloud, play the letter sounds, and let little hands do the tapping. No scores — just together.</p>' +
       badgeBannerHTML();
     if (st.phase === "meet") {
@@ -1249,8 +1250,8 @@
         "</div>";
     } else {
       h += '<div class="card w-setpanel" style="text-align:center"><p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
-        '<p class="w-panel-title taphear" id="wWrapHeading" role="button" tabindex="0" aria-label="Hear the wrap-up heading">' +
-          (rTeacher ? "Rebecca's wrap-up" : "Wrap-up") + '</p>' +
+        '<p class="w-panel-title' + hearAttrs("Hear the wrap-up heading") + ' id="wWrapHeading">' +
+          (lt ? lt + "'s wrap-up" : "Wrap-up") + '</p>' +
         '<p class="w-panel-title">Set ' + (setIndex + 1) + " all done!</p>" +
         '<p class="w-instr">When every word in the set has been met, heard, and tapped, the set earns its star ⭐ — check the Words home to see it shine.</p>' +
         '<button type="button" class="btn accent" id="wBack2">Back to Words →</button></div>';
@@ -1265,7 +1266,7 @@
        the governor. */
     var hello = el("wLittleHello");
     if (hello) {
-      var introTap = littleClipSteps("intro");
+      var introTap = littleClipSteps("intro", setWords);
       hello.addEventListener("click", function () { wToggle(hello, introTap); });
       hello.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(hello, introTap); } });
     }
