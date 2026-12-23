@@ -1,0 +1,39 @@
+name: TEMP gift no-boxes patch
+
+on:
+  push:
+    branches: [gift-no-boxes]
+    paths:
+      - 'refs_gift_nobox/READY'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gift-no-boxes
+          fetch-depth: 0
+      - name: Apply patch, check syntax, commit
+        run: |
+          set -euo pipefail
+          cat refs_gift_nobox/chunk_* | tr -d '\n' | base64 -d | gunzip > /tmp/gift.patch
+          git apply /tmp/gift.patch
+          npx --yes esbuild supabase/functions/create-checkout/index.ts --format=esm --outfile=/tmp/checkout_out.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add membership.html supabase/functions/create-checkout/index.ts
+          git commit -m "Gifts are membership/digital only: remove box children from the gift door and refuse box gift checkouts server-side"
+          git push origin HEAD:gift-no-boxes
+      - name: Remove the temporary patch tooling
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r refs_gift_nobox
+          git rm .github/workflows/temp-gift-nobox.yml
+          git commit -m "Clean up temporary gift no-boxes patch tooling"
+          git push origin HEAD:gift-no-boxes
