@@ -377,11 +377,9 @@ async function recordBookJob(s: Stripe.Checkout.Session): Promise<void> {
   const childId = (s.metadata?.bolk_child_id || "") as string;
   const pkg = (s.metadata?.bolk_package || "") as string;
   const cycleId = s.id;
-  let tier: string | null = null;
+  // F1: one-time book arm is not a membership cycle (p_tier stays null).
+  const tier: string | null = null;
   try {
-    const { data: memRow } = await admin.from("memberships")
-      .select("tier").eq("profile_id", profileId).maybeSingle();
-    tier = (memRow?.tier as string) || null;
     const { data: kid, error } = await admin.from("children")
       .select("id, name, birth_date, born_after_sunset, lane")
       .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
@@ -453,6 +451,14 @@ async function recordUnsavedOrder(
   } catch (e2) {
     console.error("record_invocation_failure failed", e2);
   }
+}
+
+// F1 tier gate — owner by role may queue on a member-tier cycle.
+async function profileIsOwner(profileId: string): Promise<boolean> {
+  const { data, error } = await admin.from("profiles")
+    .select("role").eq("id", profileId).maybeSingle();
+  if (error) throw error;
+  return (data as { role?: string } | null)?.role === "owner";
 }
 
 // recordGenerationJob — the whole queue branch. It runs LAST, after the
@@ -806,6 +812,11 @@ Deno.serve(async (req) => {
           // same id the renewal branch keys on), else the session id.
           const { data: memRow } = await admin.from("memberships")
             .select("tier").eq("profile_id", pid).maybeSingle();
+          const tier = (memRow?.tier as string) || null;
+          // F1: $10 Member cycles never queue full-book generation.
+          if (tier !== "plus" && !(await profileIsOwner(pid))) {
+            console.log("F1 tier gate: skip membership queue (checkout)", pid, tier);
+          } else {
           // Shipping from the session; a takeover falls back to the gift's
           // saved gift-box address (d) when the session carries none.
           let ship = shippingFromSession(s);
@@ -817,7 +828,7 @@ Deno.serve(async (req) => {
           await recordGenerationJob({
             cycleId: typeof s.invoice === "string" ? s.invoice : s.id,
             profileId: pid,
-            tier: (memRow?.tier as string) || null,
+            tier,
             source: "checkout",
             stripeRef: s.id,
             shipName: ship.name,
@@ -825,6 +836,7 @@ Deno.serve(async (req) => {
             shipTo: ship.shipTo,
             box: boxSelection(sub),
           });
+          }
         } else {
           console.log("checkout completed; no site account for email", email);
         }
@@ -948,10 +960,14 @@ Deno.serve(async (req) => {
             }
             await saveMembershipShipping(pid, ship);
           }
+          const tier = (mem.tier as string) || null;
+          if (tier !== "plus" && !(await profileIsOwner(pid))) {
+            console.log("F1 tier gate: skip membership queue (renewal)", pid, tier);
+          } else {
           await recordGenerationJob({
             cycleId: inv.id,
             profileId: pid,
-            tier: (mem.tier as string) || null,
+            tier,
             source: "renewal",
             stripeRef: inv.id,
             shipName: ship.name,
@@ -959,6 +975,7 @@ Deno.serve(async (req) => {
             shipTo: ship.shipTo,
             box: boxSelection(sub),
           });
+          }
         } else {
           console.log("invoice.paid cycle; no membership for subscription", cycleSubId);
         }
