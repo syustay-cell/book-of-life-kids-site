@@ -3,7 +3,7 @@
 This repo is the single production home for **bookoflifekids.com** (owner decision, 2026-12-22): the website (GitHub Pages), the Supabase Edge Functions, and the database change record. The vault repo (syustay-cell/book-of-life-kids) keeps engines and masters only — there is no second copy of the site.
 
 - Live site: https://bookoflifekids.com
-- The plan that governs all the work: [the-system-plan.pdf](the-system-plan.pdf) — "The System — One Plan for Every Project"
+- The plan that governs all the work: [the-system-plan.pdf](https://github.com/syustay-cell/wolf-ai-headquarters/blob/main/the-system-plan.pdf) — "The System — One Plan for Every Project" (removed from this site repo in PR #27 / hygiene; not on GitHub Pages — master copy in Wolf HQ)
 - Backend tree: [supabase/README.md](supabase/README.md)
 
 ## Current state (2026-12-22)
