@@ -568,8 +568,25 @@
     if (t && state.user) t.textContent = 'Shalom, ' + (firstNameOf(activeName) || (state.profile && state.profile.display_name) || 'friend');
   }
 
-  /* ---------- log in ---------- */
-  $('bolk-login-form').addEventListener('submit', function (e) {
+  /* ITEM 4 (Serg's combined plan, 2:27 PM): after a parent logs in,
+ clear any old explicit profile choice and land on her own page —
+ the Classroom — where her own progress loads with zero extra
+ clicks. A deliberate switch to a child on the page still works
+ and persists until the next login. */
+function landOnOwnPage() {
+  try {
+    var raw = localStorage.getItem('bolkClassroomSite.v2');
+    if (raw) {
+      var st = JSON.parse(raw);
+      if (st && st.lastKey) { delete st.lastKey; localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(st)); }
+    }
+  } catch (e) {}
+  if (/classroom\.html/i.test(window.location.pathname)) window.location.reload();
+  else window.location.href = 'classroom.html';
+}
+
+/* ---------- log in ---------- */
+$('bolk-login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     msg('bolk-login-msg', 'Logging in…');
     sb.auth.signInWithPassword({
@@ -593,7 +610,7 @@
          whole session). Sign-in now just updates the corner; the
          panel opens only when the visitor clicks it. */
       tryAttachReferral();
-      loadProfile().then(function () { setCorner(); closePanel(); checkMembershipWelcome(); });
+      loadProfile().then(function () { setCorner(); closePanel(); checkMembershipWelcome(); landOnOwnPage(); });
     });
   });
   $('bolk-to-signup').addEventListener('click', function () { show('signup'); });
@@ -653,7 +670,7 @@
       if (r.error) { msg('bolk-reset-msg', r.error.message, 'err'); return; }
       msg('bolk-reset-msg', 'Password saved. You are logged in.', 'ok');
       sb.auth.getUser().then(function (u) {
-        state.user = u.data.user; loadProfile().then(function () { setCorner(); closePanel(); });
+        state.user = u.data.user; loadProfile().then(function () { setCorner(); closePanel(); landOnOwnPage(); });
       });
     });
   });

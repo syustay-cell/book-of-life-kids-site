@@ -475,8 +475,28 @@
     }
     return false;
   }
-  function syncClassroom() {
-    if (!identity || syncBusy) return;
+  /* ITEM 4: after a child enters with her link + PIN (kid.html sends
+   her to classroom.html?next=1), open the first undone step of her
+   first open letter as soon as her ledger has synced. Only in a real
+   Golden Key session, and only when the identity matches that key. */
+var autoNextPending = /[?&]next=1(?:&|$)/.test(window.location.search || "");
+function kidKeyNow() {
+  try {
+    var k = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
+    return k && k.token && k.grant ? (k.child_key || '') : '';
+  } catch (e) { return ''; }
+}
+function autoNextIfWaiting() {
+  if (!autoNextPending || !identity) return;
+  var kk = kidKeyNow();
+  if (!kk || kk !== identity.key) return;
+  autoNextPending = false;
+  try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+  var res = window.BOLK_resumeFor ? window.BOLK_resumeFor(identity.key) : null;
+  if (res && res.order != null && res.step) openLesson(res.order, res.step);
+}
+function syncClassroom() {
+  if (!identity || syncBusy) return;
     if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
     syncBusy = true;
     var done = function () { syncBusy = false; };
@@ -528,7 +548,7 @@
         if (!serverHas[item]) push.push({ item: item, done_on: p.snapDates[item] });
       });
       if (push.length) { try { window.BOLK.classroomPush(identity.key, push); } catch (e) {} }
-    }).then(done, done);
+    }).then(function () { done(); autoNextIfWaiting(); }, function () { done(); autoNextIfWaiting(); });
   }
   function syncWhenReady(tries) {
     if (window.BOLK && window.BOLK.classroomPullAll) { syncClassroom(); return; }
