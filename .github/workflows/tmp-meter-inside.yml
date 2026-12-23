@@ -1,0 +1,47 @@
+name: tmp-meter-inside
+on:
+  push:
+    branches: [meter-percent-inside]
+permissions:
+  contents: write
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: meter-percent-inside
+      - name: Apply meter redesign
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, glob
+          p = pathlib.Path('bolk-auth.js')
+          s = p.read_text(encoding='utf-8')
+          s, n1 = re.subn(r"      var remaining = full - cycleUnits;\n      var remWord = remaining === 1 \? 'drop' : 'drops';\n", '', s)
+          assert n1 == 1, ('vars', n1)
+          new_block = (
+              "      box.innerHTML = '<div class=\"bolk-dd-title\">💛 Your kindness meter</div>' +\n"
+              "        '<div class=\"bolk-meter-track\" role=\"progressbar\" aria-valuenow=\"' + cycleUnits + '\" aria-valuemin=\"0\" aria-valuemax=\"' + full + '\" aria-label=\"Kindness meter\" style=\"position:relative;height:28px;border-radius:999px;overflow:hidden;background:#f7ecd2;border:1.5px solid rgba(184,134,11,.4);margin:.5rem 0 .35rem\">' +\n"
+              "        '<div class=\"bolk-meter-fill\" style=\"width:' + pct + '%\"></div>' +\n"
+              "        '<span class=\"bolk-meter-pct\" aria-hidden=\"true\" style=\"position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;letter-spacing:.03em;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(31,61,43,.35);pointer-events:none\">' + pct + '%</span></div>' +\n"
+              "        '<p class=\"bolk-note\" style=\"text-align:left;margin:.1rem 0 0;font-size:.72rem;line-height:1.35;color:#7c6a4d\">' + cycleUnits + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';"
+          )
+          s, n2 = re.subn(r"      box\.innerHTML = '<div class=\"bolk-dd-title\">💛 Your kindness meter</div>'.*?gifts you give fill it\.</p>';", lambda m: new_block, s, flags=re.S)
+          assert n2 == 1, ('block', n2)
+          p.write_text(s, encoding='utf-8')
+          n = 0
+          for f in glob.glob('*.html'):
+              fp = pathlib.Path(f)
+              t = fp.read_text(encoding='utf-8')
+              c = t.count('bolk-auth.js?v=20261223a')
+              if c:
+                  n += c
+                  fp.write_text(t.replace('bolk-auth.js?v=20261223a', 'bolk-auth.js?v=20261223b'), encoding='utf-8')
+          assert n == 38, ('pins', n)
+          print('pins updated:', n)
+          PY
+          git config user.name "syustay-cell"
+          git config user.email "syustay@gmail.com"
+          git add -A
+          git commit -m "Meter redesign: percent inside the meter, small and transparent"
+          git push origin HEAD:meter-percent-inside
