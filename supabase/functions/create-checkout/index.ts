@@ -15,7 +15,9 @@
 //                      no renewal exists, the term end is hard. A
 //                      public.gifts row is written first
 //                      (status 'pending_payment'); the webhook's
-//                      activate_gift() funds it when paid.
+//                      activate_gift() funds it when paid. Gifts are
+//                      membership/digital only: no box children are
+//                      sold, and a request carrying boxes is refused.
 //   mode 'takeover' -> the gift RECEIVER's own subscription session
 //                      ("Continue it myself"): her card, her click,
 //                      subscription_data.trial_end = the gift's
@@ -398,18 +400,23 @@ Deno.serve(async (req) => {
     // GIFT — ONE one-time charge, exact term, NO subscription
     // ================================================================
     if (mode === "gift") {
-      const n = Number(body.child_count);
-      const names = Array.isArray(body.box_child_names)
-        ? (body.box_child_names as unknown[]).map(String).slice(0, MAX_CHILDREN) : [];
+      const requestedCount = Number(body.child_count ?? 0);
+      const requestedNames = Array.isArray(body.box_child_names)
+        ? (body.box_child_names as unknown[]).map(String) : [];
       const term = Number(body.term_months);
       const receiverName = String(body.receiver_name || "").trim();
       const receiverEmail = String(body.receiver_email || "").trim().toLowerCase();
-      if (!Number.isInteger(n) || n < 0 || n > MAX_CHILDREN) {
-        return json({ error: "child_count out of range" }, 400);
+      // GIFT BOXES COME OFF GIFTS (Serg, 2026-12-22): a gift is membership/
+      // digital only. Refuse any gift request that carries box children —
+      // never silently drop them and charge, and never charge for a box.
+      if (requestedCount !== 0 || requestedNames.length !== 0) {
+        return json({
+          error: "gifts are membership only — printed boxes are not available on a gift",
+          code: "gift_no_boxes",
+        }, 400);
       }
-      if (names.length !== n) {
-        return json({ error: "box_child_names must name every box child" }, 400);
-      }
+      const n = 0;
+      const names: string[] = [];
       if (![1, 2, 3, 6, 12].includes(term)) {
         return json({ error: "term_months must be 1, 2, 3, 6 or 12" }, 400);
       }
@@ -463,7 +470,7 @@ Deno.serve(async (req) => {
                 name: term === 12
                   ? "Book of Life Kids — a full year of membership, as a gift"
                   : `Book of Life Kids — ${term} month${term > 1 ? "s" : ""} of membership, as a gift`,
-              description: `For ${receiverName}'s family — one payment, no renewal.`,
+              description: `For ${receiverName}'s family — membership only, no printed boxes. One payment, no renewal.`,
               },
               unit_amount: amount,
             },
