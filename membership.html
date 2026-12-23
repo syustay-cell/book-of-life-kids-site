@@ -656,8 +656,10 @@
         if (pr.data && pr.data.role === 'owner') return 'owner';
         return sb.from('memberships').select('status,tier,current_period_end,updated_at').eq('profile_id', u.id).maybeSingle()
           .then(function (m) {
-            if (m.data && m.data.status === 'active' && (!m.data.current_period_end || new Date(m.data.current_period_end) > new Date())) {
-              return { tier: m.data.tier === 'plus' ? 'plus' : 'member', updated_at: m.data.updated_at };
+            var mm = m.data;
+            if (mm && ((mm.status === 'active' && (!mm.current_period_end || new Date(mm.current_period_end) > new Date()))
+              || (mm.status === 'canceled' && !!mm.current_period_end && new Date(mm.current_period_end) > new Date()))) {
+              return { tier: mm.tier === 'plus' ? 'plus' : 'member', updated_at: mm.updated_at };
             }
             return 'free';
           }, function () { return 'free'; });
