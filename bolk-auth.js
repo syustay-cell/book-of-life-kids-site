@@ -1077,10 +1077,9 @@
     activeName = name || '';
     syncChrome();
     renderChildren();
-    var row = null;
-    if (key === 'parent') row = lastParentRow;
-    else lastKidRows.forEach(function (k) { if (((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')) === key) row = k; });
-    if (row) maybePinPrompt(lastLinkByChild[row.id] || null, firstNameOf(row.name), key === 'parent');
+    /* Switcher taps only switch (Serg's 2:25 PM exhibit): no PIN prompt
+       pops over the Classroom uninvited. PIN setup waits for the
+       deliberate tap into that child's management card (Set PIN). */
   }
 
   /* The family top (Serg, 2026-12-21): the profile switcher and the
@@ -1290,8 +1289,11 @@
     var poss = isSelf ? 'Your' : first + '’s';
     var she = isSelf ? 'you' : 'she';
     var herObj = isSelf ? 'your' : 'her';
-    var h = '<div class="bolk-keybox" data-keybox="' + k.id + '" data-firstname="' + first + '"' + (isSelf ? ' data-self="1"' : '') + '>';
-    h += '<div class="kb-title">🔑 ' + poss + ' Golden Key</div>';
+    /* Child-management tools live behind a deliberate tap (Serg's 2:25 PM
+       exhibit): collapsed by default, never a stack of open cards on the
+       surface a login or the account menu lands on. */
+    var h = '<details class="bolk-keybox" data-keybox="' + k.id + '" data-firstname="' + first + '"' + (isSelf ? ' data-self="1"' : '') + '>';
+    h += '<summary>🔑 ' + poss + ' Golden Key</summary>';
     var curT = (k.teacher === 'rebecca') ? 'rebecca' : 'menachem';
     h += '<div class="kb-teacher"><span>Who teaches ' + (isSelf ? 'you' : first) + '?</span>'
       + '<button type="button" data-teacher="menachem" data-child="' + k.id + '"' + (curT === 'menachem' ? ' class="on"' : '') + '>Menachem</button>'
@@ -1319,7 +1321,7 @@
         + '</div>';
       h += '<div class="kb-state" style="margin-top:.35rem">A new key replaces the old one — the old QR/link stops working. ' + (isSelf ? 'Your' : 'Her') + ' PIN stays the same unless you reset it.</div>';
     }
-    return h + '</div>';
+    return h + '</details>';
   }
 
   function showKeySetup(childId, firstName, lane, isSelf) {
@@ -1360,12 +1362,6 @@
      the "Set her PIN" button in her key box. Forgot it? The parent
      resets it from the same box (kid_reset_pin) and a fresh one is
      set here — no lockout on the reset path. */
-  var pinPromptSeen = {};
-  function maybePinPrompt(link, first, isSelf) {
-    if (!link || !link.id || link.pin_hash || link.revoked || pinPromptSeen[link.id]) return;
-    pinPromptSeen[link.id] = true;
-    showPinPop(link, first, isSelf);
-  }
   function showPinPop(link, first, isSelf) {
     closeKeyPop();
     var pop = document.createElement('div');
@@ -2373,6 +2369,11 @@
       + '#bolk-auth-root .bolk-av0{background:#1d5c46}#bolk-auth-root .bolk-av1{background:#b8860b}#bolk-auth-root .bolk-av2{background:#e07b2a}#bolk-auth-root .bolk-av3{background:#7a4a8c}#bolk-auth-root .bolk-av4{background:#2e6f8e}'
       + '#bolk-auth-root .bolk-keybox{margin:.2rem 0 .9rem;padding:.85rem 1rem;border:1.5px solid rgba(184,134,11,.4);border-radius:18px;background:linear-gradient(180deg,#fffdf2,#fdf6dd);text-align:left}'
       + '#bolk-auth-root .bolk-keybox .kb-title{font-weight:900;color:#2e9e5b;margin-bottom:.3rem}'
+      + '#bolk-auth-root details.bolk-keybox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem;font-weight:900;color:#2e9e5b;padding:.1rem 0}'
+      + '#bolk-auth-root details.bolk-keybox summary::-webkit-details-marker{display:none}'
+      + '#bolk-auth-root details.bolk-keybox summary::after{content:"▸ Manage";margin-left:auto;font-size:.8rem;font-weight:800;color:#6b4f26;border:1.5px solid #e7dcc0;border-radius:999px;padding:.15rem .6rem;background:#fffdf4}'
+      + '#bolk-auth-root details.bolk-keybox[open] summary::after{content:"▾ Close"}'
+      + '#bolk-auth-root details.bolk-keybox[open] summary{margin-bottom:.5rem;border-bottom:1px solid rgba(184,134,11,.25);padding-bottom:.45rem}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.3rem 0 .5rem;font-weight:700;color:#3a2a18}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher button{border:1.5px solid #b8860b;background:#fffdf4;color:#6b4f26;border-radius:999px;padding:.22rem .75rem;font-weight:700;font-family:inherit;cursor:pointer}'
       + '#bolk-auth-root .bolk-keybox .kb-teacher button.on{background:#2e9e5b;border-color:#2e9e5b;color:#fff}'
