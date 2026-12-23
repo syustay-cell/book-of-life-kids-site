@@ -22,7 +22,6 @@
   var LETTERS = DATA.letters, ACTIVITIES = DATA.activities, BADGES = DATA.badges;
   var ACT_KEYS = ACTIVITIES.map(function (a) { return a.key; });
   var LS_KEY = "bolkClassroomSite.v2";
-  var CLIP_BASE = "audio/classroom/";
 
   function keyOf(name, birthDate) { return (name || "").trim().toLowerCase() + "|" + (birthDate || ""); }
 
@@ -49,6 +48,24 @@
     try { store = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { store = {}; }
     if (!store.profiles) store.profiles = {};
   }
+  /* Kid mode (Golden Key): the key says who is learning before any
+     network answer, so HER profile and HER teacher are in place for
+     the first paint and the first greeting. bolk-kid.js still sets
+     the same profile later and refreshes the teacher from kid_check. */
+  (function () {
+    var kid = null;
+    try { kid = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); } catch (e) {}
+    if (!kid || !kid.token || !kid.grant || !kid.child_key) return;
+    var kk = kid.child_key, cut = kk.lastIndexOf("|");
+    if (kk !== "parent" && cut <= 0) return;
+    if (!store.profiles[kk]) {
+      store.profiles[kk] = kk === "parent"
+        ? { name: kid.first_name || "Parent", birthDate: "", done: {} }
+        : { name: kk.slice(0, cut), birthDate: kk.slice(cut + 1), done: {} };
+    }
+    if (kid.teacher) store.profiles[kk].teacher = kid.teacher;
+    store.lastKey = kk;
+  })();
   var identity = null; // {name, birthDate, key}
   if (store.lastKey && store.profiles[store.lastKey]) {
     var lr = store.profiles[store.lastKey];
@@ -159,6 +176,7 @@
   function setIdentity(name, birthDate, keyOverride) {
     identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
     prof(); save();
+    renderTeacher();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
@@ -226,13 +244,34 @@
      clip, and the frame carries her name and letter. Default:
      Menachem, until the parent picks. The corrected letter/word
      clips are shared under both teachers (one lesson set). */
-  var TEACHERS = { menachem: { name: "Menachem", initial: "מ" }, rebecca: { name: "Rebecca", initial: "ר" } };
+  var TEACHERS = { menachem: { name: "Menachem", initial: "מ" }, rebecca: { name: "Rebecca", initial: "ר" }, moses: { name: "Moses", initial: "מ" } };
   function teacherKey() {
     var p = prof(); var t = p && p.teacher;
-    if (!t && window.BOLK && window.BOLK.activeChild) { var ac = window.BOLK.activeChild(); if (ac && ac.teacher) t = ac.teacher; }
-    return TEACHERS[t] ? t : "menachem";
+    if (window.BOLK && window.BOLK.activeChild) { var ac = window.BOLK.activeChild(); if (ac && ac.teacher) t = ac.teacher; }
+    if (t === "rebecca" || t === "moses") return t;
+    return "menachem";
   }
   function teacher() { return TEACHERS[teacherKey()]; }
+  /* ONE clip resolver (2026-12-22): every teaching clip URL is resolved
+     here from the ACTIVE teacher — Menachem/Rebecca read their own
+     library, Moses reads the shared classroom library. No surface
+     builds its own audio path.
+     window.BOLK_clipUrl(file) is the same door for words.js. */
+  function clipUrl(file) {
+    var t = teacherKey();
+    return "audio/" + (t === "menachem" || t === "rebecca" ? t : "classroom") + "/" + file;
+  }
+  window.BOLK_clipUrl = clipUrl;
+  window.BOLK_teacherKey = teacherKey;
+  /* ONE render path for the helper's face + name: at load, on teacher
+     switch, and on say(). A Rebecca child never sees Menachem first. */
+  function renderTeacher() {
+    var k = teacherKey();
+    var av = document.querySelector(".menachem-av");
+    if (av) av.setAttribute("data-teacher", k);
+    var nm = document.querySelector(".menachem-name");
+    if (nm) nm.textContent = teacher().name + " the Helper";
+  }
 
   /* ---------- Menachem the Helper — ALIVE (2026-12-21, Serg's spec).
      ONE Menachem: this engine REPLACES the static greeter that stood
@@ -257,7 +296,7 @@
       var fn = (identity.name || "").split(/\s+/)[0].toLowerCase();
       if (MENACHEM_NAMES[fn]) tok = fn;
     }
-    return "audio/" + teacherKey() + "/" + key + (tok ? "-" + tok : "") + ".mp3";
+    return clipUrl(key + (tok ? "-" + tok : "") + ".mp3");
   }
   var Menachem = (function () {
     var greetedKey = "__none__", stallTimer = null, currentClip = null, avTalkTimer = null;
@@ -306,12 +345,12 @@
     }
     function say(text, clipKey) {
       var line = $("menachemLine"); if (!line) return;
-      var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
       /* The avatar is the teacher's animated character (2026-12-22):
-         show the ACTIVE teacher's face and set him/her talking. */
+         the one render path sets the ACTIVE teacher's face and name,
+         then marks him/her talking. */
+      renderTeacher();
       var av = document.querySelector(".menachem-av");
       if (av) {
-        av.setAttribute("data-teacher", teacherKey());
         av.classList.add("talking");
         if (avTalkTimer) clearTimeout(avTalkTimer);
         avTalkTimer = setTimeout(function () { av.classList.remove("talking"); }, clipKey ? 3200 : 1600);
@@ -790,7 +829,7 @@
        gate decides; switch off, nothing sounds. */
     var L0 = letterByOrder(order);
     if (L0 && window.BOLK_AUDIO && window.BOLK_AUDIO.voiceAllowed()) {
-      try { window.BOLK_AUDIO.playClip(CLIP_BASE + L0.clips.name); } catch (e) {}
+      try { window.BOLK_AUDIO.playClip(clipUrl(L0.clips.name)); } catch (e) {}
     }
     lessonCard.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -871,8 +910,8 @@
       gh.setAttribute("role", "button");
       gh.setAttribute("tabindex", "0");
       gh.setAttribute("aria-label", "Hear the letter " + L.name);
-      gh.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(gh, CLIP_BASE + L.clips.name); });
-      gh.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(gh, CLIP_BASE + L.clips.name); } });
+      gh.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(gh, clipUrl(L.clips.name)); });
+      gh.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(gh, clipUrl(L.clips.name)); } });
     }
     var wc = panel.querySelector(".wordcardbox");
     if (wc) {
@@ -880,8 +919,8 @@
       wc.setAttribute("role", "button");
       wc.setAttribute("tabindex", "0");
       wc.setAttribute("aria-label", "Hear the word " + L.wordTranslit);
-      wc.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(wc, CLIP_BASE + L.clips.word); });
-      wc.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(wc, CLIP_BASE + L.clips.word); } });
+      wc.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(wc, clipUrl(L.clips.word)); });
+      wc.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.BOLK_AUDIO.clipToggle(wc, clipUrl(L.clips.word)); } });
     }
   }
 
@@ -940,7 +979,7 @@
         /* Play/stop toggle (Serg's rule, 2026-12-21): the same tap
            that starts a sound stops it; the governor keeps one voice
            at a time and glows the playing row. */
-        window.BOLK_AUDIO.clipToggle(btn, CLIP_BASE + btn.getAttribute("data-file"));
+        window.BOLK_AUDIO.clipToggle(btn, clipUrl(btn.getAttribute("data-file")));
         btn.classList.add("played");
         heard.add(btn.getAttribute("data-hear"));
         status.textContent = "You listened to " + heard.size + " sound" + (heard.size > 1 ? "s" : "") + "!";
@@ -951,7 +990,7 @@
        order, as one chain under the governor. */
     if (list && window.BOLK_AUDIO.dragHear) {
       window.BOLK_AUDIO.dragHear(list, "[data-hear]", function (rows) {
-        var urls = rows.map(function (r) { return CLIP_BASE + r.getAttribute("data-file"); });
+        var urls = rows.map(function (r) { return clipUrl(r.getAttribute("data-file")); });
         window.BOLK_AUDIO.playChain(null, urls);
         rows.forEach(function (r) {
           r.classList.add("played");
@@ -2724,8 +2763,8 @@
       }
       return { type: type, prompt: prompt, options: shuffle(opts), answerName: target.name, speak: speak, showGlyph: !!showGlyph };
     }
-    function lead(key) { return "audio/" + teacherKey() + "/" + key + ".mp3"; }
-    function clip(L2, kind) { return CLIP_BASE + L2.clips[kind]; }
+    function lead(key) { return clipUrl(key + ".mp3"); }
+    function clip(L2, kind) { return clipUrl(L2.clips[kind]); }
     var next = letterByOrder(wrap(L.order + 1)), prev = letterByOrder(wrap(L.order - 1));
     var near = [L, next, prev];
     var makers = [
@@ -3123,7 +3162,7 @@
       stage.innerHTML = sheetShell(spec, title, inner);
       wireSheetBack();
       var hb = document.getElementById("sheetHear");
-      if (hb && window.BOLK_AUDIO) hb.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb, CLIP_BASE + L.clips.sound); });
+      if (hb && window.BOLK_AUDIO) hb.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb, clipUrl(L.clips.sound)); });
       stage.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (Number(b.getAttribute("data-opt")) === L.order) { b.classList.add("right"); sheetWin(spec, stage, "Yes — " + L.name + " says it!"); }
@@ -3145,7 +3184,7 @@
       stage.innerHTML = sheetShell(spec, title, inner);
       wireSheetBack();
       var hb2 = document.getElementById("sheetHear");
-      if (hb2 && window.BOLK_AUDIO) hb2.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb2, CLIP_BASE + target.clips.word); });
+      if (hb2 && window.BOLK_AUDIO) hb2.addEventListener("click", function () { window.BOLK_AUDIO.clipToggle(hb2, clipUrl(target.clips.word)); });
       stage.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (Number(b.getAttribute("data-opt")) === target.order) { b.classList.add("right"); sheetWin(spec, stage, target.wordTranslit + " starts with " + target.name + "!"); }
@@ -3257,7 +3296,17 @@
     doneBtn.addEventListener("click", function () { sheetWin(spec, stage, "You traced " + what + "!"); });
   }
 
+  /* Teacher switch (account panel / kid key refresh): update the active
+     profile's teacher in memory and re-render the helper at once. */
+  window.addEventListener("bolk-teacher-change", function (ev) {
+    var d = (ev && ev.detail) || {};
+    var k = d.key || (identity ? identity.key : "");
+    if (d.teacher && k && store.profiles[k]) { store.profiles[k].teacher = d.teacher; save(); }
+    if (d.teacher && identity && (!d.key || d.key === identity.key)) renderTeacher();
+  });
+
   /* ---------- init ---------- */
+  renderTeacher();
   Menachem.init();
   renderPicker();
   syncWhenReady(0);

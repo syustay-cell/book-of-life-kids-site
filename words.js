@@ -46,7 +46,34 @@
   var BEAT_KEYS = BEATS.map(function (b) { return b.key; });
   var LETTERS = window.BOLK_CLASSROOM_DATA.letters;
   var LS_KEY = "bolkClassroomWords.v1";
-  var CLIP_BASE = "audio/classroom/";
+  /* ONE clip resolver (2026-12-22): classroom.js's window.BOLK_clipUrl
+     picks the active teacher's library. This file never builds a
+     teacher path of its own. */
+  function teacherClip(file) { return window.BOLK_clipUrl(file); }
+  /* Little Ones set lines (2026-12-23): the welcome (little-1, the
+     set's own words, little-2), the grown-ups note heading and the
+     wrap-up heading. Menachem and Rebecca each have their own
+     recordings; Moses has none, so his headings are plain text. */
+  var LITTLE_NAMES = { menachem: "Menachem", rebecca: "Rebecca" };
+  function littleTeacher() {
+    return LITTLE_NAMES[typeof window.BOLK_teacherKey === "function" ? window.BOLK_teacherKey() : "menachem"] || "";
+  }
+  function littleClipSteps(kind, setWords) {
+    if (!littleTeacher()) return [];
+    if (kind === "intro") {
+      /* little-1 ends "In this set, we meet" — the words complete it. */
+      var steps = [{ url: teacherClip("little-1.mp3"), gapAfter: 200 }];
+      setWords.forEach(function (w) {
+        var said = wordSaidSteps(w);
+        said[said.length - 1].gapAfter = 350;
+        steps = steps.concat(said);
+      });
+      return steps.concat([{ url: teacherClip("little-2.mp3") }]);
+    }
+    if (kind === "note") return [{ url: teacherClip("note-heading.mp3") }];
+    if (kind === "wrap") return [{ url: teacherClip("wrap-heading.mp3") }];
+    return [];
+  }
 
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -319,9 +346,9 @@
        Serg's catch, 2026-12-21: Berachah's Kaf has no dot, so it must
        sound "khah" — the base clip (the dotted "Ka") is wrong there. */
     if (kind === "sound" && form === "soft" && !ref.sofit) {
-      return CLIP_BASE + nn + "-" + slug + "-soft-sound.mp3";
+      return teacherClip(nn + "-" + slug + "-soft-sound.mp3");
     }
-    return CLIP_BASE + nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3";
+    return teacherClip(nn + "-" + slug + (ref.sofit ? "-sofit-" : "-") + kind + ".mp3");
   }
   /* Which form does this letter take in THIS syllable? The pointed
      syllable text carries the truth: pair its grapheme clusters with
@@ -369,9 +396,9 @@
     /* The site's own whole-word recording where one exists (Aba, Bayit,
        Gamal, Delet); otherwise the word-<id>.mp3 clip shared with the
        Classroom space. */
-    return word.wordClip ? CLIP_BASE + word.wordClip : CLIP_BASE + "word-" + word.id + ".mp3";
+    return teacherClip(word.wordClip ? word.wordClip : "word-" + word.id + ".mp3");
   }
-  function meaningUrl(word) { return CLIP_BASE + "meaning-" + word.id + ".mp3"; }
+  function meaningUrl(word) { return teacherClip("meaning-" + word.id + ".mp3"); }
   /* The owner's word-hearing rule, as step lists: the Hebrew word
      read aloud, then the quiet pause, then the English translation
      spoken in the same voice — nothing in between (no "means", no
@@ -1159,10 +1186,16 @@
 
   /* ---------- 0–5 lane: a parent-led set of 3 words ---------- */
   function openSet(setIndex) {
-    view = { name: "set", setIndex: setIndex, setState: { phase: "meet", wordIdx: 0, played: false, tapIdx: 0, tapWrong: new Set(), tapDone: false } };
+    view = { name: "set", setIndex: setIndex, setState: { phase: "meet", wordIdx: 0, played: false, tapIdx: 0, tapWrong: new Set(), tapDone: false, introPlayed: false, wrapPlayed: false } };
     lastNewBadges = [];
     renderSet();
     scrollToWords();
+    /* The teacher's set welcome: once when the set opens, through the governor's gate (voice switch + speakers off). */
+    if (!view.setState.introPlayed) {
+      view.setState.introPlayed = true;
+      var introSteps = littleClipSteps("intro", ALL.slice(setIndex * 3, setIndex * 3 + 3));
+      if (introSteps.length) runSteps(introSteps);
+    }
   }
   function renderSet() {
     stopAudio();
@@ -1172,8 +1205,14 @@
     var sum = summarize();
     var entryMap = {};
     sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
+    var lt = littleTeacher();
+    function hearAttrs(label) { return lt ? ' taphear" role="button" tabindex="0" aria-label="' + label + '"' : '"'; }
     var h = '<div style="margin-bottom:1rem"><button type="button" class="btn ghost" id="wBack">← Words</button></div>' +
       '<h3 class="w-set-title">Set ' + (setIndex + 1) + " — together time 💛</h3>" +
+      '<p class="w-instr' + hearAttrs("Hear the set welcome") + ' id="wLittleHello">' +
+        (lt ? "👋 Tap to hear " + lt + " say hello — no rushing, no wrong way, just together." : "👋 No rushing, no wrong way — just together.") + '</p>' +
+      '<p class="w-panel-title' + hearAttrs("Hear the grown-ups note heading") + ' id="wNoteHeading">' +
+        (lt ? lt + "'s note" : "For grown-ups") + '</p>' +
       '<p class="w-instr" style="text-align:left">Grown-ups: read the words aloud, play the letter sounds, and let little hands do the tapping. No scores — just together.</p>' +
       badgeBannerHTML();
     if (st.phase === "meet") {
@@ -1211,6 +1250,8 @@
         "</div>";
     } else {
       h += '<div class="card w-setpanel" style="text-align:center"><p style="font-size:3.4rem" aria-hidden="true">🎉</p>' +
+        '<p class="w-panel-title' + hearAttrs("Hear the wrap-up heading") + ' id="wWrapHeading">' +
+          (lt ? lt + "'s wrap-up" : "Wrap-up") + '</p>' +
         '<p class="w-panel-title">Set ' + (setIndex + 1) + " all done!</p>" +
         '<p class="w-instr">When every word in the set has been met, heard, and tapped, the set earns its star ⭐ — check the Words home to see it shine.</p>' +
         '<button type="button" class="btn accent" id="wBack2">Back to Words →</button></div>';
@@ -1219,6 +1260,29 @@
     el("wBack").addEventListener("click", goHome);
     var b2 = el("wBack2");
     if (b2) b2.addEventListener("click", goHome);
+    /* Younger-lane helper surfaces: tap to hear the set welcome (little-1,
+       little-2), the note heading (note-heading) and the wrap-up heading
+       (wrap-heading). URL always from the ONE resolver; sound always via
+       the governor. */
+    var hello = el("wLittleHello");
+    if (hello) {
+      var introTap = littleClipSteps("intro", setWords);
+      hello.addEventListener("click", function () { wToggle(hello, introTap); });
+      hello.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(hello, introTap); } });
+    }
+    var noteHeading = el("wNoteHeading");
+    if (noteHeading) {
+      var noteTap = littleClipSteps("note");
+      noteHeading.addEventListener("click", function () { wToggle(noteHeading, noteTap); });
+      noteHeading.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(noteHeading, noteTap); } });
+    }
+    var wrapHeading = el("wWrapHeading");
+    if (wrapHeading) {
+      var wrapTap = littleClipSteps("wrap");
+      wrapHeading.addEventListener("click", function () { wToggle(wrapHeading, wrapTap); });
+      wrapHeading.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); wToggle(wrapHeading, wrapTap); } });
+      if (!st.wrapPlayed && wrapTap.length) { st.wrapPlayed = true; runSteps(wrapTap); }
+    }
     if (st.phase === "meet") {
       var word2 = setWords[st.wordIdx];
       el("wSetMeet").addEventListener("click", function () {
