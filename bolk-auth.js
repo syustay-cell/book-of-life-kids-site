@@ -592,6 +592,7 @@
          auto-open after login left it hanging over the page for the
          whole session). Sign-in now just updates the corner; the
          panel opens only when the visitor clicks it. */
+      tryAttachReferral();
       loadProfile().then(function () { setCorner(); closePanel(); checkMembershipWelcome(); });
     });
   });
@@ -605,11 +606,23 @@
   $('bolk-signup-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('bolk-signup-email').value.trim();
+    var refField = $('bolk-signup-ref');
+    if (refField && refField.value.trim()) {
+      if (!setRefStash(refField.value)) {
+        msg('bolk-signup-msg', 'That friend code does not look right — check it, or leave it empty.', 'err');
+        return;
+      }
+    }
     msg('bolk-signup-msg', 'Creating your account…');
+    /* The code travels with the account, so confirming the email in
+       another browser or device still credits the friend. */
+    var friendRef = getRefStash();
     sb.auth.signUp({
       email: email,
       password: $('bolk-signup-password').value,
-      options: { emailRedirectTo: SITE + '/' }
+      options: friendRef
+        ? { emailRedirectTo: SITE + '/', data: { bolk_ref: friendRef } }
+        : { emailRedirectTo: SITE + '/' }
     }).then(function (r) {
       if (r.error) { msg('bolk-signup-msg', r.error.message, 'err'); return; }
       // With Confirm email ON there is no usable session yet — the gate.
@@ -1460,25 +1473,81 @@
      hidden and the account works exactly as before.
      ========================================================================== */
 
-  /* Referral capture: a personal link (?ref=<profile uuid>) is
-     stashed on arrival, on any page, and attached once the new
-     account exists and its email is verified (attach_referral's own
-     gate). The stash is only cleared on a clean answer, so an early
-     attempt never loses the referral. */
+  /* Referral capture (Meter Plan Slice 1, 2026-12-22): a personal
+     link (?ref=<profile uuid>) is stashed on arrival on any page in
+     localStorage AND a 30-day first-party cookie (bolk_ref). A new
+     account may also type a friend's code in the signup form. The
+     stash is attached once the new account exists and its email is
+     verified (attach_referral's own gate), and only cleared on a
+     clean answer, so an early attempt never loses the referral. */
+  var REF_MAX_AGE = 30 * 86400; /* 30 days, in seconds */
+  function parseRefCode(raw) {
+    if (!raw) return null;
+    raw = String(raw).trim();
+    var m = /[?&]ref=([^&#\s]+)/.exec(raw);
+    if (m) { try { raw = decodeURIComponent(m[1]); } catch (e) { raw = m[1]; } }
+    raw = raw.trim();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw : null;
+  }
+  function setRefStash(ref) {
+    ref = parseRefCode(ref);
+    if (!ref) return false;
+    try { localStorage.setItem('bolk_ref', ref); } catch (e) {}
+    try {
+      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'bolk_ref=' + encodeURIComponent(ref) +
+        '; Max-Age=' + REF_MAX_AGE + '; Path=/; SameSite=Lax' + sec;
+    } catch (e) {}
+    return true;
+  }
+  function getRefStash() {
+    var ref = null;
+    try { ref = localStorage.getItem('bolk_ref'); } catch (e) {}
+    if (!ref) {
+      try {
+        var m = document.cookie.match(/(?:^|;\s*)bolk_ref=([^;]+)/);
+        if (m) ref = decodeURIComponent(m[1]);
+      } catch (e) {}
+    }
+    return parseRefCode(ref);
+  }
+  function clearRefStash() {
+    try { localStorage.removeItem('bolk_ref'); } catch (e) {}
+    try {
+      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'bolk_ref=; Max-Age=0; Path=/; SameSite=Lax' + sec;
+    } catch (e) {}
+  }
   try {
-    var refParam = new URLSearchParams(window.location.search).get('ref');
-    if (refParam) localStorage.setItem('bolk_ref', refParam);
+    var refParam = parseRefCode(new URLSearchParams(window.location.search).get('ref'));
+    if (refParam) setRefStash(refParam);
   } catch (e) {}
   function tryAttachReferral() {
     if (!state.user || !state.user.email_confirmed_at) return;
-    var ref = null;
-    try { ref = localStorage.getItem('bolk_ref'); } catch (e) {}
+    var uid = state.user.id, doneKey = 'bolk_ref_done_' + uid, done = null;
+    try { done = localStorage.getItem(doneKey); } catch (e) {}
+    /* The code she signed up with wins over a link this browser saw. */
+    var ref = (!done && parseRefCode((state.user.user_metadata || {}).bolk_ref)) || getRefStash();
     if (!ref) return;
-    if (ref === state.user.id) { try { localStorage.removeItem('bolk_ref'); } catch (e) {} return; }
+    if (ref === uid) { clearRefStash(); return; }
     sb.rpc('attach_referral', { p_referrer: ref }).then(function (r) {
-      if (!r.error) { try { localStorage.removeItem('bolk_ref'); } catch (e) {} }
+      if (r.error) return;
+      clearRefStash();
+      try { localStorage.setItem(doneKey, '1'); } catch (e) {}
     }, function () { /* keep the stash — a later visit retries */ });
   }
+  /* "Have a friend's code?" — one plain field added to the signup form
+     on every page (the form markup is repeated in each HTML page). */
+  (function addSignupRefField() {
+    var form = document.getElementById('bolk-signup-form');
+    if (!form || document.getElementById('bolk-signup-ref')) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML =
+      '<label class="bolk-sr" for="bolk-signup-ref">Have a friend\'s code?</label>' +
+      '<input type="text" id="bolk-signup-ref" autocomplete="off" placeholder="Have a friend\'s code? (optional)">';
+    var btn = form.querySelector('button[type="submit"]');
+    if (btn) form.insertBefore(wrap, btn); else form.appendChild(wrap);
+  })();
 
   /* The one checkout door: POST the signed-in session's JWT to
      create-checkout and follow the URL it returns. The page never
@@ -1549,11 +1618,13 @@
       '<div id="bolk-gifts-box" class="bolk-dd-sec" hidden></div>' +
       '<div id="bolk-ref-box" class="bolk-dd-sec">' +
         '<div class="bolk-dd-title">💛 Share Book of Life Kids</div>' +
-        '<p class="bolk-note" style="text-align:left">Your personal link — when a friend joins through it and becomes a member, your meter fills.</p>' +
+        '<p class="bolk-note" style="text-align:left">Your personal link — when a friend joins through it, you get 1 drop (the first five friends who join). When a friend becomes a paying member, you get 4 more drops.</p>' +
         '<div class="bolk-ref-row"><input type="text" id="bolk-ref-link" readonly aria-label="Your personal referral link">' +
         '<button type="button" class="bolk-btn small" id="bolk-copy-ref">Copy</button></div>' +
+        '<p class="bolk-note" style="text-align:left">A friend can also type this link or its code in the signup form on their own device.</p>' +
         '<p class="bolk-msg" id="bolk-ref-msg" role="status"></p>' +
-      '</div>';
+      '</div>' +
+      '<div id="bolk-refs-box" class="bolk-dd-sec" hidden></div>';
     var title = $('bolk-account-title');
     if (title && title.parentNode === view) view.insertBefore(head, title.nextSibling);
     else view.insertBefore(head, view.firstChild);
@@ -1565,7 +1636,7 @@
     $('bolk-menu-gifts').addEventListener('click', function () {
       var t = $('bolk-gifts-box');
       if (t && !t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else { var m = $('bolk-meter-box'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else { var m = $('bolk-refs-box'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
     $('bolk-menu-settings').addEventListener('click', function () {
       /* Settings = the same welcome-survey fields, prefilled from the
@@ -1613,11 +1684,14 @@
     }
     if (refEl && !refEl.value) refEl.value = SITE + '/?ref=' + state.user.id;
     renderMeter();
+    renderReferrals();
     renderGifts();
   }
 
-  /* ----- the liquid meter: referrals + gifts fill it; full = one
-     free month, claimed by her own click, bankable (RUNBOOK §2/§8) - */
+  /* ----- the kindness meter (Meter Plan Slice 1): drops from
+     referrals fill it. No free-month claim path and no claim button
+     (the Meter Plan replaces the free-month meter; the Kindness Cup
+     panel comes in Slice 2). ----- */
   function renderMeter() {
     var box = $('bolk-meter-box');
     if (!box || !state.user) return;
@@ -1625,43 +1699,32 @@
       if (r.error || !r.data) { box.hidden = true; return; }
       var d = r.data;
       var units = d.units || 0, full = d.full_at || 10;
-      var banked = d.free_months_banked || 0, awaiting = d.free_months_awaiting_stripe || 0;
       var pct = Math.max(0, Math.min(100, Math.round(100 * units / full)));
-      var h = '<div class="bolk-dd-title">💧 Your free-month meter</div>' +
-        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + units + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Free-month meter">' +
+      box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
+        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + units + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter">' +
         '<div class="bolk-meter-fill" style="width:' + pct + '%"></div></div>' +
-        '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' toward a free month — gifts you give and friends who join through your link fill it.</p>';
-      if (units >= full) {
-        h += '<button type="button" class="bolk-btn small" id="bolk-claim-month">🎁 Claim my free month</button>';
-      }
-      if (banked > 0) {
-        h += '<p class="bolk-note" style="text-align:left">🎁 You have ' + banked + ' free month' + (banked === 1 ? '' : 's') + ' banked.</p>' +
-          '<button type="button" class="bolk-btn small ghost" id="bolk-use-month">Use a free month</button>';
-      }
-      if (awaiting > 0) {
-        h += '<p class="bolk-note" style="text-align:left">Your free month is being applied to your subscription — it lands on your next bill.</p>';
-      }
-      h += '<p class="bolk-msg" id="bolk-meter-msg" role="status"></p>';
+        '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
+      box.hidden = false;
+    }, function () { box.hidden = true; });
+  }
+
+  /* ----- friends who joined through your link: safe view only
+     (my_referrals: display ordinal + state + date; never a friend's
+     name, email, or profile id). ----- */
+  function renderReferrals() {
+    var box = $('bolk-refs-box');
+    if (!box || !state.user) return;
+    sb.rpc('my_referrals').then(function (r) {
+      if (r.error || !r.data || !r.data.length) { box.hidden = true; return; }
+      var label = { signed_up: 'signed up', paying: 'paying member', credited: 'paying member — credited' };
+      var h = '<div class="bolk-dd-sub">Friends who joined through your link</div>';
+      r.data.forEach(function (x) {
+        h += '<div class="bolk-gift-row"><span>Friend ' + esc(x.ordinal) + ' — ' +
+          esc(label[x.state] || x.state) +
+          (x.created_at ? ' · ' + esc(fmtDate(x.created_at)) : '') + '</span></div>';
+      });
       box.innerHTML = h;
       box.hidden = false;
-      var claim = $('bolk-claim-month');
-      if (claim) claim.addEventListener('click', function () {
-        claim.disabled = true;
-        sb.rpc('claim_free_month').then(function (rr) {
-          if (rr.error) { msg('bolk-meter-msg', rr.error.message, 'err'); claim.disabled = false; return; }
-          msg('bolk-meter-msg', 'Your free month is banked. 🎁', 'ok');
-          renderMeter();
-        });
-      });
-      var use = $('bolk-use-month');
-      if (use) use.addEventListener('click', function () {
-        use.disabled = true;
-        sb.rpc('use_free_month').then(function (rr) {
-          if (rr.error) { msg('bolk-meter-msg', rr.error.message, 'err'); use.disabled = false; return; }
-          msg('bolk-meter-msg', (rr.data && rr.data.note) || 'Done.', 'ok');
-          renderMeter();
-        });
-      });
     }, function () { box.hidden = true; });
   }
 
@@ -1842,6 +1905,9 @@
   /* ---------- session bootstrap + auth events ---------- */
   sb.auth.getSession().then(function (r) {
     state.user = r.data.session ? r.data.session.user : null;
+    /* Credit the friend on arrival, not only once she has walked the
+       whole welcome and opened her account panel. */
+    if (state.user) tryAttachReferral();
     if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
