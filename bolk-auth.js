@@ -601,10 +601,15 @@
       }
     }
     msg('bolk-signup-msg', 'Creating your account…');
+    /* The code travels with the account, so confirming the email in
+       another browser or device still credits the friend. */
+    var friendRef = getRefStash();
     sb.auth.signUp({
       email: email,
       password: $('bolk-signup-password').value,
-      options: { emailRedirectTo: SITE + '/' }
+      options: friendRef
+        ? { emailRedirectTo: SITE + '/', data: { bolk_ref: friendRef } }
+        : { emailRedirectTo: SITE + '/' }
     }).then(function (r) {
       if (r.error) { msg('bolk-signup-msg', r.error.message, 'err'); return; }
       // With Confirm email ON there is no usable session yet — the gate.
@@ -1506,11 +1511,19 @@
   } catch (e) {}
   function tryAttachReferral() {
     if (!state.user || !state.user.email_confirmed_at) return;
+    var uid = state.user.id, doneKey = 'bolk_ref_done_' + uid, done = null;
     var ref = getRefStash();
+    if (!ref) {
+      try { done = localStorage.getItem(doneKey); } catch (e) {}
+      if (done) return;
+      ref = parseRefCode((state.user.user_metadata || {}).bolk_ref);
+    }
     if (!ref) return;
-    if (ref === state.user.id) { clearRefStash(); return; }
+    if (ref === uid) { clearRefStash(); return; }
     sb.rpc('attach_referral', { p_referrer: ref }).then(function (r) {
-      if (!r.error) clearRefStash();
+      if (r.error) return;
+      clearRefStash();
+      try { localStorage.setItem(doneKey, '1'); } catch (e) {}
     }, function () { /* keep the stash — a later visit retries */ });
   }
   /* "Have a friend's code?" — one plain field added to the signup form
@@ -1680,7 +1693,7 @@
       box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
         '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + units + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter">' +
         '<div class="bolk-meter-fill" style="width:' + pct + '%"></div></div>' +
-        '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' drops — friends who join through your link and friends who become paying members fill it.</p>';
+        '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
       box.hidden = false;
     }, function () { box.hidden = true; });
   }
