@@ -299,6 +299,13 @@ begin
 end;
 $$;
 
+-- Named here too, so a database that did not have one of these functions yet
+-- gets it with the right access, not with whatever the defaults are.
+revoke execute on function public._kid_check(text, text)
+  from public, anon, authenticated;
+grant execute on function public.kid_enter(text, text) to anon, authenticated;
+grant execute on function public.kid_status(text)      to anon, authenticated;
+
 -- 5. Removed children: visible to their own parent/owner, hidden from rabbis -
 drop policy if exists children_select_parent_owner_or_linked_rabbi on public.children;
 create policy children_select_parent_owner_or_linked_rabbi on public.children
@@ -323,6 +330,9 @@ create policy children_select_parent_owner_or_linked_rabbi on public.children
 -- 6. A sponsored book or track never goes to a removed child -----------------
 -- Same function as 20261222-04-sponsor-release-runner.sql; the only change is
 -- "c.removed_at is null" in both child lookups.
+-- Dropped first: a live copy with another return type cannot be replaced in
+-- place. The daily job calls it by name, so nothing else has to change.
+drop function if exists public.run_daily_sponsor_release(jsonb);
 create or replace function public.run_daily_sponsor_release(p_books jsonb)
 returns table (assignment_id uuid, profile_id uuid, email text,
                kind text, book_key text, child_id uuid)
