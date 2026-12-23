@@ -3489,11 +3489,7 @@ window.PLAY_PACKS={
 })();
 
 </script>
-<!-- ============================================================================
-  Book of Life Kids — corner login panel (HTML + CSS snippet)
-  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
-
-  Paste this whole block ONCE per page, just before <script>
+<script>
 /* Game-kit integration (2026-12-21): the shared feel for every game.
    - a game opening into the stage pops softly and the hint hand
      points at the first piece to touch (it leaves on first touch);
@@ -3534,16 +3530,6 @@ window.PLAY_PACKS={
   }
 })();
 </script>
-</body>, followed by:
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261223b"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -3731,7 +3717,7 @@ window.PLAY_PACKS={
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261223b"></script>
-<script src="bolk-kid.js?v=20261221w"></script>
+<script src="bolk-kid.js?v=20261223d"></script>
 <script src="bolk-play.js?v=20261221w"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
@@ -4103,6 +4089,6 @@ if(window.PLAY_ICONS){for(var _ik in window.PLAY_ICONS){ICONS[_ik]=window.PLAY_I
   if(window.BOLK&&BOLK.client){ BOLK.client.auth.onAuthStateChange(function(){ setTimeout(refreshChip,600); }); }
 })();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=3">
+<link rel="stylesheet" href="bolk-modern.css?v=4">
 </body>
 </html>
