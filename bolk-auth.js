@@ -2379,8 +2379,8 @@
   var FLAG = 'bolkCoverBubble.v1';
   var LEARNING_PAGE = /(?:^|\/)(classroom|listen|haazinu|haazinu-little|vayechi|kid)\.html$/;
   var TEACHERS = {
-    menachem: { name: 'Menachem', initial: 'מ' },
-    rebecca: { name: 'Rebecca', initial: 'ר' }
+    menachem: { name: 'Menachem', face: 'teachers/menachem/face.webp' },
+    rebecca: { name: 'Rebecca', face: 'teachers/rebecca/face.webp' }
   };
   var TEXT = {
     scroll: 'Before we open the scroll, let\u2019s cover our heads \u2014 a kippah, a hat, or a scarf, whatever you have at home. It helps us remember Who we\u2019re learning with.',
@@ -2398,8 +2398,9 @@
 
   /* The child's teacher, from the site's own records (see header). */
   function coverTeacherKey() {
-    var t = null;
-    try {
+    var card = document.getElementById('menachemAv');            /* the Classroom's own card knows best */
+    var t = card && card.getAttribute('data-teacher');
+    if (!t) try {
       var kid = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
       if (kid && kid.teacher) t = kid.teacher;
     } catch (e) {}
@@ -2434,7 +2435,7 @@
     var av = document.createElement('div');
     av.className = 'bcb-avatar';
     av.setAttribute('aria-hidden', 'true');
-    av.textContent = teacher.initial;
+    av.style.backgroundImage = 'url(' + teacher.face + ')';
 
     var body = document.createElement('div');
     body.className = 'bcb-body';
@@ -2452,7 +2453,9 @@
     body.appendChild(ready);
 
     box.appendChild(x);
-    box.appendChild(av);
+    /* In the Classroom the living teacher is already on the page, so
+       the note carries no second picture of the same teacher. */
+    if (!document.getElementById('helperSlot')) box.appendChild(av);
     box.appendChild(body);
     document.body.appendChild(box);
 
