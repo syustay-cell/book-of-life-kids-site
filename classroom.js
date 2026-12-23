@@ -819,6 +819,39 @@
     var go = document.getElementById("continueGo");
     if (go && target) go.addEventListener("click", function () { openLesson(target.L.order, target.step); });
   }
+  /* Resume helper for the family boxes (Serg, 2026-12-23 2:26 PM):
+     the same paceFor()/letterState() gate as the Continue card, for the
+     named profile key, so each box can show the next thing waiting for
+     that child (or for the parent's own profile). */
+  window.BOLK_resumeFor = function (key) {
+    if (GUEST_LOCK) return null;
+    var rec = store.profiles[key];
+    if (!rec) rec = { name: '', done: {} };
+    var pace = paceFor(rec);
+    var target = null, nextComing = null;
+    for (var i = 0; i < LETTERS.length; i++) {
+      var L = LETTERS[i];
+      var st = letterState(rec, L.order, pace);
+      if (st.state === "coming") { if (!nextComing) nextComing = { L: L, st: st }; continue; }
+      if (st.state !== "open" || target) continue;
+      var done = (rec.done && rec.done[L.order]) || [];
+      var step = null;
+      for (var ai = 0; ai < ACT_KEYS.length; ai++) { if (done.indexOf(ACT_KEYS[ai]) < 0) { step = ACT_KEYS[ai]; break; } }
+      if (step) target = { L: L, step: step, done: done };
+    }
+    if (target) {
+      return { order: target.L.order, step: target.step,
+        text: 'Next: ' + target.L.name + ' — ' + actLabel(target.step) + ' (' + target.done.length + ' of 5 stars)' };
+    }
+    if (nextComing) {
+      var msg = nextComing.st.reason === "week"
+        ? 'Everything open is done — ' + nextComing.L.name + ' opens the week of ' + nextComing.st.opens
+        : 'Everything open is done — ' + nextComing.L.name + ' opens when ' + nextComing.st.prev.name + ' is finished';
+      return { order: null, step: null, text: msg };
+    }
+    return { order: null, step: null, text: 'Every letter is mastered — the whole Aleph-Bet is done! 🎉' };
+  };
+  window.BOLK_openLesson = function (order, step) { openLesson(order, step); };
   function renderPath() {
     renderPace();
     renderContinue();
