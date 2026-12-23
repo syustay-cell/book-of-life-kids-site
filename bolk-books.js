@@ -79,6 +79,14 @@
       + '.bolk-celebrate-open{background:#2e9e5b!important;box-shadow:0 3px 0 #237d47!important;color:#fff!important;width:auto;display:inline-flex;margin-top:.15rem}'
       + '.bolk-celebrate-x{position:absolute;top:.3rem;right:.4rem;border:none;background:transparent;color:#b8860b;font-size:1.2rem;line-height:1;padding:.25rem .4rem;cursor:pointer;border-radius:999px}'
       + '.bolk-celebrate-x:hover,.bolk-celebrate-x:focus{background:rgba(184,134,11,.14)}'
+      + '.bolk-book-box{margin:0 0 .45rem;border:1.5px solid #eee3c6;background:linear-gradient(180deg,#fffdf6,#fbf6e7);border-radius:14px;overflow:hidden}'
+      + '.bolk-book-head{display:flex;align-items:center;gap:.5rem;width:100%;text-align:left;font-family:inherit;font-size:.93rem;font-weight:800;color:#3a2a18;background:transparent;border:none;padding:.5rem .65rem;cursor:pointer}'
+      + '.bolk-book-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.bolk-book-ham{flex:0 0 auto;font-size:1.1rem;line-height:1;color:#6b4f26;border:1.5px solid #e7dcc0;border-radius:10px;padding:.12rem .4rem;background:#fffdf4}'
+      + '.bolk-book-box.open .bolk-book-ham{background:#fdf0d0;border-color:#b8860b}'
+      + '.bolk-book-body{display:none;padding:.15rem .65rem .65rem;border-top:1.5px solid rgba(184,134,11,.22)}'
+      + '.bolk-book-box.open .bolk-book-body{display:block}'
+      + '.bolk-book-facts{font-size:.85rem;font-weight:700;color:#6b4f26;margin:.45rem 0 .5rem}'
       + '@media (prefers-reduced-motion: reduce){.bolk-celebrate,.bolk-celebrate-out{animation:none}}';
     document.head.appendChild(st);
   }
@@ -219,10 +227,16 @@
             if (b.page_count) bits.push(b.page_count + (b.page_count === 1 ? ' page' : ' pages'));
             var when = fmtDate(b.created_at);
             if (when) bits.push(when);
-            h += '<div class="bolk-gift-row"><span><strong>' + esc(b.child_name) + '</strong> · ' + esc(title)
-              + (bits.length ? '<br><small>' + esc(bits.join(' · ')) + '</small>' : '')
-              + '</span><button type="button" class="bolk-btn small" data-open-book="' + esc(b.id) + '"'
-              + (bookStoragePath(b) ? '' : ' disabled') + '>📖 Open book</button></div>';
+            /* Closed sliding box (Serg, 2026-12-23 2:26 PM): one line + hamburger
+               handle; tap opens, tap again shuts; one book open at a time. */
+            h += '<div class="bolk-book-box" data-book-box="' + esc(b.id) + '">'
+              + '<button type="button" class="bolk-book-head" data-book-toggle="' + esc(b.id) + '" aria-expanded="false">'
+              + '<span class="bolk-book-line"><strong>' + esc(b.child_name) + '</strong> · ' + esc(title) + '</span>'
+              + '<span class="bolk-book-ham" aria-hidden="true">☰</span></button>'
+              + '<div class="bolk-book-body">'
+              + '<div class="bolk-book-facts">' + (bits.length ? esc(bits.join(' · ')) : 'Personalized book') + '</div>'
+              + '<button type="button" class="bolk-btn small" data-open-book="' + esc(b.id) + '"'
+              + (bookStoragePath(b) ? '' : ' disabled') + '>📖 Open book</button></div></div>';
           });
           h += '<p class="bolk-note" style="text-align:left">Each book opens with a private link that works for 5 minutes.</p>'
             + '<p class="bolk-msg" id="bolk-books-msg" role="status"></p>';
@@ -262,6 +276,20 @@
       lastCelebrations = {};
       var b0 = $('bolk-books-box');
       if (b0) b0.innerHTML = '';
+      return;
+    }
+    var bkToggle = t.closest('[data-book-toggle]');
+    if (bkToggle) {
+      var bkId = bkToggle.getAttribute('data-book-toggle');
+      var boxes = document.querySelectorAll('.bolk-book-box');
+      var wasOpen = false;
+      boxes.forEach(function (bx) { if (bx.classList.contains('open') && bx.getAttribute('data-book-box') === bkId) wasOpen = true; });
+      boxes.forEach(function (bx) {
+        var on = !wasOpen && bx.getAttribute('data-book-box') === bkId;
+        bx.classList.toggle('open', on);
+        var hd = bx.querySelector('.bolk-book-head');
+        if (hd) hd.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
       return;
     }
     var openBtn = t.closest('[data-open-book]');
