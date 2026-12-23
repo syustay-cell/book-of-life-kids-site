@@ -393,7 +393,7 @@
           curVerse=vref;
           versesEl.querySelectorAll('.lp-verse').forEach(function(d){d.classList.remove('active');});
           var vd=document.getElementById('lp-verse-'+vref.replace(':','-'));
-          if(vd){vd.classList.add('active');vd.scrollIntoView({block:'center',behavior:'smooth'});}
+          if(vd){vd.classList.add('active');if(!audio.paused&&!audio.ended)vd.scrollIntoView({block:'center',behavior:'smooth'});}
         }
       }
     }
