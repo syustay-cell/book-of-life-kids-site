@@ -224,23 +224,17 @@
          A separate door from "add a child": the giver pays ONE charge
          for exactly the chosen term; no subscription is ever created
          on her card (Billing-Integrity Law). The friend claims the
-         gift inside her own account. -->
+         gift inside her own account. Gifts are membership/digital only:
+         no box children are offered or sold (Serg, 2026-12-22). -->
     <div id="gift" class="calc-wrap">
       <div class="kicker">Gift a Membership</div>
       <h2>Gift Book of Life Kids to a friend</h2>
-      <p class="lede">Her family, your kindness. Choose how many of her children get a box and how long the gift runs — she claims it inside her own free account, and her children get their own keys, progress, and certificates. You never see their progress; the gift is the whole of it.</p>
+      <p class="lede">Her family, your kindness. Choose how long the gift runs — the gift gives samples and previews of every book and movie for every child in her family (no printed boxes). She claims it inside her own free account, and her children get their own keys, progress, and certificates. You never see their progress; the gift is the whole of it.</p>
       <div class="card calc-card">
         <label class="calc-label" for="gift-name">Her name</label>
         <input class="calc-input" type="text" id="gift-name" autocomplete="name" placeholder="Her name">
         <label class="calc-label" for="gift-email">Her email</label>
         <input class="calc-input" type="email" id="gift-email" autocomplete="email" placeholder="Her email — her gift waits for this address">
-        <span class="calc-label">How many of her children get a box?</span>
-        <div class="calc-stepper">
-          <button type="button" id="gift-minus" aria-label="One fewer child">−</button>
-          <span id="gift-count">1</span>
-          <button type="button" id="gift-plus" aria-label="One more child">+</button>
-        </div>
-        <div id="gift-kidnames"></div>
         <span class="calc-label">How long should the gift run?</span>
         <div class="gift-terms" role="group" aria-label="Gift length">
           <button type="button" data-term="1">1 month</button>
@@ -250,7 +244,7 @@
           <button type="button" data-term="12" class="gift-year">Full year — pay for 10 months, she gets 12</button>
         </div>
         <div class="calc-receipt" id="gift-receipt" aria-live="polite"></div>
-        <p class="gift-once">One charge today for the whole gift. It never renews on your card.</p>
+        <p class="gift-once">One charge today for the whole gift. It never renews on your card. Samples and previews only — no printed boxes are included.</p>
         <p class="center"><button class="cta" id="gift-start" type="button">Give the gift</button></p>
         <p class="calc-msg" id="gift-msg" role="status"></p>
       </div>
@@ -604,38 +598,13 @@
   });
 
   /* ---------------- the gift door ---------------- */
-  var giftCount = 1, giftTerm = 3;
-  function giftNames() {
-    var out = [];
-    for (var i = 0; i < giftCount; i++) {
-      var inp = $('gift-kid-' + i);
-      var v = inp ? inp.value.trim() : '';
-      out.push(v || 'Child ' + (i + 1));
-    }
-    return out;
-  }
-  function renderGift() {
-    var namesBox = $('gift-kidnames');
-    var prev = [];
-    namesBox.querySelectorAll('input').forEach(function (inp) { prev.push(inp.value); });
-    if (giftCount > 0) {
-      var h = '<span class="calc-label">Their names, for the receipt (optional)</span>';
-      for (var i = 0; i < giftCount; i++) {
-        h += '<input class="calc-input" type="text" id="gift-kid-' + i + '" placeholder="Child ' + (i + 1) + '’s name" value="' + esc(prev[i] || '') + '">';
-      }
-      namesBox.innerHTML = h;
-      namesBox.querySelectorAll('input').forEach(function (inp) { inp.addEventListener('input', renderGiftReceipt); });
-    } else {
-      namesBox.innerHTML = '';
-    }
-    renderGiftReceipt();
-  }
+  /* Gifts are membership/digital only: no box children (Serg, 2026-12-22). */
+  var giftTerm = 3;
   function renderGiftReceipt() {
-    var names = giftNames();
-    var monthly = monthlyCents(giftCount);
+    var monthly = monthlyCents(0);
     var chargedMonths = giftTerm === 12 ? 10 : giftTerm;
     var total = monthly * chargedMonths;
-    var h = receiptLines(giftCount, names).map(function (L) {
+    var h = receiptLines(0, []).map(function (L) {
       return '<div class="calc-line"><span>' + esc(L.label) + '</span><strong>' + dollars(L.cents) + ' a month</strong></div>';
     }).join('');
     h += '<div class="calc-line"><span>' + (giftTerm === 12 ? 'For 12 months — you pay for 10' : 'For ' + giftTerm + ' month' + (giftTerm === 1 ? '' : 's')) + '</span><strong>' + dollars(monthly) + ' × ' + chargedMonths + '</strong></div>';
@@ -643,8 +612,6 @@
     $('gift-receipt').innerHTML = h;
     $('gift-start').textContent = 'Give the gift — ' + dollars(total) + ' today';
   }
-  $('gift-minus').addEventListener('click', function () { if (giftCount > 0) giftCount--; $('gift-count').textContent = giftCount; renderGift(); });
-  $('gift-plus').addEventListener('click', function () { if (giftCount < 12) giftCount++; $('gift-count').textContent = giftCount; renderGift(); });
   document.querySelectorAll('.gift-terms [data-term]').forEach(function (b) {
     b.addEventListener('click', function () {
       giftTerm = parseInt(b.getAttribute('data-term'), 10);
@@ -668,7 +635,7 @@
     btn.disabled = true;
     $('gift-msg').textContent = 'Opening your secure checkout…';
     BOLK.startCheckout({
-      mode: 'gift', child_count: giftCount, box_child_names: giftNames(),
+      mode: 'gift', child_count: 0, box_child_names: [],
       term_months: giftTerm, receiver_name: name, receiver_email: email
     }).catch(function (e) {
       $('gift-msg').textContent = e.message || 'Checkout could not start just now — please try again.';
@@ -720,7 +687,7 @@
       var strip = $('bolk-welcome-strip');
       if (strip) {
         strip.innerHTML = '<div class="bws-sun" aria-hidden="true">💝</div>' +
-          '<p><strong>Your gift is given.</strong> When your friend signs in with the email you gave, her gift is waiting inside her own account — her children get their own keys, progress, and certificates. You will find the gift any time under <strong>Gifts you\'ve given</strong> in your account corner.</p>';
+          '<p><strong>Your gift is given.</strong> When your friend signs in with the email you gave, her gift is waiting inside her own account — samples and previews of every book and movie for every child in her family (no printed boxes), plus their own keys, progress, and certificates. You will find the gift any time under <strong>Gifts you\'ve given</strong> in your account corner.</p>';
         strip.hidden = false;
       }
     }
@@ -762,7 +729,7 @@
     } else {
       renderCalcKids();
     }
-    renderGift();
+    renderGiftReceipt();
     feelingLaw();
   });
 })();
