@@ -148,19 +148,46 @@ grant execute on function public.restore_child(uuid) to authenticated;
 
 -- Purge after the 30-day window (service_role / scheduled job only).
 -- Books survive this hard delete: personalized_books.child_id is SET NULL.
+-- A child is kept longer while a paid book is still being made (its result
+-- is saved by child id), or while a monthly box was made in the last 40 days:
+-- a renewal that names a missing child fails for the WHOLE family's order.
+-- The child's learning and game records go too, unless another child row of
+-- the family has the same name and birth date (removed, then added again).
 create or replace function public.purge_removed_children()
 returns int
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare n int;
+declare
+  c public.children;
+  k text;
+  n int := 0;
 begin
-  delete from public.children
-   where removed_at is not null
-     and not is_parent
-     and removed_at < now() - interval '30 days';
-  get diagnostics n = row_count;
+  for c in
+    select ch.* from public.children ch
+     where ch.removed_at is not null
+       and not ch.is_parent
+       and ch.removed_at < now() - interval '30 days'
+       and not exists (
+         select 1 from public.personalized_books b
+          where b.child_id = ch.id
+            and (b.status in ('generating','held_for_review')
+                 or b.created_at > now() - interval '40 days'))
+     for update
+  loop
+    k := public._kid_child_key(c);
+    if not exists (select 1 from public.children o
+                    where o.parent_id = c.parent_id and o.id <> c.id
+                      and public._kid_child_key(o) = k) then
+      delete from public.classroom_progress where profile_id = c.parent_id and child_key = k;
+      delete from public.game_scores        where profile_id = c.parent_id and child_key = k;
+      delete from public.score_cards        where profile_id = c.parent_id and child_key = k;
+      delete from public.game_star_events   where profile_id = c.parent_id and child_key = k;
+    end if;
+    delete from public.children where id = c.id;
+    n := n + 1;
+  end loop;
   return n;
 end;
 $$;
@@ -292,3 +319,180 @@ create policy children_select_parent_owner_or_linked_rabbi on public.children
       )
     )
   );
+
+-- 6. A sponsored book or track never goes to a removed child -----------------
+-- Same function as 20261222-04-sponsor-release-runner.sql; the only change is
+-- "c.removed_at is null" in both child lookups.
+create or replace function public.run_daily_sponsor_release(p_books jsonb)
+returns table (assignment_id uuid, profile_id uuid, email text,
+               kind text, book_key text, child_id uuid)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  cap int;
+  fam record;
+  cand jsonb;
+  target_child uuid;
+  unit_row public.sponsor_units%rowtype;
+  new_assignment uuid;
+  released_today int;
+begin
+  if coalesce((select (value)::boolean from public.settings
+               where key = 'sponsor_release_enabled'), true) = false then
+    return;
+  end if;
+
+  select coalesce((select (value)::int from public.settings
+                   where key = 'sponsor_release_per_family_per_day'), 1)
+    into cap;
+
+  -- Serialize release runs: two runners firing at once must not
+  -- double-assign a unit or double-release to a family.
+  perform pg_advisory_xact_lock(hashtext('bolk_sponsor_release'));
+
+  -- ---- Book lane -------------------------------------------------------
+  for fam in
+    select sl.profile_id, p.email
+    from public.sponsor_list sl
+    join public.profiles p on p.id = sl.profile_id
+    where sl.status = 'waiting'
+    order by sl.joined_at asc
+  loop
+    select count(*) into released_today
+      from public.sponsor_assignments sa
+      where sa.profile_id = fam.profile_id
+        and sa.kind = 'book'
+        and sa.released_on = current_date;
+    if released_today >= cap then
+      continue;
+    end if;
+
+    -- First candidate book this family can still receive: a child in
+    -- the book's lane who does not already have that book.
+    target_child := null;
+    book_key := null;
+    for cand in select * from jsonb_array_elements(coalesce(p_books, '[]'::jsonb))
+    loop
+      select c.id into target_child
+        from public.children c
+        where c.parent_id = fam.profile_id
+          and not c.is_parent
+          and c.removed_at is null
+          and c.lane = cand->>'lane'
+          and not exists (
+            select 1 from public.sponsor_assignments sa
+            where sa.profile_id = fam.profile_id
+              and sa.book_key = cand->>'book_key')
+        order by c.created_at
+        limit 1;
+      if target_child is not null then
+        book_key := cand->>'book_key';
+        exit;
+      end if;
+    end loop;
+    if target_child is null then
+      continue;  -- nothing new for this family today; place in line kept
+    end if;
+
+    select * into unit_row
+      from public.sponsor_units su
+      where su.kind = 'book' and su.status = 'available'
+      order by su.created_at
+      limit 1
+      for update skip locked;
+    if not found then
+      exit;  -- pool is empty: stop quietly; the meter does not move
+    end if;
+
+    update public.sponsor_units
+       set status = 'assigned', assigned_at = now()
+     where id = unit_row.id;
+
+    insert into public.sponsor_assignments
+      (unit_id, profile_id, child_id, kind, book_key, digital_sent_at)
+    values
+      (unit_row.id, fam.profile_id, target_child, 'book', book_key, now())
+    returning id into new_assignment;
+
+    update public.sponsor_list
+       set last_release_on = current_date
+     where sponsor_list.profile_id = fam.profile_id;
+
+    assignment_id := new_assignment;
+    profile_id    := fam.profile_id;
+    email         := fam.email;
+    kind          := 'book';
+    child_id      := target_child;
+    return next;
+  end loop;
+
+  -- ---- Bar Mitzvah track lane ------------------------------------------
+  for fam in
+    select sl.profile_id, p.email
+    from public.sponsor_list sl
+    join public.profiles p on p.id = sl.profile_id
+    where sl.status = 'waiting'
+    order by sl.joined_at asc
+  loop
+    select c.id into target_child
+      from public.children c
+      where c.parent_id = fam.profile_id
+        and not c.is_parent
+        and c.removed_at is null
+        and c.lane = '12+'
+        and not exists (
+          select 1 from public.sponsor_assignments sa
+          where sa.child_id = c.id and sa.kind = 'bar_mitzvah_track')
+      order by c.created_at
+      limit 1;
+    if target_child is null then
+      continue;
+    end if;
+
+    select * into unit_row
+      from public.sponsor_units su
+      where su.kind = 'bar_mitzvah_track' and su.status = 'available'
+      order by su.created_at
+      limit 1
+      for update skip locked;
+    if not found then
+      exit;  -- no funded tracks waiting: lane rests, honestly
+    end if;
+
+    update public.sponsor_units
+       set status = 'assigned', assigned_at = now()
+     where id = unit_row.id;
+
+    insert into public.sponsor_assignments
+      (unit_id, profile_id, child_id, kind, book_key, digital_sent_at)
+    values
+      (unit_row.id, fam.profile_id, target_child, 'bar_mitzvah_track', null, now())
+    returning id into new_assignment;
+
+    assignment_id := new_assignment;
+    profile_id    := fam.profile_id;
+    email         := fam.email;
+    kind          := 'bar_mitzvah_track';
+    book_key      := null;
+    child_id      := target_child;
+    return next;
+  end loop;
+
+  return;
+end;
+$$;
+revoke execute on function public.run_daily_sponsor_release(jsonb)
+  from public, anon, authenticated;
+grant  execute on function public.run_daily_sponsor_release(jsonb)
+  to service_role;
+
+-- 7. Nothing else runs the purge, so schedule it (daily, 08:20 UTC).
+--    Scheduling under an existing name replaces that job.
+create extension if not exists pg_cron;
+select cron.schedule(
+  'bolk-purge-removed-children',
+  '20 8 * * *',
+  'select public.purge_removed_children()'
+);

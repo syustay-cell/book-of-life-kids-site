@@ -354,7 +354,8 @@ Deno.serve(async (req) => {
       // them. Every box must name a different real child of this account.
       const { data: kids, error: kidsErr } = await admin.from("children")
         .select("id, name")
-        .eq("parent_id", profileId).eq("is_parent", false);
+        .eq("parent_id", profileId).eq("is_parent", false)
+        .is("removed_at", null);
       if (kidsErr || !kids) {
         console.error("children lookup failed", kidsErr);
         return json({ error: "could not verify your children" }, 500);
@@ -594,6 +595,7 @@ Deno.serve(async (req) => {
       const { data: child, error: cErr } = await admin.from("children")
         .select("id, name, lane, birth_date")
         .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
+        .is("removed_at", null)
         .maybeSingle();
       if (cErr || !child) {
         return json({ error: "pick one of your children first" }, 400);

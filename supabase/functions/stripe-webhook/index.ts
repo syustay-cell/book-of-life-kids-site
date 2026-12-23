@@ -302,12 +302,14 @@ async function assembleGenChildren(
   const failed: GenFailure[] = [];
   const packages = await packageByLane();
   const { data: kids, error } = await admin.from("children")
-    .select("id, name, birth_date, born_after_sunset, lane")
+    .select("id, name, birth_date, born_after_sunset, lane, removed_at")
     .eq("parent_id", profileId).eq("is_parent", false)
     .order("created_at");
   if (error) throw error;
   // (c) the box count: queue ONLY the children whose boxes were paid for.
-  let kidRows = kids || [];
+  // A child named on the order still counts after being removed from the
+  // account: that box is paid for. With no names, only current children do.
+  let kidRows = (kids || []).filter((k) => box.childIds.length || !k.removed_at);
   if (box.childIds.length) {
     const named = kidRows.filter((k) => box.childIds.includes(k.id as string));
     if (box.childIds.length !== box.count || named.length !== box.count) {
