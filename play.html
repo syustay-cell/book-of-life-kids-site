@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
-<meta name="description" content="The Book of Life Kids play room — real kosher games from the Parsha: first words for little ones, memory pairs, word searches in English and Hebrew letters, mazes, word scrambles and crosswords, and a picture puzzle made from the real cover of our Ha’azinu book. This shelf tells the story of Vayigash. Free previews for everyone.">
+<meta name="description" content="The Book of Life Kids play room — real kosher games from the Parsha: first words for little ones, memory pairs, word searches in English and Hebrew letters, mazes, word scrambles and crosswords, and a picture puzzle made from the real cover of our Ha’azinu book. This shelf tells the story of the week's Parsha. Free previews for everyone.">
 <link rel="canonical" href="https://bookoflifekids.com/play.html">
 <meta property="og:title" content="Play · Book of Life Kids">
-<meta property="og:description" content="The Book of Life Kids play room — real kosher games from the Parsha: first words for little ones, memory pairs, word searches in English and Hebrew letters, mazes, word scrambles and crosswords, and a picture puzzle made from the real cover of our Ha’azinu book. This shelf tells the story of Vayigash. Free previews for everyone.">
+<meta property="og:description" content="The Book of Life Kids play room — real kosher games from the Parsha: first words for little ones, memory pairs, word searches in English and Hebrew letters, mazes, word scrambles and crosswords, and a picture puzzle made from the real cover of our Ha’azinu book. This shelf tells the story of the week's Parsha. Free previews for everyone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bookoflifekids.com/play.html">
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
@@ -118,6 +118,7 @@
   .play-hero-icon{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:4.2rem;height:4.2rem;border-radius:50%;background:var(--parchment);border:2px solid #efe3c8;font-size:2.5rem;line-height:1}
   .play-hero h2{text-align:left;margin:0;font-size:clamp(1.7rem,5.5vw,2.3rem)}
   .play-parsha{color:#6b4f26;font-size:1rem;margin-top:.1rem}
+.play-note{margin:2px 0 0;font-size:.86rem;color:#6b4f26}
   .shelf-sub{text-align:center;color:#6b4f26;font-size:.95rem;margin-top:.8rem}
   .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
   .stage-bar h3{margin:0;font-size:clamp(1.2rem,3.5vw,1.5rem)}
@@ -289,7 +290,8 @@
       <span class="play-hero-icon" aria-hidden="true">🧩</span>
       <div>
         <h2>The Play Room</h2>
-        <p class="play-parsha">This week's Parsha · <strong>Vayigash</strong> <span lang="he">וַיִּגַּשׁ</span></p>
+        <p class="play-parsha" id="play-parsha-line">This week's Parsha</p>
+    <p class="play-note" id="play-pack-note" hidden></p>
       </div>
     </div>
     <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. Every game marked Free preview is open for everyone, right here on this page — and the members’ shelf stands right beside it. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
@@ -628,19 +630,2045 @@
 })();
 </script>
 <script>
+/* ===== Play Room rotation — Fix F8 (2026-12-23) =====
+   ONE rotation source for the Play page, mirroring BOLK_SHELF_WEEKS in
+   books.html: one row per week — Parsha (English + Hebrew), Hebrew date,
+   Shabbat date, the pack that week plays, and a proofed flag. The header
+   and the pack are rendered from the CURRENT week's proofed row only.
+   If the current week's pack is not proofed yet (or does not exist), the
+   page keeps the most recent proofed pack and labels it truthfully —
+   one Parsha's games are never called by another Parsha's name. */
+window.PLAY_WEEKS=[
+ {"parshaId":"vayigash","name":"Vayigash","hebrew":"וַיִּגַּשׁ","hebrewDate":"9 Tevet 5787","shabbat":"2026-12-19","shabbatEn":"Saturday, December 19, 2026","pack":"vayigash","proofed":true},
+ {"parshaId":"vayechi","name":"Vayechi","hebrew":"וַיְחִי","hebrewDate":"16 Tevet 5787","shabbat":"2026-12-26","shabbatEn":"Saturday, December 26, 2026","pack":"vayechi","proofed":false},
+ {"parshaId":"shemot","name":"Shemot","hebrew":"שְׁמוֹת","hebrewDate":"23 Tevet 5787","shabbat":"2027-01-02","shabbatEn":"Saturday, January 2, 2027","pack":null,"proofed":false}
+];
+window.PLAY_PACKS={
+ "vayigash":{
+   "id":"vayigash","name":"Vayigash","hebrew":"וַיִּגַּשׁ",
+   "pm":[
+    {heb:'וַיִּגַּשׁ',tr:'Vayigash',en:'and he approached',icon:'👣'},
+    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
+    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
+    {heb:'פַּרְעֹה',tr:'Paroh',en:'Pharaoh',icon:'👑'}
+  ],
+   "pmWin":"🎉 You matched every word of Vayigash! ⭐ 10 points",
+   "mm":[
+    {heb:'תְּבוּאָה',tr:'Tevuah',en:'Grain',icon:'🌾'},
+    {heb:'יוֹסֵף',tr:'Yosef',en:'Joseph',icon:'⭐'},
+    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
+    {heb:'נֶפֶשׁ',tr:'Nefesh',en:'a soul, a person',icon:'❤️'},
+    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
+    {heb:'עֲגָלוֹת',tr:'Agalot',en:'Wagons',icon:'<svg viewBox="0 0 48 48" width="1.5em" height="1.5em" aria-hidden="true"><g fill="none" stroke="#8a5a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h25l-3.5 13h-18z" fill="#d9a441"/><path d="M30 18l13-5"/><circle cx="13" cy="35" r="5.5" fill="#fff8e6"/><circle cx="31" cy="35" r="5.5" fill="#fff8e6"/><path d="M13 29.5v11M31 29.5v11" stroke-width="1.5"/></g></svg>'}
+  ],
+   "mmWin":"🎉 <span lang=\"he\">אֲנִי יוֹסֵף</span> — Ani Yosef — “I am Yosef!” You found every pair in {flips} flips. ⭐ 15 points",
+   "games":[{"access": "preview", "ages": "5–12", "engineId": 8, "goal": "Find Vayigash's hidden words. Tap the first and last letter of each word.", "grid": [["Y", "L", "N", "V", "C", "F", "E", "L", "S"], ["A", "E", "E", "E", "I", "L", "G", "Z", "Z"], ["G", "G", "H", "F", "F", "U", "M", "B", "K"], ["A", "A", "O", "U", "E", "E", "R", "L", "T"], ["L", "Z", "L", "S", "D", "D", "S", "Y", "E"], ["O", "I", "I", "H", "H", "A", "I", "H", "V"], ["T", "L", "U", "F", "T", "E", "H", "K", "U"], ["T", "Y", "J", "U", "M", "H", "N", "M", "A"], ["E", "O", "G", "Y", "C", "W", "G", "S", "H"]], "kind": "wordsearch", "placements": [[[0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7]], [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], [[3, 8], [4, 8], [5, 8], [6, 8], [7, 8], [8, 8]], [[2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [7, 6]], [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]]], "points": 15, "prefix": "ws1", "starNote": "Find them all for the star set.", "title": "Vayigash Word Search — First Taste", "words": ["Nefesh — a soul, a person", "Yehudah — Judah, the brave brother", "Tevuah — grain", "Goshen — Goshen, the family's new home", "Agalot — wagons"]}, {"access": "preview", "ages": "5–12", "engineId": 9, "goal": "Flip the cards and pair every Hebrew word of Vayigash with its picture.", "kind": "memory", "points": 15, "prefix": "mm1", "rounds": [{"pairs": [{"en": "Egypt", "heb": "מִצְרַיִם", "icon": "Pyramid", "tr": "Mitzrayim"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}, {"en": "Judah, the brave brother", "heb": "יְהוּדָה", "icon": "Shield", "tr": "Yehudah"}, {"en": "he wept", "heb": "בָּכָה", "icon": "Droplets", "tr": "Bachah"}, {"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}]}], "starNote": "Fewer flips, more stars. Best flip count is saved per board.", "title": "Vayigash Memory — First Pairs"}, {"access": "preview", "ages": "5–12", "endLabel": "Goshen in Egypt", "engineId": 11, "goal": "Guide Yosef's wagons down the road from Chevron to Goshen, carrying the good news home: Yosef is alive!", "kind": "maze", "points": 10, "prefix": "mz1", "stages": [{"grid": ["###############", "#S..#.#.......#", "###.#.#.###.#.#", "#.#.#...#.#.#.#", "#.#.###.#.#.#.#", "#.#...#...#.#.#", "#.###.###.#.#.#", "#.....#...#.#.#", "#.#########.#.#", "#.......#...#.#", "#######.#.###.#", "#.......#.#.#.#", "#.#######.#.#.#", "#.........#..E#", "###############"], "solutionLength": 69}], "starNote": "Shorter paths earn more stars. Your best step count is saved.", "startLabel": "Chevron — Yaakov's home", "title": "Vayigash Maze — the First Road"}, {"access": "preview", "ages": "5–12", "engineId": 4, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "IPOSTRCEATD"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "ANIGR"}, {"answer": "TEARSOFJOY", "hint": "A thing in the story of Vayigash", "scrambled": "JYAESOFORT"}, {"answer": "ANIYOSEF", "hint": "אֲנִי יוֹסֵף — I am Joseph!", "scrambled": "YANSIFEO"}], "kind": "scramble", "points": 12, "prefix": "sc1", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Untangle Vayigash — First Words"}, {"access": "preview", "ages": "5–12", "doneNote": "Yosef reveals himself to his brothers", "engineId": 13, "goal": "Piece together Vayigash's scene: Yosef, in white-and-gold Egyptian royal dress, opening his arms to his stunned brothers in plain earth-tone robes in the palace hall, tears of joy on his face — the Vayigash book cover art: Yosef reveals himself to his brothers.", "image": "https://bookoflifekids.com/images/vayigash-cover.jpg", "imageCrop": "center", "kind": "jigsaw", "n": 3, "points": 15, "prefix": "jg1", "starNote": "Fewer swaps, more stars. The finished scene tells its story.", "title": "Vayigash Jigsaw — First Pieces"}, {"access": "member", "ages": "5–12", "engineId": 6, "goal": "Find Vayigash's hidden words. Tap the first and last letter of each word.", "grid": [["R", "K", "P", "R", "P", "B", "R", "W", "R", "G", "P"], ["I", "K", "M", "D", "A", "G", "A", "L", "O", "T", "X"], ["M", "F", "N", "E", "F", "E", "S", "H", "X", "G", "O"], ["I", "O", "A", "V", "G", "A", "X", "C", "D", "K", "G"], ["T", "Y", "Y", "N", "H", "G", "O", "S", "H", "E", "N"], ["Z", "Q", "E", "O", "I", "S", "P", "A", "R", "O", "H"], ["R", "U", "F", "H", "S", "Y", "E", "R", "E", "T", "Z"], ["A", "O", "W", "L", "U", "E", "O", "W", "M", "F", "C"], ["Y", "O", "E", "A", "U", "D", "F", "S", "P", "Z", "H"], ["I", "K", "B", "A", "C", "H", "A", "H", "E", "Q", "R"], ["M", "Y", "U", "R", "I", "M", "O", "H", "X", "F", "T"]], "kind": "wordsearch", "placements": [[[5, 6], [5, 7], [5, 8], [5, 9], [5, 10]], [[2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7]], [[3, 2], [4, 3], [5, 4], [6, 5], [7, 6], [8, 7], [9, 8], [10, 9]], [[9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7]], [[4, 5], [4, 6], [4, 7], [4, 8], [4, 9], [4, 10]], [[1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9]], [[4, 1], [5, 2], [6, 3], [7, 4], [8, 5], [9, 6], [10, 7]], [[4, 2], [5, 3], [6, 4], [7, 5], [8, 6]], [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0]], [[6, 6], [6, 7], [6, 8], [6, 9], [6, 10]]], "points": 40, "prefix": "ws2", "starNote": "Find them all for the star set; a bonus word from the Parsha hides unlisted.", "title": "Vayigash Word Search — the Full Hunt", "words": ["Paroh — Pharaoh", "Nefesh — a soul, a person", "Ani Yosef — I am Joseph!", "Bachah — he wept", "Goshen — Goshen, the family's new home", "Agalot — wagons", "Yehudah — Judah, the brave brother", "Yosef — Joseph", "Mitzrayim — Egypt", "Eretz — land"]}, {"access": "member", "ages": "5–12", "engineId": 5, "goal": "Flip the cards and pair every Hebrew word of Vayigash with its picture.", "kind": "memory", "points": 40, "prefix": "mm2", "rounds": [{"pairs": [{"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "and he approached", "heb": "וַיִּגַּשׁ", "icon": "Footprints", "tr": "Vayigash"}, {"en": "he wept", "heb": "בָּכָה", "icon": "Droplets", "tr": "Bachah"}, {"en": "Donkeys", "heb": "חֲמֹרִים", "icon": "Package", "tr": "Chamorim"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}, {"en": "land", "heb": "אֶרֶץ", "icon": "Map", "tr": "Eretz"}]}, {"pairs": [{"en": "Silver goblet", "heb": "גָּבִיעַ", "icon": "Wine", "tr": "Gavia"}, {"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "a soul, a person", "heb": "נֶפֶשׁ", "icon": "Heart", "tr": "Nefesh"}, {"en": "Donkeys", "heb": "חֲמֹרִים", "icon": "Package", "tr": "Chamorim"}, {"en": "Judah, the brave brother", "heb": "יְהוּדָה", "icon": "Shield", "tr": "Yehudah"}, {"en": "Joseph", "heb": "יוֹסֵף", "icon": "Star", "tr": "Yosef"}, {"en": "Pharaoh's ring", "heb": "טַבַּעַת", "icon": "Crown", "tr": "Tabaat"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}]}, {"pairs": [{"en": "land", "heb": "אֶרֶץ", "icon": "Map", "tr": "Eretz"}, {"en": "I am Joseph!", "heb": "אֲנִי יוֹסֵף", "icon": "Sparkles", "tr": "Ani Yosef"}, {"en": "Pharaoh's ring", "heb": "טַבַּעַת", "icon": "Crown", "tr": "Tabaat"}, {"en": "Grain", "heb": "תְּבוּאָה", "icon": "Wheat", "tr": "Tevuah"}, {"en": "Silver goblet", "heb": "גָּבִיעַ", "icon": "Wine", "tr": "Gavia"}, {"en": "and he approached", "heb": "וַיִּגַּשׁ", "icon": "Footprints", "tr": "Vayigash"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}, {"en": "Fields of Goshen", "heb": "שָׂדוֹת", "icon": "Sprout", "tr": "Sadot"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}, {"en": "Striped coat", "heb": "כְּתֹנֶת", "icon": "Shirt", "tr": "Ketonet"}]}], "starNote": "Fewer flips, more stars. Best flip count is saved per board.", "title": "Vayigash Memory Master — Three Boards"}, {"access": "member", "ages": "5–12", "endLabel": "Goshen in Egypt", "engineId": 7, "goal": "Guide Yosef's wagons down the road from Chevron to Goshen, carrying the good news home: Yosef is alive!", "kind": "maze", "points": 40, "prefix": "mz2", "stages": [{"grid": ["###############", "#S......#.....#", "#######.#.###.#", "#.#...#.#.#...#", "#.#.#.#.#.#.###", "#.#.#...#.#...#", "#.#.#####.###.#", "#...#...#...#.#", "#.#####.#.###.#", "#.....#...#...#", "#####.#####.#.#", "#...#.......#.#", "#.#.#########.#", "#.#..........E#", "###############"], "solutionLength": 45}, {"grid": ["###################", "#S....#.....#.....#", "#####.#.#.#.###.#.#", "#.....#.#.#...#.#.#", "#.#####.#.###.#.###", "#.#.....#...#.#...#", "#.#.#######.#.###.#", "#.#.....#.#.#.....#", "#.#####.#.#.#####.#", "#.#...#...#...#.#.#", "#.#.#.#####.#.#.#.#", "#...#.....#.#.#...#", "#########.#.#.#.###", "#.#.....#.#.#.#...#", "#.#.###.#.###.###.#", "#.#...#...#...#...#", "#.###.#####.###.###", "#...........#....E#", "###################"], "solutionLength": 109}, {"grid": ["#######################", "#S..#...............#.#", "###.#.#####.#######.#.#", "#...#...#...#.....#.#.#", "#.#######.###.###.#.#.#", "#.#...#...#...#...#...#", "#.#.#.#.###.#.###.###.#", "#...#...#.#.#...#.#.#.#", "#########.#.###.#.#.#.#", "#...........#...#...#.#", "#######.#####.#.#####.#", "#.....#.#...#.#.#.....#", "#.###.###.#.#.###.#####", "#.#.#.....#.#.#...#...#", "#.#.#######.#.#.###.###", "#.#...........#...#...#", "#.###.###########.#.#.#", "#...#.#.........#.#.#.#", "###.#.#.#####.###.###.#", "#...#.#.....#.....#...#", "#.#########.#######.#.#", "#...................#E#", "#######################"], "solutionLength": 101}], "starNote": "Shorter paths earn more stars. Your best step count is saved.", "startLabel": "Chevron — Yaakov's home", "title": "Vayigash Maze Adventure — the Whole Journey"}, {"access": "member", "ages": "5–12", "engineId": 10, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "AGALOT", "hint": "עֲגָלוֹת — wagons", "scrambled": "TALOGA"}, {"answer": "BACHAH", "hint": "בָּכָה — he wept", "scrambled": "ABCAHH"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "IRANG"}, {"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "CAIETSRDOTP"}, {"answer": "TEVUAH", "hint": "תְּבוּאָה — grain", "scrambled": "TVUEHA"}, {"answer": "YOSEF", "hint": "יוֹסֵף — Joseph", "scrambled": "YSEFO"}, {"answer": "WAGONS", "hint": "A thing in the story of Vayigash", "scrambled": "WNOSGA"}, {"answer": "TEARSOFJOY", "hint": "A thing in the story of Vayigash", "scrambled": "SFJOTRAYOE"}], "kind": "scramble", "points": 35, "prefix": "sc2", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Scramble Streak — Beat Your Best"}, {"access": "member", "ages": "5–12", "doneNote": "Yosef reveals himself to his brothers", "engineId": 18, "goal": "Piece together Vayigash's scene: Yosef, in white-and-gold Egyptian royal dress, opening his arms to his stunned brothers in plain earth-tone robes in the palace hall, tears of joy on his face — the Vayigash book cover art: Yosef reveals himself to his brothers.", "image": "https://bookoflifekids.com/images/vayigash-cover.jpg", "imageCrop": "full", "kind": "jigsaw", "n": 4, "points": 40, "prefix": "jg2", "starNote": "Fewer swaps, more stars. The finished scene tells its story.", "title": "Vayigash Jigsaw — the Full Scene"}, {"access": "preview", "ages": "12+", "engineId": 14, "goal": "Find Vayigash's Hebrew words — they read right to left. Tap the word's first letter, then its last.", "grid": [["ד", "ש", "ח", "ב", "ע", "ס", "ד", "א", "ר"], ["ז", "ת", "ו", "ו", "ק", "ב", "ז", "פ", "נ"], ["ש", "ה", "ל", "ש", "צ", "ד", "מ", "ת", "ש"], ["ו", "ת", "ד", "ג", "מ", "ו", "ת", "א", "ס"], ["ע", "ש", "ח", "י", "ו", "ת", "ה", "כ", "ב"], ["פ", "ט", "ג", "ו", "ק", "ו", "ו", "ז", "כ"], ["ס", "ה", "ק", "נ", "ח", "ל", "ז", "ס", "ל"], ["ו", "א", "ד", "ז", "ר", "ג", "ס", "ז", "ק"], ["י", "ש", "צ", "ח", "ג", "ע", "א", "ל", "ל"]], "hebrew": true, "kind": "wordsearch", "placements": [[[5, 0], [6, 0], [7, 0], [8, 0]], [[4, 6], [4, 7], [4, 8]], [[4, 5], [5, 5], [6, 5], [7, 5], [8, 5]], [[2, 3], [3, 3], [4, 3], [5, 3]]], "points": 15, "prefix": "hw1", "starNote": "Find them all for the star set.", "title": "Vayigash in Hebrew Letters — First Search", "words": ["יוֹסֵף · Yosef — Joseph", "בָּכָה · Bachah — he wept", "עֲגָלוֹת · Agalot — wagons", "וַיִּגַּשׁ · Vayigash — and he approached"]}, {"access": "preview", "across": [{"clue": "and he approached — וַיִּגַּשׁ", "num": 3}, {"clue": "Joseph — יוֹסֵף", "num": 6}, {"clue": "Goshen, the family's new home — גֹּשֶׁן", "num": 7}], "ages": "12+", "down": [{"clue": "wagons — עֲגָלוֹת", "num": 1}, {"clue": "Egypt — מִצְרַיִם", "num": 2}, {"clue": "I am Joseph! — אֲנִי יוֹסֵף", "num": 4}, {"clue": "Judah, the brave brother — יְהוּדָה", "num": 5}], "engineId": 16, "entries": [{"answer": "AGALOT", "col": 5, "dir": "down", "num": 1, "row": 0}, {"answer": "MITZRAYIM", "col": 3, "dir": "down", "num": 2, "row": 1}, {"answer": "VAYIGASH", "col": 0, "dir": "across", "num": 3, "row": 2}, {"answer": "ANIYOSEF", "col": 1, "dir": "down", "num": 4, "row": 2}, {"answer": "YEHUDAH", "col": 6, "dir": "down", "num": 5, "row": 6}, {"answer": "YOSEF", "col": 3, "dir": "across", "num": 6, "row": 7}, {"answer": "GOSHEN", "col": 3, "dir": "across", "num": 7, "row": 12}], "goal": "A real crossword built only from Vayigash's words — the crossing letters check each other.", "grid": ["#####A###", "###M#G###", "VAYIGASH#", "#N#T#L###", "#I#Z#O###", "#Y#R#T###", "#O#A##Y##", "#S#YOSEF#", "#E#I##H##", "#F#M##U##", "######D##", "######A##", "###GOSHEN"], "kind": "crossword", "points": 20, "prefix": "cw1", "starNote": "Solve it clean for three stars.", "title": "Vayigash Crossword — Opening Clues"}, {"access": "preview", "ages": "12+", "engineId": 19, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "NEFESH", "hint": "נֶפֶשׁ — a soul, a person", "scrambled": "FEHESN"}, {"answer": "FIELDSOFGOSHEN", "hint": "A thing in the story of Vayigash", "scrambled": "FEDSHEFSIGLNOO"}, {"answer": "MITZRAYIM", "hint": "מִצְרַיִם — Egypt", "scrambled": "MARTYIZIM"}, {"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "SCOPRTTDIAE"}], "kind": "scramble", "points": 12, "prefix": "sc3", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Hard Scramble — Warm-Up"}, {"access": "member", "ages": "12+", "engineId": 15, "goal": "Find Vayigash's Hebrew words — they read right to left. Tap the word's first letter, then its last.", "grid": [["ח", "ר", "ע", "נ", "ט", "צ", "ת", "ת", "נ", "ס", "ל"], ["ג", "מ", "ז", "ע", "ז", "ר", "א", "ח", "י", "ש", "ק"], ["צ", "ג", "ל", "ס", "ג", "א", "ה", "ד", "ד", "ת", "ג"], ["ש", "ג", "י", "ו", "ה", "ב", "ר", "ש", "צ", "ג", "כ"], ["ח", "צ", "ר", "ה", "ע", "מ", "מ", "י", "ר", "צ", "מ"], ["ס", "ח", "ו", "ו", "ר", "ס", "ש", "ח", "ל", "ע", "ק"], ["מ", "נ", "ת", "ה", "פ", "ל", "ל", "ג", "ק", "ת", "ח"], ["ש", "פ", "נ", "ו", "ה", "ק", "ע", "פ", "ז", "ו", "ג"], ["ו", "ס", "ט", "ק", "ש", "פ", "ל", "ס", "צ", "ל", "ח"], ["י", "ל", "ז", "ז", "ר", "א", "ר", "ו", "ה", "ג", "ס"], ["א", "ב", "ר", "א", "ב", "ש", "צ", "י", "ת", "ע", "ב"]], "hebrew": true, "kind": "wordsearch", "placements": [[[3, 4], [4, 4], [5, 4], [6, 4]], [[4, 6], [4, 7], [4, 8], [4, 9], [4, 10]], [[7, 7], [8, 7], [9, 7], [10, 7]], [[3, 0], [3, 1], [3, 2], [3, 3]], [[7, 0], [7, 1], [7, 2]], [[6, 9], [7, 9], [8, 9], [9, 9], [10, 9]], [[0, 8], [1, 9], [2, 10]], [[0, 5], [1, 5], [2, 5]]], "points": 45, "prefix": "hw2", "starNote": "Find them all for the star set.", "title": "Vayigash in Hebrew Letters — the Deep Grid", "words": ["פַּרְעֹה · Paroh — Pharaoh", "מִצְרַיִם · Mitzrayim — Egypt", "יוֹסֵף · Yosef — Joseph", "וַיִּגַּשׁ · Vayigash — and he approached", "נֶפֶשׁ · Nefesh — a soul, a person", "עֲגָלוֹת · Agalot — wagons", "גֹּשֶׁן · Goshen — Goshen, the family's new home", "אֶרֶץ · Eretz — land"]}, {"access": "member", "across": [{"clue": "Egypt — מִצְרַיִם", "num": 1}, {"clue": "I am Joseph! — אֲנִי יוֹסֵף", "num": 5}, {"clue": "he wept — בָּכָה", "num": 7}, {"clue": "a soul, a person — נֶפֶשׁ", "num": 8}], "ages": "12+", "down": [{"clue": "Joseph — יוֹסֵף", "num": 2}, {"clue": "Pharaoh — פַּרְעֹה", "num": 3}, {"clue": "Goshen, the family's new home — גֹּשֶׁן", "num": 4}, {"clue": "wagons — עֲגָלוֹת", "num": 6}], "engineId": 12, "entries": [{"answer": "MITZRAYIM", "col": 3, "dir": "across", "num": 1, "row": 0}, {"answer": "YOSEF", "col": 9, "dir": "down", "num": 2, "row": 0}, {"answer": "PAROH", "col": 3, "dir": "down", "num": 3, "row": 2}, {"answer": "GOSHEN", "col": 7, "dir": "down", "num": 4, "row": 2}, {"answer": "ANIYOSEF", "col": 3, "dir": "across", "num": 5, "row": 3}, {"answer": "AGALOT", "col": 1, "dir": "down", "num": 6, "row": 4}, {"answer": "BACHAH", "col": 0, "dir": "across", "num": 7, "row": 6}, {"answer": "NEFESH", "col": 7, "dir": "across", "num": 8, "row": 7}], "goal": "A real crossword built only from Vayigash's words — the crossing letters check each other.", "grid": ["###MITZRAYIM#", "#########O###", "###P###G#S###", "###ANIYOSEF##", "#A#R###S#F###", "#G#O###H#####", "BACHAH#E#####", "#L#####NEFESH", "#O###########", "#T###########"], "kind": "crossword", "points": 50, "prefix": "cw2", "starNote": "Solve it clean for three stars.", "title": "Vayigash Crossword — the Full Grid"}, {"access": "member", "ages": "12+", "engineId": 17, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "CRSDPEOITAT"}, {"answer": "PAROH", "hint": "פַּרְעֹה — Pharaoh", "scrambled": "OAPHR"}, {"answer": "ERETZ", "hint": "אֶרֶץ — land", "scrambled": "TREEZ"}, {"answer": "FIELDSOFGOSHEN", "hint": "A thing in the story of Vayigash", "scrambled": "HELSFNOIGOFSDE"}, {"answer": "AGALOT", "hint": "עֲגָלוֹת — wagons", "scrambled": "GOTLAA"}, {"answer": "TEVUAH", "hint": "תְּבוּאָה — grain", "scrambled": "VUTAHE"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "IGRAN"}, {"answer": "GOSHEN", "hint": "גֹּשֶׁן — Goshen, the family's new home", "scrambled": "ONHGSE"}], "kind": "scramble", "points": 35, "prefix": "sc4", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Scramble Gauntlet"}],
+   "icons":{},
+   "cardText":{"game-picture-match":{"title":"First Words of Vayigash: Big Pictures, Big Words","goal":"Match each big picture to its Hebrew word from Vayigash."},"game-memory":{"title":"Ani Yosef Memory Pairs","goal":"Flip the cards and pair every Hebrew word of Vayigash with its picture."}},
+   "meta":{
+    'game-picture-match':['🖼️','Match big pictures to their Hebrew words'],
+    'game-memory':['🎴','Flip the cards — pair each word with its picture'],
+    'game-jigsaw':['🧩','Piece together our Ha’azinu book cover'],
+    'game-ws1':['🔍','Hunt the hidden words of Vayigash'],
+    'game-mm1':['🎴','Flip and pair — the first memory board'],
+    'game-mz1':['🗺️','Walk the wagons down the first road'],
+    'game-sc1':['🔤','Untangle the mixed-up words'],
+    'game-jg1':['🧩','Piece together the Vayigash cover'],
+    'game-ws2':['🔍','The full word hunt, with a bonus word'],
+    'game-mm2':['🏆','Three memory boards, bigger each time'],
+    'game-mz2':['🧭','The whole journey — three roads'],
+    'game-sc2':['⚡','Untangle fast and beat your best'],
+    'game-jg2':['🖼️','The full scene, with more pieces'],
+    'game-hw1':['📜','Find Hebrew words — right to left'],
+    'game-cw1':['✏️','A crossword with opening clues'],
+    'game-sc3':['🔥','Harder words to untangle'],
+    'game-hw2':['📜','The deep Hebrew grid'],
+    'game-cw2':['✍️','The full crossword grid'],
+    'game-sc4':['🏅','The scramble gauntlet']
+  }
+  },
+ "vayechi":{
+ "id": "vayechi",
+ "name": "Vayechi",
+ "hebrew": "וַיְחִי",
+ "pm": [
+  {
+   "heb": "בְּרָכָה",
+   "tr": "Berachah",
+   "en": "a blessing",
+   "icon": "🙌"
+  },
+  {
+   "heb": "אֶפְרַיִם",
+   "tr": "Ephraim",
+   "en": "Ephraim, the younger brother",
+   "icon": "👦"
+  },
+  {
+   "heb": "דָּג",
+   "tr": "Dag",
+   "en": "a fish",
+   "icon": "🐟"
+  },
+  {
+   "heb": "חֶסֶד",
+   "tr": "Chesed",
+   "en": "kindness",
+   "icon": "❤️"
+  }
+ ],
+ "pmWin": "🎉 You matched every word of Vayechi! ⭐ 10 points",
+ "mm": [
+  {
+   "heb": "יוֹסֵף",
+   "tr": "Yosef",
+   "en": "Joseph",
+   "icon": "⭐"
+  },
+  {
+   "heb": "אֶפְרַיִם",
+   "tr": "Ephraim",
+   "en": "Ephraim, the younger brother",
+   "icon": "👦"
+  },
+  {
+   "heb": "מְנַשֶּׁה",
+   "tr": "Menasheh",
+   "en": "Menasheh, the firstborn",
+   "icon": "👨"
+  },
+  {
+   "heb": "בְּרָכָה",
+   "tr": "Berachah",
+   "en": "a blessing",
+   "icon": "🙌"
+  },
+  {
+   "heb": "אַרְיֵה",
+   "tr": "Aryeh",
+   "en": "a lion",
+   "icon": "🦁"
+  },
+  {
+   "heb": "דָּג",
+   "tr": "Dag",
+   "en": "a fish",
+   "icon": "🐟"
+  }
+ ],
+ "mmWin": "🎉 <span lang=\"he\">וַיְבָרֶךְ אֹתָם</span> — Vayevarech Otam — “And he blessed them!” You found every pair in {flips} flips. ⭐ 15 points",
+ "games": [
+  {
+   "kind": "wordsearch",
+   "prefix": "ws1",
+   "access": "preview",
+   "ages": "5–12",
+   "engineId": 8,
+   "points": 15,
+   "title": "Vayechi Word Search — First Taste",
+   "goal": "Find Vayechi's hidden words. Tap the first and last letter of each word.",
+   "words": [
+    "Berachah — a blessing",
+    "Ephraim — Ephraim, the younger brother",
+    "Menasheh — Menasheh, the firstborn",
+    "Dag — a fish",
+    "Chesed — kindness"
+   ],
+   "grid": [
+    "MENASHEHH",
+    "ZSBIQMYYH",
+    "HDEKWGKEH",
+    "JERPWQAUZ",
+    "ZSADHYTZO",
+    "CECAWRAIP",
+    "AHHGQSASJ",
+    "WCAEZOSIU",
+    "GFHRELDKM"
+   ],
+   "placements": [
+    [
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      2
+     ],
+     [
+      7,
+      2
+     ],
+     [
+      8,
+      2
+     ]
+    ],
+    [
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      5,
+      5
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      7
+     ],
+     [
+      8,
+      8
+     ]
+    ],
+    [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    [
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    [
+     [
+      7,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      3,
+      1
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "memory",
+   "prefix": "mm1",
+   "access": "preview",
+   "ages": "5–12",
+   "engineId": 9,
+   "points": 15,
+   "title": "Vayechi Memory — First Pairs",
+   "goal": "Flip the cards and pair every Hebrew word of Vayechi with its picture.",
+   "rounds": [
+    {
+     "pairs": [
+      {
+       "heb": "בְּרָכָה",
+       "tr": "Berachah",
+       "en": "a blessing",
+       "icon": "Hands"
+      },
+      {
+       "heb": "אֶפְרַיִם",
+       "tr": "Ephraim",
+       "en": "Ephraim, the younger brother",
+       "icon": "Boy"
+      },
+      {
+       "heb": "מְנַשֶּׁה",
+       "tr": "Menasheh",
+       "en": "Menasheh, the firstborn",
+       "icon": "Man"
+      },
+      {
+       "heb": "דָּג",
+       "tr": "Dag",
+       "en": "a fish",
+       "icon": "Fish"
+      },
+      {
+       "heb": "אַרְיֵה",
+       "tr": "Aryeh",
+       "en": "a lion",
+       "icon": "Lion"
+      },
+      {
+       "heb": "חֶסֶד",
+       "tr": "Chesed",
+       "en": "kindness",
+       "icon": "Heart"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "maze",
+   "prefix": "mz1",
+   "access": "preview",
+   "ages": "5–12",
+   "engineId": 11,
+   "points": 10,
+   "title": "Vayechi Maze — the First Road",
+   "goal": "Guide the great procession home from Goshen to Me’arat HaMachpelah, carrying Yaakov to rest with his fathers, just as he asked.",
+   "vehicle": "procession",
+   "winNote": "Yaakov is home, resting with his fathers!",
+   "startLabel": "Goshen — where the family lived",
+   "endLabel": "Me’arat HaMachpelah",
+   "stages": [
+    {
+     "grid": [
+      "###############",
+      "#S#...........#",
+      "#.###.#####.#.#",
+      "#...#.#.#...#.#",
+      "###.#.#.#.###.#",
+      "#.#.#...#...#.#",
+      "#.#.###.###.#.#",
+      "#...#.....#.#.#",
+      "#.#########.#.#",
+      "#.#.........#.#",
+      "#.#.#########.#",
+      "#.#.#.#.....#.#",
+      "#.#.#.#.###.#.#",
+      "#...#.....#..E#",
+      "###############"
+     ],
+     "solutionLength": 57
+    }
+   ]
+  },
+  {
+   "kind": "scramble",
+   "prefix": "sc1",
+   "access": "preview",
+   "ages": "5–12",
+   "engineId": 4,
+   "points": 12,
+   "title": "Untangle Vayechi — First Words",
+   "goal": "Untangle Vayechi's own words, letter by letter.",
+   "items": [
+    {
+     "answer": "BERACHAH",
+     "hint": "בְּרָכָה — a blessing",
+     "scrambled": "ERBCHAHA"
+    },
+    {
+     "answer": "FISH",
+     "hint": "A thing in the story of Vayechi",
+     "scrambled": "FHSI"
+    },
+    {
+     "answer": "CROSSEDHANDS",
+     "hint": "A thing in the story of Vayechi",
+     "scrambled": "ESDSASDHNROC"
+    },
+    {
+     "answer": "EPHRAIM",
+     "hint": "אֶפְרַיִם — Ephraim, the younger brother",
+     "scrambled": "IEMPRAH"
+    }
+   ]
+  },
+  {
+   "kind": "jigsaw",
+   "prefix": "jg1",
+   "access": "preview",
+   "ages": "5–12",
+   "engineId": 13,
+   "points": 15,
+   "title": "Vayechi Jigsaw — First Pieces",
+   "goal": "Piece together Vayechi's scene: Yaakov, sitting up in his bed in Egypt, crossing his hands to bless his grandsons — his right hand on Ephraim, the younger, and his left on Menasheh — as Yosef and all the brothers gather close: the Vayechi book cover art: Yaakov blesses his children.",
+   "image": "https://bookoflifekids.com/images/vayechi-cover.jpg",
+   "n": 3,
+   "imageCrop": "center",
+   "coverAlt": "the Vayechi book cover",
+   "doneNote": "Yaakov blesses his children"
+  },
+  {
+   "kind": "wordsearch",
+   "prefix": "ws2",
+   "access": "member",
+   "ages": "5–12",
+   "engineId": 6,
+   "points": 40,
+   "title": "Vayechi Word Search — the Full Hunt",
+   "goal": "Find Vayechi's hidden words. Tap the first and last letter of each word.",
+   "starNote": "Find them all for the star set.",
+   "words": [
+    "Yaakov — Yaakov, who blessed his children",
+    "Yosef — Joseph",
+    "Ephraim — Ephraim, the younger brother",
+    "Menasheh — Menasheh, the firstborn",
+    "Berachah — a blessing",
+    "Chesed — kindness",
+    "Aryeh — a lion",
+    "Shevet — a scepter, a tribe",
+    "Goshen — Goshen, where the family lived",
+    "Machpelah — Machpelah, the family cave"
+   ],
+   "grid": [
+    "MENASHEHWGJ",
+    "SHEYRAFESOY",
+    "CHALEPHCAMB",
+    "HLVOKAAYAEJ",
+    "EGTKRQGSRSS",
+    "SOONDPMACHG",
+    "EDDSGTCMOEB",
+    "DUORHHTOLVA",
+    "YDKKAESYEEL",
+    "TETHWPNGSTU",
+    "DNLMIARHPEK"
+   ],
+   "placements": [
+    [
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      6
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    [
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      10,
+      9
+     ],
+     [
+      10,
+      8
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      10,
+      6
+     ],
+     [
+      10,
+      5
+     ],
+     [
+      10,
+      4
+     ],
+     [
+      10,
+      3
+     ]
+    ],
+    [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    [
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      4,
+      8
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      6,
+      6
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      8,
+      4
+     ],
+     [
+      9,
+      3
+     ]
+    ],
+    [
+     [
+      2,
+      0
+     ],
+     [
+      3,
+      0
+     ],
+     [
+      4,
+      0
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      6,
+      0
+     ],
+     [
+      7,
+      0
+     ]
+    ],
+    [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    [
+     [
+      4,
+      9
+     ],
+     [
+      5,
+      9
+     ],
+     [
+      6,
+      9
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      9
+     ]
+    ],
+    [
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      2
+     ],
+     [
+      6,
+      3
+     ],
+     [
+      7,
+      4
+     ],
+     [
+      8,
+      5
+     ],
+     [
+      9,
+      6
+     ]
+    ],
+    [
+     [
+      2,
+      9
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      2,
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "memory",
+   "prefix": "mm2",
+   "access": "member",
+   "ages": "5–12",
+   "engineId": 5,
+   "points": 40,
+   "title": "Vayechi Memory Master — Three Boards",
+   "goal": "Flip the cards and pair every Hebrew word of Vayechi with its picture.",
+   "rounds": [
+    {
+     "pairs": [
+      {
+       "heb": "יוֹסֵף",
+       "tr": "Yosef",
+       "en": "Joseph",
+       "icon": "Star"
+      },
+      {
+       "heb": "בְּרָכָה",
+       "tr": "Berachah",
+       "en": "a blessing",
+       "icon": "Hands"
+      },
+      {
+       "heb": "אֶפְרַיִם",
+       "tr": "Ephraim",
+       "en": "Ephraim, the younger brother",
+       "icon": "Boy"
+      },
+      {
+       "heb": "דָּג",
+       "tr": "Dag",
+       "en": "a fish",
+       "icon": "Fish"
+      },
+      {
+       "heb": "אַרְיֵה",
+       "tr": "Aryeh",
+       "en": "a lion",
+       "icon": "Lion"
+      },
+      {
+       "heb": "גֹּשֶׁן",
+       "tr": "Goshen",
+       "en": "Goshen, where the family lived",
+       "icon": "Home"
+      }
+     ]
+    },
+    {
+     "pairs": [
+      {
+       "heb": "מְנַשֶּׁה",
+       "tr": "Menasheh",
+       "en": "Menasheh, the firstborn",
+       "icon": "Man"
+      },
+      {
+       "heb": "חֶסֶד",
+       "tr": "Chesed",
+       "en": "kindness",
+       "icon": "Heart"
+      },
+      {
+       "heb": "זְאֵב",
+       "tr": "Ze'ev",
+       "en": "a wolf",
+       "icon": "Wolf"
+      },
+      {
+       "heb": "אֳנִיּוֹת",
+       "tr": "Oniot",
+       "en": "ships",
+       "icon": "Ship"
+      },
+      {
+       "heb": "אַיָּלָה",
+       "tr": "Ayalah",
+       "en": "a deer",
+       "icon": "Deer"
+      },
+      {
+       "heb": "מִצְרַיִם",
+       "tr": "Mitzrayim",
+       "en": "Egypt",
+       "icon": "Pyramid"
+      },
+      {
+       "heb": "שֵׁבֶט",
+       "tr": "Shevet",
+       "en": "a scepter, a tribe",
+       "icon": "Crown"
+      },
+      {
+       "heb": "יַעֲקֹב",
+       "tr": "Yaakov",
+       "en": "Yaakov, father of the tribes",
+       "icon": "Moon"
+      }
+     ]
+    },
+    {
+     "pairs": [
+      {
+       "heb": "בְּרָכָה",
+       "tr": "Berachah",
+       "en": "a blessing",
+       "icon": "Hands"
+      },
+      {
+       "heb": "אֶפְרַיִם",
+       "tr": "Ephraim",
+       "en": "Ephraim, the younger brother",
+       "icon": "Boy"
+      },
+      {
+       "heb": "מְנַשֶּׁה",
+       "tr": "Menasheh",
+       "en": "Menasheh, the firstborn",
+       "icon": "Man"
+      },
+      {
+       "heb": "דָּג",
+       "tr": "Dag",
+       "en": "a fish",
+       "icon": "Fish"
+      },
+      {
+       "heb": "אַרְיֵה",
+       "tr": "Aryeh",
+       "en": "a lion",
+       "icon": "Lion"
+      },
+      {
+       "heb": "חֶסֶד",
+       "tr": "Chesed",
+       "en": "kindness",
+       "icon": "Heart"
+      },
+      {
+       "heb": "חֲמֹר",
+       "tr": "Chamor",
+       "en": "a donkey",
+       "icon": "Donkey"
+      },
+      {
+       "heb": "הַמַּכְפֵּלָה",
+       "tr": "Machpelah",
+       "en": "Machpelah, the family cave",
+       "icon": "Tree"
+      },
+      {
+       "heb": "יוֹסֵף",
+       "tr": "Yosef",
+       "en": "Joseph",
+       "icon": "Star"
+      },
+      {
+       "heb": "שֵׁבֶט",
+       "tr": "Shevet",
+       "en": "a scepter, a tribe",
+       "icon": "Crown"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "maze",
+   "prefix": "mz2",
+   "access": "member",
+   "ages": "5–12",
+   "engineId": 7,
+   "points": 40,
+   "title": "Vayechi Maze Adventure — the Whole Journey",
+   "goal": "Walk the whole journey home — three roads from Goshen to Machpelah, as the great procession carried Yaakov to rest with his fathers.",
+   "vehicle": "procession",
+   "winNote": "Yaakov rests with his fathers in Machpelah, just as he asked!",
+   "startLabel": "Goshen — where the family lived",
+   "endLabel": "Me’arat HaMachpelah",
+   "stages": [
+    {
+     "grid": [
+      "###############",
+      "#S..#.#.......#",
+      "###.#.#.###.#.#",
+      "#...#.....#.#.#",
+      "#.###.#####.#.#",
+      "#...#...#...#.#",
+      "###.#####.###.#",
+      "#...#...#.#...#",
+      "#.###.#.#.#####",
+      "#...#.#.#.....#",
+      "###.#.#.#.###.#",
+      "#.#...#.#.#...#",
+      "#.#####.###.#.#",
+      "#...........#E#",
+      "###############"
+     ],
+     "solutionLength": 45
+    },
+    {
+     "grid": [
+      "###################",
+      "#S....#...........#",
+      "#####.#.#########.#",
+      "#...#.#.#.......#.#",
+      "###.#.#.#.#####.#.#",
+      "#...#...#.....#.#.#",
+      "#.#######.###.###.#",
+      "#.#.......#.#.#...#",
+      "#.#.#######.#.#.###",
+      "#.#.#.......#.#...#",
+      "#.#.#.#####.#.###.#",
+      "#...#.....#.#.....#",
+      "#.#######.#.#######",
+      "#...#...#.#...#...#",
+      "###.#.#.#.###.###.#",
+      "#.#.#.#.#...#.#...#",
+      "#.#.#.#.###.#.#.#.#",
+      "#.....#.....#...#E#",
+      "###################"
+     ],
+     "solutionLength": 129
+    },
+    {
+     "grid": [
+      "#######################",
+      "#S#...#...#...#.......#",
+      "#.#.#.#.#.#.#.#.#####.#",
+      "#...#.#.#.#.#.#.#...#.#",
+      "#####.#.#.###.#.#.#.#.#",
+      "#...#...#.#...#.#.#.#.#",
+      "#.#######.#.###.#.###.#",
+      "#.........#.....#.#...#",
+      "#.#########.#####.#.#.#",
+      "#.#...#...#.#.....#.#.#",
+      "#.#.#.###.#.#####.#.#.#",
+      "#.#.#.....#.#.....#.#.#",
+      "#.#.#######.#.###.#.#.#",
+      "#.#...........#...#.#.#",
+      "#.###############.#.###",
+      "#...#...#.......#.#...#",
+      "###.#.#.#.#####.#.###.#",
+      "#...#.#...#.#...#.#...#",
+      "#.###.#####.#.#####.#.#",
+      "#...#...#...#.....#.#.#",
+      "###.###.#.#.#####.#.#.#",
+      "#.......#.#.........#E#",
+      "#######################"
+     ],
+     "solutionLength": 105
+    }
+   ]
+  },
+  {
+   "kind": "scramble",
+   "prefix": "sc2",
+   "access": "member",
+   "ages": "5–12",
+   "engineId": 10,
+   "points": 35,
+   "title": "Vayechi Scramble Streak — Beat Your Best",
+   "goal": "Untangle Vayechi's own words, letter by letter.",
+   "items": [
+    {
+     "answer": "MENASHEH",
+     "hint": "מְנַשֶּׁה — Menasheh, the firstborn",
+     "scrambled": "NAMHSEHE"
+    },
+    {
+     "answer": "CHESED",
+     "hint": "חֶסֶד — kindness",
+     "scrambled": "HEDCES"
+    },
+    {
+     "answer": "MACHPELAH",
+     "hint": "A place in the story of Vayechi",
+     "scrambled": "AEHAPHCML"
+    },
+    {
+     "answer": "YAAKOV",
+     "hint": "יַעֲקֹב — Yaakov",
+     "scrambled": "OAAYKV"
+    },
+    {
+     "answer": "BLESSING",
+     "hint": "A thing in the story of Vayechi",
+     "scrambled": "SNSBILEG"
+    },
+    {
+     "answer": "SHEVET",
+     "hint": "שֵׁבֶט — a scepter, a tribe",
+     "scrambled": "VTSHEE"
+    },
+    {
+     "answer": "ARYEH",
+     "hint": "אַרְיֵה — a lion",
+     "scrambled": "HAYER"
+    },
+    {
+     "answer": "ZEVULUN",
+     "hint": "זְבוּלֻן — Zevulun, who would dwell by the sea",
+     "scrambled": "ULVZUNE"
+    }
+   ]
+  },
+  {
+   "kind": "jigsaw",
+   "prefix": "jg2",
+   "access": "member",
+   "ages": "5–12",
+   "engineId": 18,
+   "points": 40,
+   "title": "Vayechi Jigsaw — the Full Scene",
+   "goal": "Piece together Vayechi's scene: Yaakov, sitting up in his bed in Egypt, crossing his hands to bless his grandsons — his right hand on Ephraim, the younger, and his left on Menasheh — as Yosef and all the brothers gather close: the Vayechi book cover art: Yaakov blesses his children.",
+   "image": "https://bookoflifekids.com/images/vayechi-cover.jpg",
+   "n": 4,
+   "imageCrop": "full",
+   "coverAlt": "the Vayechi book cover",
+   "doneNote": "Yaakov blesses his children"
+  },
+  {
+   "kind": "wordsearch",
+   "prefix": "hw1",
+   "access": "preview",
+   "ages": "12+",
+   "engineId": 14,
+   "points": 15,
+   "title": "Vayechi in Hebrew Letters — First Search",
+   "goal": "Find Vayechi's Hebrew words — they read right to left. Tap the word's first letter, then its last.",
+   "hebrew": true,
+   "words": [
+    "Yosef — Joseph — יוֹסֵף",
+    "Ephraim — Ephraim, the younger brother — אֶפְרַיִם",
+    "Menasheh — Menasheh, the firstborn — מְנַשֶּׁה",
+    "Berachah — a blessing — בְּרָכָה"
+   ],
+   "grid": [
+    [
+     "ד",
+     "ת",
+     "ט",
+     "ש",
+     "ז",
+     "ב",
+     "ז",
+     "ק",
+     "ב"
+    ],
+    [
+     "פ",
+     "ן",
+     "ץ",
+     "ס",
+     "ב",
+     "מ",
+     "ר",
+     "ו",
+     "ב"
+    ],
+    [
+     "ז",
+     "א",
+     "ם",
+     "פ",
+     "ב",
+     "ת",
+     "ו",
+     "ל",
+     "ס"
+    ],
+    [
+     "ז",
+     "ל",
+     "ח",
+     "ב",
+     "ר",
+     "ד",
+     "ת",
+     "ם",
+     "מ"
+    ],
+    [
+     "ב",
+     "ס",
+     "כ",
+     "ף",
+     "כ",
+     "ז",
+     "ם",
+     "מ",
+     "י"
+    ],
+    [
+     "ב",
+     "ש",
+     "ח",
+     "ץ",
+     "ה",
+     "פ",
+     "ס",
+     "נ",
+     "ר"
+    ],
+    [
+     "ד",
+     "צ",
+     "ג",
+     "ש",
+     "ר",
+     "ס",
+     "ע",
+     "ש",
+     "פ"
+    ],
+    [
+     "ף",
+     "ו",
+     "ם",
+     "ק",
+     "ה",
+     "ו",
+     "צ",
+     "ה",
+     "א"
+    ],
+    [
+     "ר",
+     "ף",
+     "ן",
+     "ח",
+     "ז",
+     "י",
+     "פ",
+     "ז",
+     "ם"
+    ]
+   ],
+   "placements": [
+    [
+     [
+      5,
+      5
+     ],
+     [
+      6,
+      5
+     ],
+     [
+      7,
+      5
+     ],
+     [
+      8,
+      5
+     ]
+    ],
+    [
+     [
+      3,
+      8
+     ],
+     [
+      4,
+      8
+     ],
+     [
+      5,
+      8
+     ],
+     [
+      6,
+      8
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    [
+     [
+      7,
+      7
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    [
+     [
+      5,
+      4
+     ],
+     [
+      4,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      2,
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "crossword",
+   "prefix": "cw1",
+   "access": "preview",
+   "ages": "12+",
+   "engineId": 16,
+   "points": 20,
+   "title": "Vayechi Crossword — Opening Clues",
+   "goal": "A real crossword built only from Vayechi's words — the crossing letters check each other.",
+   "grid": [
+    "#####M#####",
+    "#####E#####",
+    "#####N#####",
+    "#####A#####",
+    "#####S#####",
+    "#S###H#####",
+    "#H###E#####",
+    "BERACHAH###",
+    "#V##H###Y##",
+    "#E##EPHRAIM",
+    "#T##S###A##",
+    "####E###K##",
+    "####DAG#O##",
+    "########V##"
+   ],
+   "entries": [
+    {
+     "answer": "MENASHEH",
+     "row": 0,
+     "col": 5,
+     "dir": "down",
+     "num": 1
+    },
+    {
+     "answer": "SHEVET",
+     "row": 5,
+     "col": 1,
+     "dir": "down",
+     "num": 2
+    },
+    {
+     "answer": "BERACHAH",
+     "row": 7,
+     "col": 0,
+     "dir": "across",
+     "num": 3
+    },
+    {
+     "answer": "CHESED",
+     "row": 7,
+     "col": 4,
+     "dir": "down",
+     "num": 4
+    },
+    {
+     "answer": "YAAKOV",
+     "row": 8,
+     "col": 8,
+     "dir": "down",
+     "num": 5
+    },
+    {
+     "answer": "EPHRAIM",
+     "row": 9,
+     "col": 4,
+     "dir": "across",
+     "num": 6
+    },
+    {
+     "answer": "DAG",
+     "row": 12,
+     "col": 4,
+     "dir": "across",
+     "num": 7
+    }
+   ],
+   "across": [
+    {
+     "clue": "a blessing — בְּרָכָה",
+     "num": 3
+    },
+    {
+     "clue": "Ephraim, the younger brother — אֶפְרַיִם",
+     "num": 6
+    },
+    {
+     "clue": "a fish — דָּג",
+     "num": 7
+    }
+   ],
+   "down": [
+    {
+     "clue": "Menasheh, the firstborn — מְנַשֶּׁה",
+     "num": 1
+    },
+    {
+     "clue": "a scepter, a tribe — שֵׁבֶט",
+     "num": 2
+    },
+    {
+     "clue": "kindness — חֶסֶד",
+     "num": 4
+    },
+    {
+     "clue": "Yaakov — יַעֲקֹב",
+     "num": 5
+    }
+   ]
+  },
+  {
+   "kind": "scramble",
+   "prefix": "sc3",
+   "access": "preview",
+   "ages": "12+",
+   "engineId": 19,
+   "points": 12,
+   "title": "Vayechi Hard Scramble — Warm-Up",
+   "goal": "Untangle Vayechi's own words, letter by letter.",
+   "items": [
+    {
+     "answer": "MENASHEH",
+     "hint": "מְנַשֶּׁה — Menasheh, the firstborn",
+     "scrambled": "EHNASMEH"
+    },
+    {
+     "answer": "MACHPELAH",
+     "hint": "A place in the story of Vayechi",
+     "scrambled": "AMPCLHAHE"
+    },
+    {
+     "answer": "CROSSEDHANDS",
+     "hint": "A thing in the story of Vayechi",
+     "scrambled": "SENCSOADSDRH"
+    },
+    {
+     "answer": "EPHRAIM",
+     "hint": "אֶפְרַיִם — Ephraim, the younger brother",
+     "scrambled": "HRIPAME"
+    }
+   ]
+  },
+  {
+   "kind": "wordsearch",
+   "prefix": "hw2",
+   "access": "member",
+   "ages": "12+",
+   "engineId": 15,
+   "points": 45,
+   "title": "Vayechi in Hebrew Letters — the Deep Grid",
+   "goal": "Find Vayechi's Hebrew words — they read right to left. Tap the word's first letter, then its last.",
+   "hebrew": true,
+   "words": [
+    "Yaakov — Yaakov — יַעֲקֹב",
+    "Yosef — Joseph — יוֹסֵף",
+    "Ephraim — Ephraim, the younger brother — אֶפְרַיִם",
+    "Menasheh — Menasheh, the firstborn — מְנַשֶּׁה",
+    "Berachah — a blessing — בְּרָכָה",
+    "Chesed — kindness — חֶסֶד",
+    "Aryeh — a lion — אַרְיֵה",
+    "Goshen — Goshen, where the family lived — גֹּשֶׁן"
+   ],
+   "grid": [
+    [
+     "פ",
+     "צ",
+     "ג",
+     "ס",
+     "ה",
+     "ש",
+     "נ",
+     "מ",
+     "י",
+     "ך",
+     "ח"
+    ],
+    [
+     "ס",
+     "ב",
+     "כ",
+     "ך",
+     "א",
+     "ק",
+     "נ",
+     "ה",
+     "ב",
+     "ך",
+     "ר"
+    ],
+    [
+     "ך",
+     "ב",
+     "א",
+     "א",
+     "ר",
+     "ג",
+     "ת",
+     "פ",
+     "כ",
+     "א",
+     "ף"
+    ],
+    [
+     "פ",
+     "פ",
+     "א",
+     "ק",
+     "י",
+     "ש",
+     "ף",
+     "כ",
+     "פ",
+     "ר",
+     "ז"
+    ],
+    [
+     "ג",
+     "מ",
+     "ס",
+     "ם",
+     "ה",
+     "נ",
+     "צ",
+     "פ",
+     "ץ",
+     "ך",
+     "ב"
+    ],
+    [
+     "ע",
+     "י",
+     "ח",
+     "ן",
+     "ח",
+     "ו",
+     "ן",
+     "פ",
+     "ג",
+     "ן",
+     "ת"
+    ],
+    [
+     "פ",
+     "ר",
+     "י",
+     "ע",
+     "ה",
+     "ם",
+     "ץ",
+     "י",
+     "ל",
+     "ש",
+     "ץ"
+    ],
+    [
+     "ב",
+     "פ",
+     "ק",
+     "ח",
+     "ף",
+     "ר",
+     "ג",
+     "י",
+     "ק",
+     "צ",
+     "ר"
+    ],
+    [
+     "צ",
+     "א",
+     "א",
+     "ד",
+     "ה",
+     "ג",
+     "ב",
+     "ק",
+     "ע",
+     "י",
+     "ד"
+    ],
+    [
+     "ל",
+     "ב",
+     "ס",
+     "צ",
+     "ג",
+     "ק",
+     "ס",
+     "י",
+     "ת",
+     "ס",
+     "ש"
+    ],
+    [
+     "ט",
+     "ח",
+     "ץ",
+     "ז",
+     "נ",
+     "י",
+     "ו",
+     "ס",
+     "פ",
+     "כ",
+     "ש"
+    ]
+   ],
+   "placements": [
+    [
+     [
+      8,
+      6
+     ],
+     [
+      8,
+      7
+     ],
+     [
+      8,
+      8
+     ],
+     [
+      8,
+      9
+     ]
+    ],
+    [
+     [
+      10,
+      8
+     ],
+     [
+      10,
+      7
+     ],
+     [
+      10,
+      6
+     ],
+     [
+      10,
+      5
+     ]
+    ],
+    [
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      1
+     ],
+     [
+      8,
+      1
+     ]
+    ],
+    [
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      6
+     ],
+     [
+      0,
+      7
+     ]
+    ],
+    [
+     [
+      1,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      3,
+      9
+     ],
+     [
+      4,
+      10
+     ]
+    ],
+    [
+     [
+      8,
+      3
+     ],
+     [
+      9,
+      2
+     ],
+     [
+      10,
+      1
+     ]
+    ],
+    [
+     [
+      4,
+      4
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     [
+      4,
+      5
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "kind": "crossword",
+   "prefix": "cw2",
+   "access": "member",
+   "ages": "12+",
+   "engineId": 12,
+   "points": 50,
+   "title": "Vayechi Crossword — the Full Grid",
+   "goal": "A real crossword built only from Vayechi's words — the crossing letters check each other.",
+   "grid": [
+    "E########C##",
+    "P##M#####H##",
+    "H##E#G###E##",
+    "R##N#O#B#S##",
+    "A##A#SHEVET#",
+    "I##S#H#R#D##",
+    "MACHPELAH###",
+    "###E#N#C####",
+    "###H###H####",
+    "######YAAKOV",
+    "#######H####"
+   ],
+   "entries": [
+    {
+     "answer": "EPHRAIM",
+     "row": 0,
+     "col": 0,
+     "dir": "down",
+     "num": 1
+    },
+    {
+     "answer": "CHESED",
+     "row": 0,
+     "col": 9,
+     "dir": "down",
+     "num": 2
+    },
+    {
+     "answer": "MENASHEH",
+     "row": 1,
+     "col": 3,
+     "dir": "down",
+     "num": 3
+    },
+    {
+     "answer": "GOSHEN",
+     "row": 2,
+     "col": 5,
+     "dir": "down",
+     "num": 4
+    },
+    {
+     "answer": "BERACHAH",
+     "row": 3,
+     "col": 7,
+     "dir": "down",
+     "num": 5
+    },
+    {
+     "answer": "SHEVET",
+     "row": 4,
+     "col": 5,
+     "dir": "across",
+     "num": 6
+    },
+    {
+     "answer": "MACHPELAH",
+     "row": 6,
+     "col": 0,
+     "dir": "across",
+     "num": 7
+    },
+    {
+     "answer": "YAAKOV",
+     "row": 9,
+     "col": 6,
+     "dir": "across",
+     "num": 8
+    }
+   ],
+   "across": [
+    {
+     "clue": "a scepter, a tribe — שֵׁבֶט",
+     "num": 6
+    },
+    {
+     "clue": "Machpelah, the family cave — הַמַּכְפֵּלָה",
+     "num": 7
+    },
+    {
+     "clue": "Yaakov — יַעֲקֹב",
+     "num": 8
+    }
+   ],
+   "down": [
+    {
+     "clue": "Ephraim, the younger brother — אֶפְרַיִם",
+     "num": 1
+    },
+    {
+     "clue": "kindness — חֶסֶד",
+     "num": 2
+    },
+    {
+     "clue": "Menasheh, the firstborn — מְנַשֶּׁה",
+     "num": 3
+    },
+    {
+     "clue": "Goshen, where the family lived — גֹּשֶׁן",
+     "num": 4
+    },
+    {
+     "clue": "a blessing — בְּרָכָה",
+     "num": 5
+    }
+   ]
+  },
+  {
+   "kind": "scramble",
+   "prefix": "sc4",
+   "access": "member",
+   "ages": "12+",
+   "engineId": 17,
+   "points": 35,
+   "title": "Vayechi Scramble Gauntlet",
+   "goal": "Untangle Vayechi's own words, letter by letter.",
+   "items": [
+    {
+     "answer": "EPHRAIM",
+     "hint": "אֶפְרַיִם — Ephraim",
+     "scrambled": "PAIMHRE"
+    },
+    {
+     "answer": "MENASHEH",
+     "hint": "מְנַשֶּׁה — Menasheh",
+     "scrambled": "NHSMHEAE"
+    },
+    {
+     "answer": "BERACHAH",
+     "hint": "בְּרָכָה — a blessing",
+     "scrambled": "CBAHHERA"
+    },
+    {
+     "answer": "CHESED",
+     "hint": "חֶסֶד — kindness",
+     "scrambled": "HEEDCS"
+    },
+    {
+     "answer": "MACHPELAH",
+     "hint": "A place in the story of Vayechi",
+     "scrambled": "HHAALPCEM"
+    },
+    {
+     "answer": "YAAKOV",
+     "hint": "יַעֲקֹב — Yaakov",
+     "scrambled": "YKAAVO"
+    },
+    {
+     "answer": "SHEVET",
+     "hint": "שֵׁבֶט — a scepter, a tribe",
+     "scrambled": "ETSHVE"
+    },
+    {
+     "answer": "BLESSING",
+     "hint": "A thing in the story of Vayechi",
+     "scrambled": "SSNLEGIB"
+    }
+   ]
+  }
+ ],
+ "icons": {
+  "Fish": "🐟",
+  "Lion": "🦁",
+  "Hands": "🙌",
+  "Boy": "👦",
+  "Man": "👨",
+  "Wolf": "🐺",
+  "Ship": "⛵",
+  "Deer": "🦌",
+  "Donkey": "🫏",
+  "Tree": "🌳",
+  "Moon": "🌙"
+ },
+ "cardText": {
+  "game-picture-match": {
+   "title": "First Words of Vayechi: Big Pictures, Big Words",
+   "goal": "Match each big picture to its Hebrew word from Vayechi."
+  },
+  "game-memory": {
+   "title": "The Blessing Memory Pairs",
+   "goal": "Flip the cards and pair every Hebrew word of Vayechi with its picture."
+  }
+ },
+ "meta": {
+  "game-picture-match": [
+   "🖼️",
+   "Match big pictures to their Hebrew words"
+  ],
+  "game-memory": [
+   "🎴",
+   "Flip the cards — pair each word with its picture"
+  ],
+  "game-jigsaw": [
+   "🧩",
+   "Our Ha’azinu book cover, piece by piece"
+  ],
+  "game-ws1": [
+   "🔍",
+   "Hunt the hidden words of Vayechi"
+  ],
+  "game-mm1": [
+   "🎴",
+   "Flip and pair — the first memory board"
+  ],
+  "game-mz1": [
+   "🗺️",
+   "Walk the procession down the first road"
+  ],
+  "game-sc1": [
+   "🔤",
+   "Untangle the mixed-up words"
+  ],
+  "game-jg1": [
+   "🧩",
+   "Piece together the Vayechi cover"
+  ],
+  "game-ws2": [
+   "🔍",
+   "The full Vayechi word hunt"
+  ],
+  "game-mm2": [
+   "🏆",
+   "Three memory boards, bigger each time"
+  ],
+  "game-mz2": [
+   "🧭",
+   "The whole journey — three roads"
+  ],
+  "game-sc2": [
+   "⚡",
+   "Untangle fast and beat your best"
+  ],
+  "game-jg2": [
+   "🖼️",
+   "The full scene, with more pieces"
+  ],
+  "game-hw1": [
+   "📜",
+   "Find Hebrew words — right to left"
+  ],
+  "game-cw1": [
+   "✏️",
+   "A crossword with opening clues"
+  ],
+  "game-sc3": [
+   "🔥",
+   "Harder words to untangle"
+  ],
+  "game-hw2": [
+   "📜",
+   "The deep Hebrew grid"
+  ],
+  "game-cw2": [
+   "✍️",
+   "The full crossword grid"
+  ],
+  "game-sc4": [
+   "🏅",
+   "The scramble gauntlet"
+  ]
+ }
+}
+};
+(function(){
+ 'use strict';
+ function rowTime(r){var p=r.shabbat.split('-');return new Date(+p[0],+p[1]-1,+p[2]).getTime();}
+ var today=new Date();today.setHours(0,0,0,0);var now=today.getTime();
+ var weeks=window.PLAY_WEEKS,cur=weeks[weeks.length-1],i,r;
+ for(i=0;i<weeks.length;i++){if(rowTime(weeks[i])>=now){cur=weeks[i];break;}}
+ var show=null;
+ if(cur.proofed&&cur.pack&&window.PLAY_PACKS[cur.pack]){show=cur;}
+ else{for(i=weeks.indexOf(cur);i>=0;i--){r=weeks[i];if(r.proofed&&r.pack&&window.PLAY_PACKS[r.pack]){show=r;break;}}}
+ if(!show){show=weeks[0];}
+ var pack=window.PLAY_PACKS[show.pack];
+ window.PLAY_WEEK=cur;window.PLAY_PACK=pack;
+ window.PLAY_META=pack.meta||{};window.PLAY_ICONS=pack.icons||{};
+ var line=document.getElementById('play-parsha-line');
+ if(line){
+  if(show===cur){
+   line.innerHTML='This week\'s Parsha · <strong>'+pack.name+'</strong> <span lang="he">'+pack.hebrew+'</span>';
+  }else{
+   line.innerHTML='Now playing · <strong>'+pack.name+'</strong> <span lang="he">'+pack.hebrew+'</span>';
+   var note=document.getElementById('play-pack-note');
+   if(note){note.hidden=false;note.textContent=cur.name+'’s games are still being made — '+pack.name+'’s games stay open meanwhile. 💛';}
+  }
+ }
+ (pack.games||[]).forEach(function(cfg){
+  var card=document.getElementById('game-'+cfg.prefix);if(!card)return;
+  var h=card.querySelector('h3');if(h)h.textContent=cfg.title;
+  var g=card.querySelector('.goal');if(g)g.textContent=cfg.goal;
+ });
+ var ct=pack.cardText||{};
+ Object.keys(ct).forEach(function(cid){
+  var card=document.getElementById(cid);if(!card)return;
+  var h=card.querySelector('h3');if(h&&ct[cid].title)h.textContent=ct[cid].title;
+  var g=card.querySelector('.goal');if(g&&ct[cid].goal)g.textContent=ct[cid].goal;
+ });
+})();
+</script>
+<script>
 (function(){
   'use strict';
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function starStr(n){var s='';for(var i=0;i<3;i++){s+=(i<n?'★':'☆');}return s;}
   function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
 
-  /* ===== Game 1 — First Words of Vayigash: picture–word match (Games Engine game 1, preview) ===== */
-  var PM=[
-    {heb:'וַיִּגַּשׁ',tr:'Vayigash',en:'and he approached',icon:'👣'},
-    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
-    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
-    {heb:'פַּרְעֹה',tr:'Paroh',en:'Pharaoh',icon:'👑'}
-  ];
+  /* ===== Game 1 — First Words of the current pack: picture–word match (Games Engine game 1, preview) ===== */
+  var PM=window.PLAY_PACK.pm;
   var pmPics=document.getElementById('pm-pics'),pmWords=document.getElementById('pm-words'),
       pmStatus=document.getElementById('pm-status'),pmMeaning=document.getElementById('pm-meaning'),
       pmStars=document.getElementById('pm-stars'),pmAgain=document.getElementById('pm-again');
@@ -699,7 +2727,7 @@
       pmMeaning.innerHTML='<span lang="he">'+p.heb+'</span> · '+p.tr+' — '+p.en;
       if(pmMatched===PM.length){
         pmStars.textContent=starStr(pmWrong===0?3:(pmWrong<=2?2:1));
-        pmStatus.textContent='🎉 You matched every word of Vayigash! ⭐ 10 points';
+        pmStatus.textContent=window.PLAY_PACK.pmWin;
         pmAgain.classList.add('show');
       }else{
         pmStatus.textContent='⭐ Yes! That is '+p.tr+'. '+(PM.length-pmMatched)+' to go.';
@@ -716,15 +2744,8 @@
   pmAgain.addEventListener('click',pmBuild);
   pmBuild();
 
-  /* ===== Game 2 — Ani Yosef Memory Pairs (Games Engine game 2, preview) ===== */
-  var MM=[
-    {heb:'תְּבוּאָה',tr:'Tevuah',en:'Grain',icon:'🌾'},
-    {heb:'יוֹסֵף',tr:'Yosef',en:'Joseph',icon:'⭐'},
-    {heb:'גֹּשֶׁן',tr:'Goshen',en:"Goshen, the family's new home",icon:'🏠'},
-    {heb:'נֶפֶשׁ',tr:'Nefesh',en:'a soul, a person',icon:'❤️'},
-    {heb:'יְהוּדָה',tr:'Yehudah',en:'Judah, the brave brother',icon:'🛡️'},
-    {heb:'עֲגָלוֹת',tr:'Agalot',en:'Wagons',icon:'<svg viewBox="0 0 48 48" width="1.5em" height="1.5em" aria-hidden="true"><g fill="none" stroke="#8a5a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h25l-3.5 13h-18z" fill="#d9a441"/><path d="M30 18l13-5"/><circle cx="13" cy="35" r="5.5" fill="#fff8e6"/><circle cx="31" cy="35" r="5.5" fill="#fff8e6"/><path d="M13 29.5v11M31 29.5v11" stroke-width="1.5"/></g></svg>'}
-  ];
+  /* ===== Game 2 — Memory Pairs (Games Engine game 2, preview) ===== */
+  var MM=window.PLAY_PACK.mm;
   var mmBoard=document.getElementById('mm-board'),mmFlipsEl=document.getElementById('mm-flips'),
       mmPairsEl=document.getElementById('mm-pairs'),mmBestEl=document.getElementById('mm-best'),
       mmStatus=document.getElementById('mm-status'),mmStars=document.getElementById('mm-stars'),
@@ -765,7 +2786,7 @@
       var p=MM[card.dataset.pair];
       if(mmFound===MM.length){
         mmStars.textContent=starStr(mmFlips<=8?3:(mmFlips<=11?2:1));
-        mmStatus.innerHTML='🎉 <span lang="he">אֲנִי יוֹסֵף</span> — Ani Yosef — “I am Yosef!” You found every pair in '+mmFlips+' flips. ⭐ 15 points';
+        mmStatus.innerHTML=window.PLAY_PACK.mmWin.replace('{flips}',mmFlips);
         if(!mmBest||mmFlips<mmBest){mmBest=mmFlips;try{localStorage.setItem('bolk-mm-best',String(mmBest));}catch(e){}mmRenderBest();}
         mmAgain.classList.add('show');
       }else{
@@ -900,7 +2921,7 @@
 /* ===== Play room shelf — Games Engine games 4–19 (staging integration 2026-12-19) ===== */
 (function(){
   'use strict';
-  var GAMES=[{"access": "preview", "ages": "5–12", "engineId": 8, "goal": "Find Vayigash's hidden words. Tap the first and last letter of each word.", "grid": [["Y", "L", "N", "V", "C", "F", "E", "L", "S"], ["A", "E", "E", "E", "I", "L", "G", "Z", "Z"], ["G", "G", "H", "F", "F", "U", "M", "B", "K"], ["A", "A", "O", "U", "E", "E", "R", "L", "T"], ["L", "Z", "L", "S", "D", "D", "S", "Y", "E"], ["O", "I", "I", "H", "H", "A", "I", "H", "V"], ["T", "L", "U", "F", "T", "E", "H", "K", "U"], ["T", "Y", "J", "U", "M", "H", "N", "M", "A"], ["E", "O", "G", "Y", "C", "W", "G", "S", "H"]], "kind": "wordsearch", "placements": [[[0, 2], [1, 3], [2, 4], [3, 5], [4, 6], [5, 7]], [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], [[3, 8], [4, 8], [5, 8], [6, 8], [7, 8], [8, 8]], [[2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [7, 6]], [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]]], "points": 15, "prefix": "ws1", "starNote": "Find them all for the star set.", "title": "Vayigash Word Search — First Taste", "words": ["Nefesh — a soul, a person", "Yehudah — Judah, the brave brother", "Tevuah — grain", "Goshen — Goshen, the family's new home", "Agalot — wagons"]}, {"access": "preview", "ages": "5–12", "engineId": 9, "goal": "Flip the cards and pair every Hebrew word of Vayigash with its picture.", "kind": "memory", "points": 15, "prefix": "mm1", "rounds": [{"pairs": [{"en": "Egypt", "heb": "מִצְרַיִם", "icon": "Pyramid", "tr": "Mitzrayim"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}, {"en": "Judah, the brave brother", "heb": "יְהוּדָה", "icon": "Shield", "tr": "Yehudah"}, {"en": "he wept", "heb": "בָּכָה", "icon": "Droplets", "tr": "Bachah"}, {"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}]}], "starNote": "Fewer flips, more stars. Best flip count is saved per board.", "title": "Vayigash Memory — First Pairs"}, {"access": "preview", "ages": "5–12", "endLabel": "Goshen in Egypt", "engineId": 11, "goal": "Guide Yosef's wagons down the road from Chevron to Goshen, carrying the good news home: Yosef is alive!", "kind": "maze", "points": 10, "prefix": "mz1", "stages": [{"grid": ["###############", "#S..#.#.......#", "###.#.#.###.#.#", "#.#.#...#.#.#.#", "#.#.###.#.#.#.#", "#.#...#...#.#.#", "#.###.###.#.#.#", "#.....#...#.#.#", "#.#########.#.#", "#.......#...#.#", "#######.#.###.#", "#.......#.#.#.#", "#.#######.#.#.#", "#.........#..E#", "###############"], "solutionLength": 69}], "starNote": "Shorter paths earn more stars. Your best step count is saved.", "startLabel": "Chevron — Yaakov's home", "title": "Vayigash Maze — the First Road"}, {"access": "preview", "ages": "5–12", "engineId": 4, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "IPOSTRCEATD"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "ANIGR"}, {"answer": "TEARSOFJOY", "hint": "A thing in the story of Vayigash", "scrambled": "JYAESOFORT"}, {"answer": "ANIYOSEF", "hint": "אֲנִי יוֹסֵף — I am Joseph!", "scrambled": "YANSIFEO"}], "kind": "scramble", "points": 12, "prefix": "sc1", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Untangle Vayigash — First Words"}, {"access": "preview", "ages": "5–12", "doneNote": "Yosef reveals himself to his brothers", "engineId": 13, "goal": "Piece together Vayigash's scene: Yosef, in white-and-gold Egyptian royal dress, opening his arms to his stunned brothers in plain earth-tone robes in the palace hall, tears of joy on his face — the Vayigash book cover art: Yosef reveals himself to his brothers.", "image": "https://bookoflifekids.com/images/vayigash-cover.jpg", "imageCrop": "center", "kind": "jigsaw", "n": 3, "points": 15, "prefix": "jg1", "starNote": "Fewer swaps, more stars. The finished scene tells its story.", "title": "Vayigash Jigsaw — First Pieces"}, {"access": "member", "ages": "5–12", "engineId": 6, "goal": "Find Vayigash's hidden words. Tap the first and last letter of each word.", "grid": [["R", "K", "P", "R", "P", "B", "R", "W", "R", "G", "P"], ["I", "K", "M", "D", "A", "G", "A", "L", "O", "T", "X"], ["M", "F", "N", "E", "F", "E", "S", "H", "X", "G", "O"], ["I", "O", "A", "V", "G", "A", "X", "C", "D", "K", "G"], ["T", "Y", "Y", "N", "H", "G", "O", "S", "H", "E", "N"], ["Z", "Q", "E", "O", "I", "S", "P", "A", "R", "O", "H"], ["R", "U", "F", "H", "S", "Y", "E", "R", "E", "T", "Z"], ["A", "O", "W", "L", "U", "E", "O", "W", "M", "F", "C"], ["Y", "O", "E", "A", "U", "D", "F", "S", "P", "Z", "H"], ["I", "K", "B", "A", "C", "H", "A", "H", "E", "Q", "R"], ["M", "Y", "U", "R", "I", "M", "O", "H", "X", "F", "T"]], "kind": "wordsearch", "placements": [[[5, 6], [5, 7], [5, 8], [5, 9], [5, 10]], [[2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7]], [[3, 2], [4, 3], [5, 4], [6, 5], [7, 6], [8, 7], [9, 8], [10, 9]], [[9, 2], [9, 3], [9, 4], [9, 5], [9, 6], [9, 7]], [[4, 5], [4, 6], [4, 7], [4, 8], [4, 9], [4, 10]], [[1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [1, 9]], [[4, 1], [5, 2], [6, 3], [7, 4], [8, 5], [9, 6], [10, 7]], [[4, 2], [5, 3], [6, 4], [7, 5], [8, 6]], [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0]], [[6, 6], [6, 7], [6, 8], [6, 9], [6, 10]]], "points": 40, "prefix": "ws2", "starNote": "Find them all for the star set; a bonus word from the Parsha hides unlisted.", "title": "Vayigash Word Search — the Full Hunt", "words": ["Paroh — Pharaoh", "Nefesh — a soul, a person", "Ani Yosef — I am Joseph!", "Bachah — he wept", "Goshen — Goshen, the family's new home", "Agalot — wagons", "Yehudah — Judah, the brave brother", "Yosef — Joseph", "Mitzrayim — Egypt", "Eretz — land"]}, {"access": "member", "ages": "5–12", "engineId": 5, "goal": "Flip the cards and pair every Hebrew word of Vayigash with its picture.", "kind": "memory", "points": 40, "prefix": "mm2", "rounds": [{"pairs": [{"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "and he approached", "heb": "וַיִּגַּשׁ", "icon": "Footprints", "tr": "Vayigash"}, {"en": "he wept", "heb": "בָּכָה", "icon": "Droplets", "tr": "Bachah"}, {"en": "Donkeys", "heb": "חֲמֹרִים", "icon": "Package", "tr": "Chamorim"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}, {"en": "land", "heb": "אֶרֶץ", "icon": "Map", "tr": "Eretz"}]}, {"pairs": [{"en": "Silver goblet", "heb": "גָּבִיעַ", "icon": "Wine", "tr": "Gavia"}, {"en": "Wagons", "heb": "עֲגָלוֹת", "icon": "Wagon", "tr": "Agalot"}, {"en": "a soul, a person", "heb": "נֶפֶשׁ", "icon": "Heart", "tr": "Nefesh"}, {"en": "Donkeys", "heb": "חֲמֹרִים", "icon": "Package", "tr": "Chamorim"}, {"en": "Judah, the brave brother", "heb": "יְהוּדָה", "icon": "Shield", "tr": "Yehudah"}, {"en": "Joseph", "heb": "יוֹסֵף", "icon": "Star", "tr": "Yosef"}, {"en": "Pharaoh's ring", "heb": "טַבַּעַת", "icon": "Crown", "tr": "Tabaat"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}]}, {"pairs": [{"en": "land", "heb": "אֶרֶץ", "icon": "Map", "tr": "Eretz"}, {"en": "I am Joseph!", "heb": "אֲנִי יוֹסֵף", "icon": "Sparkles", "tr": "Ani Yosef"}, {"en": "Pharaoh's ring", "heb": "טַבַּעַת", "icon": "Crown", "tr": "Tabaat"}, {"en": "Grain", "heb": "תְּבוּאָה", "icon": "Wheat", "tr": "Tevuah"}, {"en": "Silver goblet", "heb": "גָּבִיעַ", "icon": "Wine", "tr": "Gavia"}, {"en": "and he approached", "heb": "וַיִּגַּשׁ", "icon": "Footprints", "tr": "Vayigash"}, {"en": "Pharaoh", "heb": "פַּרְעֹה", "icon": "Crown", "tr": "Paroh"}, {"en": "Fields of Goshen", "heb": "שָׂדוֹת", "icon": "Sprout", "tr": "Sadot"}, {"en": "Tears of joy", "heb": "דְּמָעוֹת", "icon": "Droplets", "tr": "Demaot"}, {"en": "Striped coat", "heb": "כְּתֹנֶת", "icon": "Shirt", "tr": "Ketonet"}]}], "starNote": "Fewer flips, more stars. Best flip count is saved per board.", "title": "Vayigash Memory Master — Three Boards"}, {"access": "member", "ages": "5–12", "endLabel": "Goshen in Egypt", "engineId": 7, "goal": "Guide Yosef's wagons down the road from Chevron to Goshen, carrying the good news home: Yosef is alive!", "kind": "maze", "points": 40, "prefix": "mz2", "stages": [{"grid": ["###############", "#S......#.....#", "#######.#.###.#", "#.#...#.#.#...#", "#.#.#.#.#.#.###", "#.#.#...#.#...#", "#.#.#####.###.#", "#...#...#...#.#", "#.#####.#.###.#", "#.....#...#...#", "#####.#####.#.#", "#...#.......#.#", "#.#.#########.#", "#.#..........E#", "###############"], "solutionLength": 45}, {"grid": ["###################", "#S....#.....#.....#", "#####.#.#.#.###.#.#", "#.....#.#.#...#.#.#", "#.#####.#.###.#.###", "#.#.....#...#.#...#", "#.#.#######.#.###.#", "#.#.....#.#.#.....#", "#.#####.#.#.#####.#", "#.#...#...#...#.#.#", "#.#.#.#####.#.#.#.#", "#...#.....#.#.#...#", "#########.#.#.#.###", "#.#.....#.#.#.#...#", "#.#.###.#.###.###.#", "#.#...#...#...#...#", "#.###.#####.###.###", "#...........#....E#", "###################"], "solutionLength": 109}, {"grid": ["#######################", "#S..#...............#.#", "###.#.#####.#######.#.#", "#...#...#...#.....#.#.#", "#.#######.###.###.#.#.#", "#.#...#...#...#...#...#", "#.#.#.#.###.#.###.###.#", "#...#...#.#.#...#.#.#.#", "#########.#.###.#.#.#.#", "#...........#...#...#.#", "#######.#####.#.#####.#", "#.....#.#...#.#.#.....#", "#.###.###.#.#.###.#####", "#.#.#.....#.#.#...#...#", "#.#.#######.#.#.###.###", "#.#...........#...#...#", "#.###.###########.#.#.#", "#...#.#.........#.#.#.#", "###.#.#.#####.###.###.#", "#...#.#.....#.....#...#", "#.#########.#######.#.#", "#...................#E#", "#######################"], "solutionLength": 101}], "starNote": "Shorter paths earn more stars. Your best step count is saved.", "startLabel": "Chevron — Yaakov's home", "title": "Vayigash Maze Adventure — the Whole Journey"}, {"access": "member", "ages": "5–12", "engineId": 10, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "AGALOT", "hint": "עֲגָלוֹת — wagons", "scrambled": "TALOGA"}, {"answer": "BACHAH", "hint": "בָּכָה — he wept", "scrambled": "ABCAHH"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "IRANG"}, {"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "CAIETSRDOTP"}, {"answer": "TEVUAH", "hint": "תְּבוּאָה — grain", "scrambled": "TVUEHA"}, {"answer": "YOSEF", "hint": "יוֹסֵף — Joseph", "scrambled": "YSEFO"}, {"answer": "WAGONS", "hint": "A thing in the story of Vayigash", "scrambled": "WNOSGA"}, {"answer": "TEARSOFJOY", "hint": "A thing in the story of Vayigash", "scrambled": "SFJOTRAYOE"}], "kind": "scramble", "points": 35, "prefix": "sc2", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Scramble Streak — Beat Your Best"}, {"access": "member", "ages": "5–12", "doneNote": "Yosef reveals himself to his brothers", "engineId": 18, "goal": "Piece together Vayigash's scene: Yosef, in white-and-gold Egyptian royal dress, opening his arms to his stunned brothers in plain earth-tone robes in the palace hall, tears of joy on his face — the Vayigash book cover art: Yosef reveals himself to his brothers.", "image": "https://bookoflifekids.com/images/vayigash-cover.jpg", "imageCrop": "full", "kind": "jigsaw", "n": 4, "points": 40, "prefix": "jg2", "starNote": "Fewer swaps, more stars. The finished scene tells its story.", "title": "Vayigash Jigsaw — the Full Scene"}, {"access": "preview", "ages": "12+", "engineId": 14, "goal": "Find Vayigash's Hebrew words — they read right to left. Tap the word's first letter, then its last.", "grid": [["ד", "ש", "ח", "ב", "ע", "ס", "ד", "א", "ר"], ["ז", "ת", "ו", "ו", "ק", "ב", "ז", "פ", "נ"], ["ש", "ה", "ל", "ש", "צ", "ד", "מ", "ת", "ש"], ["ו", "ת", "ד", "ג", "מ", "ו", "ת", "א", "ס"], ["ע", "ש", "ח", "י", "ו", "ת", "ה", "כ", "ב"], ["פ", "ט", "ג", "ו", "ק", "ו", "ו", "ז", "כ"], ["ס", "ה", "ק", "נ", "ח", "ל", "ז", "ס", "ל"], ["ו", "א", "ד", "ז", "ר", "ג", "ס", "ז", "ק"], ["י", "ש", "צ", "ח", "ג", "ע", "א", "ל", "ל"]], "hebrew": true, "kind": "wordsearch", "placements": [[[5, 0], [6, 0], [7, 0], [8, 0]], [[4, 6], [4, 7], [4, 8]], [[4, 5], [5, 5], [6, 5], [7, 5], [8, 5]], [[2, 3], [3, 3], [4, 3], [5, 3]]], "points": 15, "prefix": "hw1", "starNote": "Find them all for the star set.", "title": "Vayigash in Hebrew Letters — First Search", "words": ["יוֹסֵף · Yosef — Joseph", "בָּכָה · Bachah — he wept", "עֲגָלוֹת · Agalot — wagons", "וַיִּגַּשׁ · Vayigash — and he approached"]}, {"access": "preview", "across": [{"clue": "and he approached — וַיִּגַּשׁ", "num": 3}, {"clue": "Joseph — יוֹסֵף", "num": 6}, {"clue": "Goshen, the family's new home — גֹּשֶׁן", "num": 7}], "ages": "12+", "down": [{"clue": "wagons — עֲגָלוֹת", "num": 1}, {"clue": "Egypt — מִצְרַיִם", "num": 2}, {"clue": "I am Joseph! — אֲנִי יוֹסֵף", "num": 4}, {"clue": "Judah, the brave brother — יְהוּדָה", "num": 5}], "engineId": 16, "entries": [{"answer": "AGALOT", "col": 5, "dir": "down", "num": 1, "row": 0}, {"answer": "MITZRAYIM", "col": 3, "dir": "down", "num": 2, "row": 1}, {"answer": "VAYIGASH", "col": 0, "dir": "across", "num": 3, "row": 2}, {"answer": "ANIYOSEF", "col": 1, "dir": "down", "num": 4, "row": 2}, {"answer": "YEHUDAH", "col": 6, "dir": "down", "num": 5, "row": 6}, {"answer": "YOSEF", "col": 3, "dir": "across", "num": 6, "row": 7}, {"answer": "GOSHEN", "col": 3, "dir": "across", "num": 7, "row": 12}], "goal": "A real crossword built only from Vayigash's words — the crossing letters check each other.", "grid": ["#####A###", "###M#G###", "VAYIGASH#", "#N#T#L###", "#I#Z#O###", "#Y#R#T###", "#O#A##Y##", "#S#YOSEF#", "#E#I##H##", "#F#M##U##", "######D##", "######A##", "###GOSHEN"], "kind": "crossword", "points": 20, "prefix": "cw1", "starNote": "Solve it clean for three stars.", "title": "Vayigash Crossword — Opening Clues"}, {"access": "preview", "ages": "12+", "engineId": 19, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "NEFESH", "hint": "נֶפֶשׁ — a soul, a person", "scrambled": "FEHESN"}, {"answer": "FIELDSOFGOSHEN", "hint": "A thing in the story of Vayigash", "scrambled": "FEDSHEFSIGLNOO"}, {"answer": "MITZRAYIM", "hint": "מִצְרַיִם — Egypt", "scrambled": "MARTYIZIM"}, {"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "SCOPRTTDIAE"}], "kind": "scramble", "points": 12, "prefix": "sc3", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Hard Scramble — Warm-Up"}, {"access": "member", "ages": "12+", "engineId": 15, "goal": "Find Vayigash's Hebrew words — they read right to left. Tap the word's first letter, then its last.", "grid": [["ח", "ר", "ע", "נ", "ט", "צ", "ת", "ת", "נ", "ס", "ל"], ["ג", "מ", "ז", "ע", "ז", "ר", "א", "ח", "י", "ש", "ק"], ["צ", "ג", "ל", "ס", "ג", "א", "ה", "ד", "ד", "ת", "ג"], ["ש", "ג", "י", "ו", "ה", "ב", "ר", "ש", "צ", "ג", "כ"], ["ח", "צ", "ר", "ה", "ע", "מ", "מ", "י", "ר", "צ", "מ"], ["ס", "ח", "ו", "ו", "ר", "ס", "ש", "ח", "ל", "ע", "ק"], ["מ", "נ", "ת", "ה", "פ", "ל", "ל", "ג", "ק", "ת", "ח"], ["ש", "פ", "נ", "ו", "ה", "ק", "ע", "פ", "ז", "ו", "ג"], ["ו", "ס", "ט", "ק", "ש", "פ", "ל", "ס", "צ", "ל", "ח"], ["י", "ל", "ז", "ז", "ר", "א", "ר", "ו", "ה", "ג", "ס"], ["א", "ב", "ר", "א", "ב", "ש", "צ", "י", "ת", "ע", "ב"]], "hebrew": true, "kind": "wordsearch", "placements": [[[3, 4], [4, 4], [5, 4], [6, 4]], [[4, 6], [4, 7], [4, 8], [4, 9], [4, 10]], [[7, 7], [8, 7], [9, 7], [10, 7]], [[3, 0], [3, 1], [3, 2], [3, 3]], [[7, 0], [7, 1], [7, 2]], [[6, 9], [7, 9], [8, 9], [9, 9], [10, 9]], [[0, 8], [1, 9], [2, 10]], [[0, 5], [1, 5], [2, 5]]], "points": 45, "prefix": "hw2", "starNote": "Find them all for the star set.", "title": "Vayigash in Hebrew Letters — the Deep Grid", "words": ["פַּרְעֹה · Paroh — Pharaoh", "מִצְרַיִם · Mitzrayim — Egypt", "יוֹסֵף · Yosef — Joseph", "וַיִּגַּשׁ · Vayigash — and he approached", "נֶפֶשׁ · Nefesh — a soul, a person", "עֲגָלוֹת · Agalot — wagons", "גֹּשֶׁן · Goshen — Goshen, the family's new home", "אֶרֶץ · Eretz — land"]}, {"access": "member", "across": [{"clue": "Egypt — מִצְרַיִם", "num": 1}, {"clue": "I am Joseph! — אֲנִי יוֹסֵף", "num": 5}, {"clue": "he wept — בָּכָה", "num": 7}, {"clue": "a soul, a person — נֶפֶשׁ", "num": 8}], "ages": "12+", "down": [{"clue": "Joseph — יוֹסֵף", "num": 2}, {"clue": "Pharaoh — פַּרְעֹה", "num": 3}, {"clue": "Goshen, the family's new home — גֹּשֶׁן", "num": 4}, {"clue": "wagons — עֲגָלוֹת", "num": 6}], "engineId": 12, "entries": [{"answer": "MITZRAYIM", "col": 3, "dir": "across", "num": 1, "row": 0}, {"answer": "YOSEF", "col": 9, "dir": "down", "num": 2, "row": 0}, {"answer": "PAROH", "col": 3, "dir": "down", "num": 3, "row": 2}, {"answer": "GOSHEN", "col": 7, "dir": "down", "num": 4, "row": 2}, {"answer": "ANIYOSEF", "col": 3, "dir": "across", "num": 5, "row": 3}, {"answer": "AGALOT", "col": 1, "dir": "down", "num": 6, "row": 4}, {"answer": "BACHAH", "col": 0, "dir": "across", "num": 7, "row": 6}, {"answer": "NEFESH", "col": 7, "dir": "across", "num": 8, "row": 7}], "goal": "A real crossword built only from Vayigash's words — the crossing letters check each other.", "grid": ["###MITZRAYIM#", "#########O###", "###P###G#S###", "###ANIYOSEF##", "#A#R###S#F###", "#G#O###H#####", "BACHAH#E#####", "#L#####NEFESH", "#O###########", "#T###########"], "kind": "crossword", "points": 50, "prefix": "cw2", "starNote": "Solve it clean for three stars.", "title": "Vayigash Crossword — the Full Grid"}, {"access": "member", "ages": "12+", "engineId": 17, "goal": "Untangle Vayigash's own words, letter by letter.", "items": [{"answer": "STRIPEDCOAT", "hint": "A thing in the story of Vayigash", "scrambled": "CRSDPEOITAT"}, {"answer": "PAROH", "hint": "פַּרְעֹה — Pharaoh", "scrambled": "OAPHR"}, {"answer": "ERETZ", "hint": "אֶרֶץ — land", "scrambled": "TREEZ"}, {"answer": "FIELDSOFGOSHEN", "hint": "A thing in the story of Vayigash", "scrambled": "HELSFNOIGOFSDE"}, {"answer": "AGALOT", "hint": "עֲגָלוֹת — wagons", "scrambled": "GOTLAA"}, {"answer": "TEVUAH", "hint": "תְּבוּאָה — grain", "scrambled": "VUTAHE"}, {"answer": "GRAIN", "hint": "A thing in the story of Vayigash", "scrambled": "IGRAN"}, {"answer": "GOSHEN", "hint": "גֹּשֶׁן — Goshen, the family's new home", "scrambled": "ONHGSE"}], "kind": "scramble", "points": 35, "prefix": "sc4", "starNote": "First-try solves keep your streak — and your stars — alive.", "title": "Vayigash Scramble Gauntlet"}];
+  var GAMES=window.PLAY_PACK.games;window.GAMES=GAMES;
   var ICONS={'Footprints':'👣','Shield':'🛡️','Home':'🏠','Crown':'👑','Wheat':'🌾','Star':'⭐','Heart':'❤️','Wagon':'<svg viewBox="0 0 48 48" width="1.5em" height="1.5em" aria-hidden="true"><g fill="none" stroke="#8a5a12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h25l-3.5 13h-18z" fill="#d9a441"/><path d="M30 18l13-5"/><circle cx="13" cy="35" r="5.5" fill="#fff8e6"/><circle cx="31" cy="35" r="5.5" fill="#fff8e6"/><path d="M13 29.5v11M31 29.5v11" stroke-width="1.5"/></g></svg>','Droplets':'💧','Pyramid':'🔼','Package':'📦','Map':'🗺️','Wine':'🍷','Sparkles':'✨','Sprout':'🌱','Shirt':'👕'};
   function gShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function gStars(n){var s='';for(var i=0;i<3;i++){s+=(i<n?'★':'☆');}return s;}
@@ -1049,14 +3070,14 @@
       if(gridArr[nr][nc]==='E'){
         totalSteps+=stageSteps;
         if(stageIdx<cfg.stages.length-1){
-          els.status.textContent='🎉 The wagons reached '+cfg.endLabel+' in '+stageSteps+' steps! One road done — the journey goes on.';
+          els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' in '+stageSteps+' steps! One road done — the journey goes on.';
           nextBtn.classList.add('show');
         }else{
           done=true;
           var par=cfg.stages.reduce(function(a,s){return a+s.solutionLength-1;},0);
           var ratio=totalSteps/par;
           els.stars.textContent=gStars(ratio<=1.2?3:(ratio<=1.6?2:1));
-          els.status.textContent='🎉 The wagons reached '+cfg.endLabel+' — Yosef is alive! You walked the whole journey in '+totalSteps+' steps. ⭐ '+cfg.points+' points';
+          els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' — '+(cfg.winNote||'Yosef is alive!')+' You walked the whole journey in '+totalSteps+' steps. ⭐ '+cfg.points+' points';
           if(!best||totalSteps<best){best=totalSteps;try{localStorage.setItem('bolk-mz2-best-'+cfg.engineId,String(best));}catch(e){}}
           els.again.classList.add('show');
         }
@@ -1264,7 +3285,7 @@
     var fig=mk('figure','jig-ref');
     var rimg=mk('img');
     rimg.src=cfg.image;
-    rimg.alt=cfg.imageCrop==='center'?'The finished picture — the heart of the Vayigash book cover':'The finished picture — the Vayigash book cover';
+    rimg.alt='The finished picture — '+(cfg.coverAlt||(cfg.imageCrop==='center'?'the heart of the Vayigash book cover':'the Vayigash book cover'));
     rimg.width=132;rimg.height=132;
     if(cfg.imageCrop==='center'){
       var cb=mk('span','jig-cropbox');cb.appendChild(rimg);fig.appendChild(cb);
@@ -1776,7 +3797,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
   closeBtn.addEventListener('click',function(){ closeStage(); lobby.scrollIntoView({behavior:'smooth',block:'start'}); });
   /* What each game button shows BEFORE anyone presses it (Serg,
      2026-12-22): a big icon and a one-line hint of what the game is. */
-  var META={
+  var META=window.PLAY_META||{
     'game-picture-match':['🖼️','Match big pictures to their Hebrew words'],
     'game-memory':['🎴','Flip the cards — pair each word with its picture'],
     'game-jigsaw':['🧩','Piece together our Ha’azinu book cover'],
@@ -1968,6 +3989,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       if(src){ var im=new Image(); im.crossOrigin='anonymous';
         im.onload=function(){ draw(im); };
         im.onerror=function(){ draw(null); };
+if(window.PLAY_ICONS){for(var _ik in window.PLAY_ICONS){ICONS[_ik]=window.PLAY_ICONS[_ik];}}
         im.src=src;
       } else draw(null);
     });
