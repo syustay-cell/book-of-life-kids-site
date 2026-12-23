@@ -1,5 +1,7 @@
 -- ===========================================================================
--- 20261222-03 — F1 TIER GATE (Code Detective sweep 1, HIGH, small)
+-- 20261223-05 — F1 TIER GATE (Code Detective sweep 1, HIGH, small)
+-- Runs after main's 20261223-04-digital-grants.sql; does not collide with
+-- 20261222-03-grant-mopup.sql or delivery-ui's 20261223-03-child-removal-soft.sql.
 -- ===========================================================================
 -- Rule (Serg, 2026-12-22): full-book generation must NEVER queue for a
 -- $10 Member cycle. The $15 one-time BOOK arm is NOT gated — a bought
