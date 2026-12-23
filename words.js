@@ -268,7 +268,6 @@
     if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
   /* The voice switch closing silences this classroom mid-chain. */
-  window.addEventListener("bolk-voice-change", function () { stopAudio(); });
   var SEQ_KEY = "words:seq";
   function runSteps(steps, hooks) {
     if (!window.BOLK_AUDIO) return Promise.resolve(false);

@@ -230,6 +230,8 @@
   function teacherKey() {
     var p = prof(); var t = p && p.teacher;
     if (!t && window.BOLK && window.BOLK.activeChild) { var ac = window.BOLK.activeChild(); if (ac && ac.teacher) t = ac.teacher; }
+    /* a Golden Key names her teacher before anything else has loaded */
+    try { var gk = JSON.parse(sessionStorage.getItem("bolkKid") || "null"); if (gk && gk.token && gk.teacher) t = gk.teacher; } catch (e) {}
     return TEACHERS[t] ? t : "menachem";
   }
   function teacher() { return TEACHERS[teacherKey()]; }
@@ -260,14 +262,11 @@
     return "audio/" + teacherKey() + "/" + key + (tok ? "-" + tok : "") + ".mp3";
   }
   var Menachem = (function () {
-    var greetedKey = "__none__", stallTimer = null, currentClip = null, avTalkTimer = null;
-    /* SPEAKER REDESIGN (Piece 2, 2026-12-21): his voice state is no
-       longer a private flag here. The ONE voice switch on his card
-       (the governor's gate, bolk-audio.js) governs the whole
-       classroom: switch OFF = total silence — his auto-speech, the
-       quiz, the Hear rows and the Words classroom all check the
-       same gate, so the old defect (muted on top, talking below)
-       cannot exist. The Golden Key's speakers-off overrides all. */
+    var greetedKey = "__none__", stallTimer = null, currentClip = null;
+    /* His voice state lives in the governor (bolk-audio.js): the
+       master switch at the top of the page and tapping him. Both
+       govern only what he says by himself; letters and words a child
+       taps always sound, unless the Golden Key turned speakers off. */
     function voiceAllowed() {
       return !window.BOLK_AUDIO || window.BOLK_AUDIO.voiceAllowed();
     }
@@ -307,22 +306,16 @@
     function say(text, clipKey) {
       var line = $("menachemLine"); if (!line) return;
       var nm = document.querySelector(".menachem-name"); if (nm) nm.textContent = teacher().name + " the Helper";
-      /* The avatar is the teacher's animated character (2026-12-22):
-         show the ACTIVE teacher's face and set him/her talking. */
+      var cb = document.querySelector("#bolk-cover-bubble strong"); if (cb) cb.textContent = teacher().name + " says: ";
       var av = document.querySelector(".menachem-av");
-      if (av) {
-        av.setAttribute("data-teacher", teacherKey());
-        av.classList.add("talking");
-        if (avTalkTimer) clearTimeout(avTalkTimer);
-        avTalkTimer = setTimeout(function () { av.classList.remove("talking"); }, clipKey ? 3200 : 1600);
-      }
+      if (av) av.setAttribute("data-teacher", teacherKey());
+      summonHelper();
       line.textContent = text;
       currentClip = clipFor(clipKey);
-      /* The voice switch on his card is drawn and synced by the
-         governor; here he only speaks — and only when the gate is
-         open. */
-      if (currentClip && voiceAllowed() && window.BOLK_AUDIO) {
-        try { window.BOLK_AUDIO.playClip(currentClip); } catch (e) {}
+      if (currentClip && window.BOLK_AUDIO) {
+        var spoke = false;
+        try { spoke = window.BOLK_AUDIO.playTeacher(currentClip); } catch (e) {}
+        if (!spoke && window.BOLK_theHelper) window.BOLK_theHelper.missed(currentClip);
       }
       armStall();
     }
@@ -406,8 +399,6 @@
       }
     }
     function init() {
-      /* The voice switch (#menachemSpeak) is bound by the governor
-         itself ([data-bolk-voice-switch]) — no handler here. */
       var rb = $("menachemRedoBtn");
       if (rb) rb.addEventListener("click", function () {
         if (!currentOrder) return;
@@ -981,7 +972,7 @@
       '<button type="button" class="btn ghost trace-reset" id="traceReset">↺ Reset ' + L.name + '</button></div>' +
       '<p style="color:var(--dim);max-width:520px;margin:.3rem auto 0">' + L.shapeTip + ' Trace right over the big letter with a finger or mouse.</p>' +
       '<div class="trace-wrap" id="traceWrap"><div class="trace-ghost hebrew" lang="he" aria-hidden="true">' + L.glyph + '</div>' +
-      '<canvas id="traceCanvas" role="img" aria-label="Tracing area for the letter ' + L.name + '"></canvas></div>' +
+      '<canvas data-draw id="traceCanvas" role="img" aria-label="Tracing area for the letter ' + L.name + '"></canvas></div>' +
       '<div class="trace-row"><p class="hint" id="traceHint" role="status">Keep tracing over the whole letter…</p></div>' +
       '<div class="snap-zone" id="snapZone"></div>';
     h += done ? doneBanner("You traced " + L.name + "!") : completeBtn("I traced it! ✓", true);
@@ -2814,7 +2805,7 @@
          again. */
       if (!doneOK && misses === 0 && autoAsked !== idx) {
         autoAsked = idx;
-        Menachem.quizAsk(r, qEl);
+        if (!window.BOLK_AUDIO || window.BOLK_AUDIO.teacherAllowed()) Menachem.quizAsk(r, qEl); /* asking by himself is his speech; tapping the question always works */
       }
       body.querySelectorAll("[data-opt]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -3237,7 +3228,7 @@
     stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-title">' + (isWord ? "Trace the word ✏️" : "Trace " + what + " ✏️") + '</p>' +
       '<p class="sheets-sub">' + (spec.set <= 1 ? "Your marker line — follow the dots, nice and slow." : spec.set === 2 ? "Same thin marker — stay right on the dots." : "Same thin marker — follow the dots, slow and careful wins.") + '</p>' +
       '<div class="trace-wrap" id="sheetTraceWrap"><div class="trace-ghost hebrew' + (isWord ? ' sheet-ghost-word' : '') + '" lang="he" aria-hidden="true">' + spec.glyph + '</div>' +
-      '<canvas id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
+      '<canvas data-draw id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
       '<div class="trace-row"><p class="hint" id="sheetHint" role="status">Keep tracing over the whole ' + (isWord ? "word" : "letter") + '…</p>' +
       '<button type="button" class="btn ghost" id="sheetClear">Start over</button></div>' +
       '<div class="sheet-actions"><button type="button" class="btn accent completebtn" id="sheetDoneBtn" disabled>I traced it! ✓</button>' +
@@ -3269,6 +3260,25 @@
   }
 
   /* ---------- init ---------- */
+  /* The living teacher: the painted Menachem or Rebecca, in the card and
+     with the child as she scrolls. Each teacher is a folder, made ready
+     the first time a child of theirs is chosen; only one is ever seen. */
+  var living = {};
+  function summonHelper() {
+    var who = teacherKey(), slot = document.getElementById("helperSlot");
+    if (!window.BOLK_HELPER || !slot) return;
+    Object.keys(living).forEach(function (k) { if (k !== who && living[k].show) living[k].show(false); });
+    window.BOLK_theHelper = living[who] && living[who].show ? living[who] : null;
+    if (window.BOLK_theHelper) { window.BOLK_theHelper.show(true); return; }
+    if (living[who]) return;                                        /* on the way */
+    living[who] = {};
+    var dir = "teachers/" + who + "/", json = function (n) { return fetch(dir + n).then(function (r) { if (!r.ok) throw Error(n); return r.json(); }); };
+    Promise.all([json("rig.json"), json("mouth.json")]).then(function (f) {
+      living[who] = window.BOLK_HELPER.create({ slot: slot, master: document.getElementById("helperMaster"), tex: dir, rig: f[0], mouth: f[1], governor: window.BOLK_AUDIO, folder: "audio/" + who + "/", clear: "#bolkKidBar,#bolk-cover-bubble", top: 0 });
+      living[who].show(false); summonHelper();
+    }).catch(function () { delete living[who]; });
+  }
+  summonHelper();
   Menachem.init();
   renderPicker();
   syncWhenReady(0);

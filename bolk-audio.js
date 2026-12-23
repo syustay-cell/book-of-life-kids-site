@@ -4,21 +4,19 @@
  * model — a speaker button on every surface, each with its own
  * behavior — is DELETED. The model now:
  *
- *   ONE VOICE SWITCH on the teacher's card (any element carrying
- *   [data-bolk-voice-switch]) governs the whole classroom. The
- *   switch state lives HERE, in the governor, and nowhere else.
+ *   THE HELPER has two controls and only two (Serg, 2026-12-23):
+ *     1. one master on/off at the top of the page (helperOn);
+ *     2. tapping him: his voice off, tap again, his voice back
+ *        (helperMuted).
+ *   Both govern HIS OWN speech only, through playTeacher(). Content
+ *   a child taps to hear (letters, words, rows) is never silenced by
+ *   them. The old speaker button and its switch state are DELETED.
  *
- *   TOTAL SILENCE is enforced at a single choke point: every
- *   sounding path in this file (clipToggle, playClip, playChain,
- *   playSeq) checks voiceAllowed() before it makes a sound, and
- *   closing the gate stops whatever is playing. voiceAllowed() =
- *   the switch is ON and the Golden Key did not turn speakers off
- *   for this child (rooms.speakers === false wins over everything:
- *   no speakers drawn, no sound). There is no device speech (TTS)
- *   path in this file at all anymore — speakToggle is deleted;
- *   every voice is a recorded clip, in the active teacher's own
- *   library (voice purity is the callers' clip choice; the governor
- *   never substitutes another voice).
+ *   TOTAL SILENCE is the Golden Key's speakers-off for this child
+ *   (rooms.speakers === false): every sounding path checks
+ *   voiceAllowed() before it makes a sound. There is no device
+ *   speech (TTS) path in this file; every voice is a recorded clip
+ *   in the active teacher's own library.
  *
  *   TAP-TO-HEAR: content itself is the tap target — a word, a row,
  *   a question — wired to clipToggle / playChain / playSeq with the
@@ -40,6 +38,27 @@
 
   var current = null; /* {key, btn, stop} */
 
+  /* ================= THE VOICE SIGNAL =============================
+     What is really sounding, told by the player itself: 'start' on
+     the element's own 'playing' event, 'stop' on pause / end / error /
+     a stalled download, and at once from stopCurrent(). Never a timer,
+     never the request to play. The teacher's rig (bolk-teacher.js) is
+     the listener. detail = {on, url, el}. */
+  var voicing = null;
+  function signal(on, url, el) {
+    if (!on && !voicing) return;
+    voicing = on ? { url: url, el: el } : null;
+    try { window.dispatchEvent(new CustomEvent('bolk-voice', { detail: { on: on, url: url || '', el: el || null } })); } catch (e) {}
+  }
+  function voiceEl() {
+    var a = new Audio();
+    a.addEventListener('playing', function () { signal(true, a.currentSrc || a.src, a); });
+    ['pause', 'ended', 'error', 'waiting', 'emptied'].forEach(function (n) {
+      a.addEventListener(n, function () { if (voicing && voicing.el === a) signal(false); });
+    });
+    return a;
+  }
+
   function mark(btn, on) {
     if (!btn) return;
     try {
@@ -55,6 +74,7 @@
     current = null;
     mark(c.btn, false);
     try { c.stop(); } catch (e) {}
+    signal(false);
   }
 
   function claim(key, btn, stopFn) {
@@ -75,69 +95,74 @@
     return !!current && current.key === key && current.btn === (btn || null);
   }
 
-  /* ================= THE VOICE GATE (the choke point) ============
-     The teacher's voice switch is the default state; the Golden
-     Key's speakers-off is a hard override read fresh from the kid
-     session every time, so a parent's choice lands the moment the
-     grant refreshes it. Default: ON (the under-5 lane's tap-to-hear
-     is on by default, and so is every other lane's until a grown-up
-     turns it off). The choice persists for the session. */
-  var VOICE_KEY = 'bolkVoiceOn';
-  var voiceOnState = true;
-  try {
-    var savedVoice = sessionStorage.getItem(VOICE_KEY);
-    if (savedVoice !== null) voiceOnState = savedVoice === '1';
-  } catch (e) {}
-
+  /* ================= THE GATES ===================================
+     voiceAllowed(): the Golden Key's speakers-off, read fresh every
+     time so a parent's choice lands at once. It silences everything.
+     teacherAllowed(): the helper is switched on and not muted. It
+     governs only what the helper says by himself. */
   function kidSpeakersOff() {
     try {
       var k = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
       return !!(k && k.rooms && k.rooms.speakers === false);
     } catch (e) { return false; }
   }
-  function voiceAllowed() { return voiceOnState && !kidSpeakersOff(); }
-  function voiceOn() { return voiceOnState; }
+  function voiceAllowed() { return !kidSpeakersOff(); }
 
-  function syncSwitches() {
-    var off = kidSpeakersOff();
-    document.querySelectorAll('[data-bolk-voice-switch]').forEach(function (el) {
-      el.style.display = off ? 'none' : '';
-      el.textContent = voiceOnState ? '🔊' : '🔇';
-      el.setAttribute('aria-pressed', voiceOnState ? 'true' : 'false');
-      el.setAttribute('aria-label', voiceOnState
-        ? "Teacher's voice is on — tap to turn it off"
-        : "Teacher's voice is off — tap to turn it on");
-    });
+  var HELPER_KEY = 'bolkHelperOn', MUTE_KEY = 'bolkHelperMuted';
+  function flag(key, dflt) { try { var v = sessionStorage.getItem(key); return v === null ? dflt : v === '1'; } catch (e) { return dflt; } }
+  function keep(key, v) { try { sessionStorage.setItem(key, v ? '1' : '0'); } catch (e) {} }
+  var helperIsOn = flag(HELPER_KEY, true), helperIsMuted = flag(MUTE_KEY, false);
+  function helperOn() { return helperIsOn; }
+  function helperMuted() { return helperIsMuted; }
+  function teacherAllowed() { return voiceAllowed() && helperIsOn && !helperIsMuted; }
+  /* closing his gate stops him in the same call, and only him */
+  function hushTeacher() { if (current && current.teacher) stopCurrent(); }
+  /* MOVEMENT, set by the family in the account box beside Speakers
+     (rooms.movement). Off = the helper is present and speaks, but
+     holds still. The key's own answer wins; in a parent's session the
+     account box leaves the answer for the active learner here. */
+  function helperMoves() {
+    try {
+      var k = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
+      if (k) return !(k.rooms && k.rooms.movement === false);
+      var st = JSON.parse(localStorage.getItem('bolkClassroomSite.v2') || 'null');
+      var m = JSON.parse(localStorage.getItem('bolkHelperStill') || '{}');
+      return !(st && st.lastKey && m[st.lastKey]);
+    } catch (e) { return true; }
   }
-  function setVoice(on) {
-    voiceOnState = !!on;
-    try { sessionStorage.setItem(VOICE_KEY, voiceOnState ? '1' : '0'); } catch (e) {}
-    if (!voiceAllowed()) stopCurrent();
-    syncSwitches();
-    try { window.dispatchEvent(new Event('bolk-voice-change')); } catch (e) {}
+  function rememberMovement(profileKey, moves) {
+    try {
+      var m = JSON.parse(localStorage.getItem('bolkHelperStill') || '{}');
+      m[profileKey] = !moves;
+      localStorage.setItem('bolkHelperStill', JSON.stringify(m));
+    } catch (e) {}
+    helperChanged();
   }
-  function bindSwitches() {
-    document.querySelectorAll('[data-bolk-voice-switch]').forEach(function (el) {
-      if (el._bolkSwitchBound) return;
-      el._bolkSwitchBound = true;
-      el.addEventListener('click', function () { setVoice(!voiceOnState); });
-    });
-    syncSwitches();
+  function helperChanged() { try { window.dispatchEvent(new Event('bolk-helper-change')); } catch (e) {} }
+  function setHelper(on) { helperIsOn = !!on; keep(HELPER_KEY, helperIsOn); if (!on) hushTeacher(); helperChanged(); }
+  function setHelperMuted(m) { helperIsMuted = !!m; keep(MUTE_KEY, helperIsMuted); if (m) hushTeacher(); helperChanged(); }
+  /* what he says by himself: same player, his own gate */
+  function playTeacher(url) {
+    if (!teacherAllowed()) return false;
+    playClip(url);
+    if (current) current.teacher = url;
+    return true;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSwitches);
-  else bindSwitches();
+  function teacherSpeaking() { return (current && current.teacher) || null; }
 
   /* ----- recorded clips: one shared player ----- */
   var clip = null;
   function clipPlayer() {
     if (!clip) {
-      clip = new Audio();
+      clip = voiceEl();
       clip.addEventListener('ended', function () { release(clip._key); });
       clip.addEventListener('error', function () { release(clip._key); });
     }
     return clip;
   }
-  function rateFor(url) { return /audio\/menachem\//.test(url || '') ? 0.92 : 1; }
+  /* his spoken lines at 0.92; the letter, word and meaning clips that
+     now live in the same folder play at natural speed */
+  function rateFor(url) { return /audio\/menachem\/(?!\d\d-|word-|meaning-)/.test(url || '') ? 0.92 : 1; }
 
   function clipToggle(btn, url) {
     var key = 'clip:' + url;
@@ -149,7 +174,7 @@
     });
     p._key = key;
     try {
-      p.playbackRate = rateFor(url);
+      p.defaultPlaybackRate = p.playbackRate = rateFor(url); /* loading a clip resets the rate to the default one */
       try { p.preservesPitch = true; } catch (e) {}
       p.src = url;
       var pr = p.play();
@@ -169,7 +194,7 @@
     });
     p._key = key;
     try {
-      p.playbackRate = rateFor(url);
+      p.defaultPlaybackRate = p.playbackRate = rateFor(url); /* loading a clip resets the rate to the default one */
       try { p.preservesPitch = true; } catch (e) {}
       p.src = url;
       var pr = p.play();
@@ -188,7 +213,7 @@
     if (isCurrent(key, btn)) { stopCurrent(); return; }
     if (!urls || !urls.length) return;
     if (!voiceAllowed()) return;
-    if (!chainClip) chainClip = new Audio();
+    if (!chainClip) chainClip = voiceEl();
     var p = chainClip;
     var i = 0, dead = false;
     claim(key, btn, function () {
@@ -210,7 +235,7 @@
       p.addEventListener('ended', fin);
       p.addEventListener('error', fin);
       try {
-        p.playbackRate = rateFor(url);
+        p.defaultPlaybackRate = p.playbackRate = rateFor(url); /* loading a clip resets the rate to the default one */
         try { p.preservesPitch = true; } catch (e) {}
         p.src = url;
         var pr = p.play();
@@ -241,7 +266,7 @@
     hooks = hooks || {};
     return new Promise(function (resolve) {
       if (!steps || !steps.length || !voiceAllowed()) { resolve(false); return; }
-      if (!seqClip) seqClip = new Audio();
+      if (!seqClip) seqClip = voiceEl();
       var p = seqClip;
       var i = 0, dead = false, timer = null, settled = false;
       function settle(ok) {
@@ -289,7 +314,7 @@
           p.addEventListener('ended', onEnd);
           p.addEventListener('error', onErr);
           try {
-            p.playbackRate = rateFor(url);
+            p.defaultPlaybackRate = p.playbackRate = rateFor(url); /* loading a clip resets the rate to the default one */
             try { p.preservesPitch = true; } catch (e) {}
             p.src = url;
             var pr = p.play();
@@ -357,6 +382,7 @@
   }
 
   window.BOLK_AUDIO = {
+    voicing: function () { return voicing; },
     claim: claim,
     release: release,
     isCurrent: isCurrent,
@@ -369,10 +395,16 @@
     dragHear: dragHear,
     wasDrag: wasDrag,
     voiceAllowed: voiceAllowed,
-    voiceOn: voiceOn,
     kidSpeakersOff: kidSpeakersOff,
-    setVoice: setVoice,
-    syncSwitches: syncSwitches
+    teacherAllowed: teacherAllowed,
+    teacherSpeaking: teacherSpeaking,
+    playTeacher: playTeacher,
+    helperOn: helperOn,
+    helperMuted: helperMuted,
+    helperMoves: helperMoves,
+    rememberMovement: rememberMovement,
+    setHelper: setHelper,
+    setHelperMuted: setHelperMuted
   };
 
   /* Leaving the page silences everything. */
