@@ -580,6 +580,7 @@
          auto-open after login left it hanging over the page for the
          whole session). Sign-in now just updates the corner; the
          panel opens only when the visitor clicks it. */
+      tryAttachReferral();
       loadProfile().then(function () { setCorner(); closePanel(); checkMembershipWelcome(); });
     });
   });
@@ -1512,12 +1513,9 @@
   function tryAttachReferral() {
     if (!state.user || !state.user.email_confirmed_at) return;
     var uid = state.user.id, doneKey = 'bolk_ref_done_' + uid, done = null;
-    var ref = getRefStash();
-    if (!ref) {
-      try { done = localStorage.getItem(doneKey); } catch (e) {}
-      if (done) return;
-      ref = parseRefCode((state.user.user_metadata || {}).bolk_ref);
-    }
+    try { done = localStorage.getItem(doneKey); } catch (e) {}
+    /* The code she signed up with wins over a link this browser saw. */
+    var ref = (!done && parseRefCode((state.user.user_metadata || {}).bolk_ref)) || getRefStash();
     if (!ref) return;
     if (ref === uid) { clearRefStash(); return; }
     sb.rpc('attach_referral', { p_referrer: ref }).then(function (r) {
@@ -1890,6 +1888,9 @@
   /* ---------- session bootstrap + auth events ---------- */
   sb.auth.getSession().then(function (r) {
     state.user = r.data.session ? r.data.session.user : null;
+    /* Credit the friend on arrival, not only once she has walked the
+       whole welcome and opened her account panel. */
+    if (state.user) tryAttachReferral();
     if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
