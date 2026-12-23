@@ -1135,6 +1135,45 @@
   function skeletonPaths(bin, gw, gh, spacing) {
     var skel = thinZS(bin, gw, gh);
     var N = gw * gh, i, j, x, y;
+    /* INK THICKNESS MAP (letterform fidelity, 2026-12-22, Serg's
+       Bet catch): distance from every mask pixel to the nearest
+       background pixel (chamfer 1 / 1.414), in grid units. A true
+       letterform protrusion (Bet's heel, a serif foot, a final
+       letter's tail) ends in solid ink — its free-end pixel sits
+       inside the glyph (radius >= 2 grid px) — while a thinning hair
+       from a staircase edge ends on the penumbra (radius 1-2). The
+       prune rules use this to never delete a real feature. */
+    var dtMap = (function () {
+      var INF = 1e9, dt = new Float32Array(N), k2;
+      for (k2 = 0; k2 < N; k2++) dt[k2] = bin[k2] ? INF : 0;
+      for (var yy = 0; yy < gh; yy++) for (var xx = 0; xx < gw; xx++) {
+        var ii = yy * gw + xx; if (!bin[ii]) continue;
+        var m = dt[ii];
+        if (xx > 0) m = Math.min(m, dt[ii - 1] + 1);
+        if (yy > 0) m = Math.min(m, dt[ii - gw] + 1);
+        if (xx > 0 && yy > 0) m = Math.min(m, dt[ii - gw - 1] + 1.414);
+        if (xx < gw - 1 && yy > 0) m = Math.min(m, dt[ii - gw + 1] + 1.414);
+        dt[ii] = m;
+      }
+      for (var yy2 = gh - 1; yy2 >= 0; yy2--) for (var xx2 = gw - 1; xx2 >= 0; xx2--) {
+        var i2 = yy2 * gw + xx2; if (!bin[i2]) continue;
+        var m2 = dt[i2];
+        if (xx2 < gw - 1) m2 = Math.min(m2, dt[i2 + 1] + 1);
+        if (yy2 < gh - 1) m2 = Math.min(m2, dt[i2 + gw] + 1);
+        if (xx2 < gw - 1 && yy2 < gh - 1) m2 = Math.min(m2, dt[i2 + gw + 1] + 1.414);
+        if (xx2 > 0 && yy2 < gh - 1) m2 = Math.min(m2, dt[i2 + gw - 1] + 1.414);
+        dt[i2] = m2;
+      }
+      return dt;
+    })();
+    /* A real letterform protrusion ends in solid ink (>= 2 grid px
+       radius at its free end); a raster hair ends on the penumbra. */
+    function isLetterProtrusion(pts, freeIdx) {
+      if (!pts || pts.length < 2) return false;
+      var e = freeIdx === undefined ? pts[0] : freeIdx;
+      return dtMap[e] >= 2.0;
+    }
+    var droppedBranches = [], droppedSegs = [];
     var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
     function at(px, py) { return (px < 0 || py < 0 || px >= gw || py >= gh) ? 0 : skel[py * gw + px]; }
     function nbs(idx) {
@@ -1228,7 +1267,10 @@
           if (cnum[curP] >= 3) { isSpur = true; break; }
           if (cnum[curP] === 1) { isSpur = false; break; }
         }
-        if (isSpur) for (var kp = 0; kp < pathPx.length - 1; kp++) kill.push(pathPx[kp]);
+        if (isSpur && !isLetterProtrusion(pathPx, pathPx[0])) {
+          droppedBranches.push(pathPx.slice());
+          for (var kp = 0; kp < pathPx.length - 1; kp++) kill.push(pathPx[kp]);
+        }
       }
       if (!kill.length) break;
       for (var ki = 0; ki < kill.length; ki++) skel[kill[ki]] = 0;
@@ -1308,12 +1350,35 @@
             if (segs[b].pts.indexOf(e0) >= 0 || segs[b].pts.indexOf(e1) >= 0) sibling = true;
           }
         }
-        if (sibling) drop[si] = 1;
+        if (sibling && !isLetterProtrusion(s.pts, free0 ? e0 : e1)) {
+          drop[si] = 1;
+          droppedSegs.push(s.pts.slice());
+        }
       });
       if (!Object.keys(drop).length) break;
       segs = segs.filter(function (_, si) { return !drop[si]; });
     }
     if (!segs.length) return [];
+    /* LETTERFORM FIDELITY CHECK (2026-12-22, Serg's Bet catch): the
+       pruning above may only remove raster hairs. Every dropped
+       branch is compared against the glyph's own ink: a protrusion
+       whose free end is solid ink (thickness >= 2 grid px) is a true
+       letterform feature (Bet's heel, a serif foot, a final letter's
+       tail) and is restored to the skeleton, so it gets its dots. */
+    (function restoreLetterformFeatures() {
+      if (!droppedBranches.length && !droppedSegs.length) return;
+      var present = new Uint8Array(N);
+      segs.forEach(function (s2) { s2.pts.forEach(function (p) { present[p] = 1; }); });
+      droppedBranches.concat(droppedSegs).forEach(function (pts) {
+        if (!pts || pts.length < 2) return;
+        var e0 = pts[0], e1 = pts[pts.length - 1];
+        if (!present[e0] && !present[e1]) return; /* not attached to a kept path */
+        var freeE = present[e0] ? e1 : e0;
+        if (!isLetterProtrusion(pts, freeE)) return;
+        segs.push({ pts: pts.slice(), loop: false });
+        pts.forEach(function (p) { present[p] = 1; });
+      });
+    })();
     /* Components via union-find over shared pixels. */
     var parent = segs.map(function (_, si) { return si; });
     function find(a) { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
@@ -1342,6 +1407,7 @@
       return best;
     }
     var out = [], segCounter = 0;
+    var runCounter = 0, runTips = {};
     compList.forEach(function (comp) {
       var remaining = comp.segs.slice();
       var topPt = null;
@@ -1451,6 +1517,7 @@
       var run = [];
       function flushRun() {
         if (!run.length) return;
+        var runId = runCounter++;
         var P = [];
         run.forEach(function (rs) {
           rs.pts.forEach(function (idx) {
@@ -1461,12 +1528,13 @@
           if (rs.loop && rs.pts.length > 1) P.push({ x: gx(rs.pts[0]), y: gy(rs.pts[0]), seg: rs.segId });
         });
         var prev = P[0], carry = 0;
-        out.push({ x: prev.x, y: prev.y, seg: prev.seg, segStart: false });
+        var runStart = { x: prev.x, y: prev.y, seg: prev.seg };
+        out.push({ x: prev.x, y: prev.y, seg: prev.seg, segStart: false, run: runId });
         for (var a2 = 1; a2 < P.length; a2++) {
           var p = P[a2], d = Math.hypot(p.x - prev.x, p.y - prev.y), t = spacing - carry;
           var sampled = false;
           while (t <= d && d > 0) {
-            var qq = { x: prev.x + (p.x - prev.x) * (t / d), y: prev.y + (p.y - prev.y) * (t / d), seg: prev.seg };
+            var qq = { x: prev.x + (p.x - prev.x) * (t / d), y: prev.y + (p.y - prev.y) * (t / d), seg: prev.seg, run: runId };
             out.push(qq);
             prev = { x: qq.x, y: qq.y, seg: prev.seg };
             d = Math.hypot(p.x - prev.x, p.y - prev.y); t = spacing;
@@ -1486,7 +1554,8 @@
           carry = sampled ? d : carry + d; prev = p;
         }
         var lastP = P[P.length - 1], lastDot = out[out.length - 1];
-        if (Math.hypot(lastP.x - lastDot.x, lastP.y - lastDot.y) > spacing * 0.45) out.push({ x: lastP.x, y: lastP.y, seg: lastP.seg, segStart: false });
+        if (Math.hypot(lastP.x - lastDot.x, lastP.y - lastDot.y) > spacing * 0.45) out.push({ x: lastP.x, y: lastP.y, seg: lastP.seg, segStart: false, run: runId });
+        runTips[runId] = { start: runStart, end: { x: lastP.x, y: lastP.y, seg: lastP.seg } };
         run = [];
       }
       picked.forEach(function (rs) {
@@ -1533,9 +1602,73 @@
       }
       if (keepK) keptDots.push(dd2);
     }
-    var seenSeg = {};
-    keptDots.forEach(function (d) { d.segStart = !seenSeg[d.seg]; seenSeg[d.seg] = 1; });
     out = keptDots;
+    /* DOT GAP FILL + STROKE TIPS (dot placement only, 2026-12-22,
+       Serg's live catch): the culling above can leave a stretch
+       wider than the dot spacing and can thin a stroke's tip away.
+       Walk each stroke (a continuous sampled run, plus a run-to-run
+       step the build's 1.5-spacing break rule already treats as ONE
+       stroke) and: put a dot at each stroke's start and end tip,
+       then insert evenly spaced dots in any stretch wider than 1.2
+       spacings so no gap inside a stroke exceeds the normal
+       spacing. Strokes, order, breaks and connection rules are
+       untouched — only dot positions and count change. */
+    (function fillDotGaps() {
+      var n = out.length, i;
+      if (!n) return;
+      var byRun = {}, runOrder = [];
+      for (i = 0; i < n; i++) {
+        var d = out[i];
+        if (d.run === undefined) {
+          d.run = "x" + i;
+          runTips[d.run] = { start: { x: d.x, y: d.y, seg: d.seg }, end: { x: d.x, y: d.y, seg: d.seg } };
+        }
+        if (!byRun[d.run]) { byRun[d.run] = []; runOrder.push(d.run); }
+        byRun[d.run].push(d);
+      }
+      var eps = spacing * 0.45, eps2 = eps * eps, filled = [];
+      function dd(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
+      runOrder.forEach(function (rid) {
+        var arr = byRun[rid], tip = runTips[rid];
+        if (!tip) { filled = filled.concat(arr); return; }
+        /* Tip dots: always a dot at the run's start and end point.
+           A kept dot within 0.45 spacings of the tip is moved onto
+           it (no micro-step); otherwise the tip dot is added. */
+        if (dd(arr[0], tip.start) > eps2) {
+          arr.unshift({ x: tip.start.x, y: tip.start.y, seg: tip.start.seg, segStart: false, run: rid });
+        } else if (dd(arr[0], tip.start) > 0) {
+          arr[0] = { x: tip.start.x, y: tip.start.y, seg: arr[0].seg, segStart: arr[0].segStart, run: rid };
+        }
+        var lastA = arr[arr.length - 1];
+        if (dd(lastA, tip.end) > eps2) {
+          arr.push({ x: tip.end.x, y: tip.end.y, seg: tip.end.seg, segStart: false, run: rid });
+        } else if (dd(lastA, tip.end) > 0) {
+          arr[arr.length - 1] = { x: tip.end.x, y: tip.end.y, seg: lastA.seg, segStart: lastA.segStart, run: rid };
+        }
+        filled = filled.concat(arr);
+      });
+      /* Fill inside each build-stroke: same-run gaps of any size,
+         and run-to-run steps the build still joins (<= 1.5
+         spacings). A step beyond that is a stroke break — left
+         alone. Insert the fewest evenly spaced dots that keep
+         every gap at or under one spacing. */
+      var res = [filled[0]];
+      for (i = 1; i < filled.length; i++) {
+        var a = res[res.length - 1], b = filled[i];
+        var dist = Math.hypot(b.x - a.x, b.y - a.y);
+        var sameStroke = a.run === b.run ? true : dist <= spacing * 1.5;
+        if (sameStroke && dist > spacing * 1.2) {
+          var parts = Math.ceil(dist / spacing);
+          for (var q = 1; q < parts; q++) {
+            res.push({ x: a.x + (b.x - a.x) * q / parts, y: a.y + (b.y - a.y) * q / parts, seg: a.seg, segStart: false, run: a.run });
+          }
+        }
+        res.push(b);
+      }
+      out = res;
+    })();
+    var seenSeg = {};
+    out.forEach(function (d) { d.segStart = !seenSeg[d.seg]; seenSeg[d.seg] = 1; });
     if (out.length) out[0].segStart = true;
     return out;
   }
