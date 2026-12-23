@@ -508,6 +508,15 @@
       })
       .then(function () { return state.profile; });
   }
+  /* A membership is live while the paid period runs — active, or canceled
+     with current_period_end still in the future (a canceled family keeps
+     access to period end). One rule for every tier gate. */
+  function membershipLive(m) {
+    if (!m) return false;
+    if (m.status === 'active') return !m.current_period_end || new Date(m.current_period_end) > new Date();
+    if (m.status === 'canceled') return !!m.current_period_end && new Date(m.current_period_end) > new Date();
+    return false;
+  }
   /* Tier emblems (Serg, 2026-12-21): the corner identity block shows
      the SIGNED-IN account's tier emblem next to the active name —
      owner Torah, Member Torah-by-the-name (its card carries the
@@ -516,7 +525,7 @@
   function tierOf() {
     if (state.profile && state.profile.role === 'owner') return 'owner';
     var m = state.membership;
-    if (m && m.status === 'active' && (!m.current_period_end || new Date(m.current_period_end) > new Date())) {
+    if (membershipLive(m)) {
       return m.tier === 'plus' ? 'plus' : 'member';
     }
     return 'free';
@@ -734,10 +743,10 @@
     var jobs = [];
     var summary = { membership: 'Free account', listens: null, tokens: null };
 
-    jobs.push(sb.from('memberships').select('status,tier').eq('profile_id', state.user.id).maybeSingle()
+    jobs.push(sb.from('memberships').select('status,tier,current_period_end').eq('profile_id', state.user.id).maybeSingle()
       .then(function (r) {
         if (p && p.role === 'owner') summary.membership = 'Owner — everything is open';
-        else if (r.data && r.data.status === 'active') summary.membership = (r.data.tier === 'plus' ? 'The Library 📚' : 'Rising Star ⭐') + ' — everything is open';
+        else if (r.data && membershipLive(r.data)) summary.membership = (r.data.tier === 'plus' ? 'The Library 📚' : 'Rising Star ⭐') + ' — everything is open';
       }));
     jobs.push(sb.from('listens').select('count').eq('profile_id', state.user.id)
       .eq('week_start', mondayOf(new Date())).maybeSingle()
@@ -1514,7 +1523,7 @@
   function myTierKey() {
     if (state.profile && state.profile.role === 'owner') return 'owner';
     var m = state.membership;
-    if (m && m.status === 'active' && (!m.current_period_end || new Date(m.current_period_end) > new Date())) {
+    if (membershipLive(m)) {
       return m.tier === 'plus' ? 'plus' : 'member';
     }
     return 'free';
@@ -1796,8 +1805,7 @@
     if (!state.user || !state.profile) return;
     var cur = { status: 'none', tier: 'free' };
     if (state.profile.role === 'owner') cur = { status: 'owner', tier: 'owner' };
-    else if (state.membership && state.membership.status === 'active' &&
-      (!state.membership.current_period_end || new Date(state.membership.current_period_end) > new Date())) {
+    else if (membershipLive(state.membership)) {
       cur = { status: 'active', tier: state.membership.tier === 'plus' ? 'plus' : 'member' };
     }
     var prev = null;
@@ -1913,8 +1921,7 @@
             return sb.from('memberships').select('status,current_period_end')
               .eq('profile_id', user.id).maybeSingle()
               .then(function (r) {
-                if (!r.data || r.data.status !== 'active') return false;
-                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
+                return membershipLive(r.data);
               }, function () { return false; });
           }, function () { return false; });
       }, function () { return false; });
@@ -1934,8 +1941,7 @@
             return sb.from('memberships').select('status,tier,current_period_end')
               .eq('profile_id', user.id).maybeSingle()
               .then(function (r) {
-                if (!r.data || r.data.status !== 'active' || r.data.tier !== 'plus') return false;
-                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
+                return !!r.data && r.data.tier === 'plus' && membershipLive(r.data);
               }, function () { return false; });
           }, function () { return false; });
       }, function () { return false; });

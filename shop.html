@@ -1451,7 +1451,7 @@ window.bolkDetails=(function(){
           BOLK.client.from('memberships').select('*').eq('profile_id',s.user.id).maybeSingle()
             .then(function(m){
               var out={member:false,plus:false},row=m&&m.data;
-              if(row&&row.status==='active'){
+              if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
                 out.member=true;
                 if(JSON.stringify(row).toLowerCase().indexOf('plus')!==-1)out.plus=true;
               }
