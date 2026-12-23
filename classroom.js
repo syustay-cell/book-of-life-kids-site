@@ -680,6 +680,16 @@
       openOrders: open, nextComing: nextComing
     };
   };
+  /* The child's current open letter: the earliest unfinished
+     letter that is open now (never a letter still locked behind a
+     week or behind another letter). Used by the helper line so a
+     locked tap always points at a door that is actually open. */
+  function currentOpenLetter(rec, pace) {
+    for (var i = 0; i < LETTERS.length; i++) {
+      if (letterState(rec, LETTERS[i].order, pace).state === "open") return LETTERS[i];
+    }
+    return null;
+  }
   /* Tapping a Coming letter: the teacher's warm word about what
      we're finishing first — display text only, no clip, so it is
      true even before the line is ever recorded. */
@@ -687,8 +697,9 @@
     var first = identity && !GUEST_LOCK ? (identity.name || "").split(/\s+/)[0] : "";
     var hi = first ? ", " + first : "";
     if (st.reason === "week") {
-      var prev = L.order > 1 ? letterByOrder(L.order - 1) : null;
-      Menachem.say(teacher().name + " here" + hi + " — " + L.name + " is still resting. It opens the week of " + st.opens + ", when its turn comes." + (prev ? " While we wait, let's make " + prev.name + " strong and shiny!" : " Let's start at the very beginning, together."));
+      var rec = prof();
+      var cur = currentOpenLetter(rec, paceFor(rec));
+      Menachem.say(teacher().name + " here" + hi + " — " + L.name + " is still resting. It opens the week of " + st.opens + ", when its turn comes." + (cur ? " While we wait, let's make " + cur.name + " strong and shiny!" : " Let's start at the very beginning, together."));
     } else {
       Menachem.say("We're finishing " + st.prev.name + " first" + hi + " — all five of its stars, or 14 of today's worksheets — and the moment it's done, " + L.name + " opens. One strong letter at a time; that's how the whole Aleph-Bet gets learned.");
     }
@@ -715,8 +726,8 @@
       '<div class="pace-line"><span class="pace-when">🗓️ Week ' + pace.week + " of " + PACE_WEEKS + "</span>" +
       (names.length ? '<span class="pace-this">This week: ' + names.join(", ") + "</span>" : "") +
       '<span class="pace-day">Day ' + pace.day + " of " + PACE_DAYS + "</span></div>" +
-      '<div class="pace-bar" role="img" aria-label="' + done + " of " + UNITS.length + ' letters and end-shapes finished"><div class="pace-fill" style="width:' + pct + '%"></div></div>' +
-      '<div class="pace-sub">' + done + " of " + UNITS.length + " letters &amp; end-shapes finished · the whole Aleph-Bet in 90 days" +
+      '<div class="pace-bar" role="img" aria-label="' + done + " of " + UNITS.length + ' letter shapes finished"><div class="pace-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="pace-sub">' + done + " of " + UNITS.length + " letter shapes finished · the whole Aleph-Bet in 90 days" +
       (nextTxt ? " · Next: " + nextTxt : " · every letter is open — beautiful!") + "</div>";
     paceEl.style.display = "";
   }
