@@ -1,22 +1,17 @@
 // stripe-webhook — Stripe → memberships sync (v4 + webhook follow-up, 2026-12-23)
 // WEBHOOK FOLLOW-UP PATCH (candidate, not deployed; builds on live main):
-//   (a) gift active-months cap-12 PER GIFT (no cap across stacked gifts):
-//       activate_gift() (migration) clamps one gift at 12 months — the
-//       webhook stores the gift-box ship-to on the gifts row (d) when paid.
-//   Claude review follow-ups (2026-12-23): server-side gift amount check
-//   on every gift activation; gift term extends from paid-through date and
-//   gifts queue sequentially (migration); receiver never sees buyer address.
-//   (b) a canceled family keeps access to period end: deleted/updated
-//       store status canceled WITH current_period_end; access checks treat
-//       canceled + future current_period_end as live (migration + JS).
-//   (c) box count: a paid cycle queues books ONLY for the boxes paid for
-//       (bolk_box_child_ids, else the first bolk_child_count children);
-//       zero paid boxes queues nothing. Legacy sessions without metadata
-//       keep the old all-children behavior.
-//   (d) save the gift-box shipping address on gifts (ship_name/address).
-//   (e) carry the saved address into renewals (memberships ship_name/
-//       ship_address, with the last saved cycle as fallback), so paid
-//       boxes never reach the printer with no address.
+//   (a) a gift's 12-month limit is the gifts table's own rule; nothing
+//       here changes activate_gift().
+//   (b) a canceled family keeps access to the end of the period it PAID
+//       for; a period whose invoice was never paid gives nothing. Access
+//       checks treat canceled + future current_period_end as live.
+//   (c) box count: a paid cycle queues books ONLY for the boxes on the
+//       subscription. bolk_box_child_ids names the children. If it names
+//       a different number than was paid for, the order is recorded as
+//       failed for a person to fix, never guessed or dropped.
+//   (d) save the gift-box shipping address (gift_ship_to, server only).
+//   (e) carry the saved address into renewals (membership_ship_to, with
+//       the last saved cycle as fallback).
 // v4 = v3 + the order-time personalization QUEUE branch
 // (personalization-generator-2026-12-22/INTERFACE.md, piece (b), as
 // reconciled with the generator's BUILD-NOTE 2026-12-22). EVERY v3
@@ -118,24 +113,25 @@ const FALLBACK_PACKAGE_BY_LANE: Record<string, string> = {
 // ---------------------------------------------------------------------
 // WEBHOOK FOLLOW-UP (2026-12-23) — box selection + shipping helpers
 // ---------------------------------------------------------------------
-// The boxes actually paid for on a cycle come from the checkout metadata
-// create-checkout stamps on the session and on subscription_data:
-//   bolk_box_child_ids  comma-separated real child ids (family checkout)
-//   bolk_child_count    the number of boxes paid (family + takeover)
-// Legacy Payment Link sessions carry neither: keep the old all-children
-// behavior for them.
-type BoxSelection = { count: number | null; childIds: string[] };
+// How many boxes are paid for is read from the subscription's own lines,
+// so it stays right when a plan is changed by hand in Stripe. WHICH
+// children get them comes from bolk_box_child_ids (family checkout).
+type BoxSelection = { count: number; childIds: string[] };
 
-function boxSelectionFromMeta(
-  meta: Stripe.Metadata | null | undefined,
-): BoxSelection {
-  const m = (meta || {}) as Record<string, string>;
-  const raw = m.bolk_child_count;
-  const n = raw !== undefined && raw !== "" ? Number(raw) : NaN;
-  const count = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : null;
-  const childIds = typeof m.bolk_box_child_ids === "string"
-    ? m.bolk_box_child_ids.split(",").map((x) => x.trim()).filter(Boolean)
-    : [];
+function boxSelection(sub: Stripe.Subscription): BoxSelection {
+  let count = 0;
+  for (const it of sub.items.data) {
+    const id = it.price?.id ?? "";
+    const cents = it.price?.unit_amount ?? 0;
+    if (id === DEAL_PRICE_ID) count += 3;
+    else if (it.price?.product !== PLUS_PRODUCT_ID || PLUS_HOUSE_PRICE_IDS.has(id)) continue;
+    // Three children and up are one monthly line: the deal, plus $33 a child.
+    else if (it.price?.recurring?.interval !== "year" && cents >= 9900) {
+      count += 3 + Math.max(0, Math.round((cents - 10000) / 3300));
+    } else count += it.quantity ?? 1;
+  }
+  const childIds = (sub.metadata?.bolk_box_child_ids || "")
+    .split(",").map((x) => x.trim()).filter(Boolean);
   return { count, childIds };
 }
 
@@ -161,51 +157,43 @@ function shipToFromSaved(
   };
 }
 
-// Expected monthly price for a gift, matching create-checkout's rules
-// (monthly(n) with the dated 2027-01-21 05:00 UTC price switch). Used to
-// verify the gift amount server-side on every activation (review case 5).
-const GIFT_PRICE_SWITCH_AT = Date.UTC(2027, 0, 21, 5, 0, 0);
-function giftExpectedMonthly(childCount: number, purchaseISO: string): number {
-  const at = Date.parse(purchaseISO);
-  const member = (Number.isFinite(at) ? at : Date.now()) >= GIFT_PRICE_SWITCH_AT
-    ? 1500 : 1000;
-  if (childCount <= 0) return member;
-  if (childCount === 1) return member + 3600;
-  if (childCount === 2) return member + 7200;
-  if (childCount === 3) return 10000;
-  return 10000 + 3300 * (childCount - 3);
-}
-
 // Read shipping from the paid checkout session. Newer API versions moved
 // the details under collected_information.
 function shippingFromSession(s: Stripe.Checkout.Session): ShippingInfo {
   const ship = (s as unknown as {
     collected_information?: { shipping_details?: typeof s.shipping_details };
   }).collected_information?.shipping_details || s.shipping_details;
-  const addr = ship?.address || s.customer_details?.address || null;
-  const name = ship?.name || s.customer_details?.name || null;
-  const address = addr ? (addr as unknown as Record<string, unknown>) : null;
+  // Only a real shipping address counts. The billing address is often just
+  // a country and postal code, and on a gift it is the giver's own.
+  const address = ship?.address?.line1
+    ? (ship.address as unknown as Record<string, unknown>) : null;
+  const name = address ? ship?.name || null : null;
   return { name, address, shipTo: shipToFromSaved(name, address) };
 }
 
-// A gift's saved ship-to (d): read as the takeover/renewal fallback.
-async function giftShipping(giftId: string): Promise<ShippingInfo> {
-  const { data, error } = await admin.from("gifts")
-    .select("ship_name, ship_address").eq("id", giftId).maybeSingle();
+const NO_SHIPPING: ShippingInfo = { name: null, address: null, shipTo: null };
+
+// Saved addresses live in tables no browser can read: a gift row is
+// visible to both giver and receiver, and an address must not be.
+async function savedShipping(
+  table: "gift_ship_to" | "membership_ship_to", key: string, id: string,
+): Promise<ShippingInfo> {
+  const { data, error } = await admin.from(table)
+    .select("ship_name, ship_address").eq(key, id).maybeSingle();
   if (error) throw error;
-  const name = (data?.ship_name as string) || null;
-  const address = (data?.ship_address as Record<string, unknown>) || null;
+  if (!data?.ship_address) return NO_SHIPPING;
+  const name = (data.ship_name as string) || null;
+  const address = data.ship_address as Record<string, unknown>;
   return { name, address, shipTo: shipToFromSaved(name, address) };
 }
 
-// Save the ship-to on the membership row so renewals carry it (e).
-async function saveMembershipShipping(
-  profileId: string, name: string | null, address: unknown,
-): Promise<void> {
-  if (!address) return;
-  const { error } = await admin.from("memberships")
-    .update({ ship_name: name ?? null, ship_address: address })
-    .eq("profile_id", profileId);
+// Save the ship-to beside the membership so renewals carry it (e).
+async function saveMembershipShipping(profileId: string, ship: ShippingInfo): Promise<void> {
+  if (!ship.address) return;
+  const { error } = await admin.from("membership_ship_to").upsert({
+    profile_id: profileId, ship_name: ship.name, ship_address: ship.address,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "profile_id" });
   if (error) throw error;
 }
 
@@ -304,8 +292,11 @@ type GenFailure = {
   child_id: string; book_slug: string; child_name: string; reason: string;
 };
 
+// A paid order that needs a person to say which children it is for.
+class BoxMismatch extends Error {}
+
 async function assembleGenChildren(
-  profileId: string, cycleId: string, box?: BoxSelection,
+  profileId: string, cycleId: string, box: BoxSelection,
 ): Promise<{ ready: GenChild[]; failed: GenFailure[] }> {
   const ready: GenChild[] = [];
   const failed: GenFailure[] = [];
@@ -316,22 +307,22 @@ async function assembleGenChildren(
     .order("created_at");
   if (error) throw error;
   // (c) the box count: queue ONLY the children whose boxes were paid for.
-  // Explicit paid child ids win; otherwise the first n paid box children;
-  // with no box metadata (legacy sessions) every child is kept as before.
   let kidRows = kids || [];
-  if (box) {
-    if (box.childIds.length) {
-      const byId = new Map(kidRows.map((k) => [k.id as string, k]));
-      kidRows = box.childIds
-        .map((id) => byId.get(id))
-        .filter((k): k is (typeof kidRows)[number] => !!k);
-      if (kidRows.length < box.childIds.length) {
-        console.log("box child ids not on the profile were skipped",
-          box.childIds.filter((id) => !byId.has(id)));
-      }
-    } else if (box.count !== null) {
-      kidRows = kidRows.slice(0, box.count);
+  if (box.childIds.length) {
+    const named = kidRows.filter((k) => box.childIds.includes(k.id as string));
+    if (box.childIds.length !== box.count || named.length !== box.count) {
+      throw new BoxMismatch(
+        `${box.count} paid boxes, ${box.childIds.length} children named on the order, ` +
+        `${named.length} of them on the account: set bolk_box_child_ids on the ` +
+        "subscription, then resend this event");
     }
+    kidRows = named;
+  } else if (kidRows.length !== box.count) {
+    // No names on the order (a takeover, a legacy link, or a plan changed
+    // by hand): never guess which child a paid box is for.
+    throw new BoxMismatch(
+      `${box.count} paid boxes, ${kidRows.length} children, none named on the order: ` +
+      "set bolk_box_child_ids on the subscription, then resend this event");
   }
   for (const k of kidRows) {
     const bookId = packages[k.lane as string] || "";
@@ -477,9 +468,13 @@ async function recordGenerationJob(args: {
   source: "checkout" | "renewal"; stripeRef: string;
   shipName?: string | null; shipAddress?: unknown;
   shipTo?: Record<string, unknown> | null;
-  box?: BoxSelection;
+  box: BoxSelection;
 }): Promise<void> {
   const { cycleId, profileId } = args;
+  if (args.box.count === 0) {
+    console.log("no paid boxes; no books queued", cycleId);
+    return;
+  }
   try {
     const { ready, failed } = await assembleGenChildren(profileId, cycleId, args.box);
 
@@ -552,6 +547,16 @@ async function recordGenerationJob(args: {
       if (failErr) console.error("record_book_result (validation) failed", failErr);
     }
   } catch (e) {
+    if (e instanceof BoxMismatch) {
+      // Retrying cannot fix this, so record it and answer 200.
+      console.error("personalization:", e.message, cycleId);
+      const { error: cErr } = await admin.rpc("record_invocation_failure", {
+        p_cycle_id: cycleId, p_profile_id: profileId, p_tier: args.tier,
+        p_source: args.source, p_stripe_ref: args.stripeRef, p_error: e.message,
+      });
+      if (cErr) throw cErr;
+      return;
+    }
     await recordUnsavedOrder(cycleId, profileId, args.tier, args.source, args.stripeRef, e);
     throw e; // paid for: 500, so Stripe retries (every step is idempotent)
   }
@@ -724,59 +729,27 @@ Deno.serve(async (req) => {
       if (kind === "gift") {
         // ---- GIFT: a one-time payment. There is NO subscription to
         // retrieve — do not look for one. activate_gift() verifies the
-        // amount against our own price rules, starts the term, and credits
-        // the GIVER's meter. Idempotent: Stripe retries no-op.
+        // amount against the gifts row, starts the term, and credits the
+        // GIVER's meter. Idempotent: Stripe retries no-op.
         if (s.mode === "payment" && s.payment_status === "paid") {
-          // (review case 5) SERVER-SIDE AMOUNT VERIFICATION before any gift
-          // is activated: the paid amount must match the gift row, the row
-          // must match our own price rules (child count + term + purchase
-          // date), and the Stripe session must be the one that owns the row.
-          // activate_gift() repeats the check inside the database too.
-          const { data: giftRow, error: giftRowErr } = await admin
-            .from("gifts")
-            .select("id, child_count, term_months, charged_months, monthly_cents, amount_cents, created_at")
-            .eq("stripe_checkout_session_id", s.id).maybeSingle();
-          if (giftRowErr) throw giftRowErr;
-          if (!giftRow) {
-            throw new Error(`gift amount check: no gift row for session ${s.id}`);
-          }
-          if (s.metadata?.bolk_gift_id && s.metadata.bolk_gift_id !== giftRow.id) {
-            throw new Error(`gift amount check: session names a different gift (${s.id})`);
-          }
-          const gCount = Number(giftRow.child_count);
-          const gTerm = Number(giftRow.term_months);
-          const gMonthly = giftExpectedMonthly(gCount, String(giftRow.created_at));
-          const gCharged = gTerm === 12 ? 10 : gTerm;
-          const gExpected = gMonthly * gCharged;
-          const paid = s.amount_total ?? 0;
-          if (!Number.isInteger(gCount) || gCount < 0 || gCount > 12 ||
-              ![1, 2, 3, 6, 12].includes(gTerm) ||
-              Number(giftRow.monthly_cents) !== gMonthly ||
-              Number(giftRow.charged_months) !== gCharged ||
-              Number(giftRow.amount_cents) !== gExpected ||
-              paid <= 0 || paid !== gExpected) {
-            throw new Error(
-              `gift amount verification failed for session ${s.id}: paid ${paid}, expected ${gExpected}`,
-            );
-          }
           const { error } = await admin.rpc("activate_gift", {
             p_checkout_session_id: s.id,
             p_payment_intent_id: (s.payment_intent as string) || null,
-            p_amount_cents: paid,
+            p_amount_cents: s.amount_total ?? -1,
           });
           // The gift is paid for: a failure must be retried, never lost.
           // activate_gift is idempotent, so a retry cannot credit twice.
           if (error) throw error;
-          // (d) save the gift-box shipping address on the gift row so it
-          // is never lost; a retry re-writes it idempotently.
+          // (d) save the gift-box shipping address; a retry rewrites it.
           const giftShip = shippingFromSession(s);
-          const { error: giftShipErr } = await admin.from("gifts")
-            .update({
-              ship_name: giftShip.name,
-              ship_address: giftShip.address,
-            })
-            .eq("stripe_checkout_session_id", s.id);
-          if (giftShipErr) throw giftShipErr;
+          if (giftShip.address && s.metadata?.bolk_gift_id) {
+            const { error: shipErr } = await admin.from("gift_ship_to").upsert({
+              gift_id: s.metadata.bolk_gift_id,
+              ship_name: giftShip.name, ship_address: giftShip.address,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: "gift_id" });
+            if (shipErr) throw shipErr;
+          }
         } else {
           console.log("gift session completed but not paid", s.id, s.payment_status);
         }
@@ -837,44 +810,41 @@ Deno.serve(async (req) => {
           // saved gift-box address (d) when the session carries none.
           let ship = shippingFromSession(s);
           if (kind === "takeover" && !ship.address && s.metadata?.bolk_gift_id) {
-            const giftShip = await giftShipping(s.metadata.bolk_gift_id as string);
-            if (giftShip.address) ship = giftShip;
+            ship = await savedShipping("gift_ship_to", "gift_id", s.metadata.bolk_gift_id);
           }
-          // (e) keep the address on the membership so every renewal carries it.
-          if (ship.address) await saveMembershipShipping(pid, ship.name, ship.address);
-          // (c) queue only the boxes actually paid for; zero paid boxes
-          // (Rising Star) queues nothing at all.
-          const box = boxSelectionFromMeta(s.metadata);
-          const cycleId = typeof s.invoice === "string" ? s.invoice : s.id;
-          if (box.count === 0) {
-            console.log("checkout with no paid boxes; no books queued", cycleId);
-          } else {
-            await recordGenerationJob({
-              cycleId,
-              profileId: pid,
-              tier: (memRow?.tier as string) || null,
-              source: "checkout",
-              stripeRef: s.id,
-              shipName: ship.name,
-              shipAddress: ship.address,
-              shipTo: ship.shipTo,
-              box,
-            });
-          }
+          // (e) keep the address so every renewal carries it.
+          await saveMembershipShipping(pid, ship);
+          await recordGenerationJob({
+            cycleId: typeof s.invoice === "string" ? s.invoice : s.id,
+            profileId: pid,
+            tier: (memRow?.tier as string) || null,
+            source: "checkout",
+            stripeRef: s.id,
+            shipName: ship.name,
+            shipAddress: ship.address,
+            shipTo: ship.shipTo,
+            box: boxSelection(sub),
+          });
         } else {
           console.log("checkout completed; no site account for email", email);
         }
       }
     } else if (event.type === "customer.subscription.deleted") {
-      // (b) A canceled family keeps access to the end of the paid period:
-      // read the subscription as it is NOW through the pinned client (the
-      // event's API version has no subscription-level current_period_end)
-      // and store status 'canceled' WITH that period end. The access
-      // checks treat canceled + future current_period_end as live.
+      // (b) A canceled family keeps access to the end of the period it
+      // paid for. Read the subscription as it is NOW through the pinned
+      // client (the event's API version has no subscription-level
+      // current_period_end).
       const sub = await stripe.subscriptions.retrieve(
-        (event.data.object as Stripe.Subscription).id);
-      const endISO = sub.current_period_end
-        ? new Date(sub.current_period_end * 1000).toISOString() : null;
+        (event.data.object as Stripe.Subscription).id, { expand: ["latest_invoice"] });
+      // Stripe moves the period forward even when the renewal payment
+      // fails. If this period's own invoice was never paid, access ended
+      // when the period began.
+      const last = sub.latest_invoice as Stripe.Invoice | null;
+      const unpaid = !!last && last.status !== "paid" &&
+        (last.billing_reason === "subscription_cycle" ||
+          last.billing_reason === "subscription_create");
+      const end = unpaid ? sub.current_period_start : sub.current_period_end;
+      const endISO = end ? new Date(end * 1000).toISOString() : null;
       const patch: Record<string, unknown> = {
         status: "canceled", updated_at: new Date().toISOString(),
       };
@@ -943,7 +913,7 @@ Deno.serve(async (req) => {
           if (isMembershipSub(sub)) await claimFreeRow(sub, sub.customer as string);
         }
         const { data: mem, error: memErr } = await admin.from("memberships")
-          .select("profile_id, tier, ship_name, ship_address")
+          .select("profile_id, tier")
           .eq("stripe_subscription_id", cycleSubId)
           .maybeSingle();
         if (memErr) throw memErr;
@@ -958,52 +928,37 @@ Deno.serve(async (req) => {
           // (e) carry the address saved at checkout into this renewal.
           // Fallbacks: the last cycle with a saved address (old rows), then
           // the gift's saved gift-box address for a takeover subscription.
-          let shipName = (mem.ship_name as string) || null;
-          let shipAddress = (mem.ship_address as Record<string, unknown>) || null;
-          if (!shipAddress) {
+          const pid = mem.profile_id as string;
+          let ship = await savedShipping("membership_ship_to", "profile_id", pid);
+          if (!ship.address) {
             const { data: prev, error: prevErr } = await admin
               .from("personalization_cycles")
               .select("ship_name, ship_address")
-              .eq("profile_id", mem.profile_id)
-              .not("ship_address", "is", null)
+              .eq("profile_id", pid)
+              .not("ship_address->>line1", "is", null)
               .order("created_at", { ascending: false })
               .limit(1).maybeSingle();
             if (prevErr) throw prevErr;
             if (prev?.ship_address) {
-              shipName = (prev.ship_name as string) || shipName;
-              shipAddress = prev.ship_address as Record<string, unknown>;
+              const name = (prev.ship_name as string) || null;
+              const address = prev.ship_address as Record<string, unknown>;
+              ship = { name, address, shipTo: shipToFromSaved(name, address) };
+            } else if (sub.metadata?.bolk_kind === "takeover" && sub.metadata?.bolk_gift_id) {
+              ship = await savedShipping("gift_ship_to", "gift_id", sub.metadata.bolk_gift_id);
             }
+            await saveMembershipShipping(pid, ship);
           }
-          if (!shipAddress && sub.metadata?.bolk_kind === "takeover" &&
-              sub.metadata?.bolk_gift_id) {
-            const giftShip = await giftShipping(sub.metadata.bolk_gift_id as string);
-            if (giftShip.address) {
-              shipName = giftShip.name;
-              shipAddress = giftShip.address;
-            }
-          }
-          if (shipAddress && !mem.ship_address) {
-            await saveMembershipShipping(
-              mem.profile_id as string, shipName, shipAddress);
-          }
-          // (c) queue only the boxes actually paid for; zero paid boxes
-          // queues nothing at all.
-          const box = boxSelectionFromMeta(sub.metadata);
-          if (box.count === 0) {
-            console.log("renewal with no paid boxes; no books queued", inv.id);
-          } else {
-            await recordGenerationJob({
-              cycleId: inv.id,
-              profileId: mem.profile_id as string,
-              tier: (mem.tier as string) || null,
-              source: "renewal",
-              stripeRef: inv.id,
-              shipName,
-              shipAddress,
-              shipTo: shipToFromSaved(shipName, shipAddress),
-              box,
-            });
-          }
+          await recordGenerationJob({
+            cycleId: inv.id,
+            profileId: pid,
+            tier: (mem.tier as string) || null,
+            source: "renewal",
+            stripeRef: inv.id,
+            shipName: ship.name,
+            shipAddress: ship.address,
+            shipTo: ship.shipTo,
+            box: boxSelection(sub),
+          });
         } else {
           console.log("invoice.paid cycle; no membership for subscription", cycleSubId);
         }

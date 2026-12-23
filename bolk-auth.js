@@ -1684,28 +1684,21 @@
       if (given === null && received === null) { box.hidden = true; return; }
       given = given || []; received = received || [];
       var h = '<div class="bolk-dd-title">🎁 Gifts</div>';
-      /* Received first — a gift waiting for her is the headline.
-         PRIVACY: the buyer's shipping address stays with the buyer; the
-         receiver sees only the buyer's email first part and her own
-         family name. WORDS: the true start date (starts_at is the gift's
-         scheduled start, after the family's paid-through date and any
-         earlier gift). */
+      /* Received first — a gift waiting for her is the headline. */
       received.forEach(function (g) {
         var term = (g.term_months || 1) + ' month' + (g.term_months === 1 ? '' : 's');
-        var fromWho = g.giver_email_hint ? ('from ' + g.giver_email_hint) : 'from a friend';
-        var famName = g.receiver_name ? ('the ' + g.receiver_name + ' family') : 'your family';
         if (!g.claimed_by_me && g.status === 'funded') {
-          h += '<div class="bolk-gift-row"><span>🎁 A gift for ' + esc(famName) + ' ' + esc(fromWho) + ' — ' + term + ' of Book of Life Kids. It starts ' + esc(fmtDate(g.starts_at)) + ' and runs through ' + esc(fmtDate(g.ends_at)) + '.</span>' +
+          h += '<div class="bolk-gift-row"><span>🎁 A gift from ' + esc(g.giver_name) + ' — ' + term + ' of Book of Life Kids is waiting for you.</span>' +
             '<button type="button" class="bolk-btn small" data-claim-gift="' + esc(g.gift_id) + '">Claim it</button></div>';
         } else if (g.claimed_by_me && mem && mem.funded_by === 'gift' && mem.gift_id === g.gift_id && mem.status === 'active') {
-          h += '<div class="bolk-gift-row"><span>Your membership is a gift ' + esc(fromWho) + ', covered through ' + esc(fmtDate(g.ends_at || mem.current_period_end)) + '.</span>' +
+          h += '<div class="bolk-gift-row"><span>Your membership is a gift from ' + esc(g.giver_name) + ', covered through ' + esc(fmtDate(g.ends_at || mem.current_period_end)) + '.</span>' +
             (g.takeover_state !== 'completed'
               ? '<button type="button" class="bolk-btn small" data-takeover-gift="' + esc(g.gift_id) + '">Continue it myself</button>' : '') +
             '</div>';
         } else if (g.claimed_by_me) {
           /* Gifts run end to end: a waiting gift shows its start date. */
           var waits = g.status === 'claimed' && g.starts_at && new Date(g.starts_at) > new Date();
-          h += '<div class="bolk-gift-row"><span>🎁 Gift ' + esc(fromWho) + ' — ' + term + ' · ' +
+          h += '<div class="bolk-gift-row"><span>🎁 Gift from ' + esc(g.giver_name) + ' — ' + term + ' · ' +
             (waits ? 'starts ' + esc(fmtDate(g.starts_at)) : esc(g.status)) + '</span></div>';
         }
       });
@@ -1737,10 +1730,9 @@
       sb.rpc('claim_gift', { p_gift: claimBtn.getAttribute('data-claim-gift') }).then(function (r) {
         if (r.error) { msg('bolk-gift-msg', r.error.message, 'err'); claimBtn.disabled = false; return; }
         var starts = r.data && r.data.starts_at;
-        var claimNote = r.data && r.data.note;
         msg('bolk-gift-msg', starts
           ? 'The gift is yours 💛 It starts ' + fmtDate(starts) + ', when your other gift ends.'
-          : (claimNote || 'The gift is yours — welcome! 💛'), 'ok');
+          : 'The gift is yours — welcome! 💛', 'ok');
         loadProfile().then(function () { renderAccount(); checkMembershipWelcome(); });
       });
       return;
