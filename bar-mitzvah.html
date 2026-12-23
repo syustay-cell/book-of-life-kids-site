@@ -1350,7 +1350,7 @@
         if (!user){ bolkFull = false; return false; }
         return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
           var row=r.data, full=false;
-          if(row&&row.status==='active'){
+          if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
             var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
             full=/plus|door|deliver/.test(tier);
           }
