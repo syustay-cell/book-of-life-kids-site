@@ -1700,7 +1700,11 @@
       var d = r.data;
       var units = d.units || 0, full = d.full_at || 10;
       var pct = Math.max(0, Math.min(100, Math.round(100 * units / full)));
-      box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
+      var remaining = Math.max(0, full - units);
+        var remWord = remaining === 1 ? 'drop' : 'drops';
+        box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
+        '<div class="bolk-meter-lead" style="font-size:2rem;font-weight:800;line-height:1.2;color:#1f6d3a;margin:.15rem 0 .35rem">' +
+        '<span class="bolk-meter-pct" style="font-size:2.8rem;font-weight:900">' + pct + '%</span> — ' + remaining + ' more ' + remWord + ' to your book</div>' +
         '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + units + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter">' +
         '<div class="bolk-meter-fill" style="width:' + pct + '%"></div></div>' +
         '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
