@@ -19,8 +19,9 @@
 //   mode 'takeover' -> the gift RECEIVER's own subscription session
 //                      ("Continue it myself"): her card, her click,
 //                      subscription_data.trial_end = the gift's
-//                      ends_at so her first charge lands exactly when
-//                      the gift term ends — seamless, never doubled.
+//                      ends_at so her first charge lands when the gift
+//                      term ends (Stripe needs 48 hours' notice, so in
+//                      the last two days it lands up to 2 days later).
 //
 // Auth: the caller's Supabase JWT (Authorization: Bearer <jwt>), and the
 // caller's email must be VERIFIED — the same gate the database enforces
@@ -76,7 +77,7 @@ const MEMBER_PRICE_ID_AFTER = "price_1UpbXXKmpdjwBG8dV2TSyyfH"; // $15/mo Member
 const MEMBER_YEARLY_PRICE_ID_BEFORE = "price_1UottSKmpdjwBG8deMl3T88y"; // $100/yr Member
 const MEMBER_YEARLY_PRICE_ID_AFTER = "price_1UpbZYKmpdjwBG8drVAN3UXG"; // $150/yr Member
 const BOOK_PRICE_ID_BEFORE = "price_1UpaG3KmpdjwBG8dZi3JOg1n"; // $15 one-time book
-const BOOK_PRICE_ID_AFTER = "price_1UpaQsKmpdjwBG8dGDTQLkj"; // $19.99 one-time book
+const BOOK_PRICE_ID_AFTER = "price_1UpaQsKmpdjwBG8d8GDTQLkj"; // $19.99 one-time book
 const MEMBER_CENTS_BEFORE = 1000;
 const MEMBER_CENTS_AFTER = 1500;
 const BOOK_CENTS_BEFORE = 1500;
@@ -187,10 +188,19 @@ async function subscriptionLineItems(n: number): Promise<Stripe.Checkout.Session
   }];
 }
 
+// The site calls this function from the browser, on another origin, so the
+// browser first sends an OPTIONS check and then needs these headers on
+// every answer. Access is still decided by the caller's token below.
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json" },
   });
 }
 
@@ -250,6 +260,9 @@ async function stripeSubStillBilling(subId: string): Promise<Stripe.Subscription
   }
 }
 
+const ALREADY_SUBSCRIBED =
+  "You already have a membership, so nothing was charged. To add a box or change your plan, write to hello@bookoflifekids.com and we will update the plan you have.";
+
 // Family checkout must not mint a second paid subscription. The Stripe
 // portal cannot add a box to a plan, so the caller gets a clear message
 // instead; gift/sponsor-covered families are told what covers them.
@@ -268,7 +281,7 @@ async function blockDuplicateFamilySubscription(profileId: string): Promise<Resp
   if (mem?.stripe_subscription_id) {
     if (await stripeSubStillBilling(mem.stripe_subscription_id)) {
       return json({
-        error: "You already have a membership, so nothing was charged. To add a box or change your plan, write to hello@bookoflifekids.com and we will update the plan you have.",
+        error: ALREADY_SUBSCRIBED,
         code: "already_subscribed",
       }, 409);
     }
@@ -300,6 +313,7 @@ async function blockDuplicateFamilySubscription(profileId: string): Promise<Resp
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS_HEADERS });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
   // --- who is calling (JWT + verified email, the database's own gate) --
@@ -359,7 +373,7 @@ Deno.serve(async (req) => {
         bolk_tier: tierFor(n),
         bolk_child_count: String(n),
         // Which children the boxes are for (at most 12 ids, 443 characters).
-        bolk_box_child_ids: boxChildIds.join(","),
+        ...(n > 0 ? { bolk_box_child_ids: boxChildIds.join(",") } : {}),
       };
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
@@ -486,6 +500,20 @@ Deno.serve(async (req) => {
     if (mode === "takeover") {
       const giftId = String(body.gift_id || "");
       if (!giftId) return json({ error: "gift_id is required" }, 400);
+      // A paying member can claim a gift while her own plan keeps running.
+      // Continuing that gift would bill her twice, so ask Stripe first.
+      const { data: own, error: ownErr } = await admin.from("memberships")
+        .select("stripe_subscription_id")
+        .eq("profile_id", profileId)
+        .maybeSingle();
+      if (ownErr) {
+        console.error("membership lookup failed", ownErr);
+        return json({ error: "could not verify membership" }, 500);
+      }
+      if (own?.stripe_subscription_id &&
+          await stripeSubStillBilling(own.stripe_subscription_id as string)) {
+        return json({ error: ALREADY_SUBSCRIBED, code: "already_subscribed" }, 409);
+      }
       // continue_gift_myself() enforces: caller claimed this gift, the
       // state allows it. It also stamps takeover_state='checkout_opened'
       // and returns the plan + the seamless-switch trial_end. Called
@@ -503,7 +531,13 @@ Deno.serve(async (req) => {
         return json({ error: rpcErr?.message || "takeover not available" }, 400);
       }
       const n = Number(plan.child_count) || 0;
-      const trialEnd = plan.trial_end ? Number(plan.trial_end) : undefined;
+      const giftEnd = plan.trial_end ? Number(plan.trial_end) : 0;
+      const nowSec = Math.floor(Date.now() / 1000);
+      // Stripe refuses a trial that ends less than 48 hours from now. In a
+      // gift's last two days the first charge moves to just past 48 hours,
+      // so she gets a little extra time and is never charged early.
+      const trialEnd = giftEnd > nowSec
+        ? Math.max(giftEnd, nowSec + 48 * 3600 + 600) : undefined;
       const meta = {
         bolk_kind: "takeover",
         bolk_profile_id: profileId,
@@ -520,10 +554,9 @@ Deno.serve(async (req) => {
         metadata: meta,
         subscription_data: {
           metadata: meta,
-          // Her first charge lands exactly when the gift term ends.
+          // Her first charge lands when the gift term ends (see above).
           // If the term already ended, no trial_end — she starts now.
-          ...(trialEnd && trialEnd > Math.floor(Date.now() / 1000)
-            ? { trial_end: trialEnd } : {}),
+          ...(trialEnd ? { trial_end: trialEnd } : {}),
         },
         ...shippingParams(n),
         success_url: `${SITE}/membership.html?takeover=success`,
