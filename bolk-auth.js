@@ -1105,6 +1105,26 @@
     top.innerHTML = html;
   }
 
+  /* Recently removed children (2026-12-23): removal keeps the record for
+     30 days, restorable with one tap. Their paid books never leave Your
+     Books — the books list reads by account, not by the child row, and
+     the database never cascades a child delete onto a book. */
+  function removedKidsHTML(removedKids) {
+    if (!removedKids || !removedKids.length) return '';
+    var rows = removedKids.map(function (k) {
+      var until = '';
+      try {
+        var t = new Date(k.removed_at).getTime() + 30 * 864e5;
+        until = ' · restorable until ' + new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (e) {}
+      return '<div class="bolk-row" data-removed-child="' + esc(k.id) + '"><span><strong>' + esc(k.name) + '</strong>' + esc(until) + '</span>'
+        + '<button type="button" class="bolk-btn small" data-restore-child="' + esc(k.id) + '">↩ Restore</button></div>';
+    }).join('');
+    return '<div class="bolk-dd-sec" id="bolk-removed-children">'
+      + '<p class="bolk-note" style="text-align:left">Recently removed — kept for 30 days. Tap Restore to bring them back.</p>'
+      + rows + '</div>';
+  }
+
   function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
@@ -1130,8 +1150,12 @@
           totals[s.child_key].games += 1;
         });
         var list = $('bolk-children-list');
-        var parentRow = null, kidRows = [];
-        (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
+        var parentRow = null, kidRows = [], removedKids = [];
+        (r.data || []).forEach(function (k) {
+          if (k.is_parent) parentRow = k;
+          else if (k.removed_at) removedKids.push(k);
+          else kidRows.push(k);
+        });
         lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
         if (r.error || !kidRows.length) {
@@ -1148,7 +1172,7 @@
             if (rb) rb.addEventListener('click', function () { renderChildren(); });
             return;
           }
-          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML();
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML() + removedKidsHTML(removedKids);
           renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
           wireKidKeys();
           wireProgressDoor();
@@ -1172,7 +1196,7 @@
           return '<div class="bolk-child" id="bolk-child-' + k.id + '">' + av + '<span class="nm">' + line + '</span>'
             + '<button type="button" class="bolk-child-remove" data-remove-child="' + k.id + '" aria-label="Remove ' + esc(nm) + '">Remove</button></div>'
             + kidKeyBox(k, linkByChild[k.id] || null);
-        }).join('') + progressDoorHTML();
+        }).join('') + progressDoorHTML() + removedKidsHTML(removedKids);
         wireKidKeys();
         wireProgressDoor();
         renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
@@ -1822,13 +1846,12 @@
       var row = null;
       lastKidRows.forEach(function (k) { if (k.id === childId) row = k; });
       var nm = row ? row.name : 'this child';
-      if (!window.confirm('Remove ' + nm + '? Their Golden Key stops working. Their progress is deleted.')) return;
+      if (!window.confirm('Remove ' + nm + '? Their Golden Key pauses, and their record is kept for 30 days so you can restore them with one tap. Their books stay in Your Books.')) return;
       rmBtn.disabled = true;
-      /* Her key dies first, then the profile itself — the parent owns
-         both rows, so the plain client deletes are the whole path. */
-      sb.from('child_links').delete().eq('child_id', childId).then(function () {
-        return sb.from('children').delete().eq('id', childId);
-      }).then(function (r) {
+      /* Soft removal (2026-12-23): the child record is kept for 30 days
+         and is restorable with a tap; paid books stay in Your Books
+         because they belong to the account, not the child row. */
+      sb.rpc('remove_child', { p_child: childId }).then(function (r) {
         if (r && r.error) { alert('Could not remove ' + nm + ': ' + r.error.message); rmBtn.disabled = false; return; }
         if (row) {
           try {
@@ -1836,14 +1859,29 @@
             if (raw) {
               var store = JSON.parse(raw);
               var key = (row.name || '').trim().toLowerCase() + '|' + (row.birth_date || '');
-              if (store.profiles) delete store.profiles[key];
               if (store.lastKey === key) store.lastKey = 'parent';
               localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
             }
           } catch (e) {}
         }
         renderChildren();
-      });
+      }, function () { alert('Could not remove ' + nm + ' just now.'); rmBtn.disabled = false; });
+      return;
+    }
+    var rsBtn = t.closest('[data-restore-child]');
+    if (rsBtn) {
+      var restoreId = rsBtn.getAttribute('data-restore-child');
+      rsBtn.disabled = true;
+      sb.rpc('restore_child', { p_child: restoreId }).then(function (r) {
+        if (r && r.error) { alert('Could not restore this child: ' + r.error.message); rsBtn.disabled = false; return; }
+        var out = r && r.data;
+        if (out && out.restored === false) {
+          alert(out.reason === 'window_expired' ? 'The 30-day restore window has passed.' : 'Could not restore this child just now.');
+          rsBtn.disabled = false;
+          return;
+        }
+        renderChildren();
+      }, function () { alert('Could not restore this child just now.'); rsBtn.disabled = false; });
     }
   });
 
