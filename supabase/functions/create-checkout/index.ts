@@ -42,7 +42,7 @@
 //   tier: n = 0 -> 'member', n >= 1 -> 'plus'.
 //   Gifts: term buttons 1/2/3/6 months prepaid once at monthly(n);
 //   the FULL YEAR button charges 10 * monthly(n) for a 12-month term.
-//   Dated switch (2027-01-21T00:00:00Z, new checkouts only — running
+//   Dated switch (2027-01-21, midnight New York, new checkouts only — running
 //   subscriptions are untouched): Member monthly $10 -> $15, Member
 //   yearly $100 -> $150, single book $15 -> $19.99.
 import Stripe from "npm:stripe@17";
@@ -66,11 +66,11 @@ const PLUS_PRODUCT_ID = "prod_Vqb5V7F9YgZufv";             // Member Plus
 const DEAL_PRICE_ID = "price_1UpaC1KmpdjwBG8dN8Jze6k4";   // $100/mo deal
 const SITE = "https://bookoflifekids.com";
 
-// Three dated price switches ride ONE date, 2027-01-21 (UTC): new
+// Three dated price switches ride ONE date, 2027-01-21 (New York): new
 // checkouts use the new catalog; running subscriptions keep their
 // existing Stripe price. The yearly Member price also governs the
 // 12-month gift term (10 x monthly(n)).
-const PRICE_SWITCH_AT = Date.UTC(2027, 0, 21, 0, 0, 0); // 2027-01-21T00:00:00Z
+const PRICE_SWITCH_AT = Date.UTC(2027, 0, 21, 5, 0, 0); // midnight in New York
 const MEMBER_PRICE_ID_BEFORE = "price_1UottRKmpdjwBG8daRjJw8ct"; // $10/mo Member
 const MEMBER_PRICE_ID_AFTER = "price_1UpbXXKmpdjwBG8dV2TSyyfH"; // $15/mo Member
 const MEMBER_YEARLY_PRICE_ID_BEFORE = "price_1UottSKmpdjwBG8deMl3T88y"; // $100/yr Member
@@ -250,36 +250,9 @@ async function stripeSubStillBilling(subId: string): Promise<Stripe.Subscription
   }
 }
 
-// Family checkout must not mint a second paid subscription. Send
-// existing self-pay subscribers to the Stripe Customer Portal to change
-// plan instead; block gift/sponsor-covered families with a clear path.
-async function redirectFamilyToPortal(
-  mem: MembershipGuardRow,
-  liveSub: Stripe.Subscription | null,
-): Promise<Response | null> {
-  let customerId = mem.stripe_customer_id;
-  if (!customerId && liveSub) {
-    customerId = typeof liveSub.customer === "string"
-      ? liveSub.customer
-      : liveSub.customer?.id ?? null;
-  }
-  if (!customerId) {
-    return json({
-      error: "you already have an active membership — use Membership to manage it",
-      code: "already_subscribed",
-    }, 409);
-  }
-  const portal = await stripe.billingPortal.sessions.create({
-    customer: customerId,
-    return_url: `${SITE}/membership.html`,
-  });
-  return json({
-    url: portal.url,
-    billing_portal: true,
-    note: "manage your existing subscription to add boxes or change your plan",
-  });
-}
-
+// Family checkout must not mint a second paid subscription. The Stripe
+// portal cannot add a box to a plan, so the caller gets a clear message
+// instead; gift/sponsor-covered families are told what covers them.
 async function blockDuplicateFamilySubscription(profileId: string): Promise<Response | null> {
   const { data, error } = await admin.from("memberships")
     .select("status, funded_by, stripe_subscription_id, stripe_customer_id, current_period_end")
@@ -290,14 +263,20 @@ async function blockDuplicateFamilySubscription(profileId: string): Promise<Resp
     return json({ error: "could not verify membership" }, 500);
   }
   const mem = data as MembershipGuardRow | null;
+  // When the row names a subscription, Stripe decides. The row's own date
+  // can be stale (a late or missed event) while Stripe is still billing.
+  if (mem?.stripe_subscription_id) {
+    if (await stripeSubStillBilling(mem.stripe_subscription_id)) {
+      return json({
+        error: "You already have a membership, so nothing was charged. To add a box or change your plan, write to hello@bookoflifekids.com and we will update the plan you have.",
+        code: "already_subscribed",
+      }, 409);
+    }
+    // Stripe no longer bills it. A gift may still cover the family.
+    if (mem.funded_by === "self") return null;
+  }
   if (!membershipIsLive(mem)) return null;
 
-  if (mem!.funded_by === "self" && mem!.stripe_subscription_id) {
-    const liveSub = await stripeSubStillBilling(mem!.stripe_subscription_id);
-    if (liveSub) return redirectFamilyToPortal(mem!, liveSub);
-    // Row names a sub Stripe no longer bills — allow a fresh checkout.
-    return null;
-  }
   if (mem!.funded_by === "self" && !mem!.stripe_subscription_id) {
     // Rare inconsistent row; still block to avoid parallel paid paths.
     return json({
@@ -355,17 +334,23 @@ Deno.serve(async (req) => {
       }
       const blocked = await blockDuplicateFamilySubscription(profileId);
       if (blocked) return blocked;
-      // Server-derived child count: price from the caller's real
-      // children rows, never the client. Refuse any mismatch.
-      const { count: realChildCount, error: kidsErr } = await admin.from("children")
-        .select("id", { count: "exact", head: true })
+      // A box is optional per child, so n may be anything from 0 to all of
+      // them. Every box must name a different real child of this account.
+      const { data: kids, error: kidsErr } = await admin.from("children")
+        .select("id, name")
         .eq("parent_id", profileId).eq("is_parent", false);
-      if (kidsErr || realChildCount === null) {
-        console.error("children count failed", kidsErr);
+      if (kidsErr || !kids) {
+        console.error("children lookup failed", kidsErr);
         return json({ error: "could not verify your children" }, 500);
       }
-      if (n !== realChildCount) {
-        return json({ error: "child_count does not match your children" }, 400);
+      const unused = [...kids] as { id: string; name: string }[];
+      const boxChildIds: string[] = [];
+      for (const name of names) {
+        const at = unused.findIndex((k) => k.name === name);
+        if (at < 0) {
+          return json({ error: "Add each child who gets a box to your account first, then choose them here." }, 400);
+        }
+        boxChildIds.push(unused.splice(at, 1)[0].id);
       }
       const monthly = monthlyCents(n);
       const meta = {
@@ -373,6 +358,8 @@ Deno.serve(async (req) => {
         bolk_profile_id: profileId,
         bolk_tier: tierFor(n),
         bolk_child_count: String(n),
+        // Which children the boxes are for (at most 12 ids, 443 characters).
+        bolk_box_child_ids: boxChildIds.join(","),
       };
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
