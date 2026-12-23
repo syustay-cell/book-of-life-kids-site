@@ -379,6 +379,13 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
   #bolk-cover-bubble{ transition:none; }
   #bolk-cover-bubble .bcb-avatar{ animation:none; }
 }
+/* Classroom entry moment: the same note in normal page flow, never floating. */
+#bolk-cover-entry:empty{ display:none; }
+#bolk-cover-bubble.inline{
+  position:relative; left:auto; bottom:auto; z-index:auto;
+  max-width:none; width:100%; margin:0 0 1rem;
+  opacity:1; transform:none; transition:none;
+}
 
 /* ================= WORKSHEETS (Route B Piece 3, 2026-12-21) =================
    The worksheet stack on each letter's page: small cards in three
