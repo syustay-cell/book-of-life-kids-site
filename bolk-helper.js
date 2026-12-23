@@ -21,7 +21,7 @@
     try { t = window.BOLK_TEACHER.create(cv, { tex: o.tex, rig: o.rig, mouth: o.mouth }); } catch (e) { t = null; }
     if (!t) picture(); else t.loaded.catch(picture);
     function picture() { t = null; var i = new Image(); i.src = o.tex + 'still.webp'; i.alt = ''; i.className = 'h-still'; if (cv.parentNode) cv.replaceWith(i); }
-    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (t && calm) t.set({ calm: true });
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches; if (t && calm) t.set({ calm: true, still: true });
 
     function still(v) { S.still = v; if (t) t.set({ still: v }); say(v ? 'still' : 'moving'); }
     function say(ev) { listeners.forEach(function (f) { f(ev, S); }); }
