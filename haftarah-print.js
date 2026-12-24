@@ -221,17 +221,24 @@
     var sheet = document.createElement('div'); sheet.id = 'haftarah-sheet';
     document.body.appendChild(sheet);
     document.getElementById('bm-print-btn').addEventListener('click', function () {
-      var r = result(); if (!r) return;
       var btn = this;
+      var r = result();
+      // Never a dead click: if the session check stalls, treat it as
+      // logged out after a short wait and say so, visibly.
+      var settled = false;
+      var timer = setTimeout(function () { if (!settled) { settled = true; loggedOut(); } }, 2500);
       session().then(function (sess) {
-        if (!sess) {
-          var n = document.getElementById('bmLoginNote');
-          if (n) { n.style.display = 'block'; n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-          var b = document.querySelector('#bolk-auth-root .bolk-corner-btn'); if (b) b.click();
-          return;
-        }
+        if (settled) return; settled = true; clearTimeout(timer);
+        if (!sess) { loggedOut(); return; }
+        if (!r) { note('Find his Parsha first, then the sheet can be prepared.'); return; }
         build(r, btn);
       });
+      function loggedOut() {
+        note('The weekend sheet is free with a free account — log in once, and it is yours to print and keep.');
+        var n = document.getElementById('bmLoginNote');
+        if (n) { n.style.display = 'block'; }
+        var b = document.querySelector('#bolk-auth-root .bolk-corner-btn'); if (b) b.click();
+      }
     });
     function sync() { var r = result(); wrap.hidden = !r; }
     var rev = document.getElementById('reveal');
