@@ -111,13 +111,46 @@
     } catch (e) {}
     return Promise.resolve(null);
   }
-  function fetchText(ref) {
-    var url = 'https://www.sefaria.org/api/texts/' + encodeURIComponent(ref.replace(/ /g, '_')) + '?lang=he';
+  /* Sefaria's texts endpoint answers a range request with the whole
+     chapter array, so fetch per chapter and slice the exact verses —
+     the sheet must carry his portion only, never the rest of the chapter. */
+  function fetchChapter(book, chapter) {
+    var url = 'https://www.sefaria.org/api/texts/' + encodeURIComponent(book) + '%20' + chapter + '?lang=he';
     return fetch(url).then(function (r) { if (!r.ok) throw new Error('sefaria'); return r.json(); }).then(function (d) {
-      var verses = [], flat = [];
+      var flat = [];
       (function walk(x) { if (Array.isArray(x)) x.forEach(walk); else if (typeof x === 'string') flat.push(x); })(d.he || []);
-      flat.forEach(function (v, i) { verses.push({ n: i + 1, he: cleanHe(v) }); });
-      return verses;
+      return flat;
+    });
+  }
+  function parseSegments(ref) {
+    var m = ref.match(/^(.+?)\s+(\d+:\d+(?:-\d+(?::\d+)?)?(?:,\s*\d+:\d+(?:-\d+(?::\d+)?)?)*)$/);
+    if (!m) return null;
+    var book = m[1], segs = [];
+    m[2].split(/,\s*/).forEach(function (part) {
+      var a = part.match(/^(\d+):(\d+)(?:-(?:(\d+):)?(\d+))?$/);
+      if (!a) return;
+      var sc = +a[1], sv = +a[2], ec = a[3] ? +a[3] : sc, ev = a[4] ? +a[4] : sv;
+      segs.push({ book: book, sc: sc, sv: sv, ec: ec, ev: ev });
+    });
+    return segs.length ? segs : null;
+  }
+  function fetchText(ref) {
+    var segs = parseSegments(ref);
+    if (!segs) return Promise.reject(new Error('ref'));
+    var jobs = segs.map(function (s) {
+      if (s.sc === s.ec) {
+        return fetchChapter(s.book, s.sc).then(function (arr) {
+          return arr.slice(s.sv - 1, s.ev).map(function (v, i) { return { n: s.sv + i, he: cleanHe(v) }; });
+        });
+      }
+      return Promise.all([fetchChapter(s.book, s.sc), fetchChapter(s.book, s.ec)]).then(function (x) {
+        var out = x[0].slice(s.sv - 1).map(function (v, i) { return { n: s.sv + i, he: cleanHe(v) }; });
+        x[1].slice(0, s.ev).forEach(function (v, i) { out.push({ n: i + 1, he: cleanHe(v) }); });
+        return out;
+      });
+    });
+    return Promise.all(jobs).then(function (parts) {
+      var all = []; parts.forEach(function (p) { all = all.concat(p); }); return all;
     });
   }
   function fetchFacts(date) {
