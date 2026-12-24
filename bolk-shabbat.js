@@ -122,7 +122,10 @@
     '#bolk-shabbat-veil .facts{opacity:.85;font-size:.92rem;margin-top:1rem}',
     '#bolk-shabbat-veil .back{font-weight:800;color:#d9b45b;margin-top:.4rem}',
     '#bolk-shabbat-warn{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:199999;background:#f7ecd2;color:#6b4f26;border:2px solid #b8860b;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;max-width:min(92vw,34rem);text-align:center}',
-    '#bolk-shabbat-toast{position:fixed;left:50%;transform:translateX(-50%);top:1rem;z-index:199999;background:#2e9e5b;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;max-width:min(92vw,34rem);text-align:center}'
+    '#bolk-shabbat-toast{position:fixed;left:50%;transform:translateX(-50%);top:1rem;z-index:199999;background:#2e9e5b;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;max-width:min(92vw,34rem);text-align:center}',
+    '#bolk-shabbat-pill{position:fixed;left:.8rem;bottom:.8rem;z-index:99990;background:#f7ecd2;color:#6b4f26;border:1.5px solid #b8860b;border-radius:999px;padding:.38rem .8rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.15);opacity:.92}',
+    '#bolk-shabbat-note{position:fixed;left:.8rem;bottom:3.4rem;z-index:99991;background:rgba(29,43,83,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f7ecd2;border:1px solid rgba(184,134,11,.65);border-radius:14px;padding:.85rem 1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.92rem;line-height:1.5;max-width:min(88vw,21rem);box-shadow:0 10px 34px rgba(0,0,0,.35);transition:opacity .5s ease}',
+    '#bolk-shabbat-note.fading{opacity:0}'
   ].join('\n');
   function addCss() {
     if (document.getElementById('bolk-shabbat-css')) return;
@@ -188,6 +191,43 @@
     setTimeout(function () { t.remove(); }, 12000);
   }
 
+
+  /* ---------- the little closing note (open hours only) ---------- */
+  var NOTE_TEXT = 'We rest on Shabbat. Book of Life Kids is Shomer Shabbat. When Shabbat or Yom Tov comes in, sign-in closes and the whole site goes to sleep. When it goes out, the doors open again. Print what your family needs before candle-lighting — Shabbat Shalom!';
+  var noteTimer = null;
+  function closeNote() {
+    var n = document.getElementById('bolk-shabbat-note');
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    if (n) { n.classList.add('fading'); setTimeout(function () { n.remove(); }, 500); }
+    document.removeEventListener('click', noteOutside, true);
+  }
+  function noteOutside(e) {
+    var n = document.getElementById('bolk-shabbat-note');
+    if (n && !n.contains(e.target)) closeNote();
+  }
+  function openNote() {
+    addCss();
+    if (document.getElementById('bolk-shabbat-note')) { closeNote(); return; }
+    var n = document.createElement('div'); n.id = 'bolk-shabbat-note';
+    n.textContent = NOTE_TEXT;
+    document.body.appendChild(n);
+    setTimeout(function () { document.addEventListener('click', noteOutside, true); }, 50);
+    noteTimer = setTimeout(closeNote, 6000);   /* fades away on its own after ~6s */
+  }
+  function showPill() {
+    addCss();
+    if (document.getElementById('bolk-shabbat-pill')) return;
+    var p = document.createElement('button'); p.id = 'bolk-shabbat-pill'; p.type = 'button';
+    p.textContent = '🌙 We close for Shabbat & Yom Tov';
+    p.addEventListener('click', function (e) { e.stopPropagation(); openNote(); });
+    document.body.appendChild(p);
+  }
+  function hidePill() {
+    var p = document.getElementById('bolk-shabbat-pill');
+    if (p) p.remove();
+    closeNote();
+  }
+
   /* ---------- state machine ---------- */
   function applyState(windows, now) {
     var cur = null, next = null;
@@ -196,12 +236,13 @@
       if (w.start > now && (!next || w.start < next.start)) next = w;
     });
     if (forced === 'closed') {
+      hidePill();
       if (!forcedWindow) forcedWindow = { end: now + 3600000, parsha: '' };
       showVeil(cur || forcedWindow); return;
     }
-    if (forced === 'warn') { showWarn({ start: now + 30 * 60000 }, now); return; }
-    if (forced === 'open') { hideVeil(); hideWarn(); return; }
-    if (cur) { showVeil(cur); return; }
+    if (forced === 'warn') { hidePill(); showWarn({ start: now + 30 * 60000 }, now); return; }
+    if (forced === 'open') { hideVeil(); hideWarn(); showPill(); return; }
+    if (cur) { hidePill(); showVeil(cur); return; }
     hideVeil();
     /* reopened since last visit? */
     try {
@@ -212,7 +253,7 @@
         showReopened();
       }
     } catch (e) {}
-    if (next && (next.start - now) <= WARN_MS) showWarn(next, now); else hideWarn();
+    if (next && (next.start - now) <= WARN_MS) { hidePill(); showWarn(next, now); } else { hideWarn(); showPill(); }
   }
 
   function run() {
