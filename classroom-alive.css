@@ -394,8 +394,8 @@ body[data-band="alive"] .al-ghost {
   font-size: 2.7rem;
   line-height: 1;
   color: var(--lc, #a08a74);
-  opacity: .32;
-  filter: grayscale(.35);
+  opacity: .55;
+  filter: none;
 }
 body[data-band="alive"] .al-lock-in {
   position: relative;
@@ -468,9 +468,11 @@ body[data-band="alive"] .path .tile.alive-card.next {
 }
 body[data-band="alive"] .path .tile.alive-locked {
   border: 1.5px dashed #d9c7a6;
-  opacity: .78;
+  opacity: .86;
 }
-body[data-band="alive"] .path .tile.alive-locked .al-ghost { opacity: .42; filter: grayscale(.4); }
+/* Locked letters keep their own colour under the Week-N badge (Space parity,
+   Serg 2026-12-24 4:26 PM): dimmed, not flat grey. */
+body[data-band="alive"] .path .tile.alive-locked .al-ghost { opacity: .62; filter: none; }
 body[data-band="alive"] .path .tile.alive-locked.al-shake { animation: bolk-alive-shake 0.4s ease-in-out; }
 @media (min-width: 640px) {
   body[data-band="alive"] .path {

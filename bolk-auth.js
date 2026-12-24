@@ -1448,16 +1448,26 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     if (!bar) return;
     var top = $('bolk-family-top');
     var pn = top ? top.getAttribute('data-parent-name') : '';
-    var child = '';
-    if (openFamilyBox && openFamilyBox !== 'parent') {
+    /* The header follows the SELECTED learner (Serg, 2026-12-24 4:26 PM):
+       a child's session never sits under the account holder's "your page". */
+    var activeKey = (top && top.getAttribute('data-active-key')) || explicitProfileKey() || 'parent';
+    var label = firstNameOf(pn) || 'You';
+    var who = ' · your page';
+    var attr = 'data-fam-parent="1"';
+    if (activeKey !== 'parent') {
       var boxes = document.querySelectorAll('.bolk-fam-box');
       for (var i = 0; i < boxes.length; i++) {
-        if (boxes[i].getAttribute('data-fam-box') === openFamilyBox) child = boxes[i].getAttribute('data-fam-name') || '';
+        if (boxes[i].getAttribute('data-fam-box') === activeKey) {
+          label = boxes[i].getAttribute('data-fam-name') || 'Child';
+          var lane = boxes[i].getAttribute('data-fam-lane') || '';
+          who = ' · ' + (lane ? laneLabel(lane) : 'their page');
+          attr = 'data-fam-active="' + esc(activeKey) + '"';
+          break;
+        }
       }
     }
-    bar.innerHTML = '<button type="button" class="bolk-sticky-parent" data-fam-parent="1">'
-      + esc(firstNameOf(pn) || 'You') + '</button>'
-      + '<span class="bolk-sticky-who" id="bolk-sticky-who">' + (child ? ' · ' + esc(child) : ' · your page') + '</span>';
+    bar.innerHTML = '<button type="button" class="bolk-sticky-parent" ' + attr + '>' + esc(label) + '</button>'
+      + '<span class="bolk-sticky-who" id="bolk-sticky-who">' + esc(who) + '</span>';
   }
   function resumeHTML(key, name, birth, rows) {
     var r = null;
@@ -1497,7 +1507,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     body += '</div>';
     body += keyControlsHTML(k, linkByChild[k.id] || null, isSelf);
     if (!isSelf) body += '<p style="margin:.55rem 0 0"><button type="button" class="bolk-btn ghost small bolk-child-remove" data-remove-child="' + k.id + '" aria-label="Remove ' + esc(name) + '">Remove ' + esc(first) + '</button></p>';
-    return '<div class="bolk-fam-box' + (isSelf ? ' parent' : '') + (open ? ' open' : '') + '" data-fam-box="' + esc(key) + '" data-fam-name="' + esc(first) + '">'
+    return '<div class="bolk-fam-box' + (isSelf ? ' parent' : '') + (open ? ' open' : '') + '" data-fam-box="' + esc(key) + '" data-fam-name="' + esc(first) + '" data-fam-lane="' + esc(isSelf ? '' : (k.lane || '')) + '">'
       + '<button type="button" class="bolk-fam-head" data-family-toggle="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
       + av + '<span class="fam-line">' + headLine + '</span><span class="fam-stars">⭐ ' + prog.stars + '</span><span class="bolk-fam-ham" aria-hidden="true">☰</span></button>'
       + '<div class="bolk-fam-body">' + body + '</div></div>';
@@ -1517,6 +1527,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       list.parentNode.insertBefore(list, top.nextSibling);
     }
     var active = activeKey || explicitProfileKey() || 'parent';
+    top.setAttribute('data-active-key', active);
     function chipFor(key, name, birth) {
       var nm = (name || '?').trim();
       var h = 0; for (var i = 0; i < nm.length; i++) h += nm.charCodeAt(i);
@@ -1864,6 +1875,21 @@ $('bolk-login-form').addEventListener('submit', function (e) {
           bx.classList.toggle('open', on);
           var hd = bx.querySelector('.bolk-fam-head');
           if (hd) hd.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        updateStickyBar();
+        return;
+      }
+      var famActive = ev.target.closest ? ev.target.closest('[data-fam-active]') : null;
+      if (famActive) {
+        var ak = famActive.getAttribute('data-fam-active');
+        openFamilyBox = ak;
+        pendingInline = null;
+        document.querySelectorAll('.bolk-fam-box').forEach(function (bx) {
+          var on = bx.getAttribute('data-fam-box') === ak;
+          bx.classList.toggle('open', on);
+          var hd = bx.querySelector('.bolk-fam-head');
+          if (hd) hd.setAttribute('aria-expanded', on ? 'true' : 'false');
+          if (on && bx.scrollIntoView) bx.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
         updateStickyBar();
         return;

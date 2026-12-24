@@ -128,11 +128,13 @@
        classroom and never sits where the kippah message pops up. */
     '#bolk-shabbat-account{margin:.9rem 0 .3rem;border:1.5px solid rgba(184,134,11,.55);border-radius:16px;background:linear-gradient(160deg,#1d2b53,#2a3560);color:#f7ecd2;overflow:hidden;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif}',
     '#bolk-shabbat-account-btn{display:flex;align-items:center;gap:.55rem;width:100%;background:transparent;border:0;color:#f7ecd2;font:800 .95rem Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;padding:.75rem .9rem;cursor:pointer;min-height:48px}',
-    '#bolk-shabbat-account-btn .sa-chev{margin-left:auto;font-style:normal;transition:transform .2s ease}',
-    '#bolk-shabbat-account-btn[aria-expanded="true"] .sa-chev{transform:rotate(180deg)}',
+    '#bolk-shabbat-account-btn .sa-ham{flex:0 0 auto;margin-left:auto;font-style:normal;font-size:1.15rem;line-height:1;color:#f7ecd2;border:1.5px solid rgba(217,180,91,.6);border-radius:10px;padding:.12rem .4rem;background:rgba(247,236,210,.08);transition:background .2s ease,border-color .2s ease}',
+    '#bolk-shabbat-account.open .sa-ham{background:#fdf0d0;color:#6b4f26;border-color:#b8860b}',
     '#bolk-shabbat-account-btn:focus-visible{outline:3px solid #d9b45b;outline-offset:-3px}',
     '#bolk-shabbat-account-msg{padding:0 .9rem .9rem;font-size:.9rem;line-height:1.5;color:#f7ecd2}',
-    '#bolk-shabbat-account-msg[hidden]{display:none}',
+    '#bolk-shabbat-account-msg[hidden]{display:none !important}',
+    '#bolk-shabbat-account-msg:not([hidden]){animation:saRoll .2s ease}',
+    '@keyframes saRoll{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}',
     '#bolk-shabbat-account-msg p{margin:.35rem 0 0}',
     '#bolk-shabbat-account-msg .sa-when{color:#d9b45b;font-weight:800;margin-top:.5rem}',
     '#bolk-shabbat-account-msg .sa-when:empty{display:none}'
@@ -223,7 +225,7 @@
     box.id = 'bolk-shabbat-account';
     box.innerHTML =
       '<button type="button" id="bolk-shabbat-account-btn" aria-expanded="false" aria-controls="bolk-shabbat-account-msg">' +
-      '<span aria-hidden="true">🌙</span><span>Shabbat &amp; Yom Tov</span><i class="sa-chev" aria-hidden="true">▾</i></button>' +
+      '<span aria-hidden="true">🌙</span><span>Shabbat &amp; Yom Tov</span><i class="sa-ham" aria-hidden="true">☰</i></button>' +
       '<div id="bolk-shabbat-account-msg" hidden><p>' + NOTE_TEXT + '</p>' +
       '<p class="sa-when" id="bolk-shabbat-account-when"></p></div>';
     var after = view.querySelector('#bolk-family-top') || view.querySelector('#bolk-children-list');
@@ -235,7 +237,12 @@
       var open = msg.hidden;
       msg.hidden = !open;
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      box.classList.toggle('open', open);
     });
+    /* Same handle law as the family boxes: starts closed every time. */
+    msg.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    box.classList.remove('open');
     setAccountWhen(lastNext);
   }
 
