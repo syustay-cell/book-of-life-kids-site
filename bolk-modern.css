@@ -538,6 +538,9 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 .cert-modal-box{ display:flex; flex-direction:column; align-items:center; gap:1rem; }
 .cert-modal-bar{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
 @media print{
+  html{ background:#fff !important; }
+  body.cert-open{ background:#fff !important; }
+  body.cert-open::before, body.cert-open::after{ display:none !important; }
   body.cert-open > *:not(#certModal){ display:none !important; }
   body.cert-open #certModal{ position:static !important; background:#fff !important; padding:0 !important; overflow:visible !important; display:block !important; }
   body.cert-open .cert-modal-box{ display:block !important; }

@@ -84,6 +84,9 @@
   .cm-print{background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;border:none;font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)}
   .cm-close{background:#fffef9;color:var(--ink);border:1.5px solid rgba(184,134,11,.45);font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer}
   @media print{
+    html{background:#fff!important}
+    body.cert-open{background:#fff!important}
+    body.cert-open::before,body.cert-open::after{display:none!important}
     body.cert-open > *:not(#certModal){display:none!important}
     body.cert-open #certModal{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;display:block!important}
     body.cert-open .cert-modal-box{display:block!important}

@@ -127,7 +127,8 @@
   @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
   .age-band{background:linear-gradient(180deg,#2e9e5b,#1f7a45);color:#fff;text-align:center;font-weight:900;padding:.45rem;font-size:1rem;letter-spacing:.02em}
-  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
+  /* Print states are scoped (2026-12-24): the scroll prints only when its own Print button (or Ctrl+P inside the open overlay) adds body.printing-scroll, so the page background art never prints behind it. */
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-navrow,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
   /* ===== SAMPLE VIEWER (mirrors shop.html) ===== */
   button.cta{font-family:inherit;border:none;cursor:pointer}
@@ -699,7 +700,19 @@
       }
     });
   }
-  window.addEventListener('beforeprint',prepPrint);
+  function beginScrollPrint(){
+    document.body.classList.add('printing-scroll');
+    prepPrint();
+    window.print();
+  }
+  window.addEventListener('beforeprint',function(){
+    if(overlay.classList.contains('open')&&!document.body.classList.contains('printing-scroll'))document.body.classList.add('printing-scroll');
+    prepPrint();
+  });
+  window.addEventListener('afterprint',function(){
+    document.body.classList.remove('printing-scroll');
+    document.body.classList.remove('print-first-page');
+  });
   /* ===== Scroll login gate (Serg, 2026-12-19): the scroll opens only
      for a LOGGED-IN account - a FREE account qualifies; paid membership
      is NOT required; anonymous visitors get the login panel instead.
@@ -739,8 +752,8 @@
   });
   document.getElementById('scrollLetters').addEventListener('click',function(){document.body.classList.toggle('bigletters');});
   document.getElementById('scrollPrint').addEventListener('click',function(){
-    if(bolkFull===null){bolkCheckFullPrint().then(function(){prepPrint();window.print();});}
-    else{prepPrint();window.print();}
+    if(bolkFull===null){bolkCheckFullPrint().then(beginScrollPrint);}
+    else{beginScrollPrint();}
   });
 })();
 </script>
