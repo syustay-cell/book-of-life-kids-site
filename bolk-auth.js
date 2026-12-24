@@ -114,7 +114,7 @@
     panelX.className = 'bolk-panel-x';
     panelX.setAttribute('aria-label', 'Close');
     panelX.textContent = '✕';
-    panelX.style.cssText = 'position:absolute;top:.55rem;right:.55rem;z-index:5;width:34px;height:34px;border-radius:50%;border:1.5px solid #e7dcc0;background:#fffdf4;color:#6b4f26;font-size:.95rem;font-weight:900;font-family:inherit;cursor:pointer;line-height:1';
+    panelX.style.cssText = 'position:absolute;top:.55rem;right:.55rem;z-index:10;width:34px;height:34px;border-radius:50%;border:1.5px solid #e7dcc0;background:#fffdf4;color:#6b4f26;font-size:.95rem;font-weight:900;font-family:inherit;cursor:pointer;line-height:1';
     panelX.addEventListener('click', function () { closePanel(); });
     panel.appendChild(panelX);
   }
@@ -1014,7 +1014,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
         delete rec.removed;
         rec.name = k.name || rec.name;
         if (k.teacher) rec.teacher = k.teacher;
-        if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
+        if (!k.is_parent) { rec.child = true; rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
       });
       /* One Sergey, not two (Serg's phone, 2026-12-21): a legacy
          form-made record carrying the parent's own name is the same
@@ -1024,8 +1024,10 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       rows.forEach(function (k) { if (k.is_parent) pRow = k; });
       if (pRow) {
         var pn = (pRow.name || '').trim().toLowerCase();
+        var childKeys = {}; /* a real child with the parent's name stays */
+        rows.forEach(function (k) { if (!k.is_parent) childKeys[(k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')] = true; });
         Object.keys(store.profiles).forEach(function (key) {
-          if (key !== 'parent' && pn && (store.profiles[key].name || '').trim().toLowerCase() === pn) {
+          if (key !== 'parent' && !childKeys[key] && pn && (store.profiles[key].name || '').trim().toLowerCase() === pn) {
             delete store.profiles[key];
             if (store.lastKey === key) store.lastKey = 'parent';
           }
@@ -1154,9 +1156,9 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       + esc(firstNameOf(pn) || 'You') + '</button>'
       + '<span class="bolk-sticky-who" id="bolk-sticky-who">' + (child ? ' · ' + esc(child) : ' · your page') + '</span>';
   }
-  function resumeHTML(key, name, birth) {
+  function resumeHTML(key, name, birth, rows) {
     var r = null;
-    try { if (window.BOLK_resumeFor) r = window.BOLK_resumeFor(key); } catch (e) {}
+    try { if (window.BOLK_resumeFor) r = window.BOLK_resumeFor(key, rows, name, birth); } catch (e) {}
     var attrs = ' data-continue-key="' + esc(key) + '" data-name="' + esc(name || '') + '" data-birth="' + esc(birth || '') + '"';
     if (r) {
       attrs += ' data-continue-order="' + esc(r.order || '') + '" data-continue-step="' + esc(r.step || '') + '"';
@@ -1177,8 +1179,8 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     var laneTxt = isSelf ? 'your page' : laneLabel(k.lane);
     var open = openFamilyBox === key;
     var headLine = '<strong>' + esc(name) + (isSelf ? ' (you)' : '') + '</strong> · ' + esc(laneTxt)
-      + (last ? ' · ' + esc(last) : '') + ' · ⭐ ' + prog.stars;
-    var body = resumeHTML(key, k.name, isSelf ? '' : (k.birth_date || ''));
+      + (last ? ' · ' + esc(last) : '');
+    var body = resumeHTML(key, k.name, isSelf ? '' : (k.birth_date || ''), cpByChild[key]);
     body += '<div class="fam-facts">';
     if (!isSelf) {
       if (k.lane) body += '<span>Level: ' + esc(laneLabel(k.lane)) + '</span>';
@@ -1192,7 +1194,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     if (!isSelf) body += '<p style="margin:.55rem 0 0"><button type="button" class="bolk-btn ghost small bolk-child-remove" data-remove-child="' + k.id + '" aria-label="Remove ' + esc(name) + '">Remove ' + esc(first) + '</button></p>';
     return '<div class="bolk-fam-box' + (isSelf ? ' parent' : '') + (open ? ' open' : '') + '" data-fam-box="' + esc(key) + '" data-fam-name="' + esc(first) + '">'
       + '<button type="button" class="bolk-fam-head" data-family-toggle="' + esc(key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">'
-      + av + '<span class="fam-line">' + headLine + '</span><span class="bolk-fam-ham" aria-hidden="true">☰</span></button>'
+      + av + '<span class="fam-line">' + headLine + '</span><span class="fam-stars">⭐ ' + prog.stars + '</span><span class="bolk-fam-ham" aria-hidden="true">☰</span></button>'
       + '<div class="bolk-fam-body">' + body + '</div></div>';
   }
   function renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild, activeKey, lastByKey, removedKids) {
@@ -1316,20 +1318,24 @@ $('bolk-login-form').addEventListener('submit', function (e) {
            game scores merge the account-holder '' key and name-key too. */
         if (parentRow) {
           var pn = (parentRow.name || '').trim().toLowerCase();
+          /* A child may carry the parent's name: a key that belongs to a
+             child row (active or removed) is never the parent's. */
+          var childKeys = {};
+          (r.data || []).forEach(function (k) { if (!k.is_parent) childKeys[familyKeyOf(k)] = true; });
           cpRows.forEach(function (row) {
-            if (row.child_key !== 'parent' && isParentLedgerKey(row.child_key, pn)) {
+            if (row.child_key !== 'parent' && !childKeys[row.child_key] && isParentLedgerKey(row.child_key, pn)) {
               if (!cpByChild['parent']) cpByChild['parent'] = [];
               cpByChild['parent'].push(row);
             }
           });
           Object.keys(lastByKey).forEach(function (lk) {
-            if (lk !== 'parent' && isParentLedgerKey(lk, pn)) {
+            if (lk !== 'parent' && !childKeys[lk] && isParentLedgerKey(lk, pn)) {
               if (!lastByKey['parent'] || String(lastByKey[lk]) > String(lastByKey['parent'])) lastByKey['parent'] = lastByKey[lk];
             }
           });
           var pTotals = { points: 0, games: 0 };
           Object.keys(totals).forEach(function (tk) {
-            if (isParentGameKey(tk, pn)) { pTotals.points += totals[tk].points; pTotals.games += totals[tk].games; delete totals[tk]; }
+            if (!childKeys[tk] && isParentGameKey(tk, pn)) { pTotals.points += totals[tk].points; pTotals.games += totals[tk].games; delete totals[tk]; }
           });
           if (pTotals.games) totals['parent'] = pTotals;
         }
@@ -2157,6 +2163,16 @@ $('bolk-login-form').addEventListener('submit', function (e) {
   }
 
   /* ---------- session bootstrap + auth events ---------- */
+  /* The auth library announces SIGNED_IN again every time the tab comes
+     back into view. The family is bound once per signed-in account, so
+     returning to the tab never redraws a box she is typing in. */
+  var familyBoundFor = null;
+  function bindFamilyOnce() {
+    if (!state.user || familyBoundFor === state.user.id) return;
+    if (!$('bolk-children-list') && !/classroom\.html/i.test(window.location.pathname)) return;
+    familyBoundFor = state.user.id;
+    renderChildren();
+  }
   sb.auth.getSession().then(function (r) {
     state.user = r.data.session ? r.data.session.user : null;
     /* Credit the friend on arrival, not only once she has walked the
@@ -2166,7 +2182,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       setCorner(); checkMembershipWelcome();
       /* Bind profiles and resolve the active child on Classroom entry too,
          without waiting for the account panel to be opened. */
-      if ($('bolk-children-list') || /classroom\.html/i.test(window.location.pathname)) renderChildren();
+      bindFamilyOnce();
     }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
@@ -2182,7 +2198,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     if (state.user) {
       loadProfile().then(function () {
         setCorner();
-        if ($('bolk-children-list') || /classroom\.html/i.test(window.location.pathname)) renderChildren();
+        bindFamilyOnce();
       });
     } else {
       state.profile = null; state.membership = null;
@@ -2520,7 +2536,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       + '#bolk-auth-root .bolk-chips button.on{background:linear-gradient(180deg,#ffb03a,#f08c1a);color:#fff;border-color:#d87f16;box-shadow:0 3px 10px rgba(240,140,26,.35)}'
       + '#bolk-auth-root .bolk-switch-label{font-weight:900;color:#7a4d12;align-self:center;margin-right:.15rem}'
       + '#bolk-family-top{margin:0 0 .2rem}'
-      + '#bolk-sticky-bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:.15rem;margin:-1.7rem -1.6rem .55rem;padding:.5rem 1.1rem;background:#fffdf4;border-bottom:1.5px solid #f2ead3;border-radius:26px 26px 0 0}'
+      + '#bolk-sticky-bar{position:sticky;top:-1.7rem;z-index:9;display:flex;align-items:center;gap:.15rem;margin:-1.7rem -1.6rem .55rem;padding:.5rem 3.2rem .5rem 1.1rem;background:#fffdf4;border-bottom:1.5px solid #f2ead3;border-radius:26px 26px 0 0}'
       + '.bolk-sticky-parent{font-family:inherit;font-weight:900;font-size:.95rem;color:#2e9e5b;background:transparent;border:none;cursor:pointer;padding:.15rem .2rem;text-decoration:underline}'
       + '.bolk-sticky-who{font-weight:900;font-size:.95rem;color:#6b4f26}'
       + '#bolk-auth-root .bolk-child{display:flex;gap:.75rem;align-items:flex-start;border:1px solid #eee3c6;background:linear-gradient(180deg,#fffdf6,#fbf6e7);border-radius:18px;padding:.8rem .9rem;box-shadow:0 2px 8px rgba(58,42,24,.05)}'
@@ -2530,6 +2546,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       + '#bolk-auth-root .bolk-fam-head{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;font-family:inherit;font-size:.94rem;font-weight:800;color:#3a2a18;background:transparent;border:none;padding:.5rem .65rem;cursor:pointer}'
       + '#bolk-auth-root .bolk-fam-head .bolk-avatar{width:32px;height:32px;font-size:.95rem;margin:0}'
       + '#bolk-auth-root .bolk-fam-head .fam-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#bolk-auth-root .bolk-fam-head .fam-stars{flex:0 0 auto;white-space:nowrap}'
       + '#bolk-auth-root .bolk-fam-ham{flex:0 0 auto;font-size:1.15rem;line-height:1;color:#6b4f26;border:1.5px solid #e7dcc0;border-radius:10px;padding:.12rem .4rem;background:#fffdf4}'
       + '#bolk-auth-root .bolk-fam-box.open .bolk-fam-ham{background:#fdf0d0;border-color:#b8860b}'
       + '#bolk-auth-root .bolk-fam-body{display:none;padding:0 .75rem .8rem;border-top:1.5px solid rgba(184,134,11,.22)}'

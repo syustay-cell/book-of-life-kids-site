@@ -182,7 +182,7 @@
     var parentName = parentRec ? (parentRec.name || "").trim().toLowerCase() : "";
     var keys = Object.keys(store.profiles).filter(function (k) {
       if (store.profiles[k].removed) return false; // removed in the account; restorable for 30 days
-      if (k === "parent" || !parentName) return true;
+      if (k === "parent" || !parentName || store.profiles[k].child) return true;
       return (store.profiles[k].name || "").trim().toLowerCase() !== parentName;
     });
     keys.sort(function (a, b) { return a === "parent" ? -1 : (b === "parent" ? 1 : 0); });
@@ -458,6 +458,8 @@
      under 'parent'. Children match only their own key. */
   function recMatchesLedgerKey(rec, key, childKey) {
     if (childKey === key) return true;
+    /* a real child of the family who carries the parent's name */
+    if (store.profiles[childKey] && store.profiles[childKey].child) return false;
     if (key === "parent" && rec && rec.name) {
       var pn = (rec.name || "").trim().toLowerCase();
       var cut = (childKey || "").lastIndexOf("|");
@@ -486,6 +488,35 @@ function autoNextIfWaiting() {
   var res = window.BOLK_resumeFor ? window.BOLK_resumeFor(identity.key) : null;
   if (res && res.order != null && res.step) openLesson(res.order, res.step);
 }
+/* One server row into one profile record. Every reader uses this rule. */
+function mergeLedgerRow(p, r) {
+    if (!p.done) p.done = {};
+    if (!p.doneDates) p.doneDates = {};
+    if (/^S:/.test(r.item)) {
+      /* Worksheet completions (Piece 3) ride the same ledger:
+         merge them into the profile's sheet map, earliest date
+         wins — the same rule the L: items follow below. */
+      if (!p.sheets) p.sheets = {};
+      if (!p.sheets[r.item] || (r.done_on && r.done_on < p.sheets[r.item])) p.sheets[r.item] = r.done_on;
+      return;
+    }
+    if (/^T:/.test(r.item)) {
+      /* Trophy snaps (Piece 5) ride the same ledger as KEYS:
+         the row records that a trophy picture was earned that
+         day; the picture itself lives on the device (p.snaps).
+         Earliest date wins, like everything else here. */
+      if (!p.snapDates) p.snapDates = {};
+      if (!p.snapDates[r.item] || (r.done_on && r.done_on < p.snapDates[r.item])) p.snapDates[r.item] = r.done_on;
+      return;
+    }
+    var m = /^L:(\d+):(.+)$/.exec(r.item);
+    if (!m) return;
+    var ord = m[1], act = m[2];
+    if (!p.done[ord]) p.done[ord] = [];
+    if (p.done[ord].indexOf(act) === -1) p.done[ord].push(act);
+    var dk = ord + '|' + act;
+    if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
+  }
 function syncClassroom() {
   if (!identity || syncBusy) return;
     if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
@@ -498,30 +529,7 @@ function syncClassroom() {
       (rows || []).forEach(function (r) {
         if (!recMatchesLedgerKey(p, identity.key, r.child_key)) return;
         serverHas[r.item] = r.done_on;
-        if (/^S:/.test(r.item)) {
-          /* Worksheet completions (Piece 3) ride the same ledger:
-             merge them into the profile's sheet map, earliest date
-             wins — the same rule the L: items follow below. */
-          if (!p.sheets) p.sheets = {};
-          if (!p.sheets[r.item] || (r.done_on && r.done_on < p.sheets[r.item])) p.sheets[r.item] = r.done_on;
-          return;
-        }
-        if (/^T:/.test(r.item)) {
-          /* Trophy snaps (Piece 5) ride the same ledger as KEYS:
-             the row records that a trophy picture was earned that
-             day; the picture itself lives on the device (p.snaps).
-             Earliest date wins, like everything else here. */
-          if (!p.snapDates) p.snapDates = {};
-          if (!p.snapDates[r.item] || (r.done_on && r.done_on < p.snapDates[r.item])) p.snapDates[r.item] = r.done_on;
-          return;
-        }
-        var m = /^L:(\d+):(.+)$/.exec(r.item);
-        if (!m) return;
-        var ord = m[1], act = m[2];
-        if (!p.done[ord]) p.done[ord] = [];
-        if (p.done[ord].indexOf(act) === -1) p.done[ord].push(act);
-        var dk = ord + '|' + act;
-        if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
+        mergeLedgerRow(p, r);
       });
       save(); renderSummary(); renderPath();
       if (currentOrder) renderSheets(letterByOrder(currentOrder), true);
@@ -579,6 +587,13 @@ function syncClassroom() {
       if (key !== "parent") return false;
       rec = { name: "You", birthDate: "", done: {} };
       store.profiles[key] = rec;
+    }
+    /* Already open on this default page: take in the fresh family record,
+       but never close the lesson she is in the middle of. */
+    if (autoResolved && identity && identity.key === key) {
+      identity.name = rec.name || identity.name;
+      renderPicker(); renderSummary(); renderPath();
+      return true;
     }
     autoResolved = true;
     identity = { name: rec.name || "", birthDate: rec.birthDate || "", key: key };
@@ -845,10 +860,16 @@ function syncClassroom() {
      the same paceFor()/letterState() gate as the Continue card, for the
      named profile key, so each box can show the next thing waiting for
      that child (or for the parent's own profile). */
-  window.BOLK_resumeFor = function (key) {
+  window.BOLK_resumeFor = function (key, rows, name, birthDate) {
     if (GUEST_LOCK) return null;
     var rec = store.profiles[key];
-    if (!rec) rec = { name: '', done: {} };
+    if (!rec) {
+      rec = { name: name || '', birthDate: birthDate || '', done: {} };
+      if (rows) store.profiles[key] = rec;
+    }
+    /* What she did on another device counts too: take in the server rows
+       first, so the box, the lesson it opens and the pace gate agree. */
+    (rows || []).forEach(function (r) { mergeLedgerRow(rec, r); });
     var pace = paceFor(rec);
     var target = null, nextComing = null;
     for (var i = 0; i < LETTERS.length; i++) {
