@@ -81,8 +81,8 @@
     return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
       var items = (data && data.items) || [];
       var windows = [], open = null, parsha = '';
+      items.forEach(function (it) { if (it.category === 'parashat') parsha = it.title || parsha; });
       items.forEach(function (it) {
-        if (it.category === 'parashat') parsha = it.title || parsha;
         if (it.category === 'candles') open = { start: new Date(it.date).getTime(), title: it.title || '', parsha: parsha };
         if (it.category === 'havdalah' && open) { open.end = new Date(it.date).getTime(); windows.push(open); open = null; }
       });
