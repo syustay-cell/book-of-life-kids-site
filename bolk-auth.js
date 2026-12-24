@@ -1182,8 +1182,10 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     var last = fmtWhen(lastByKey ? lastByKey[key] : '');
     var laneTxt = isSelf ? 'your page' : laneLabel(k.lane);
     var open = openFamilyBox === key;
-    var headLine = '<strong>' + esc(name) + (isSelf ? ' (you)' : '') + '</strong> · ' + esc(laneTxt)
-      + (last ? ' · ' + esc(last) : '');
+    var headBits = ['<strong>' + esc(name) + (isSelf ? ' (you)' : '') + '</strong>'];
+    if (laneTxt && String(laneTxt).trim()) headBits.push(esc(laneTxt));
+    if (last && String(last).trim()) headBits.push(esc(last));
+    var headLine = headBits.join(' · ');
     var body = resumeHTML(key, k.name, isSelf ? '' : (k.birth_date || ''), cpByChild[key]);
     body += '<div class="fam-facts">';
     if (!isSelf) {

@@ -187,12 +187,16 @@
     var band = window.BOLK_ageBand(birth);
     if (band === "current" && rec && (rec.lane === "0-5" || rec.lane === "5-12")) band = "alive";
     document.body.setAttribute("data-band", band);
+    /* The Weekly Test label follows the band: 5–12 for the alive front,
+       12+ for the older front (Larisa's live proof, 2026-12-24). */
+    var yvKids = document.querySelector('#yeshivaLoop .yv-tabs button[data-yv-view="kids"]');
+    if (yvKids) yvKids.textContent = band === "alive" ? "⭐ Weekly Test · Ages 5–12" : "⭐ Weekly Test · Ages 12+";
     var link = document.getElementById("bolkAliveCss");
     if (band === "alive" && !link) {
       link = document.createElement("link");
       link.id = "bolkAliveCss";
       link.rel = "stylesheet";
-      link.href = "classroom-alive.css?v=20261224f";
+      link.href = "classroom-alive.css?v=20261224g";
       document.head.appendChild(link);
     } else if (band !== "alive" && link) {
       link.remove();
