@@ -452,7 +452,8 @@
 </div>
 <script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261223k"></script>
+<script src="bolk-auth.js?v=20261223m"></script>
+<script src="bolk-books.js?v=20261223m"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -707,7 +708,7 @@
   sb.auth.getSession().then(function (s) {
     session = s && s.data && s.data.session;
     if (session) {
-      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).order('created_at')
+      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
         .then(function (r) {
           kids = (r && r.data) || [];
           useStepper = !kids.length;
