@@ -146,7 +146,7 @@
     var when = w ? new Date(w.end) : null;
     var loc = '';
     try {
-      loc = 'You are seeing this for <b>' + tz().replace(/_/g, ' ') + '</b> · your time now: <b>' +
+      loc = 'You are seeing this for <b>' + tz().replace(/_/g, ' ') + '</b> · your time now: <b id="bolk-shabbat-clock">' +
         new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + '</b>';
     } catch (e) {}
     veil.innerHTML =
@@ -270,6 +270,10 @@
       }, function () {}, { timeout: 8000, maximumAge: 3600000 });
     }
     setInterval(function () {
+      var clock = document.getElementById('bolk-shabbat-clock');
+      if (clock) {
+        try { clock.textContent = new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); } catch (e) {}
+      }
       var w = loadCache();
       if (w) applyState(w, Date.now());
     }, TICK_MS);
