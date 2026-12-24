@@ -84,9 +84,6 @@
   .cm-print{background:linear-gradient(180deg,#f08a3c,#e07b2a);color:#fff;border:none;font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer;box-shadow:0 10px 22px rgba(224,123,42,.35)}
   .cm-close{background:#fffef9;color:var(--ink);border:1.5px solid rgba(184,134,11,.45);font-family:inherit;font-weight:900;font-size:1rem;padding:.7rem 1.4rem;border-radius:999px;cursor:pointer}
   @media print{
-    html{background:#fff!important}
-    body.cert-open{background:#fff!important}
-    body.cert-open::before,body.cert-open::after{display:none!important}
     body.cert-open > *:not(#certModal){display:none!important}
     body.cert-open #certModal{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;display:block!important}
     body.cert-open .cert-modal-box{display:block!important}
@@ -99,7 +96,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark">ב״ה</div>
+<div class="bh-mark">ב׳ה</div>
 <div class="sun" aria-hidden="true">☀️</div>
 <div class="brand">Book of Life Kids</div>
 <h1>🔑 My Golden Key</h1>
@@ -133,9 +130,8 @@
 <footer>Book of Life Kids Torah Collection · bookoflifekids.com</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-audio.js?v=20261223k"></script>
-<script src="bolk-kid.js?v=20261223k"></script>
-<script src="bolk-shabbat.js?v=20261224e"></script>
+<script src="bolk-audio.js?v=20261221w"></script>
+<script src="bolk-kid.js?v=20261221w"></script>
 <script>
 (function () {
   "use strict";
@@ -232,7 +228,7 @@
       busy = false;
       var d = (r && r.data) || {};
       if (r.error) { say('Something went wrong — try again.', 'err'); return; }
-      if (d.status === 'ok') { enterRoom(d, true); return; }
+      if (d.status === 'ok') { enterRoom(d); return; }
       setPin('');
       if (d.status === 'wrong') say('That\u2019s not your number. ' + (d.tries_left != null ? d.tries_left + ' tries left — think slowly. 💛' : 'Try again. 💛'), 'err');
       else if (d.status === 'locked') say('Too many tries — your key is resting now. Ask a grown-up. 💛', 'err');
@@ -254,7 +250,7 @@
     { key: 'barmitzvah', ic: '🕎', nm: 'Bar Mitzvah Room', ds: 'Your scroll and your practice.', href: 'bar-mitzvah.html', older: true }
   ];
 
-  function enterRoom(d, goNext) {
+  function enterRoom(d) {
     try {
       sessionStorage.setItem('bolkKid', JSON.stringify({
         token: token, grant: d.grant, first_name: d.first_name,
@@ -262,12 +258,7 @@
         full_access: !!d.full_access
       }));
     } catch (e) {}
-  /* ITEM 4: a child entering with her link + PIN is taken straight to
-     the place next waiting for her — the first undone step of her
-     first open letter — when her key opens the Classroom. If the
-     Classroom room is switched off on her key, the room doors show. */
-  if (goNext && d.rooms && d.rooms.classroom) { location.replace('classroom.html?next=1'); return; }
-  padCard.hidden = true; roomCard.hidden = false;
+    padCard.hidden = true; roomCard.hidden = false;
     document.getElementById('welcomeLine').textContent = 'Shalom, ' + (d.first_name || 'friend') + '! 💛';
     document.getElementById('menachemLine').innerHTML =
       '<strong>' + (d.teacher === 'rebecca' ? 'Rebecca' : 'Menachem') + ' says:</strong> Welcome to your room! Everything here is yours — tap a door to start.';
@@ -445,6 +436,5 @@
   probe();
 })();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>

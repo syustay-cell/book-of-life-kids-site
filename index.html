@@ -90,7 +90,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -141,7 +141,7 @@
         <span class="enter">Play →</span>
       </a>
       <div class="jarrow" aria-hidden="true">↓</div>
-      <a class="jstep" href="bar-mitzvah.html#finder">
+      <a class="jstep" href="bar-mitzvah.html">
         <h3>🎤 5 · Practice It Aloud</h3>
         <p>Last step: read it yourself, with the reader beside you — the Bar Mitzvah practice room.</p>
         <span class="enter">Practice →</span>
@@ -182,7 +182,7 @@
       </a>
       <a class="card door" href="membership.html">
         <h3>⭐ Membership</h3>
-        <p>One family journey: start free, open samples and previews of every book and movie as a Member, or receive the printed books at your door with Member Plus.</p>
+        <p>One family journey: start free, open everything digital as a Member, or receive the printed books at your door with Member Plus.</p>
         <span class="enter">Enter →</span>
       </a>
       <a class="card door" href="birthday.html">
@@ -215,8 +215,16 @@
 
   <section id="membership-strip">
     <div class="card center">
-      <p><strong>⭐ One membership for the whole family</strong> — start free, and when your family is ready, Member opens samples and previews of every book and movie, plus all the games, the classroom, and the practice room. Member Plus opens the books in full and brings the printed books to your door.</p>
+      <p><strong>⭐ One membership opens the whole house</strong> — start free, and when your family is ready, Member opens everything digital: every book, every movie, unlimited listening, all the games. Member Plus brings the printed books to your door.</p>
       <a class="cta" href="membership.html">See how membership works</a>
+    </div>
+  </section>
+
+  <section id="sponsor-strip">
+    <div class="card center">
+      <p><strong>💛 The sponsor meter</strong> — books funded by sponsors, and books that reached a child's hands. Counted in books, never dollars; private in both directions.</p>
+      <p style="font-size:1.15rem;margin-top:.5rem"><strong><span data-meter="booksSponsored">0</span> books sponsored</strong> · <strong><span data-meter="booksDelivered">0</span> books delivered</strong> · <strong><span data-meter="barMitzvahTracks">0</span> Bar Mitzvah tracks sponsored</strong></p>
+      <a class="cta" href="sponsor.html">Sponsor books — or join the list</a>
     </div>
   </section>
 
@@ -229,6 +237,20 @@
 <div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
+<!-- ============================================================================
+  Book of Life Kids — corner login panel (HTML + CSS snippet)
+  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
+
+  Paste this whole block ONCE per page, just before </body>, followed by:
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="bolk-audio.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261221w"></script>
+  (If bolk-auth.js is in a subfolder, adjust the src path.)
+
+  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
+  Nunito rounded sans, clean white card, big rounded corners, soft
+  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
+  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -414,11 +436,9 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261223e"></script>
+<script src="tzedakah.js?v=20261221w"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261224b"></script>
-<script src="bolk-shabbat.js?v=20261224e"></script>
-<script src="bolk-books.js?v=20261223m"></script>
+<script src="bolk-auth.js?v=20261221w"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -444,6 +464,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=6">
+<link rel="stylesheet" href="bolk-modern.css?v=3">
 </body>
 </html>

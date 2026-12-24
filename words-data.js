@@ -60,9 +60,9 @@ window.BOLK_WORDS_DATA = {
     {
      "id": "ephraim",
      "hebrew": "אֶפְרַיִם",
-     "translit": "Efrayim",
+     "translit": "Ephraim",
      "meaning": "Ephraim, the younger brother",
-     "spokenMeaning": "Efrayim",
+     "spokenMeaning": "Ephraim",
      "source": "parsha",
      "syllables": [
       {
@@ -75,8 +75,8 @@ window.BOLK_WORDS_DATA = {
        ]
       },
       {
-       "hebrew": "פְ",
-       "translit": "Fe",
+       "hebrew": "פְּ",
+       "translit": "Pe",
        "letters": [
         {
          "order": 17

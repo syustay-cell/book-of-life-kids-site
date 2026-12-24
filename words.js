@@ -268,6 +268,7 @@
     if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
   /* The voice switch closing silences this classroom mid-chain. */
+  window.addEventListener("bolk-voice-change", function () { stopAudio(); });
   var SEQ_KEY = "words:seq";
   function runSteps(steps, hooks) {
     if (!window.BOLK_AUDIO) return Promise.resolve(false);
@@ -275,39 +276,17 @@
   }
   /* Tap-to-hear toggle: tap a surface to hear its steps; tap the
      SAME surface while it sounds and it stops at once. onDone runs
-     only when the steps finish on their own. Returns the playSeq
-     promise so Hear registration can tell when a flow ended. */
-  function wToggle(el, steps, onDone, hooks) {
-    if (!window.BOLK_AUDIO || !steps || !steps.length) return Promise.resolve(false);
+     only when the steps finish on their own. */
+  function wToggle(el, steps, onDone) {
+    if (!window.BOLK_AUDIO || !steps || !steps.length) return;
     if (window.BOLK_AUDIO.isCurrent(SEQ_KEY, el)) {
       window.BOLK_AUDIO.stopCurrent();
-      return Promise.resolve(false);
+      return;
     }
     audioEpoch++;
-    return window.BOLK_AUDIO.playSeq(SEQ_KEY, el, steps, hooks || {}).then(function (done) {
+    window.BOLK_AUDIO.playSeq(SEQ_KEY, el, steps).then(function (done) {
       if (done && onDone) onDone();
-      return done;
     });
-  }
-  /* Registration help for the Hear step (2026-12-22): playSeq calls
-     shouldContinue() just before every next step and once more after
-     the final step finishes. That tells us which steps completed
-     without touching the governor. A stopped or failed step is not
-     marked. */
-  function stepDoneHooks(steps, onDoneStep) {
-    var last = -1, failed = -1;
-    return {
-      onStep: function (i) { last = i; },
-      onStepError: function (i) { failed = i; },
-      shouldContinue: function () {
-        if (last >= 0) {
-          var idx = last; last = -1;
-          if (idx !== failed) { try { onDoneStep(steps[idx], idx); } catch (e) {} }
-          failed = -1;
-        }
-        return true;
-      }
-    };
   }
   function clipUrl(ref, kind, form) {
     var letter = LETTERS[ref.order - 1];
@@ -386,21 +365,17 @@
   function playWordSaid(word) { return runSteps(wordSaidSteps(word)); }
   /* Name + sound for every letter of the word, in reading order. */
   function letterSteps(word) {
-    var steps = [], li = 0;
+    var steps = [];
     eachLetterForm(word, function (ref, form) {
       steps.push({ url: clipUrl(ref, "name"), gapAfter: 120 });
-      var snd = soundStep(ref, form, 160);
-      snd._hearLetter = li++;
-      steps.push(snd);
+      steps.push(soundStep(ref, form, 160));
     });
     return steps;
   }
   function wordHearSteps(word) {
-    var said = wordSaidSteps(word);
-    if (said[0]) said[0]._hearWord = true;
     return letterSteps(word)
       .concat([{ url: null, gapAfter: 200 }])
-      .concat(said);
+      .concat(wordSaidSteps(word));
   }
   function syllableSteps(word, syllableIndex) {
     var syllable = word.syllables[syllableIndex];
@@ -734,13 +709,8 @@
     var sum = summarize();
     var entryMap = {};
     sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
-    var grownUp = p.lane === "12+" || (p.birthDate && ageFromBirthDate(p.birthDate) >= 12);
-    var wordsLane = sum.lane === "little"
-      ? "Little Ones · ages 0–5 — sets of 3 words with a parent"
-      : grownUp
-        ? "Grown-Ups · ages 12+ — Meet, Hear, Build, Read, Play"
-        : "Explorers · ages 5–12 — Meet, Hear, Build, Read, Play";
-    h += '<p class="w-stepline">Step 2 of the staircase · ' + esc(p.name) + " · " + wordsLane + "</p>";
+    h += '<p class="w-stepline">Step 2 of the staircase · ' + esc(p.name) + " · " +
+      (sum.lane === "little" ? "Little Ones · ages 0–5 — sets of 3 words with a parent" : "Explorers · ages 5–12 — Meet, Hear, Build, Read, Play") + "</p>";
     if (isFriday()) {
       h += '<button type="button" class="w-friday" id="wOpenTest">🕯️ It\'s Friday, ' + esc(p.name) +
         "! Take the Friday Test — 6 questions, including a brand-new word to decode →</button>";
@@ -907,51 +877,19 @@
     var refs = wordLetters(word);
     var formsList = [];
     eachLetterForm(word, function (ref, form) { formsList.push(form); });
-    /* Registration only (2026-12-22, Serg's Hear fix): heard letters
-       accumulate for this word. A letter joins when its name+sound
-       finishes (chip tap, sweep, or inside the word flow); the whole
-       word clip joins when it finishes once. Once every letter is
-       heard the "I listened!" button opens — exactly once, and no
-       later tap closes it again. The meaning clip is a bonus and
-       never gates completion. */
-    var heardLetters = {}, wordHeard = false, flowActive = false, enabled = false;
-    function markStep(step) {
-      if (!step) return;
-      if (typeof step._hearLetter === "number") heardLetters[step._hearLetter] = true;
-      if (step._hearWord) wordHeard = true;
-      maybeEnable();
-    }
-    function maybeEnable() {
-      if (enabled) return;
-      for (var i = 0; i < refs.length; i++) if (!heardLetters[i]) return;
-      /* A word-flow listen waits for the whole-word clip once; a
-         letter-by-letter listen (or a flow the child stopped) does
-         not need it. */
-      if (flowActive && !wordHeard) return;
-      enabled = true;
-      if (cb) cb.disabled = false;
-    }
+    function heard() { if (cb) cb.disabled = false; }
     var wordEl = el("wHearWord");
+    if (wordEl) wordEl.addEventListener("click", function () {
+      wToggle(wordEl, wordHearSteps(word), heard);
+    });
     var chipsBox = panel.querySelector(".w-letterchips");
-    function playWordFlow() {
-      var steps = wordHearSteps(word);
-      flowActive = true;
-      wToggle(wordEl, steps, null, stepDoneHooks(steps, markStep)).then(function () {
-        flowActive = false;
-        maybeEnable();
-      });
-    }
-    if (wordEl) wordEl.addEventListener("click", function () { playWordFlow(); });
     panel.querySelectorAll("[data-chip]").forEach(function (chip) {
       chip.addEventListener("click", function () {
         if (window.BOLK_AUDIO && window.BOLK_AUDIO.wasDrag(chipsBox)) return;
         var i = Number(chip.getAttribute("data-chip"));
         var ref = refs[i];
         if (!ref) return;
-        var snd = soundStep(ref, formsList[i], 0);
-        snd._hearLetter = i;
-        var steps = [{ url: clipUrl(ref, "name"), gapAfter: 120 }, snd];
-        wToggle(chip, steps, null, stepDoneHooks(steps, markStep));
+        wToggle(chip, [{ url: clipUrl(ref, "name"), gapAfter: 120 }, soundStep(ref, formsList[i], 0)]);
       });
     });
     /* Drag-to-hear: sweep the letters, hear the span in order. */
@@ -963,11 +901,9 @@
           var ref = refs[i];
           if (!ref) return;
           steps.push({ url: clipUrl(ref, "name"), gapAfter: 120 });
-          var snd = soundStep(ref, formsList[i], 160);
-          snd._hearLetter = i;
-          steps.push(snd);
+          steps.push(soundStep(ref, formsList[i], 160));
         });
-        if (steps.length) runSteps(steps, stepDoneHooks(steps, markStep));
+        if (steps.length) runSteps(steps);
       });
     }
     if (cb) cb.addEventListener("click", function () {
@@ -978,7 +914,7 @@
     if (pendingAutoHear) {
       pendingAutoHear = false;
       if (wordEl && window.BOLK_AUDIO && window.BOLK_AUDIO.voiceAllowed()) {
-        playWordFlow();
+        wToggle(wordEl, wordHearSteps(word), heard);
       }
     }
   }
