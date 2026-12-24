@@ -126,6 +126,16 @@
   .editions.one{max-width:540px;margin:0 auto;width:100%}
   @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
+  .week-section{margin-bottom:1.6rem}
+  .week-section.featured-week .card.book-group{border-color:var(--gold);box-shadow:0 8px 32px rgba(184,134,11,.22)}
+  .week-dates{text-align:center;color:#6b4f26;font-size:.95rem;margin:-.35rem 0 1rem}
+  .week-dates strong{color:var(--ink)}
+  .shelf-month{margin-top:1.6rem}
+  .month-covers{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:1rem}
+  @media(min-width:700px){.month-covers{grid-template-columns:repeat(4,1fr)}}
+  .month-cover{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.75rem;text-align:center}
+  .month-cover img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+  .month-cover figcaption{font-size:.85rem;color:#6b4f26;margin-top:.45rem;line-height:1.35}
   .age-band{background:linear-gradient(180deg,#2e9e5b,#1f7a45);color:#fff;text-align:center;font-weight:900;padding:.45rem;font-size:1rem;letter-spacing:.02em}
   @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
@@ -180,7 +190,7 @@
 
 <div class="wrap">
 
-  <div id="this-weeks-parsha"></div>
+  <div id="this-weeks-parsha-mount"></div>
   <section id="read-the-portion" style="margin:0 0 1.6rem">
     <button class="portion-doorway" id="portionDoorway" type="button" aria-haspopup="dialog" style="display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid #b8860b;border-radius:18px;padding:1.5rem 1.2rem;text-align:center;color:#3a2a18;box-shadow:0 10px 30px rgba(120,85,20,.22);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif">
       <span class="pd-title" style="display:block;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:bold;color:#3a2a18;letter-spacing:.01em">📜 This Week's Parsha</span>
@@ -206,98 +216,13 @@
     <div class="kicker">The Shelf</div>
     <h2>Books on the Shelf</h2>
     <p class="lede">Not one lonely book — a shelf that grows, one Parsha at a time. What is here is here; what is still on its way says so, right on its card. We never dress up a book that isn't ready.</p>
-    <div class="shelf">
-      <div class="card book-group">
-        <h3>📖 Parshas Ha'azinu — Moshe Sings to Heaven and Earth</h3>
-        <div class="editions">
-          <div class="edition">
-            <img class="cover" src="images/haazinu-cover.jpg" alt="Cover of Parshas Ha'azinu — Moshe Sings to Heaven and Earth, a coloring book for little ones, ages newborn–5">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">Big pictures to color first — then puzzles, counting, and games that grow with the child.</p>
-              <p class="pages-line"><strong>50 pages</strong></p>
-              <p class="ed-actions"><a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#showcase-haazinu-little">🛍️ Buy this book</a></p>
-            </div>
-            <div class="age-band">Newborn–5</div>
-          </div>
-          <div class="edition">
-            <div class="cover-soon" aria-hidden="true"><span class="cs-big">📖</span><span class="cs-title">Parshas Ha'azinu</span><span>Cover comes with the book</span></div>
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge soon">On the way</span></p>
-              <p class="ed-line">The whole story in full, lots of coloring, word games, and a few workbook pages — it joins the shelf the week it is truly ready.</p>
-              <p class="pages-line">Page count announced when the book is final</p>
-              <p class="ed-actions"><a class="cta" href="haazinu.html">🎧 Enter the listening room</a></p>
-            </div>
-            <div class="age-band">Ages 5–12</div>
-          </div>
-        </div>
-      </div>
-      <div class="card book-group">
-        <h3>📖 Parshas Vayigash — Ani Yosef — I Am Yosef!</h3>
-        <div class="editions">
-          <div class="edition">
-            <img class="cover" src="book-vayigash-0-5/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring book for little ones, ages newborn–5">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">Big pictures to color first — then first tracing, writing, and matching games as they grow.</p>
-              <p class="pages-line"><strong>50 pages</strong></p>
-              <p class="ed-actions"><span class="look-unit"><button class="cta book-look" type="button" data-book="vayigash-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-            </div>
-            <div class="age-band">Newborn–5</div>
-          </div>
-          <div class="edition">
-            <img class="cover" src="book-vayigash-5-12/page-01.jpg" alt="Cover of Parshas Vayigash — Ani Yosef — I Am Yosef!, a coloring and activity book for ages 13 and up">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">The full text and the real workbook — for teens who read and write.</p>
-              <p class="pages-line"><strong>50 pages</strong></p>
-              <p class="ed-actions"><span class="look-unit"><button class="cta book-look" type="button" data-book="vayigash-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-            </div>
-            <div class="age-band">Ages 13+</div>
-          </div>
-        </div>
-      </div>
-      <div class="card book-group">
-        <h3>📖 Parashat Vayechi — Yaakov Blesses His Children</h3>
-        <div class="editions">
-          <div class="edition">
-            <img class="cover" src="book-vayechi-0-5/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring book for little ones, ages newborn–5">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">Big pictures to color first — then first tracing, writing, and matching games as they grow.</p>
-              <p class="pages-line"><strong>50 pages</strong></p>
-              <p class="ed-actions"><span class="look-unit"><button class="cta book-look" type="button" data-book="vayechi-0-5">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-            </div>
-            <div class="age-band">Newborn–5</div>
-          </div>
-          <div class="edition">
-            <img class="cover" src="book-vayechi-5-12/page-01.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring and activity book for ages 13 and up">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">The full text and the real workbook — for teens who read and write.</p>
-              <p class="pages-line"><strong>40 pages</strong></p>
-              <p class="ed-actions"><a class="cta" href="vayechi.html">🎧 Listen free</a> <span class="look-unit"><button class="cta vayechi-look" type="button" data-book="vayechi-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-            </div>
-            <div class="age-band">Ages 13+</div>
-          </div>
-        </div>
-      </div>
-      <div class="card book-group">
-        <h3>📖 Parshas Shemot — Names — Moshe Is Born</h3>
-        <div class="editions one">
-          <div class="edition">
-            <img class="cover" src="book-shemot-5-12/page-01.jpg" alt="Cover of Parshas Shemot — Names — Moshe Is Born, a coloring and activity book for ages 13 and up">
-            <div class="ed-body">
-              <p class="ed-status"><span class="badge">Ready now</span></p>
-              <p class="ed-line">The full text and the real workbook — for teens who read and write.</p>
-              <p class="pages-line"><strong>50 pages</strong></p>
-              <p class="ed-actions"><span class="look-unit"><button class="cta book-look" type="button" data-book="shemot-5-12">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span> <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a></p>
-            </div>
-            <div class="age-band">Ages 13+</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="shelf" id="shelf-weeks" aria-live="polite"></div>
+    <section id="shelf-month" class="shelf-month" hidden>
+      <div class="kicker">Looking ahead</div>
+      <h2>The next month on the shelf</h2>
+      <p class="lede">Four Shabbatot ahead — front covers only until each week is proofed and activated.</p>
+      <div class="month-covers" id="shelf-month-covers"></div>
+    </section>
     <div class="card" style="margin-top:1.2rem">
       <h3>🎁 The Month Package — Four Books <span class="badge soon">Opens with the shop</span></h3>
       <p class="pages-line">One book for each week of the month · giftable</p>
@@ -476,6 +401,7 @@
   }
   setBook('vayechi-5-12');
   tryFull(10);
+  window.bolkOpenBookSample=function(slug){setBook(slug||'vayechi-5-12');open(0);};
 })();
 </script>
 
@@ -516,6 +442,98 @@
 </div>
 
 <script src="content/portion-data.js?v=20261221w"></script>
+<script>
+/* Week-table shelf rotation (2026-12-22): only proofed rows activate; each
+   activated week renders as a dated section. Past weeks stay buyable; this
+   week's Parsha is featured; next week is Coming Soon (not buyable). */
+(function(){
+  var BOLK_SHELF_WEEKS=[
+    {parshaId:'haazinu',heading:"📖 Parshas Ha'azinu — Moshe Sings to Heaven and Earth",hebrewDate:'',shabbatEn:'',proofed:true,editions:[
+      {cover:'images/haazinu-cover.jpg',coverAlt:"Cover of Parshas Ha'azinu, little ones",status:'ready',age:'Newborn–5',line:'Big pictures to color first — then puzzles, counting, and games that grow with the child.',pages:'50 pages',actions:'<a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#showcase-haazinu-little">🛍️ Buy this book</a>',one:false},
+      {soonTitle:"Parshas Ha'azinu",status:'soon',age:'Ages 5–12',line:'The whole story in full, lots of coloring, word games, and a few workbook pages — it joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',actions:'<a class="cta" href="haazinu.html">🎧 Enter the listening room</a>',one:false}
+    ]},
+    {parshaId:'miketz',heading:'📖 Parshas Miketz',hebrewDate:'2 Tevet 5787',shabbatEn:'Saturday, December 6, 2026',proofed:false,editions:[]},
+    {parshaId:'vayigash',heading:'📖 Parshas Vayigash — Ani Yosef — I Am Yosef!',hebrewDate:'9 Tevet 5787',shabbatEn:'Saturday, December 13, 2026',proofed:true,editions:[
+      {book:'vayigash-0-5',cover:'book-vayigash-0-5/page-01.jpg',coverAlt:'Parshas Vayigash, newborn–5',status:'ready',age:'Newborn–5',line:'Big pictures to color first — then first tracing, writing, and matching games as they grow.',pages:'50 pages',look:true,one:false},
+      {book:'vayigash-5-12',cover:'book-vayigash-5-12/page-01.jpg',coverAlt:'Parshas Vayigash, ages 13+',status:'ready',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write.',pages:'50 pages',look:true,one:false}
+    ]},
+    {parshaId:'vayechi',heading:'📖 Parashat Vayechi — Yaakov Blesses His Children',hebrewDate:'16 Tevet 5787',shabbatEn:'Saturday, December 20, 2026',proofed:true,teaser:"Yaakov blesses his children, crossing his hands to bless Ephraim and Menasheh first. The moment the blessings pass to the next generation.",editions:[
+      {book:'vayechi-0-5',cover:'book-vayechi-0-5/page-01.jpg',coverAlt:'Parashat Vayechi, newborn–5',status:'ready',age:'Newborn–5',line:'Big pictures to color first — then first tracing, writing, and matching games as they grow.',pages:'50 pages',look:true,one:false},
+      {book:'vayechi-5-12',cover:'book-vayechi-5-12/page-01.jpg',coverAlt:'Parashat Vayechi, ages 13+',status:'ready',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write.',pages:'40 pages',look:true,listen:'vayechi.html',lookClass:'vayechi-look',one:false}
+    ]},
+    {parshaId:'shemot',heading:'📖 Parshas Shemot — Names — Moshe Is Born',hebrewDate:'23 Tevet 5787',shabbatEn:'Saturday, January 2, 2027',proofed:true,editions:[
+      {book:'shemot-5-12',cover:'book-shemot-5-12/page-01.jpg',coverAlt:'Parshas Shemot, ages 13+',status:'ready',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write.',pages:'50 pages',look:true,one:true}
+    ]},
+    {parshaId:'vaera',heading:'📖 Parshas Vaera',hebrewDate:'30 Tevet 5787',shabbatEn:'Saturday, January 9, 2027',proofed:false,editions:[]},
+    {parshaId:'bo',heading:'📖 Parshas Bo',hebrewDate:'7 Shevat 5787',shabbatEn:'Saturday, January 16, 2027',proofed:false,editions:[]},
+    {parshaId:'beshalach',heading:'📖 Parshas Beshalach',hebrewDate:'14 Shevat 5787',shabbatEn:'Saturday, January 23, 2027',proofed:false,editions:[]}
+  ];
+  var COVER_FALLBACK={vayigash:'images/vayigash-cover.jpg',vayechi:'images/vayechi-cover.jpg',shemot:'images/shemot-cover.jpg',haazinu:'images/haazinu-cover.jpg'};
+  function portionIdx(id){var P=window.PORTIONS||[],i;for(i=0;i<P.length;i++){if(P[i].id===id)return i;}return -1;}
+  function currentIdx(){var P=window.PORTIONS||[],i;for(i=0;i<P.length;i++){if(P[i].current)return i;}return P.length?P.length-1:0;}
+  function weekPhase(wk,ci){var pi=portionIdx(wk.parshaId);if(pi<0)return 'past';if(pi<ci)return 'past';if(pi===ci)return 'current';if(pi===ci+1)return 'next';return 'future';}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function editionHtml(ed,phase,canBuy){
+    var st=ed.status==='soon'?'soon':'';
+    var badge=phase==='next'&&!canBuy?'<span class="badge soon">Coming Soon</span>':(ed.status==='soon'?'<span class="badge soon">On the way</span>':'<span class="badge">Ready now</span>');
+    var cover=ed.cover?'<img class="cover" src="'+esc(ed.cover)+'" alt="'+esc(ed.coverAlt||'')+'">':'<div class="cover-soon" aria-hidden="true"><span class="cs-big">📖</span><span class="cs-title">'+esc(ed.soonTitle||'')+'</span><span>Cover comes with the book</span></div>';
+    var acts=ed.actions||'';
+    if(!acts&&ed.look){
+      var lb=ed.lookClass||'book-look';
+      acts='<span class="look-unit"><button class="cta '+lb+'" type="button" data-book="'+esc(ed.book)+'">📖 Look inside</button> <span class="ptag" data-ptag>PREVIEW</span></span>';
+      if(ed.listen)acts='<a class="cta" href="'+esc(ed.listen)+'">🎧 Listen free</a> '+acts;
+      if(canBuy)acts+=' <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>';
+    }
+    return '<div class="edition">'+cover+'<div class="ed-body"><p class="ed-status">'+badge+'</p><p class="ed-line">'+esc(ed.line)+'</p><p class="pages-line"><strong>'+esc(ed.pages)+'</strong></p><p class="ed-actions">'+acts+'</p></div><div class="age-band">'+esc(ed.age)+'</div></div>';
+  }
+  function weekDates(wk){
+    var P=window.PORTIONS||[],p=null,i;for(i=0;i<P.length;i++){if(P[i].id===wk.parshaId){p=P[i];break;}}
+    var heb=(p&&p.hebrewDate)||wk.hebrewDate,en=wk.shabbatEn;
+    if(!heb&&!en)return '';
+    return '<p class="week-dates">'+(heb?'<strong>'+esc(heb)+'</strong>':'')+(heb&&en?' · ':'')+(en?esc(en):'')+'</p>';
+  }
+  function render(){
+    var ci=currentIdx(),shelf=document.getElementById('shelf-weeks'),feat=document.getElementById('this-weeks-parsha-mount');
+    if(!shelf)return;
+    var html='',curWeek=null;
+    BOLK_SHELF_WEEKS.forEach(function(wk){
+      if(!wk.proofed)return;
+      var ph=weekPhase(wk,ci);
+      if(ph==='future')return;
+      if(ph==='current')curWeek=wk;
+      var canBuy=(ph==='past'||ph==='current');
+      var eds=wk.editions.map(function(ed){return editionHtml(ed,ph,canBuy);}).join('');
+      var one=wk.editions.length===1&&wk.editions[0].one?' one':'';
+      var cls='week-section'+(ph==='current'?' featured-week':'');
+      html+='<section class="'+cls+'" id="week-'+esc(wk.parshaId)+'">'+weekDates(wk)+'<div class="card book-group"><h3>'+wk.heading+'</h3><div class="editions'+one+'">'+eds+'</div></div></section>';
+    });
+    shelf.innerHTML=html;
+    if(feat&&curWeek){
+      var P=window.PORTIONS||[],p=null,i;for(i=0;i<P.length;i++){if(P[i].id===curWeek.parshaId){p=P[i];break;}}
+      var title=p?(p.nameHe+' · '+p.nameEn):(curWeek.heading.replace(/^📖\s*/,''));
+      var body=curWeek.teaser||'Open the scroll and the books for this week\u2019s Torah portion.';
+      feat.innerHTML='<section class="card center" id="this-weeks-parsha"><div class="kicker">This Week\u2019s Parsha</div><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><p><a class="cta" href="#week-'+esc(curWeek.parshaId)+'">See this week\u2019s books</a></p></section>';
+    }
+    var monthEl=document.getElementById('shelf-month'),covers=document.getElementById('shelf-month-covers');
+    if(monthEl&&covers){
+      var P=window.PORTIONS||[],mc='',n=0,j;
+      for(j=ci+1;j<P.length&&n<4;j++,n++){
+        var pid=P[j].id,row=null,k;
+        for(k=0;k<BOLK_SHELF_WEEKS.length;k++){if(BOLK_SHELF_WEEKS[k].parshaId===pid){row=BOLK_SHELF_WEEKS[k];break;}}
+        var img=COVER_FALLBACK[pid]||'';
+        if(!img&&row&&row.editions&&row.editions[0]&&row.editions[0].cover)img=row.editions[0].cover;
+        var cap=P[j].nameEn+(row&&row.proofed?'':' — not activated yet');
+        mc+='<figure class="month-cover"><img src="'+(img||'images/haazinu-cover.jpg')+'" alt=""><figcaption>'+esc(cap)+'<br>'+esc(P[j].hebrewDate||'')+'</figcaption></figure>';
+      }
+      if(mc){covers.innerHTML=mc;monthEl.hidden=false;}
+    }
+    document.querySelectorAll('.book-look,.vayechi-look').forEach(function(btn){
+      btn.addEventListener('click',function(){var slug=this.getAttribute('data-book');if(window.bolkOpenBookSample)window.bolkOpenBookSample(slug);});
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+})();
+</script>
 <script>
 (function(){
   var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
