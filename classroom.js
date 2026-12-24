@@ -177,14 +177,22 @@
     return age < 12 ? "alive" : "current";
   };
   function applyAgeBand() {
-    var band = window.BOLK_ageBand(identity && identity.birthDate);
+    /* The band keys to the SELECTED learner's age (Serg, 2026-12-24).
+       The active profile record is the source of truth; the child's
+       birthdate decides, and the chosen level is the fallback when a
+       record has no date. */
+    var rec = identity ? (store.profiles[identity.key] || null) : null;
+    var birth = identity && identity.birthDate;
+    if (!birth && rec && rec.birthDate) birth = rec.birthDate;
+    var band = window.BOLK_ageBand(birth);
+    if (band === "current" && rec && (rec.lane === "0-5" || rec.lane === "5-12")) band = "alive";
     document.body.setAttribute("data-band", band);
     var link = document.getElementById("bolkAliveCss");
     if (band === "alive" && !link) {
       link = document.createElement("link");
       link.id = "bolkAliveCss";
       link.rel = "stylesheet";
-      link.href = "classroom-alive.css?v=20261224a";
+      link.href = "classroom-alive.css?v=20261224d";
       document.head.appendChild(link);
     } else if (band !== "alive" && link) {
       link.remove();
@@ -228,7 +236,15 @@
         + (k === "parent" ? "⭐ " : "") + nm.split(/\s+/)[0] + (k === "parent" ? " (you)" : "") + '</button>';
     }).join("");
     chipsEl.querySelectorAll("[data-pchip]").forEach(function (b) {
-      b.addEventListener("click", function () { window.BOLK_setActiveProfile(b.getAttribute("data-pchip")); });
+      b.addEventListener("click", function () {
+        var key = b.getAttribute("data-pchip");
+        var rec = store.profiles[key] || {};
+        /* One switch for the whole page: when the account layer is on
+           the page, it switches the header, the panel and the classroom
+           together. Without it, the classroom switches on its own. */
+        if (window.BOLK_switchProfile) window.BOLK_switchProfile(key, rec.name || "", rec.birthDate || "");
+        else window.BOLK_setActiveProfile(key, rec.name || "", rec.birthDate || "");
+      });
     });
   }
   function renderPicker() {
@@ -248,9 +264,21 @@
      this device, and every star follows the active profile. */
   window.BOLK_setActiveProfile = function (key, name, birthDate) {
     if (!key) return false;
+    /* Take the freshest family records the account layer wrote first, so
+       a child bound after this page loaded still has her birthdate. */
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var disk = JSON.parse(raw);
+        if (disk && disk.profiles) {
+          if (!store.profiles) store.profiles = {};
+          Object.keys(disk.profiles).forEach(function (k) { store.profiles[k] = disk.profiles[k]; });
+        }
+      }
+    } catch (e) {}
     if (!store.profiles[key]) store.profiles[key] = { name: name || "", birthDate: birthDate || "", done: {} };
     var rec = store.profiles[key];
-    setIdentity(rec.name || name || "", rec.birthDate != null ? rec.birthDate : (birthDate || ""), key);
+    setIdentity(rec.name || name || "", rec.birthDate || birthDate || "", key);
     return true;
   };
 
@@ -624,12 +652,15 @@ function syncClassroom() {
        but never close the lesson she is in the middle of. */
     if (autoResolved && identity && identity.key === key) {
       identity.name = rec.name || identity.name;
+      if (rec.birthDate != null) identity.birthDate = rec.birthDate;
+      applyAgeBand();
       renderPicker(); renderSummary(); renderPath();
       return true;
     }
     autoResolved = true;
     identity = { name: rec.name || "", birthDate: rec.birthDate || "", key: key };
     prof();
+    applyAgeBand();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(identity.name, identity.birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
@@ -3646,6 +3677,7 @@ function syncClassroom() {
   }
   summonHelper();
   Menachem.init();
+  applyAgeBand();
   renderPicker();
   syncWhenReady(0);
   renderSummary();
