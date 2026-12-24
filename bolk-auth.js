@@ -476,6 +476,11 @@
     }
     if (!state.profile) { loadProfile().then(route); return; }
     var p = state.profile;
+    /* A rabbi lands on his students: the dashboard is his account view. */
+    if (p.role === 'rabbi' && !/rabbi\.html$/.test(window.location.pathname)) {
+      window.location.href = 'rabbi.html';
+      return;
+    }
     if (p.role !== 'owner' && !p.survey_completed_at) { show('survey'); return; }
     /* The add-children PITCH (Serg, 2026-12-21): right after signup,
        before anything else, a parent with no children yet hears WHY —
@@ -886,19 +891,12 @@
         box.innerHTML = rows;
       });
     } else if (p.role === 'rabbi') {
-      sb.from('rabbi_links').select('child_id, status').eq('rabbi_profile_id', state.user.id).eq('status', 'accepted')
-        .then(function (r) {
-          if (r.error || !r.data) return;
-          var ids = r.data.map(function (x) { return x.child_id; });
-          if (!ids.length) { box.innerHTML = '<h3 style="margin-top:1rem">My students</h3><p class="bolk-note" style="text-align:left">No students linked yet.</p>'; return; }
-          sb.from('children').select('name, birth_parsha').in('id', ids).then(function (c) {
-            var rows = '<h3 style="margin-top:1rem">My students</h3>';
-            (c.data || []).forEach(function (k) {
-              rows += '<div class="bolk-row"><span>' + esc(k.name) + '</span><strong>' + esc(k.birth_parsha || '') + '</strong></div>';
-            });
-            box.innerHTML = rows;
-          });
-        });
+      /* F10 (2026-12-24): a rabbi never reads a full child row. His students,
+         their progress, recordings and feedback live on his dashboard, fed by
+         the scoped rabbi_dashboard() database view. */
+      box.innerHTML = '<h3 style="margin-top:1rem">My students</h3>'
+        + '<p class="bolk-note" style="text-align:left">Your students, their progress, recordings and feedback are on your dashboard.</p>'
+        + '<p style="text-align:left"><a class="bolk-btn" href="rabbi.html" style="text-decoration:none">Open my dashboard</a></p>';
     } else if (p.role === 'owner') {
       // No label, no special door — the owner simply sees more in the same
       // panel. Counts only in this first build.
@@ -911,6 +909,106 @@
           '<div class="bolk-row"><span>Active memberships</span><strong>' + (rs[1].count || 0) + '</strong></div>';
       });
     }
+    /* Family code linking (Phase 1, 2026-12-24): a parent enters the Rabbi's
+       code, sees his name, picks a child and asks. The Rabbi accepts or
+       declines; the parent can end the link at any time. */
+    if (p.role !== 'rabbi') renderRabbiLinkBox();
+  }
+
+  var pendingRabbi = null;
+  function renderRabbiLinkBox() {
+    var extra = $('bolk-role-extra');
+    if (!extra || !state.user) return;
+    var box = $('bolk-rabbi-links');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'bolk-rabbi-links';
+      extra.parentNode.insertBefore(box, extra.nextSibling);
+    }
+    if (box.getAttribute('data-wired') !== '1') {
+      box.setAttribute('data-wired', '1');
+      box.innerHTML = '<h3 style="margin-top:1rem">🔗 Link a Rabbi</h3>'
+        + '<p class="bolk-note" style="text-align:left">Enter the code your rabbi gave you. You choose which child, and you can end the link anytime.</p>'
+        + '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">'
+        + '<input type="text" id="bolk-rabbi-code" autocomplete="off" placeholder="Rabbi\u2019s code" aria-label="Rabbi\u2019s code" style="flex:1;min-width:170px;padding:.55rem .7rem;border:2px solid #e7dcc0;border-radius:10px;font:inherit;text-transform:uppercase">'
+        + '<button type="button" class="bolk-btn small" id="bolk-rabbi-lookup" style="width:auto;margin-top:0">Look up</button></div>'
+        + '<p class="bolk-msg" id="bolk-rabbi-msg" role="status"></p>'
+        + '<div id="bolk-rabbi-found"></div>'
+        + '<div id="bolk-rabbi-my"></div>';
+      $('bolk-rabbi-lookup').addEventListener('click', lookupRabbiCode);
+      box.addEventListener('click', function (ev) {
+        var ask = ev.target.closest ? ev.target.closest('[data-rabbi-ask]') : null;
+        if (ask) { askRabbiLink(); return; }
+        var end = ev.target.closest ? ev.target.closest('[data-rabbi-end]') : null;
+        if (end) { endRabbiLink(end.getAttribute('data-rabbi-end')); }
+      });
+    }
+    loadMyRabbiLinks();
+  }
+  function loadMyRabbiLinks() {
+    var my = $('bolk-rabbi-my');
+    if (!my || !state.user) return;
+    sb.rpc('family_my_links').then(function (r) {
+      if (r.error || !r.data || !r.data.length) { my.innerHTML = ''; return; }
+      var h = '';
+      r.data.forEach(function (l) {
+        var stateTxt = l.status === 'accepted' ? 'linked' : l.status === 'invited' ? 'waiting for the rabbi' : l.status === 'declined' ? 'declined' : 'ended';
+        h += '<div class="bolk-row"><span><strong>' + esc(l.rabbi_name) + '</strong> · ' + esc(l.child_name) + ' — ' + esc(stateTxt) + '</span>'
+          + ((l.status === 'accepted' || l.status === 'invited')
+              ? '<button type="button" class="bolk-btn small" style="width:auto;margin-top:0" data-rabbi-end="' + esc(l.link_id) + '">End link</button>' : '')
+          + '</div>';
+      });
+      my.innerHTML = '<p class="bolk-note" style="text-align:left;margin-top:.5rem">Your rabbi links:</p>' + h;
+    }, function () { my.innerHTML = ''; });
+  }
+  function lookupRabbiCode() {
+    var inp = $('bolk-rabbi-code');
+    var found = $('bolk-rabbi-found');
+    var code = inp ? inp.value.trim() : '';
+    if (!code) { msg('bolk-rabbi-msg', 'Type the code your rabbi gave you.', 'err'); return; }
+    msg('bolk-rabbi-msg', 'Looking up…');
+    found.innerHTML = '';
+    sb.rpc('rabbi_lookup_code', { p_code: code }).then(function (r) {
+      if (r.error) { msg('bolk-rabbi-msg', 'We could not check that code just now. Please try again.', 'err'); return; }
+      var d = r.data || {};
+      if (!d.ok) { msg('bolk-rabbi-msg', 'That code did not match a rabbi. Check the code and try again.', 'err'); return; }
+      pendingRabbi = { code: code, name: d.rabbi_name, children: [] };
+      msg('bolk-rabbi-msg', 'Found: ' + d.rabbi_name, 'ok');
+      sb.from('children').select('id,name').eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
+        .then(function (c) {
+          var kids = (c && c.data) || [];
+          if (!kids.length) { found.innerHTML = '<p class="bolk-note" style="text-align:left">Add a child first, then ask to link a rabbi.</p>'; return; }
+          var opts = kids.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.name) + '</option>'; }).join('');
+          found.innerHTML = '<div class="bolk-row" style="flex-wrap:wrap;gap:.5rem;align-items:center"><span>Ask <strong>' + esc(d.rabbi_name) + '</strong> to guide</span>'
+            + '<select id="bolk-rabbi-child" aria-label="Choose a child" style="padding:.5rem .6rem;border:2px solid #e7dcc0;border-radius:10px;font:inherit">' + opts + '</select>'
+            + '<button type="button" class="bolk-btn small" style="width:auto;margin-top:0" data-rabbi-ask="1">Ask to link</button></div>';
+        });
+    }, function () { msg('bolk-rabbi-msg', 'We could not check that code just now. Please try again.', 'err'); });
+  }
+  function askRabbiLink() {
+    if (!pendingRabbi) return;
+    var sel = $('bolk-rabbi-child');
+    var childId = sel ? sel.value : '';
+    if (!childId) { msg('bolk-rabbi-msg', 'Choose a child first.', 'err'); return; }
+    msg('bolk-rabbi-msg', 'Sending your request…');
+    sb.rpc('family_request_link', { p_code: pendingRabbi.code, p_child: childId }).then(function (r) {
+      if (r.error) { msg('bolk-rabbi-msg', 'The request could not be sent just now. Please try again.', 'err'); return; }
+      var d = r.data || {};
+      if (!d.ok) { msg('bolk-rabbi-msg', 'That code is no longer active. Ask your rabbi for a fresh one.', 'err'); return; }
+      $('bolk-rabbi-found').innerHTML = '';
+      msg('bolk-rabbi-msg', d.status === 'accepted' ? 'You are already linked with ' + d.rabbi_name + '.'
+        : d.status === 'invited' ? 'Request sent — ' + d.rabbi_name + ' will accept or decline it.'
+        : 'Request sent to ' + d.rabbi_name + '.', 'ok');
+      loadMyRabbiLinks();
+    }, function () { msg('bolk-rabbi-msg', 'The request could not be sent just now. Please try again.', 'err'); });
+  }
+  function endRabbiLink(linkId) {
+    if (!linkId) return;
+    sb.rpc('family_revoke_link', { p_link: linkId }).then(function (r) {
+      if (r.error) { msg('bolk-rabbi-msg', 'Could not end the link just now. Please try again.', 'err'); return; }
+      msg('bolk-rabbi-msg', 'The link has ended. That rabbi can no longer see this child.', 'ok');
+      loadMyRabbiLinks();
+    }, function () { msg('bolk-rabbi-msg', 'Could not end the link just now. Please try again.', 'err'); });
   }
 
   /* Progress comes from the ONE ledger: the server table
@@ -1469,7 +1567,7 @@
       if (r.error) { msg('bolk-account-msg', r.error.message, 'err'); return; }
       $('bolk-child-name').value = ''; $('bolk-child-birth').value = '';
       $('bolk-child-sunset').checked = false; laneTouched = false;
-      msg('bolk-account-msg', 'Added — private to your family, always.', 'ok');
+      msg('bolk-account-msg', 'Added — private to your family.', 'ok');
       renderChildren();
     });
   });
