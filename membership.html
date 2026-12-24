@@ -82,7 +82,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -137,11 +137,11 @@
       <div class="stop" data-tier="member">
         <div class="medal" aria-hidden="true">⭐</div>
         <h3>Rising Star 📜 <span class="badge">Member · Open now</span> <span class="this-you" hidden>✓ This is you</span></h3>
-        <p class="point">Everything digital opens — for the whole family, every child included.</p>
+        <p class="point">Samples and previews of every book and movie — for the whole family, every child included.</p>
         <ul class="points">
-          <li><strong>Every book, open in full</strong> — and a new Parsha book every single week, at each child's own level.</li>
-          <li><strong>Every movie, in full</strong> — the whole library, not just previews.</li>
-          <li><strong>Unlimited listening</strong> — every read-aloud page, as many times as your children ask (and they will ask).</li>
+          <li><strong>Samples of every book</strong> — look inside every new Parsha book, every single week, at each child's own level.</li>
+          <li><strong>Previews of every movie</strong> — every preview in the library, not just a taste.</li>
+          <li><strong>Read-aloud previews every week</strong> — listen to previews of every book, as many times as your children ask (and they will ask).</li>
           <li><strong>All the games</strong>, the drawing pages, and the practice room — read along word by word until the Parsha is theirs.</li>
           <li>Saved work, stars, and ranks for <strong>every child in the family</strong> — one membership covers them all.</li>
         </ul>
@@ -189,17 +189,13 @@
           <li>Families join the list inside their free account and hold their place <strong>in sign-up order</strong>; every morning at 8:00 the day's books go out, one per family, and an email brings the news.</li>
           <li>And one day, that child grows up — and does the same for someone else.</li>
         </ul>
-        <span class="price-slot">$36 a month, for each sponsored child — or $360 a year, two months free</span>
-        <p style="margin-top:.7rem"><strong>The sponsor meter:</strong> <span data-meter="booksSponsored">0</span> books sponsored · <span data-meter="booksDelivered">0</span> books delivered — counted in books, never dollars.</p>
+        <span class="price-slot">$36 a month, for each sponsored child</span>
         <p style="margin-top:.6rem"><a href="sponsor.html">See how sponsoring works</a> · <a href="shop.html#buy-sponsor-books">Sponsor in the shop</a> · <a href="sponsor.html#join-the-list">Join the list</a></p>
         <!-- The Stripe Pricing Table that lived here was REPLACED by the
              native sponsor buttons below (2026-12-21): the same prices
              and the same Stripe payment links sponsor.html uses — no
              foreign embed, no package tables anywhere on this page. -->
-        <p style="margin-top:.7rem">
-          <a class="cta" href="https://buy.stripe.com/4gM8wQc6j91Y6QObcyeIw05" target="_blank" rel="noopener">💛 Sponsor monthly — $36 →</a>
-          <a class="cta" href="https://buy.stripe.com/aFa14ofiv0vs1wufsOeIw06" target="_blank" rel="noopener">Sponsor a year — $360 →</a>
-        </p>
+        <p style="margin-top:.7rem;font-weight:700;color:#6b4f26">Being connected — online sponsorship checkout is not open yet.</p>
       </div>
 
     </div>
@@ -213,7 +209,7 @@
     <div id="calculator" class="calc-wrap">
       <div class="kicker">The Family Calculator</div>
       <h2>Build your family's membership</h2>
-      <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens the whole digital house.</p>
+      <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
       <div class="card calc-card">
         <div id="calc-kids"></div>
         <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
@@ -227,23 +223,17 @@
          A separate door from "add a child": the giver pays ONE charge
          for exactly the chosen term; no subscription is ever created
          on her card (Billing-Integrity Law). The friend claims the
-         gift inside her own account. -->
+         gift inside her own account. Gifts are membership/digital only:
+         no box children are offered or sold (Serg, 2026-12-22). -->
     <div id="gift" class="calc-wrap">
       <div class="kicker">Gift a Membership</div>
       <h2>Gift Book of Life Kids to a friend</h2>
-      <p class="lede">Her family, your kindness. Choose how many of her children get a box and how long the gift runs — she claims it inside her own free account, and her children get their own keys, progress, and certificates. You never see their progress; the gift is the whole of it.</p>
+      <p class="lede">Her family, your kindness. Choose how long the gift runs — the gift gives samples and previews of every book and movie for every child in her family (no printed boxes). She claims it inside her own free account, and her children get their own keys, progress, and certificates. You never see their progress; the gift is the whole of it.</p>
       <div class="card calc-card">
         <label class="calc-label" for="gift-name">Her name</label>
         <input class="calc-input" type="text" id="gift-name" autocomplete="name" placeholder="Her name">
         <label class="calc-label" for="gift-email">Her email</label>
         <input class="calc-input" type="email" id="gift-email" autocomplete="email" placeholder="Her email — her gift waits for this address">
-        <span class="calc-label">How many of her children get a box?</span>
-        <div class="calc-stepper">
-          <button type="button" id="gift-minus" aria-label="One fewer child">−</button>
-          <span id="gift-count">1</span>
-          <button type="button" id="gift-plus" aria-label="One more child">+</button>
-        </div>
-        <div id="gift-kidnames"></div>
         <span class="calc-label">How long should the gift run?</span>
         <div class="gift-terms" role="group" aria-label="Gift length">
           <button type="button" data-term="1">1 month</button>
@@ -253,7 +243,7 @@
           <button type="button" data-term="12" class="gift-year">Full year — pay for 10 months, she gets 12</button>
         </div>
         <div class="calc-receipt" id="gift-receipt" aria-live="polite"></div>
-        <p class="gift-once">One charge today for the whole gift. It never renews on your card.</p>
+        <p class="gift-once">One charge today for the whole gift. It never renews on your card. Samples and previews only — no printed boxes are included.</p>
         <p class="center"><button class="cta" id="gift-start" type="button">Give the gift</button></p>
         <p class="calc-msg" id="gift-msg" role="status"></p>
       </div>
@@ -275,20 +265,6 @@
 <div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
-<!-- ============================================================================
-  Book of Life Kids — corner login panel (HTML + CSS snippet)
-  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
-
-  Paste this whole block ONCE per page, just before </body>, followed by:
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261224i"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -474,9 +450,11 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221w"></script>
+<script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261224i"></script>
+<script src="bolk-auth.js?v=20261224j"></script>
+<script src="bolk-shabbat.js?v=20261224e"></script>
+<script src="bolk-books.js?v=20261223m"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -607,38 +585,13 @@
   });
 
   /* ---------------- the gift door ---------------- */
-  var giftCount = 1, giftTerm = 3;
-  function giftNames() {
-    var out = [];
-    for (var i = 0; i < giftCount; i++) {
-      var inp = $('gift-kid-' + i);
-      var v = inp ? inp.value.trim() : '';
-      out.push(v || 'Child ' + (i + 1));
-    }
-    return out;
-  }
-  function renderGift() {
-    var namesBox = $('gift-kidnames');
-    var prev = [];
-    namesBox.querySelectorAll('input').forEach(function (inp) { prev.push(inp.value); });
-    if (giftCount > 0) {
-      var h = '<span class="calc-label">Their names, for the receipt (optional)</span>';
-      for (var i = 0; i < giftCount; i++) {
-        h += '<input class="calc-input" type="text" id="gift-kid-' + i + '" placeholder="Child ' + (i + 1) + '’s name" value="' + esc(prev[i] || '') + '">';
-      }
-      namesBox.innerHTML = h;
-      namesBox.querySelectorAll('input').forEach(function (inp) { inp.addEventListener('input', renderGiftReceipt); });
-    } else {
-      namesBox.innerHTML = '';
-    }
-    renderGiftReceipt();
-  }
+  /* Gifts are membership/digital only: no box children (Serg, 2026-12-22). */
+  var giftTerm = 3;
   function renderGiftReceipt() {
-    var names = giftNames();
-    var monthly = monthlyCents(giftCount);
+    var monthly = monthlyCents(0);
     var chargedMonths = giftTerm === 12 ? 10 : giftTerm;
     var total = monthly * chargedMonths;
-    var h = receiptLines(giftCount, names).map(function (L) {
+    var h = receiptLines(0, []).map(function (L) {
       return '<div class="calc-line"><span>' + esc(L.label) + '</span><strong>' + dollars(L.cents) + ' a month</strong></div>';
     }).join('');
     h += '<div class="calc-line"><span>' + (giftTerm === 12 ? 'For 12 months — you pay for 10' : 'For ' + giftTerm + ' month' + (giftTerm === 1 ? '' : 's')) + '</span><strong>' + dollars(monthly) + ' × ' + chargedMonths + '</strong></div>';
@@ -646,8 +599,6 @@
     $('gift-receipt').innerHTML = h;
     $('gift-start').textContent = 'Give the gift — ' + dollars(total) + ' today';
   }
-  $('gift-minus').addEventListener('click', function () { if (giftCount > 0) giftCount--; $('gift-count').textContent = giftCount; renderGift(); });
-  $('gift-plus').addEventListener('click', function () { if (giftCount < 12) giftCount++; $('gift-count').textContent = giftCount; renderGift(); });
   document.querySelectorAll('.gift-terms [data-term]').forEach(function (b) {
     b.addEventListener('click', function () {
       giftTerm = parseInt(b.getAttribute('data-term'), 10);
@@ -671,7 +622,7 @@
     btn.disabled = true;
     $('gift-msg').textContent = 'Opening your secure checkout…';
     BOLK.startCheckout({
-      mode: 'gift', child_count: giftCount, box_child_names: giftNames(),
+      mode: 'gift', child_count: 0, box_child_names: [],
       term_months: giftTerm, receiver_name: name, receiver_email: email
     }).catch(function (e) {
       $('gift-msg').textContent = e.message || 'Checkout could not start just now — please try again.';
@@ -681,23 +632,36 @@
 
   /* ---------------- the feeling law on this page ---------------- */
   var TIER_TEXT = {
-    member: { name: 'Rising Star ⭐', have: 'every book opens in full, every movie plays, and listening is unlimited — for every child in your family', next: 'Just roam the house; everything is open. Your Rising Star card above is marked “This is you.”' },
+    member: { name: 'Rising Star ⭐', have: 'samples and previews of every book and movie — for every child in your family', next: 'Look inside every new book and watch the previews. Member Plus opens the books in full and brings the printed books to your door. Your Rising Star card above is marked “This is you.”' },
     plus: { name: 'The Library 📚', have: 'the whole digital house is open in full — and each child on your plan gets their own printed box, with their name on the cover', next: 'Your first boxes are being prepared; watch your email for their journey to your door. Your Library card above is marked “This is you.”' }
   };
+  function legacyTier(u) {
+    return sb.from('profiles').select('role').eq('id', u.id).maybeSingle().then(function (pr) {
+      if (pr.data && pr.data.role === 'owner') return 'owner';
+      return sb.from('memberships').select('status,tier,current_period_end,updated_at').eq('profile_id', u.id).maybeSingle()
+        .then(function (m) {
+          var mm = m.data;
+          if (mm && ((mm.status === 'active' && (!mm.current_period_end || new Date(mm.current_period_end) > new Date()))
+            || (mm.status === 'canceled' && !!mm.current_period_end && new Date(mm.current_period_end) > new Date()))) {
+            return { tier: mm.tier === 'plus' ? 'plus' : 'member', updated_at: mm.updated_at };
+          }
+          return 'free';
+        }, function () { return 'free'; });
+    }, function () { return 'free'; });
+  }
   function myTier() {
     return sb.auth.getSession().then(function (s) {
       var u = s && s.data && s.data.session && s.data.session.user;
       if (!u) return null;
-      return sb.from('profiles').select('role').eq('id', u.id).maybeSingle().then(function (pr) {
-        if (pr.data && pr.data.role === 'owner') return 'owner';
-        return sb.from('memberships').select('status,tier,current_period_end,updated_at').eq('profile_id', u.id).maybeSingle()
-          .then(function (m) {
-            if (m.data && m.data.status === 'active' && (!m.data.current_period_end || new Date(m.data.current_period_end) > new Date())) {
-              return { tier: m.data.tier === 'plus' ? 'plus' : 'member', updated_at: m.data.updated_at };
-            }
-            return 'free';
-          }, function () { return 'free'; });
-      }, function () { return 'free'; });
+      /* The one digital rule (20261223-04): owner / plan / grant / none. */
+      return sb.rpc('my_digital_access').then(function (a) {
+        if (!a.error && a.data) {
+          if (a.data === 'owner') return 'owner';
+          if (a.data === 'grant') return 'grant';
+          if (a.data === 'none') return 'free';
+        }
+        return legacyTier(u);
+      }, function () { return legacyTier(u); });
     }, function () { return null; });
   }
   function markCard(tier) {
@@ -723,14 +687,24 @@
       var strip = $('bolk-welcome-strip');
       if (strip) {
         strip.innerHTML = '<div class="bws-sun" aria-hidden="true">💝</div>' +
-          '<p><strong>Your gift is given.</strong> When your friend signs in with the email you gave, her gift is waiting inside her own account — her children get their own keys, progress, and certificates. You will find the gift any time under <strong>Gifts you\'ve given</strong> in your account corner.</p>';
+          '<p><strong>Your gift is given.</strong> When your friend signs in with the email you gave, her gift is waiting inside her own account — samples and previews of every book and movie for every child in her family (no printed boxes), plus their own keys, progress, and certificates. You will find the gift any time under <strong>Gifts you\'ve given</strong> in your account corner.</p>';
         strip.hidden = false;
       }
     }
     var returning = q.get('checkout') === 'success' || q.get('takeover') === 'success' || q.get('joined') === '1';
     myTier().then(function (t) {
+      if (freeLinkPending || freeMessageActive) return;
       if (!t) return;
       if (t === 'owner' || t === 'free') { markCard(t); return; }
+      if (t === 'grant') {
+        var gstrip = $('bolk-welcome-strip');
+        if (gstrip) {
+          gstrip.innerHTML = '<div class="bws-sun" aria-hidden="true">🎁</div>' +
+            '<p><strong>Free digital access is on — welcome!</strong> The digital home is yours: all the games, unlimited listens, monthly AI tokens, and a Golden Key for every child in your family. No card, no membership, nothing printed.</p>';
+          gstrip.hidden = false;
+        }
+        return;
+      }
       var tier = typeof t === 'object' ? t.tier : t;
       if (!returning) { markCard(tier); showStrip(tier); return; }
       /* Just paid: the webhook writes the membership row a breath
@@ -741,6 +715,7 @@
       (function poll() {
         tries++;
         myTier().then(function (t2) {
+          if (freeLinkPending || freeMessageActive) return;
           var tier2 = t2 && typeof t2 === 'object' ? t2.tier : t2;
           var stamp2 = t2 && typeof t2 === 'object' ? t2.updated_at : null;
           if (tier2 === 'member' || tier2 === 'plus') { markCard(tier2); showStrip(tier2); return; }
@@ -752,11 +727,81 @@
     });
   }
 
+  /* ---------------- free digital access link (2026-12-23) ----------------
+     A link is https://bookoflifekids.com/membership.html#free=<token>.
+     bolk-auth.js stashes the token like bolk_ref (localStorage + cookie +
+     signup metadata) and asks claim_digital_grant() after a verified sign-in.
+     Here we show one clear message for every answer — never a raw error. */
+  var FREE_TEXT = {
+    ok: ['🎁', 'Free digital access is on — welcome!', 'The digital home is yours: all the games, unlimited listens, monthly AI tokens, and a Golden Key for every child in your family. No card, no membership, nothing printed.'],
+    used: ['🔒', 'This link has already been used.', 'Each link works once, for one account.'],
+    expired: ['⏳', 'This link has expired.', 'Ask for a fresh link and it will work right away.'],
+    wrong_email: ['📧', 'This link is for a different email address.', 'Sign in with the email the link was made for, then open the link again.'],
+    switched_off: ['⏸️', 'This free digital access is switched off right now.', 'Ask for it to be switched on again.'],
+    already_on: ['✅', 'Your free digital access is already on.', 'You are all set — the digital home is open.'],
+    has_own_plan: ['💳', 'Your own membership already covers the digital home.', 'You do not need this link. It stays unused.'],
+    owner: ['📜', 'You are the owner account.', 'Everything is already open for you.'],
+    not_found: ['🔍', 'This link is not valid.', 'Check that you copied the whole link, or ask for a fresh one.'],
+    needs_account: ['🔑', 'Sign in or create a free account to turn on your free digital access.', 'Your link is saved on this device and travels with your account.'],
+    unverified: ['📬', 'Check your email first.', 'Tap the link we sent to confirm your email. Your free digital access will turn on as soon as your email is confirmed.'],
+    error: ['🔁', 'We could not check this link just now.', 'Please try again in a moment.']
+  };
+  var freeLinkPending = false;
+  var freeMessageActive = false;
+  function cleanFreeHash() {
+    try {
+      if (/(?:^#|[#&])free=/.test(window.location.hash || '') && window.history && history.replaceState)
+        history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {}
+  }
+  function showFreeText(status, withSignup) {
+    var t = FREE_TEXT[status] || FREE_TEXT.error;
+    var strip = $('bolk-welcome-strip');
+    if (!strip) return;
+    freeMessageActive = true;
+    strip.innerHTML = '<div class="bws-sun" aria-hidden="true">' + t[0] + '</div>'
+      + '<div><p><strong>' + t[1] + '</strong> ' + t[2] + '</p>'
+      + (withSignup ? '<p style="margin-top:.55rem;display:flex;flex-wrap:wrap;gap:.5rem"><button type="button" id="free-signup-btn" style="border:none;cursor:pointer;font-family:inherit;background:#e07b2a;color:#fff;font-weight:800;padding:.7rem 1.4rem;border-radius:999px;font-size:1rem">Create my free account</button>'
+        + '<button type="button" id="free-signin-btn" style="cursor:pointer;font-family:inherit;background:#fff;color:#3a2a18;font-weight:800;padding:.7rem 1.4rem;border-radius:999px;font-size:1rem;border:2px solid #e7dcc0">I already have an account</button></p>' : '')
+      + '</div>';
+    strip.hidden = false;
+    var b = $('free-signup-btn');
+    if (b) b.addEventListener('click', function () { openSignup(); });
+    var li = $('free-signin-btn');
+    if (li) li.addEventListener('click', function () {
+      var cb = $('bolk-corner-btn'); if (cb) cb.click();
+      var t = $('bolk-to-login'); if (t) t.click();
+    });
+  }
+  function handleFreeLink() {
+    var tok = null;
+    try { tok = window.BOLK && BOLK.freeToken ? BOLK.freeToken() : null; } catch (e) {}
+    if (!tok) return;
+    freeLinkPending = true;
+    cleanFreeHash();
+    if (!session) { showFreeText('needs_account', true); return; }
+    if (!session.user || !session.user.email_confirmed_at) { showFreeText('unverified'); return; }
+    if (!BOLK || !BOLK.claimFreeGrant) { showFreeText('error'); return; }
+    BOLK.claimFreeGrant().then(function (res) {
+      if (!res) { return; }
+      var st = res.status || 'error';
+      if (st === 'needs_account') st = res.signedIn ? 'unverified' : 'needs_account';
+      showFreeText(st);
+    }, function () { showFreeText('error'); });
+  }
+  window.addEventListener('bolk-free-claim', function (ev) {
+    var res = ev && ev.detail;
+    if (!res || res.status === 'needs_account') return;
+    freeLinkPending = true;
+    cleanFreeHash();
+    showFreeText(res.status || 'error');
+  });
+
   /* ---------------- boot ---------------- */
   sb.auth.getSession().then(function (s) {
     session = s && s.data && s.data.session;
     if (session) {
-      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).order('created_at')
+      sb.from('children').select('id,name').eq('parent_id', session.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
         .then(function (r) {
           kids = (r && r.data) || [];
           useStepper = !kids.length;
@@ -765,8 +810,9 @@
     } else {
       renderCalcKids();
     }
-    renderGift();
+    renderGiftReceipt();
     feelingLaw();
+    handleFreeLink();
   });
 })();
 </script>
@@ -783,6 +829,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=3">
+<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>
