@@ -734,8 +734,13 @@
     var sum = summarize();
     var entryMap = {};
     sum.perWord.forEach(function (e) { entryMap[e.wordId] = e; });
-    h += '<p class="w-stepline">Step 2 of the staircase · ' + esc(p.name) + " · " +
-      (sum.lane === "little" ? "Little Ones · ages 0–5 — sets of 3 words with a parent" : "Explorers · ages 5–12 — Meet, Hear, Build, Read, Play") + "</p>";
+    var grownUp = p.lane === "12+" || (p.birthDate && ageFromBirthDate(p.birthDate) >= 12);
+    var wordsLane = sum.lane === "little"
+      ? "Little Ones · ages 0–5 — sets of 3 words with a parent"
+      : grownUp
+        ? "Grown-Ups · ages 12+ — Meet, Hear, Build, Read, Play"
+        : "Explorers · ages 5–12 — Meet, Hear, Build, Read, Play";
+    h += '<p class="w-stepline">Step 2 of the staircase · ' + esc(p.name) + " · " + wordsLane + "</p>";
     if (isFriday()) {
       h += '<button type="button" class="w-friday" id="wOpenTest">🕯️ It\'s Friday, ' + esc(p.name) +
         "! Take the Friday Test — 6 questions, including a brand-new word to decode →</button>";

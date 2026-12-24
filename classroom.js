@@ -66,11 +66,14 @@
     identity = { name: "Guest friend", birthDate: "", key: "__guest__" };
     store.profiles["__guest__"] = { name: "Guest friend", birthDate: "", done: {} };
   }
-
+  /* True while the identity came from read-time resolution (no explicit
+     choice on the device): save() then never writes lastKey, so the
+     resolution stays read-time and can follow the ledger next visit. */
+  var autoResolved = false;
 
   function save() {
     if (GUEST_LOCK) return; /* a guest's classroom writes nothing, anywhere */
-    store.lastKey = identity ? identity.key : "";
+    if (!autoResolved && identity) store.lastKey = identity.key;
     try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {}
   }
   save();
@@ -156,9 +159,54 @@
     var pk = document.querySelector(".picker");
     if (pk) { pk.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
+  /* ---------- Age-band front (Serg's ruling, 2026-12-24) ----------
+     ONE classroom, age-selected front: under 12 gets the ALIVE front
+     (storybook presentation + living animations, classroom-alive.css);
+     12 and older keeps the CURRENT front exactly as it stands. Both
+     bands run this same engine over the same Supabase ledger — the
+     band selects a presentation layer only, never a second copy.
+     No birthdate (guest, or the parent profile) = current front. */
+  window.BOLK_ageBand = function (birthDate) {
+    if (!birthDate) return "current";
+    var dob = new Date(birthDate + "T00:00:00");
+    if (isNaN(dob.getTime())) return "current";
+    var now = new Date();
+    var age = now.getFullYear() - dob.getFullYear();
+    var m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+    return age < 12 ? "alive" : "current";
+  };
+  function applyAgeBand() {
+    /* The band keys to the SELECTED learner's age (Serg, 2026-12-24).
+       The active profile record is the source of truth; the child's
+       birthdate decides, and the chosen level is the fallback when a
+       record has no date. */
+    var rec = identity ? (store.profiles[identity.key] || null) : null;
+    var birth = identity && identity.birthDate;
+    if (!birth && rec && rec.birthDate) birth = rec.birthDate;
+    var band = window.BOLK_ageBand(birth);
+    if (band === "current" && rec && (rec.lane === "0-5" || rec.lane === "5-12")) band = "alive";
+    document.body.setAttribute("data-band", band);
+    /* The Weekly Test label follows the band: 5–12 for the alive front,
+       12+ for the older front (Larisa's live proof, 2026-12-24). */
+    var yvKids = document.querySelector('#yeshivaLoop .yv-tabs button[data-yv-view="kids"]');
+    if (yvKids) yvKids.textContent = band === "alive" ? "⭐ Weekly Test · Ages 5–12" : "⭐ Weekly Test · Ages 12+";
+    var link = document.getElementById("bolkAliveCss");
+    if (band === "alive" && !link) {
+      link = document.createElement("link");
+      link.id = "bolkAliveCss";
+      link.rel = "stylesheet";
+      link.href = "classroom-alive.css?v=20261224g";
+      document.head.appendChild(link);
+    } else if (band !== "alive" && link) {
+      link.remove();
+    }
+  }
   function setIdentity(name, birthDate, keyOverride) {
+    autoResolved = false;
     identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
     prof(); save();
+    applyAgeBand();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
@@ -178,7 +226,7 @@
     var parentName = parentRec ? (parentRec.name || "").trim().toLowerCase() : "";
     var keys = Object.keys(store.profiles).filter(function (k) {
       if (store.profiles[k].removed) return false; // removed in the account; restorable for 30 days
-      if (k === "parent" || !parentName) return true;
+      if (k === "parent" || !parentName || store.profiles[k].child) return true;
       return (store.profiles[k].name || "").trim().toLowerCase() !== parentName;
     });
     keys.sort(function (a, b) { return a === "parent" ? -1 : (b === "parent" ? 1 : 0); });
@@ -192,7 +240,15 @@
         + (k === "parent" ? "⭐ " : "") + nm.split(/\s+/)[0] + (k === "parent" ? " (you)" : "") + '</button>';
     }).join("");
     chipsEl.querySelectorAll("[data-pchip]").forEach(function (b) {
-      b.addEventListener("click", function () { window.BOLK_setActiveProfile(b.getAttribute("data-pchip")); });
+      b.addEventListener("click", function () {
+        var key = b.getAttribute("data-pchip");
+        var rec = store.profiles[key] || {};
+        /* One switch for the whole page: when the account layer is on
+           the page, it switches the header, the panel and the classroom
+           together. Without it, the classroom switches on its own. */
+        if (window.BOLK_switchProfile) window.BOLK_switchProfile(key, rec.name || "", rec.birthDate || "");
+        else window.BOLK_setActiveProfile(key, rec.name || "", rec.birthDate || "");
+      });
     });
   }
   function renderPicker() {
@@ -212,9 +268,21 @@
      this device, and every star follows the active profile. */
   window.BOLK_setActiveProfile = function (key, name, birthDate) {
     if (!key) return false;
+    /* Take the freshest family records the account layer wrote first, so
+       a child bound after this page loaded still has her birthdate. */
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var disk = JSON.parse(raw);
+        if (disk && disk.profiles) {
+          if (!store.profiles) store.profiles = {};
+          Object.keys(disk.profiles).forEach(function (k) { store.profiles[k] = disk.profiles[k]; });
+        }
+      }
+    } catch (e) {}
     if (!store.profiles[key]) store.profiles[key] = { name: name || "", birthDate: birthDate || "", done: {} };
     var rec = store.profiles[key];
-    setIdentity(rec.name || name || "", rec.birthDate != null ? rec.birthDate : (birthDate || ""), key);
+    setIdentity(rec.name || name || "", rec.birthDate || birthDate || "", key);
     return true;
   };
 
@@ -448,8 +516,73 @@
      parent sessions ride the account RPCs. BOLK loads after this
      script, so the first sync waits for it. Signed-out: local only. */
   var syncBusy = false;
-  function syncClassroom() {
-    if (!identity || syncBusy) return;
+  /* 'parent' and the parent's legacy name-key are ONE learner (B''): the
+     server ledger may hold his rows under 'name|' from before the parent
+     profile existed. Parent identity reads both keys; new pushes still go
+     under 'parent'. Children match only their own key. */
+  function recMatchesLedgerKey(rec, key, childKey) {
+    if (childKey === key) return true;
+    /* a real child of the family who carries the parent's name */
+    if (store.profiles[childKey] && store.profiles[childKey].child) return false;
+    if (key === "parent" && rec && rec.name) {
+      var pn = (rec.name || "").trim().toLowerCase();
+      var cut = (childKey || "").lastIndexOf("|");
+      var nm = (cut >= 0 ? childKey.slice(0, cut) : (childKey || "")).trim().toLowerCase();
+      if (pn && nm === pn) return true;
+    }
+    return false;
+  }
+  /* ITEM 4: after a child enters with her link + PIN (kid.html sends
+   her to classroom.html?next=1), open the first undone step of her
+   first open letter as soon as her ledger has synced. Only in a real
+   Golden Key session, and only when the identity matches that key. */
+var autoNextPending = /[?&]next=1(?:&|$)/.test(window.location.search || "");
+function kidKeyNow() {
+  try {
+    var k = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
+    return k && k.token && k.grant ? (k.child_key || '') : '';
+  } catch (e) { return ''; }
+}
+function autoNextIfWaiting() {
+  if (!autoNextPending || !identity) return;
+  var kk = kidKeyNow();
+  if (!kk || kk !== identity.key) return;
+  autoNextPending = false;
+  try { history.replaceState(null, '', window.location.pathname); } catch (e) {}
+  var res = window.BOLK_resumeFor ? window.BOLK_resumeFor(identity.key) : null;
+  if (res && res.order != null && res.step) openLesson(res.order, res.step);
+}
+/* One server row into one profile record. Every reader uses this rule. */
+function mergeLedgerRow(p, r) {
+    if (!p.done) p.done = {};
+    if (!p.doneDates) p.doneDates = {};
+    if (/^S:/.test(r.item)) {
+      /* Worksheet completions (Piece 3) ride the same ledger:
+         merge them into the profile's sheet map, earliest date
+         wins — the same rule the L: items follow below. */
+      if (!p.sheets) p.sheets = {};
+      if (!p.sheets[r.item] || (r.done_on && r.done_on < p.sheets[r.item])) p.sheets[r.item] = r.done_on;
+      return;
+    }
+    if (/^T:/.test(r.item)) {
+      /* Trophy snaps (Piece 5) ride the same ledger as KEYS:
+         the row records that a trophy picture was earned that
+         day; the picture itself lives on the device (p.snaps).
+         Earliest date wins, like everything else here. */
+      if (!p.snapDates) p.snapDates = {};
+      if (!p.snapDates[r.item] || (r.done_on && r.done_on < p.snapDates[r.item])) p.snapDates[r.item] = r.done_on;
+      return;
+    }
+    var m = /^L:(\d+):(.+)$/.exec(r.item);
+    if (!m) return;
+    var ord = m[1], act = m[2];
+    if (!p.done[ord]) p.done[ord] = [];
+    if (p.done[ord].indexOf(act) === -1) p.done[ord].push(act);
+    var dk = ord + '|' + act;
+    if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
+  }
+function syncClassroom() {
+  if (!identity || syncBusy) return;
     if (!window.BOLK || !window.BOLK.classroomPullAll || !window.BOLK.classroomPush) return;
     syncBusy = true;
     var done = function () { syncBusy = false; };
@@ -458,32 +591,9 @@
       if (!p.doneDates) p.doneDates = {};
       var serverHas = {};
       (rows || []).forEach(function (r) {
-        if (r.child_key !== identity.key) return;
+        if (!recMatchesLedgerKey(p, identity.key, r.child_key)) return;
         serverHas[r.item] = r.done_on;
-        if (/^S:/.test(r.item)) {
-          /* Worksheet completions (Piece 3) ride the same ledger:
-             merge them into the profile's sheet map, earliest date
-             wins — the same rule the L: items follow below. */
-          if (!p.sheets) p.sheets = {};
-          if (!p.sheets[r.item] || (r.done_on && r.done_on < p.sheets[r.item])) p.sheets[r.item] = r.done_on;
-          return;
-        }
-        if (/^T:/.test(r.item)) {
-          /* Trophy snaps (Piece 5) ride the same ledger as KEYS:
-             the row records that a trophy picture was earned that
-             day; the picture itself lives on the device (p.snaps).
-             Earliest date wins, like everything else here. */
-          if (!p.snapDates) p.snapDates = {};
-          if (!p.snapDates[r.item] || (r.done_on && r.done_on < p.snapDates[r.item])) p.snapDates[r.item] = r.done_on;
-          return;
-        }
-        var m = /^L:(\d+):(.+)$/.exec(r.item);
-        if (!m) return;
-        var ord = m[1], act = m[2];
-        if (!p.done[ord]) p.done[ord] = [];
-        if (p.done[ord].indexOf(act) === -1) p.done[ord].push(act);
-        var dk = ord + '|' + act;
-        if (!p.doneDates[dk] || (r.done_on && r.done_on < p.doneDates[dk])) p.doneDates[dk] = r.done_on;
+        mergeLedgerRow(p, r);
       });
       save(); renderSummary(); renderPath();
       if (currentOrder) renderSheets(letterByOrder(currentOrder), true);
@@ -501,7 +611,7 @@
         if (!serverHas[item]) push.push({ item: item, done_on: p.snapDates[item] });
       });
       if (push.length) { try { window.BOLK.classroomPush(identity.key, push); } catch (e) {} }
-    }).then(done, done);
+    }).then(function () { done(); autoNextIfWaiting(); }, function () { done(); autoNextIfWaiting(); });
   }
   function syncWhenReady(tries) {
     if (window.BOLK && window.BOLK.classroomPullAll) { syncClassroom(); return; }
@@ -521,6 +631,44 @@
       store.profiles[key] = rec;
     }
     setIdentity(rec.name, rec.birthDate);
+    return true;
+  };
+  /* Default identity = HIS OWN NAME (parent session, no explicit choice on
+     the device): bolk-auth.js calls this after binding profiles. It opens
+     the Classroom on 'parent' with his own progress and never writes
+     lastKey; an explicit choice (parent or child) wins and is respected. */
+  window.BOLK_applyDefaultProfile = function (key) {
+    if (GUEST_LOCK || !key) return false;
+    try {
+      var stored = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (stored && stored.lastKey && stored.profiles && stored.profiles[stored.lastKey] && !stored.profiles[stored.lastKey].removed) return false;
+      if (stored && stored.profiles) store = stored;
+    } catch (e) {}
+    if (store.lastKey && store.profiles[store.lastKey] && !store.profiles[store.lastKey].removed) return false;
+    var rec = store.profiles[key];
+    if (rec && rec.removed) return false;
+    if (!rec) {
+      if (key !== "parent") return false;
+      rec = { name: "You", birthDate: "", done: {} };
+      store.profiles[key] = rec;
+    }
+    /* Already open on this default page: take in the fresh family record,
+       but never close the lesson she is in the middle of. */
+    if (autoResolved && identity && identity.key === key) {
+      identity.name = rec.name || identity.name;
+      if (rec.birthDate != null) identity.birthDate = rec.birthDate;
+      applyAgeBand();
+      renderPicker(); renderSummary(); renderPath();
+      return true;
+    }
+    autoResolved = true;
+    identity = { name: rec.name || "", birthDate: rec.birthDate || "", key: key };
+    prof();
+    applyAgeBand();
+    renderPicker(); renderSummary(); renderPath(); closeLesson();
+    if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(identity.name, identity.birthDate);
+    if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
+    syncWhenReady(0);
     return true;
   };
   window.BOLK_refreshSummary = renderSummary;
@@ -688,6 +836,19 @@
   function lockedLine(L, st) {
     var first = identity && !GUEST_LOCK ? (identity.name || "").split(/\s+/)[0] : "";
     var hi = first ? ", " + first : "";
+    /* Space parity: under-12 taps a locked letter and reads the Space
+       "still closed" note under the path (with OK), while the teacher
+       still speaks the line. */
+    if (document.body.getAttribute("data-band") === "alive") {
+      var ln = document.getElementById("aliveLockNote");
+      if (ln) {
+        var kid = first || "this learner";
+        ln.innerHTML = '\ud83d\udd12 ' + L.name + ' is still closed. A letter opens when the letter before it is finished — all five steps and every worksheet in its stack — and its week arrives on ' + kid + '&rsquo;s journey (' + L.name + ' arrives in week ' + aliveWeek(L.order) + '). Letters already started are never locked. <button type="button" onclick="this.parentNode.hidden=true">OK</button>';
+        ln.hidden = false;
+        var tapped = document.querySelector('#letterPath .tile.coming[data-order="' + L.order + '"]');
+        if (tapped) { tapped.classList.remove("al-shake"); void tapped.offsetWidth; tapped.classList.add("al-shake"); }
+      }
+    }
     if (st.reason === "week") {
       var rec = prof();
       var cur = currentOpenLetter(rec, paceFor(rec));
@@ -725,12 +886,145 @@
   }
 
   /* ---------- letter path ---------- */
+  /* ---------- letter path ---------- */
   var pathEl = document.getElementById("letterPath");
-  function renderPath() {
-    renderPace();
+  /* ---------- Continue card (resume at the next undone step) ----------
+     Same gate as the board: letterState() + paceFor(). Finds the first
+     unlocked, unmastered letter and the first undone step inside it;
+     one tap opens that lesson at that step. When everything open is
+     done, it says so warmly and names what unlocks next and when. */
+  var continueEl = document.getElementById("continueCard");
+  function actLabel(k) {
+    for (var i = 0; i < ACTIVITIES.length; i++) if (ACTIVITIES[i].key === k) return ACTIVITIES[i].label;
+    return k;
+  }
+  function renderContinue() {
+    if (!continueEl) return;
+    if (GUEST_LOCK || !identity) { continueEl.style.display = "none"; continueEl.innerHTML = ""; return; }
     var rec = prof();
     var pace = paceFor(rec);
+    var target = null, nextComing = null;
+    for (var i = 0; i < LETTERS.length; i++) {
+      var L = LETTERS[i];
+      var st = letterState(rec, L.order, pace);
+      if (st.state === "coming") { if (!nextComing) nextComing = { L: L, st: st }; continue; }
+      if (st.state !== "open" || target) continue;
+      var done = doneSet(L.order);
+      var step = ACT_KEYS.find(function (k) { return !done.has(k); });
+      if (step) target = { L: L, step: step, done: done };
+    }
+    var html;
+    if (target) {
+      var first = (identity.name || "").split(/\s+/)[0];
+      html = '<div class="continue-kicker">Continue where you left off</div>'
+        + '<div class="continue-row"><span class="continue-glyph hebrew" lang="he" aria-hidden="true">' + target.L.glyph + '</span>'
+        + '<span class="continue-text"><strong>' + (first ? first + ", next: " : "Next: ") + target.L.name + " — " + actLabel(target.step) + '</strong>'
+        + '<span class="continue-sub">' + target.done.size + ' of 5 stars in ' + target.L.name + '</span></span>'
+        + '<button type="button" class="btn accent continue-go" id="continueGo">▶ Continue</button></div>';
+    } else {
+      var msg;
+      if (nextComing) {
+        msg = nextComing.st.reason === "week"
+          ? "You finished everything open — beautiful work! " + nextComing.L.name + " opens the week of " + nextComing.st.opens + ". Come back then for the next letter."
+          : "You finished everything open — beautiful work! " + nextComing.L.name + " opens as soon as " + nextComing.st.prev.name + " is finished (all five stars, or 14 of today’s worksheets).";
+      } else {
+        msg = "You finished everything open — every letter is mastered! The whole Aleph-Bet is yours. 🎉";
+      }
+      html = '<div class="continue-kicker">Continue where you left off</div><div class="continue-row"><span class="continue-text"><strong>' + msg + '</strong></span></div>';
+    }
+    continueEl.innerHTML = html;
+    continueEl.style.display = "";
+    var go = document.getElementById("continueGo");
+    if (go && target) go.addEventListener("click", function () { openLesson(target.L.order, target.step); });
+  }
+  /* Resume helper for the family boxes (Serg, 2026-12-23 2:26 PM):
+     the same paceFor()/letterState() gate as the Continue card, for the
+     named profile key, so each box can show the next thing waiting for
+     that child (or for the parent's own profile). */
+  window.BOLK_resumeFor = function (key, rows, name, birthDate) {
+    if (GUEST_LOCK) return null;
+    var rec = store.profiles[key];
+    if (!rec) {
+      rec = { name: name || '', birthDate: birthDate || '', done: {} };
+      if (rows) store.profiles[key] = rec;
+    }
+    /* What she did on another device counts too: take in the server rows
+       first, so the box, the lesson it opens and the pace gate agree. */
+    (rows || []).forEach(function (r) { mergeLedgerRow(rec, r); });
+    var pace = paceFor(rec);
+    var target = null, nextComing = null;
+    for (var i = 0; i < LETTERS.length; i++) {
+      var L = LETTERS[i];
+      var st = letterState(rec, L.order, pace);
+      if (st.state === "coming") { if (!nextComing) nextComing = { L: L, st: st }; continue; }
+      if (st.state !== "open" || target) continue;
+      var done = (rec.done && rec.done[L.order]) || [];
+      var step = null;
+      for (var ai = 0; ai < ACT_KEYS.length; ai++) { if (done.indexOf(ACT_KEYS[ai]) < 0) { step = ACT_KEYS[ai]; break; } }
+      if (step) target = { L: L, step: step, done: done };
+    }
+    if (target) {
+      return { order: target.L.order, step: target.step,
+        text: 'Next: ' + target.L.name + ' — ' + actLabel(target.step) + ' (' + target.done.length + ' of 5 stars)' };
+    }
+    if (nextComing) {
+      var msg = nextComing.st.reason === "week"
+        ? 'Everything open is done — ' + nextComing.L.name + ' opens the week of ' + nextComing.st.opens
+        : 'Everything open is done — ' + nextComing.L.name + ' opens when ' + nextComing.st.prev.name + ' is finished';
+      return { order: null, step: null, text: msg };
+    }
+    return { order: null, step: null, text: 'Every letter is mastered — the whole Aleph-Bet is done! 🎉' };
+  };
+  window.BOLK_openLesson = function (order, step) { openLesson(order, step); };
+  var pathEl = document.getElementById("letterPath");
+  /* KIDS BOARD (alive band, under-12) — the Space picture Serg set as the
+     standard (2026-12-24): character letters with eyes in each letter's own
+     color, gold stars, "N/21 sheets" / "✅ Finished!", an orange NEXT! badge
+     on the next letter, dimmed locked cards with a round Week-N lock badge,
+     outline stars and "still closed", under a
+     "stars · N letters mastered · N finished" line with a rainbow bar.
+     Same engine, same ledger, same gate — presentation only; the 12+ front
+     keeps the existing markup below. */
+  function aliveSheetDone(order) {
+    try { return sheetCounts(order, sheetToday()).done; } catch (e) { return 0; }
+  }
+  function aliveFinished(order) { return doneSet(order).size >= 5 && aliveSheetDone(order) >= 21; }
+  /* Badge week from the picture: two letters a week, Shin 11, Tav 12. */
+  function aliveWeek(order) { return order >= 22 ? 12 : Math.max(1, Math.ceil(order / 2)); }
+  function renderAliveHeader() {
+    var el = document.getElementById("aliveHeader");
+    if (!el) return;
+    if (document.body.getAttribute("data-band") !== "alive") { el.hidden = true; return; }
+    var totalStars = allRows().length + (window.BOLK_wordStarCount ? window.BOLK_wordStarCount() : 0);
+    var mastered = 0, finished = 0;
+    LETTERS.forEach(function (L) {
+      if (doneSet(L.order).size >= 5) mastered++;
+      if (aliveFinished(L.order)) finished++;
+    });
+    var pct = Math.round((mastered / LETTERS.length) * 100);
+    el.hidden = false;
+    el.innerHTML = '<div class="alive-stats"><span class="as-num">' + totalStars + '</span> stars' +
+      ' <span class="as-dot">·</span> <span class="as-num">' + mastered + '</span> letters mastered' +
+      ' <span class="as-dot">·</span> <span class="as-num">' + finished + '</span> finished</div>' +
+      '<div class="alive-rainbow" role="img" aria-label="' + mastered + ' of 22 letters mastered"><i style="width:' + pct + '%"></i></div>';
+  }
+  function renderPath() {
+    renderPace();
+    renderContinue();
+    var rec = prof();
+    var pace = paceFor(rec);
+    var alive = document.body.getAttribute("data-band") === "alive";
+    var lockNote = document.getElementById("aliveLockNote");
+    if (lockNote) { lockNote.hidden = true; lockNote.innerHTML = ""; }
+    renderAliveHeader();
     pathEl.innerHTML = "";
+    var aliveNext = null;
+    if (alive) {
+      for (var ai = 0; ai < LETTERS.length; ai++) {
+        var aL = LETTERS[ai];
+        if (letterState(rec, aL.order, pace).state !== "coming" && !aliveFinished(aL.order)) { aliveNext = aL.order; break; }
+      }
+    }
     LETTERS.forEach(function (L) {
       var done = doneSet(L.order);
       var st = letterState(rec, L.order, pace);
@@ -742,20 +1036,43 @@
            finishing first), and a tap earns the teacher's line. */
         btn.className = "tile coming";
         btn.setAttribute("aria-label", "Letter " + L.name + " — coming. " + (st.reason === "week" ? "Opens the week of " + st.opens + "." : "Opens when " + st.prev.name + " is finished."));
-        btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
-          '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
-          '<span class="coming-note">🔒 Coming<br>' + (st.reason === "week" ? "Opens the week of " + st.opens : "After " + st.prev.name + " is finished") + "</span>";
+        if (alive) {
+          btn.className = "tile coming alive-locked";
+          btn.setAttribute("data-order", String(L.order));
+          btn.innerHTML = '<span class="al-lock"><span class="al-ghost hebrew" lang="he" aria-hidden="true" style="--lc:' + (L.color || "#a08a74") + '">' + L.glyph + '</span>' +
+            '<span class="al-lock-in"><svg class="al-lock-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg><span class="al-week">Week ' + aliveWeek(L.order) + '</span></span></span>' +
+            '<span class="tname">' + L.name + '</span>' +
+            '<span class="al-stars off" aria-hidden="true">☆☆☆☆☆</span>' +
+            '<span class="coming-note">still closed</span>';
+        } else {
+          btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+            '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+            '<span class="coming-note">🔒 Coming<br>' + (st.reason === "week" ? "Opens the week of " + st.opens : "After " + st.prev.name + " is finished") + "</span>";
+        }
         btn.addEventListener("click", function () { lockedLine(L, st); });
         pathEl.appendChild(btn);
         return;
       }
-      btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
-      btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
-      var dots = "";
-      ACT_KEYS.forEach(function (k) { dots += done.has(k) ? "★" : "☆"; });
-      btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
-        '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
-        '<span class="dots" aria-hidden="true">' + dots + "</span>";
+      if (alive) {
+        var finished = aliveFinished(L.order);
+        btn.className = "tile alive-card" + (done.size >= 5 ? " mastered" : "") + (finished ? " finished" : "") + (L.order === aliveNext ? " next" : "");
+        btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 stars, " + aliveSheetDone(L.order) + " of 21 sheets today" + (finished ? ", finished" : "") + (L.order === aliveNext ? ", next" : ""));
+        var astars = "";
+        ACT_KEYS.forEach(function (k) { astars += done.has(k) ? "★" : "☆"; });
+        btn.innerHTML = (L.order === aliveNext ? '<span class="al-next">NEXT!</span>' : "") +
+          '<span class="al-glyph" style="--lc:' + (L.color || "#f59e0b") + '"><span class="hebrew" lang="he">' + L.glyph + '</span><span class="al-eyes" aria-hidden="true"><i></i><i></i></span></span>' +
+          '<span class="tname">' + L.name + '</span>' +
+          '<span class="al-stars" aria-hidden="true">' + astars + '</span>' +
+          (finished ? '<span class="al-done"><span class="al-check" aria-hidden="true">✓</span> Finished!</span>' : '<span class="al-sheets"><svg class="al-ic-doc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 11v1.6h8V11H8zm0 3v1.6h8V14H8zm0 3v1.6h5V17H8z"/></svg> ' + aliveSheetDone(L.order) + '/21 sheets</span>');
+      } else {
+        btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
+        btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
+        var dots = "";
+        ACT_KEYS.forEach(function (k) { dots += done.has(k) ? "★" : "☆"; });
+        btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+          '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+          '<span class="dots" aria-hidden="true">' + dots + "</span>";
+      }
       btn.addEventListener("click", function () { openLesson(L.order); });
       pathEl.appendChild(btn);
     });
@@ -775,7 +1092,7 @@
     lessonCard.style.display = "none";
     if (window.BOLK_AUDIO) window.BOLK_AUDIO.stopAll();
   }
-  function openLesson(order) {
+  function openLesson(order, tab) {
     /* The pace gate lives here too — the same letterState() the
        grid draws from — so the prev/next arrows cannot walk into
        a resting letter either. One gate, one render path. */
@@ -784,7 +1101,7 @@
     if (st.state === "coming") { lockedLine(letterByOrder(order), st); return; }
     currentOrder = order;
     var done = doneSet(order);
-    currentTab = ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet";
+    currentTab = (tab && ACT_KEYS.indexOf(tab) >= 0) ? tab : (ACT_KEYS.find(function (k) { return !done.has(k); }) || "meet");
     newBadges = [];
     lessonCard.style.display = "";
     renderLesson();
@@ -2165,6 +2482,169 @@
         if (px < 0 || py < 0 || px >= W || py >= W) return false;
         return kd[(py * W + px) * 4 + 3] > 110;
       }
+      /* MARK GUARANTEE (defect fix, 2026-12-24): the mark a glyph
+         names — dagesh (U+05BC), shin dot (U+05C1), sin dot
+         (U+05C2) — must not depend on the device font's raster.
+         Some devices drop or wash out a combining mark when the
+         glyph rasterizes; the mask then has no dot, so the child
+         sees a dotless letter and has no dot to trace. The glyph
+         STRING is the source of truth: soft forms (Vet, Khaf, Fe,
+         Sin) carry no U+05BC/U+05C2, so they never get a mark. If
+         the mask has no separate mark component, paint the dot
+         into the mask RIGHT HERE — before the ghost tint is made
+         and before the skeleton is sampled — so the faint letter
+         and the trace dot come from the same repaired mask. Words
+         (more than one base letter) are left alone; their marks
+         belong to their own letters. */
+      (function ensureMark() {
+        var g = o.glyph || "";
+        var wantDagesh = g.indexOf("\u05BC") >= 0;
+        var wantShin = g.indexOf("\u05C1") >= 0;
+        var wantSin = g.indexOf("\u05C2") >= 0;
+        if (!wantDagesh && !wantShin && !wantSin) return;
+        var bases = 0, ci;
+        for (ci = 0; ci < g.length; ci++) { var uc = g.charCodeAt(ci); if (uc >= 0x05D0 && uc <= 0x05EA) bases++; }
+        if (bases !== 1) return;
+        /* ink components of the mask (8-connected, alpha > 110) */
+        var N = W * W, seen = new Uint8Array(N), comps = [];
+        var px, py, idx, ux, uy, dxx, dyy, nx, ny, stack, cur, c, nidx;
+        for (py = 0; py < W; py++) for (px = 0; px < W; px++) {
+          idx = py * W + px;
+          if (seen[idx] || !opaque(px, py)) continue;
+          stack = [idx]; seen[idx] = 1;
+          c = { area: 0, minX: W, maxX: -1, minY: W, maxY: -1, sx: 0, sy: 0 };
+          while (stack.length) {
+            cur = stack.pop(); ux = cur % W; uy = (cur / W) | 0;
+            c.area++; c.sx += ux; c.sy += uy;
+            if (ux < c.minX) c.minX = ux; if (ux > c.maxX) c.maxX = ux;
+            if (uy < c.minY) c.minY = uy; if (uy > c.maxY) c.maxY = uy;
+            for (dyy = -1; dyy <= 1; dyy++) for (dxx = -1; dxx <= 1; dxx++) {
+              nx = ux + dxx; ny = uy + dyy;
+              if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue;
+              nidx = ny * W + nx;
+              if (!seen[nidx] && opaque(nx, ny)) { seen[nidx] = 1; stack.push(nidx); }
+            }
+          }
+          c.cx = c.sx / c.area; c.cy = c.sy / c.area;
+          comps.push(c);
+        }
+        if (!comps.length) return;
+        comps.sort(function (a, b) { return b.area - a.area; });
+        var main = comps[0];
+        var ib = { minX: W, maxX: -1, minY: W, maxY: -1 };
+        comps.forEach(function (q) {
+          if (q.minX < ib.minX) ib.minX = q.minX; if (q.maxX > ib.maxX) ib.maxX = q.maxX;
+          if (q.minY < ib.minY) ib.minY = q.minY; if (q.maxY > ib.maxY) ib.maxY = q.maxY;
+        });
+        var rad = Math.max(1.5, 0.045 * (ib.maxX - ib.minX + 1));
+        /* Is the mark already in the mask as its own component? */
+        var hasMark = false;
+        for (ci = 1; ci < comps.length && !hasMark; ci++) {
+          var q = comps[ci];
+          if (q.area > main.area * 0.3) continue;
+          if (wantDagesh) {
+            if (q.cx >= main.minX && q.cx <= main.maxX && q.cy >= main.minY && q.cy <= main.maxY) hasMark = true;
+          } else {
+            if (q.cy < main.cy && (wantShin ? q.cx >= main.cx : q.cx <= main.cx)) hasMark = true;
+          }
+        }
+        if (hasMark) return;
+        var cx = main.cx, cy = main.cy;
+        if (wantDagesh) {
+          /* Enclosed background holes (a closed letter): flood the
+             background from the border; what stays enclosed is a
+             hole. The dot goes at the centroid of the hole nearest
+             the ink-box centre. */
+          var bg = new Uint8Array(N);
+          for (idx = 0; idx < N; idx++) if (!opaque(idx % W, (idx / W) | 0)) bg[idx] = 1;
+          var bst = [];
+          var seed = function (i2) { if (bg[i2] === 1) { bg[i2] = 2; bst.push(i2); } };
+          for (px = 0; px < W; px++) { seed(px); seed((W - 1) * W + px); }
+          for (py = 0; py < W; py++) { seed(py * W); seed(py * W + W - 1); }
+          while (bst.length) {
+            cur = bst.pop(); ux = cur % W; uy = (cur / W) | 0;
+            if (ux > 0) seed(cur - 1); if (ux < W - 1) seed(cur + 1);
+            if (uy > 0) seed(cur - W); if (uy < W - 1) seed(cur + W);
+          }
+          var icx = (ib.minX + ib.maxX) / 2, icy = (ib.minY + ib.maxY) / 2;
+          var best = null, bestD = Infinity, bseen = new Uint8Array(N);
+          for (idx = 0; idx < N; idx++) {
+            if (bg[idx] !== 1 || bseen[idx]) continue;
+            bseen[idx] = 1; stack = [idx];
+            var hc = { area: 0, sx: 0, sy: 0 };
+            while (stack.length) {
+              cur = stack.pop(); ux = cur % W; uy = (cur / W) | 0;
+              hc.area++; hc.sx += ux; hc.sy += uy;
+              if (ux > 0 && bg[cur - 1] === 1 && !bseen[cur - 1]) { bseen[cur - 1] = 1; stack.push(cur - 1); }
+              if (ux < W - 1 && bg[cur + 1] === 1 && !bseen[cur + 1]) { bseen[cur + 1] = 1; stack.push(cur + 1); }
+              if (uy > 0 && bg[cur - W] === 1 && !bseen[cur - W]) { bseen[cur - W] = 1; stack.push(cur - W); }
+              if (uy < W - 1 && bg[cur + W] === 1 && !bseen[cur + W]) { bseen[cur + W] = 1; stack.push(cur + W); }
+            }
+            if (hc.area < 4) continue;
+            var hcx = hc.sx / hc.area, hcy = hc.sy / hc.area;
+            var hd = (hcx - icx) * (hcx - icx) + (hcy - icy) * (hcy - icy);
+            if (hd < bestD) { bestD = hd; best = { x: hcx, y: hcy }; }
+          }
+          if (best) { cx = best.x; cy = best.y; }
+          else {
+            /* No enclosed hole (open letters such as Bet, Kaf,
+               Pe): put the dot inside the letter's own box, near
+               its centre, at the most open background point —
+               clearance from ink minus a distance penalty from
+               the box centre, so an open side never drags the
+               dot out to the edge. */
+            var dist = new Uint16Array(N);
+            for (py = 0; py < W; py++) for (px = 0; px < W; px++) dist[py * W + px] = opaque(px, py) ? 0 : 60000;
+            for (py = 1; py < W; py++) for (px = 1; px < W; px++) {
+              idx = py * W + px; var dv = dist[idx];
+              if (!dv) continue;
+              var mv = Math.min(dist[idx - 1] + 3, dist[idx - W] + 3, dist[idx - W - 1] + 4);
+              if (px < W - 1) mv = Math.min(mv, dist[idx - W + 1] + 4);
+              if (mv < dv) dist[idx] = mv;
+            }
+            for (py = W - 2; py >= 0; py--) for (px = W - 2; px >= 0; px--) {
+              idx = py * W + px; var dv2 = dist[idx];
+              if (!dv2) continue;
+              var mv2 = Math.min(dist[idx + 1] + 3, dist[idx + W] + 3, dist[idx + W + 1] + 4);
+              if (px > 0) mv2 = Math.min(mv2, dist[idx + W - 1] + 4);
+              if (mv2 < dv2) dist[idx] = mv2;
+            }
+            var acx = (main.minX + main.maxX) / 2, acy = main.minY + (main.maxY - main.minY) * 0.54;
+            var bestScore = -Infinity, pick = { x: acx, y: acy };
+            for (py = Math.max(1, main.minY); py <= Math.min(W - 2, main.maxY); py++) for (px = Math.max(1, main.minX); px <= Math.min(W - 2, main.maxX); px++) {
+              idx = py * W + px;
+              if (opaque(px, py)) continue;
+              var score = dist[idx] - 6 * Math.hypot(px - acx, py - acy);
+              if (score > bestScore) { bestScore = score; pick = { x: px, y: py }; }
+            }
+            cx = pick.x; cy = pick.y;
+          }
+        } else {
+          /* Shin/sin dot: a separate dot above the right (shin) or
+             left (sin) branch top of the letter. */
+          var mainW = main.maxX - main.minX;
+          var x0 = Math.round(wantShin ? main.minX + mainW * 0.62 : main.minX);
+          var x1 = Math.round(wantShin ? main.maxX : main.minX + mainW * 0.38);
+          var topY = W, bxSum = 0, bxN = 0;
+          for (py = main.minY; py <= main.maxY && topY === W; py++) {
+            for (px = x0; px <= x1; px++) {
+              if (opaque(px, py)) { topY = py; bxSum += px; bxN++; }
+            }
+          }
+          if (topY < W) {
+            cx = bxSum / bxN;
+            var r2 = rad;
+            if (topY - r2 * 2.7 < 2) r2 = Math.max(1.5, (topY - 2) / 2.7);
+            rad = r2;
+            cy = topY - rad * 1.7;
+          }
+        }
+        /* Paint the mark into the mask and refresh kd so the ghost
+           tint and the skeleton sampling both see it. */
+        kx.fillStyle = "#000";
+        kx.beginPath(); kx.arc(cx, cy, rad, 0, Math.PI * 2); kx.fill();
+        kd = kx.getImageData(0, 0, W, W).data;
+      })();
       /* The faint letter (Round 6): the SAME mask, tinted warm
          gold-gray once per build and blitted under the dots on
          every guide pass. */
@@ -3281,6 +3761,7 @@
   }
   summonHelper();
   Menachem.init();
+  applyAgeBand();
   renderPicker();
   syncWhenReady(0);
   renderSummary();
