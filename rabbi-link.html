@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Link a Rabbi · Book of Life Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<meta name="description" content="Link a rabbi to your child on Book of Life Kids: enter the rabbi's family code, see his name, choose a child and ask.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://bookoflifekids.com/rabbi-link.html">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--green:#2e9e5b;--card:#fffdf4;--line:#e7dcc0}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.55;min-height:100vh}
+  a{color:var(--green)}
+  .wrap{max-width:560px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  h1{font-size:1.7rem;text-align:center;margin:.3rem 0 .2rem}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;box-shadow:0 8px 24px rgba(120,85,20,.10);margin-bottom:1rem}
+  .card h2{margin:.1rem 0 .5rem;font-size:1.15rem}
+  .note{color:#7c6a4d;font-size:.92rem;margin:.35rem 0}
+  .msg{min-height:1.2em;font-weight:700;font-size:.93rem;color:#7c6a4d}
+  .msg.ok{color:#2f6b1f}.msg.err{color:#c0392b}
+  label{display:block;font-weight:800;font-size:.9rem;color:#6b4f26;margin:.5rem 0 .2rem}
+  input[type=email],input[type=password],input[type=text],select{width:100%;font:inherit;font-weight:700;padding:.55rem .7rem;border:2px solid var(--line);border-radius:12px;background:#fbf9f3;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--flame);background:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;background:var(--flame);color:#fff;border:none;padding:.5rem 1rem;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #bd5f13}
+  .btn:hover{background:#cf6d1f}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--gold);background:#fffdf4}
+  .btn.small{min-height:36px;padding:.3rem .75rem;font-size:.9rem}
+  .btn:disabled{opacity:.55;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .hidden{display:none!important}
+  .rowb{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+  .pill{display:inline-block;font-size:.76rem;font-weight:900;padding:.1rem .5rem;border-radius:999px;background:#f7ecd2;border:1px solid var(--line);color:#6b4f26}
+  footer{text-align:center;color:#8a7a5c;font-size:.85rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="text-align:center;font-size:2rem" aria-hidden="true">🔗</div>
+  <h1>Link a Rabbi</h1>
+  <p class="note" style="text-align:center">Sign in with your family account. Enter the rabbi's code, see his name, pick a child, and ask. You can end the link anytime.</p>
+
+  <div class="card" id="rl-login">
+    <h2>Sign in</h2>
+    <form id="rl-login-form">
+      <label for="rl-email">Email</label>
+      <input type="email" id="rl-email" autocomplete="email" required>
+      <label for="rl-password">Password</label>
+      <input type="password" id="rl-password" autocomplete="current-password" required>
+      <p style="margin-top:.8rem"><button class="btn" type="submit" style="width:100%">Log in</button></p>
+    </form>
+    <p class="msg" id="rl-login-msg" role="status"></p>
+    <p class="note" style="text-align:center"><a href="index.html">← Book of Life Kids home</a></p>
+  </div>
+
+  <div id="rl-app" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span class="note" id="rl-who"></span>
+        <button type="button" class="btn ghost small" id="rl-logout">Log out</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔗 Enter your rabbi's code</h2>
+      <div class="row">
+        <input type="text" id="rl-code" placeholder="Rabbi's code" aria-label="Rabbi's code" autocomplete="off" style="flex:1;min-width:170px;text-transform:uppercase">
+        <button type="button" class="btn" id="rl-lookup">Look up</button>
+      </div>
+      <p class="msg" id="rl-msg" role="status"></p>
+      <div id="rl-found"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your rabbi links</h2>
+      <div id="rl-links"><p class="note">Loading…</p></div>
+    </div>
+
+    <footer><a href="privacy.html">How we protect your child's privacy</a></p></footer>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  if (!window.supabase || !window.supabase.createClient) return;
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  var state = { user: null, pending: null };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(id, t, k) { var el = $(id); if (!el) return; el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); }
+  function show(id) { ['rl-login', 'rl-app'].forEach(function (x) { var el = $(x); if (el) el.classList.toggle('hidden', x !== id); }); }
+  function codeFromQuery() {
+    try { return new URLSearchParams(window.location.search).get('code') || ''; }
+    catch (e) { return ''; }
+  }
+
+  $('rl-login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg('rl-login-msg', 'Logging in…');
+    sb.auth.signInWithPassword({ email: $('rl-email').value.trim(), password: $('rl-password').value }).then(function (r) {
+      if (r.error) { msg('rl-login-msg', 'That email and password do not match. Please try again.', 'err'); return; }
+      msg('rl-login-msg', '');
+      boot();
+    }, function () { msg('rl-login-msg', 'Log in could not open just now. Please try again.', 'err'); });
+  });
+  $('rl-logout').addEventListener('click', function () { sb.auth.signOut().then(function () { window.location.reload(); }); });
+  $('rl-lookup').addEventListener('click', lookup);
+
+  function boot() {
+    sb.auth.getSession().then(function (r) {
+      var sess = r && r.data ? r.data.session : null;
+      state.user = sess ? sess.user : null;
+      if (!state.user) { show('rl-login'); return; }
+      if (!state.user.email_confirmed_at) { show('rl-login'); msg('rl-login-msg', 'Please confirm your email first.', 'err'); return; }
+      $('rl-who').textContent = 'Signed in as ' + (state.user.email || '');
+      show('rl-app');
+      loadLinks();
+      var c = codeFromQuery();
+      if (c) { $('rl-code').value = c; lookup(); }
+    });
+  }
+
+  function lookup() {
+    var code = ($('rl-code').value || '').trim();
+    if (!code) { msg('rl-msg', 'Type the code your rabbi gave you.', 'err'); return; }
+    msg('rl-msg', 'Looking up…');
+    $('rl-found').innerHTML = '';
+    sb.rpc('rabbi_lookup_code', { p_code: code }).then(function (r) {
+      if (r.error) { msg('rl-msg', 'We could not check that code just now. Please try again.', 'err'); return; }
+      var d = r.data || {};
+      if (!d.ok) { msg('rl-msg', 'That code did not match a rabbi. Check the code and try again.', 'err'); return; }
+      state.pending = { code: code, name: d.rabbi_name };
+      msg('rl-msg', 'Found: ' + d.rabbi_name, 'ok');
+      sb.from('children').select('id,name').eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).order('created_at').then(function (c) {
+        var kids = (c && c.data) || [];
+        if (!kids.length) { $('rl-found').innerHTML = '<p class="note">Add a child in your account first, then ask to link a rabbi.</p>'; return; }
+        $('rl-found').innerHTML = '<label for="rl-child">Ask <strong>' + esc(d.rabbi_name) + '</strong> to guide</label>'
+          + '<div class="row"><select id="rl-child" style="flex:1;min-width:170px">'
+          + kids.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.name) + '</option>'; }).join('')
+          + '</select><button type="button" class="btn" id="rl-ask">Ask to link</button></div>';
+        $('rl-ask').addEventListener('click', ask);
+      });
+    }, function () { msg('rl-msg', 'We could not check that code just now. Please try again.', 'err'); });
+  }
+
+  function ask() {
+    if (!state.pending) return;
+    var sel = $('rl-child');
+    var child = sel ? sel.value : '';
+    if (!child) { msg('rl-msg', 'Choose a child first.', 'err'); return; }
+    msg('rl-msg', 'Sending your request…');
+    sb.rpc('family_request_link', { p_code: state.pending.code, p_child: child }).then(function (r) {
+      if (r.error) { msg('rl-msg', 'The request could not be sent just now. Please try again.', 'err'); return; }
+      var d = r.data || {};
+      if (!d.ok) { msg('rl-msg', 'That code is no longer active. Ask your rabbi for a fresh one.', 'err'); return; }
+      $('rl-found').innerHTML = '';
+      msg('rl-msg', d.status === 'accepted' ? 'You are already linked with ' + d.rabbi_name + '.'
+        : d.status === 'invited' ? 'Request sent — ' + d.rabbi_name + ' will accept or decline it.'
+        : 'Request sent to ' + d.rabbi_name + '.', 'ok');
+      loadLinks();
+    }, function () { msg('rl-msg', 'The request could not be sent just now. Please try again.', 'err'); });
+  }
+
+  function loadLinks() {
+    sb.rpc('family_my_links').then(function (r) {
+      var box = $('rl-links');
+      if (r.error) { box.innerHTML = '<p class="note">Your links could not load just now.</p>'; return; }
+      var rows = r.data || [];
+      if (!rows.length) { box.innerHTML = '<p class="note">No rabbi links yet.</p>'; return; }
+      box.innerHTML = rows.map(function (l) {
+        var st = l.status === 'accepted' ? 'linked' : l.status === 'invited' ? 'waiting for the rabbi' : l.status === 'declined' ? 'declined' : 'ended';
+        return '<div class="rowb"><span><strong>' + esc(l.rabbi_name) + '</strong> · ' + esc(l.child_name) + ' <span class="pill">' + esc(st) + '</span></span>'
+          + ((l.status === 'accepted' || l.status === 'invited') ? '<button type="button" class="btn ghost small" data-end="' + esc(l.link_id) + '">End link</button>' : '')
+          + '</div>';
+      }).join('');
+      box.querySelectorAll('[data-end]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          b.disabled = true;
+          sb.rpc('family_revoke_link', { p_link: b.getAttribute('data-end') }).then(function (x) {
+            if (x.error) { msg('rl-msg', 'Could not end the link just now.', 'err'); b.disabled = false; return; }
+            msg('rl-msg', 'The link has ended. That rabbi can no longer see this child.', 'ok');
+            loadLinks();
+          }, function () { msg('rl-msg', 'Could not end the link just now.', 'err'); b.disabled = false; });
+        });
+      });
+    }, function () { $('rl-links').innerHTML = '<p class="note">Your links could not load just now.</p>'; });
+  }
+
+  boot();
+})();
+</script>
+<script src="bolk-recordings.js?v=20261224a"></script>
+<link rel="stylesheet" href="bolk-modern.css?v=5">
+</body>
+</html>

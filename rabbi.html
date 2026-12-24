@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rabbi Dashboard · Book of Life Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<meta name="description" content="Book of Life Kids rabbi dashboard — the students who linked you, their Bar Mitzvah reading and aliyah progress, their recordings and your feedback.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://bookoflifekids.com/rabbi.html">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--green:#2e9e5b;--card:#fffdf4;--line:#e7dcc0}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.55;min-height:100vh}
+  a{color:var(--green)}
+  .wrap{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 3rem}
+  header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1rem}
+  header.top .brand{font-weight:900;font-size:1.15rem}
+  .corner{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:42px;background:var(--flame);color:#fff;border:none;padding:.5rem .95rem;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #bd5f13}
+  .btn:hover{background:#cf6d1f}
+  .btn:active{transform:translateY(1px);box-shadow:0 2px 0 #bd5f13}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--gold);background:#fffdf4}
+  .btn.small{min-height:34px;padding:.3rem .7rem;font-size:.88rem;border-radius:10px}
+  .btn.green{background:var(--green);box-shadow:0 3px 0 #237d47}
+  .btn.green:hover{background:#27884d}
+  .btn:disabled{opacity:.55;cursor:default}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 8px 24px rgba(120,85,20,.10);margin-bottom:1rem}
+  .card h2{margin:.1rem 0 .5rem;font-size:1.15rem}
+  .note{color:#7c6a4d;font-size:.92rem;margin:.35rem 0}
+  .msg{min-height:1.2em;font-weight:700;font-size:.93rem;color:#7c6a4d}
+  .msg.ok{color:#2f6b1f}.msg.err{color:#c0392b}
+  label{display:block;font-weight:800;font-size:.9rem;color:#6b4f26;margin:.5rem 0 .2rem}
+  input[type=email],input[type=password],input[type=text],input[type=date],select,textarea{width:100%;font:inherit;font-weight:700;padding:.55rem .7rem;border:2px solid var(--line);border-radius:12px;background:#fbf9f3;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--flame);background:#fff}
+  #rabbi-login{max-width:430px;margin:8vh auto 0}
+  #rabbi-login h1{font-size:1.6rem;margin:.2rem 0 .3rem;text-align:center}
+  .hidden{display:none!important}
+  .req{border-left:5px solid var(--gold)}
+  .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .spread{justify-content:space-between}
+  .pill{display:inline-block;font-size:.78rem;font-weight:900;padding:.12rem .55rem;border-radius:999px;background:#f7ecd2;border:1px solid var(--line);color:#6b4f26}
+  .pill.new{background:#ffe9c9;border-color:#e0a040;color:#8a4a00}
+  .pill.passed{background:#e2f4e6;border-color:#8ecf9d;color:#1f6a35}
+  .pill.again{background:#fbe9e4;border-color:#e0a090;color:#9a3420}
+  .pill.child{background:#eef1fb;border-color:#b9c4ea;color:#31407a}
+  .student{border:2px solid var(--line);border-radius:18px;padding:1rem 1.05rem;margin-bottom:1.1rem;background:var(--card)}
+  .student h3{margin:.1rem 0 .15rem;font-size:1.22rem}
+  .aliyot{margin:.6rem 0 .2rem;border-top:1px dashed var(--line)}
+  .aliyah-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.45rem 0;border-bottom:1px dashed var(--line)}
+  .aliyah-row .an{font-weight:800;min-width:110px}
+  .dots{display:inline-flex;gap:.22rem}
+  .dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--gold);background:transparent;display:inline-block}
+  .dot.on{background:var(--gold)}
+  .recs{margin-top:.6rem}
+  .rec{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px dashed var(--line);font-size:.94rem}
+  .rec .meta{flex:1;min-width:180px}
+  .fb{border-bottom:1px dashed var(--line);padding:.45rem 0;font-size:.94rem}
+  .fb .who{font-weight:800}
+  audio{height:34px;max-width:100%}
+  .codebox{font-size:1.6rem;font-weight:900;letter-spacing:.12em;text-align:center;padding:.5rem;background:#fff;border:2px dashed var(--gold);border-radius:12px}
+  .qr{display:flex;justify-content:center;margin:.5rem 0}
+  .qr svg{width:180px;height:180px}
+  footer{text-align:center;color:#8a7a5c;font-size:.85rem;margin-top:1.5rem}
+  @media(max-width:560px){.wrap{padding:.8rem .7rem 2.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="rabbi-login">
+    <div class="card">
+      <div style="text-align:center;font-size:2rem" aria-hidden="true">🔥</div>
+      <h1>Rabbi Dashboard</h1>
+      <p class="note" style="text-align:center">Sign in with your Book of Life Kids account. Your linked students are here.</p>
+      <form id="rabbi-login-form">
+        <label for="rabbi-email">Email</label>
+        <input type="email" id="rabbi-email" autocomplete="email" required>
+        <label for="rabbi-password">Password</label>
+        <input type="password" id="rabbi-password" autocomplete="current-password" required>
+        <p style="margin-top:.8rem"><button class="btn" type="submit" style="width:100%">Log in</button></p>
+      </form>
+      <p class="msg" id="rabbi-login-msg" role="status"></p>
+      <p class="note" style="text-align:center"><a href="index.html">← Book of Life Kids home</a></p>
+    </div>
+  </div>
+
+  <div id="rabbi-forbidden" class="hidden">
+    <div class="card" style="max-width:480px;margin:8vh auto 0;text-align:center">
+      <h2>This page is for rabbis</h2>
+      <p class="note" id="rabbi-forbidden-who"></p>
+      <p style="margin-top:.8rem"><a class="btn ghost" href="index.html">Go to my account</a></p>
+      <p><button class="btn ghost small" type="button" id="rabbi-wrong-logout">Log out</button></p>
+    </div>
+  </div>
+
+  <div id="rabbi-app" class="hidden">
+    <header class="top">
+      <div class="brand">🔥 Rabbi Dashboard <span class="pill" id="rabbi-who"></span></div>
+      <div class="corner">
+        <a class="btn ghost small" href="index.html">Site home</a>
+        <button class="btn ghost small" type="button" id="rabbi-logout">Log out</button>
+      </div>
+    </header>
+
+    <p class="msg" id="rabbi-msg" role="status"></p>
+
+    <section class="card" id="rabbi-requests-card">
+      <h2>🙋 Families asking to link</h2>
+      <div id="rabbi-requests"></div>
+    </section>
+
+    <section class="card">
+      <h2>🔗 My family code</h2>
+      <p class="note">A parent enters this code in their account, sees your name, picks a child and asks. The code names you only — never a family.</p>
+      <div id="rabbi-code"></div>
+    </section>
+
+    <section id="rabbi-students"></section>
+
+    <footer>Book of Life Kids · bookoflifekids.com</footer>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="qrcode.js"></script>
+<script src="bolk-rabbi.js?v=20261224a"></script>
+<script src="bolk-recordings.js?v=20261224a"></script>
+<link rel="stylesheet" href="bolk-modern.css?v=5">
+</body>
+</html>

@@ -1,17 +1,3 @@
-// =====================================================================
-// F1 TIER GATE (2026-12-22, Code Detective sweep 1) — approved in the
-// 2026-12-24 sweep; ported onto the current webhook by hand (the
-// candidate branch predated the v4 follow-up patch, so its gate was
-// re-applied to this file's newer arms, same semantics):
-// Full-book generation must never queue for a $10 Member cycle:
-//   * the membership queue paths (checkout.session.completed family arm,
-//     invoice.paid renewal) queue ONLY when the membership tier is
-//     'plus' or the profile role is 'owner' (profileIsOwner below);
-//   * the $15 one-time BOOK arm (recordBookJob) is NOT a membership
-//     cycle: it records the cycle with p_tier = null and is never gated;
-//   * the database enforces the same rule in queue_personalization_job()
-//     (migration 20261222-03-personalization-tier-gate.sql).
-// =====================================================================
 // stripe-webhook — Stripe → memberships sync (v4 + webhook follow-up, 2026-12-23)
 // WEBHOOK FOLLOW-UP PATCH (candidate, not deployed; builds on live main):
 //   (a) a gift's 12-month limit is the gifts table's own rule; nothing
@@ -393,11 +379,11 @@ async function recordBookJob(s: Stripe.Checkout.Session): Promise<void> {
   const childId = (s.metadata?.bolk_child_id || "") as string;
   const pkg = (s.metadata?.bolk_package || "") as string;
   const cycleId = s.id;
-  // F1: the book arm is not a membership cycle — it never reads a
-  // membership tier, so every record it writes carries p_tier = null
-  // and the tier gate never applies to a bought book.
-  const tier: string | null = null;
+  let tier: string | null = null;
   try {
+    const { data: memRow } = await admin.from("memberships")
+      .select("tier").eq("profile_id", profileId).maybeSingle();
+    tier = (memRow?.tier as string) || null;
     const { data: kid, error } = await admin.from("children")
       .select("id, name, birth_date, born_after_sunset, lane")
       .eq("id", childId).eq("parent_id", profileId).eq("is_parent", false)
@@ -469,14 +455,6 @@ async function recordUnsavedOrder(
   } catch (e2) {
     console.error("record_invocation_failure failed", e2);
   }
-}
-
-// F1 TIER GATE helper — the owner by role may queue a membership cycle
-// even on the Member tier; everyone else needs tier 'plus'.
-async function profileIsOwner(profileId: string): Promise<boolean> {
-  const { data } = await admin.from("profiles").select("role")
-    .eq("id", profileId).maybeSingle();
-  return data?.role === "owner";
 }
 
 // recordGenerationJob — the whole queue branch. It runs LAST, after the
@@ -838,12 +816,7 @@ Deno.serve(async (req) => {
           }
           // (e) keep the address so every renewal carries it.
           await saveMembershipShipping(pid, ship);
-          // F1 TIER GATE: a $10 Member cycle never queues full books.
-          // Member Plus, or the owner by role, does. (The database
-          // enforces the same rule; this skip keeps the log honest.)
-          if (((memRow?.tier as string) || null) !== "plus" && !(await profileIsOwner(pid))) {
-            console.log("personalization: membership tier is not Plus; full-book generation not queued", pid, (memRow?.tier as string) || null);
-          } else await recordGenerationJob({
+          await recordGenerationJob({
             cycleId: typeof s.invoice === "string" ? s.invoice : s.id,
             profileId: pid,
             tier: (memRow?.tier as string) || null,
@@ -977,11 +950,7 @@ Deno.serve(async (req) => {
             }
             await saveMembershipShipping(pid, ship);
           }
-          // F1 TIER GATE: same rule on renewal — a $10 Member cycle
-          // never queues full books; Plus or the owner by role does.
-          if (((mem.tier as string) || null) !== "plus" && !(await profileIsOwner(pid))) {
-            console.log("personalization: renewal tier is not Plus; full-book generation not queued", pid, (mem.tier as string) || null);
-          } else await recordGenerationJob({
+          await recordGenerationJob({
             cycleId: inv.id,
             profileId: pid,
             tier: (mem.tier as string) || null,
