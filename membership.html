@@ -82,7 +82,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -190,7 +190,6 @@
           <li>And one day, that child grows up — and does the same for someone else.</li>
         </ul>
         <span class="price-slot">$36 a month, for each sponsored child</span>
-        <p style="margin-top:.7rem"><strong>The sponsor meter:</strong> <span data-meter="booksSponsored">0</span> books sponsored · <span data-meter="booksDelivered">0</span> books delivered — counted in books, never dollars.</p>
         <p style="margin-top:.6rem"><a href="sponsor.html">See how sponsoring works</a> · <a href="shop.html#buy-sponsor-books">Sponsor in the shop</a> · <a href="sponsor.html#join-the-list">Join the list</a></p>
         <!-- The Stripe Pricing Table that lived here was REPLACED by the
              native sponsor buttons below (2026-12-21): the same prices
@@ -266,20 +265,6 @@
 <div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
-<!-- ============================================================================
-  Book of Life Kids — corner login panel (HTML + CSS snippet)
-  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
-
-  Paste this whole block ONCE per page, just before </body>, followed by:
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -465,10 +450,11 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221w"></script>
+<script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
-<script src="bolk-books.js?v=20261222a"></script>
+<script src="bolk-auth.js?v=20261224h"></script>
+<script src="bolk-shabbat.js?v=20261224e"></script>
+<script src="bolk-books.js?v=20261223m"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -843,6 +829,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=3">
+<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>

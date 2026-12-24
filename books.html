@@ -127,7 +127,8 @@
   @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
   .age-band{background:linear-gradient(180deg,#2e9e5b,#1f7a45);color:#fff;text-align:center;font-weight:900;padding:.45rem;font-size:1rem;letter-spacing:.02em}
-  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-navrow,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
+  /* Print states are scoped (2026-12-24): the scroll prints only when its own Print button (or Ctrl+P inside the open overlay) adds body.printing-scroll, so the page background art never prints behind it. */
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-navrow,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.portion-doorway{animation:none}.scroll-sheet{animation:none}}
   /* ===== SAMPLE VIEWER (mirrors shop.html) ===== */
   button.cta{font-family:inherit;border:none;cursor:pointer}
@@ -158,7 +159,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -190,7 +191,7 @@
   </section>
 
   <section id="bar-mitzvah-door" style="margin:0 0 1.6rem">
-    <a class="card door" href="bar-mitzvah.html">
+    <a class="card door" href="bar-mitzvah.html#finder">
       <h3>🎶 Practice your Bar Mitzvah or Bat Mitzvah Parsha</h3>
       <p>Find your Bar Mitzvah Parsha, count the days, and practice it piece by piece — the same portion, the reading face and the practice face.</p>
       <span class="enter">Enter →</span>
@@ -345,7 +346,7 @@
       <img class="cover" src="images/vayechi-cover.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring and activity book for ages 13 and up">
       <div class="card">
         <h3>Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
-        <p>This week's book, ages 13+: <strong>40 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Yaakov's blessings, from the crossed hands over Ephraim and Menasheh to the great procession to Machpelah.</p>
+        <p>This week's book, ages 13+: <strong>40 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Yaakov's blessings, from the crossed hands over Ephraim and Menasheh to the great procession to Makhpelah.</p>
         <p>Then the doing begins: the whole story told across six pages, eight coloring pages — the fish of the blessing, Yehudah's lion, Yosef's fruitful branch, Binyamin's wolf — a word search, a match-the-blessing game, a maze, and count-and-find. Seven workbook pages to trace and write the Hebrew words, drawing pages, questions to answer in your own words, and pages to do together with a parent.</p>
         <p class="center">
           <a class="cta" href="vayechi.html">🎧 Listen free</a>
@@ -671,7 +672,10 @@
   function bolkCheckFullPrint(){
     if(bolkFull!==null)return Promise.resolve(bolkFull);
     try{
-      if(!window.BOLK||!window.BOLK.client||!window.BOLK.getProfile||!window.BOLK.getProfile()){bolkFull=false;return Promise.resolve(false);}
+      var prof=(window.BOLK&&window.BOLK.getProfile)?window.BOLK.getProfile():null;
+      /* The owner does not pay: owner role = full print, no memberships query. */
+      if(prof&&prof.role==='owner'){bolkFull=true;return Promise.resolve(true);}
+      if(!window.BOLK||!window.BOLK.client||!prof){bolkFull=false;return Promise.resolve(false);}
       var sb=window.BOLK.client;
       return sb.auth.getUser().then(function(u){
         var user=u&&u.data?u.data.user:null;
@@ -699,7 +703,19 @@
       }
     });
   }
-  window.addEventListener('beforeprint',prepPrint);
+  function beginScrollPrint(){
+    document.body.classList.add('printing-scroll');
+    prepPrint();
+    window.print();
+  }
+  window.addEventListener('beforeprint',function(){
+    if(overlay.classList.contains('open')&&!document.body.classList.contains('printing-scroll'))document.body.classList.add('printing-scroll');
+    prepPrint();
+  });
+  window.addEventListener('afterprint',function(){
+    document.body.classList.remove('printing-scroll');
+    document.body.classList.remove('print-first-page');
+  });
   /* ===== Scroll login gate (Serg, 2026-12-19): the scroll opens only
      for a LOGGED-IN account - a FREE account qualifies; paid membership
      is NOT required; anonymous visitors get the login panel instead.
@@ -739,8 +755,8 @@
   });
   document.getElementById('scrollLetters').addEventListener('click',function(){document.body.classList.toggle('bigletters');});
   document.getElementById('scrollPrint').addEventListener('click',function(){
-    if(bolkFull===null){bolkCheckFullPrint().then(function(){prepPrint();window.print();});}
-    else{prepPrint();window.print();}
+    if(bolkFull===null){bolkCheckFullPrint().then(beginScrollPrint);}
+    else{beginScrollPrint();}
   });
 })();
 </script>
@@ -762,20 +778,6 @@
   }catch(e){}
 })();
 </script>
-<!-- ============================================================================
-  Book of Life Kids — corner login panel (HTML + CSS snippet)
-  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
-
-  Paste this whole block ONCE per page, just before </body>, followed by:
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -962,9 +964,10 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
-<script src="bolk-books.js?v=20261222a"></script>
-<script src="bolk-kid.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261224h"></script>
+<script src="bolk-shabbat.js?v=20261224e"></script>
+<script src="bolk-books.js?v=20261223m"></script>
+<script src="bolk-kid.js?v=20261223k"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -990,6 +993,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=3">
+<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>

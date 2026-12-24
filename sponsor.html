@@ -75,12 +75,6 @@
 </style>
 <style>
   button.cta{border:none;cursor:pointer;font-family:inherit}
-  .meter-card{max-width:760px;margin:0 auto;text-align:center}
-  .meter-grid{display:grid;grid-template-columns:1fr;gap:1rem}
-  @media(min-width:640px){.meter-grid{grid-template-columns:1fr 1fr 1fr}}
-  .meter-num{font-size:2.6rem;font-weight:900;color:#7a4a12;line-height:1.1}
-  .meter-label{font-weight:800;color:#6b4f26;font-size:.98rem}
-  .meter-note{margin-top:1rem;font-size:.98rem}
   .lane .lane-price{font-size:1.08rem;color:#7a4a12;margin-bottom:.5rem}
   .disclosure{margin-top:.8rem;border:1.5px dashed var(--gold);background:rgba(255,248,225,.75);border-radius:12px;padding:.6rem .85rem;font-size:.92rem;font-weight:700;color:#6b4f26}
   .tz-added{min-height:1.3em;text-align:center;font-weight:800;color:#4a6b1f;margin-top:.4rem}
@@ -90,7 +84,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -117,14 +111,6 @@
     <h2>No Child Stands Outside</h2>
     <p class="lede">Every week there is a new Parsha, and every child should be holding it. Sponsors make sure of it: you fund books for children whose families have joined the sponsored-books list, and the books go out morning by morning, in the order families joined. Sponsors and families never learn each other's names — the kindness is pooled, and the dignity runs in both directions.</p>
 
-    <div class="card meter-card" aria-label="The sponsor meter">
-      <div class="meter-grid">
-        <div class="meter-cell"><div class="meter-num" data-meter="booksSponsored">0</div><div class="meter-label">Books sponsored</div></div>
-        <div class="meter-cell"><div class="meter-num" data-meter="booksDelivered">0</div><div class="meter-label">Books delivered</div></div>
-        <div class="meter-cell"><div class="meter-num" data-meter="barMitzvahTracks">0</div><div class="meter-label">Bar Mitzvah tracks sponsored</div></div>
-      </div>
-      <p class="meter-note">The meter counts <strong>books, never dollars</strong> — and it opens with our very first sponsors. Every number here is a real count of books that were funded and books that reached a child's hands.</p>
-    </div>
   </section>
 
   <section id="how-it-works">
@@ -145,7 +131,7 @@
       </div>
       <div class="card">
         <h3>🤝 Private in both directions</h3>
-        <p>A sponsor never sees a family, and a family never sees a sponsor — no names, no faces, no towns. Sponsors see the meter and the totals; families know only that their books arrived with love. It is the same book, the same box, the same everything — "sponsored" is a word only grown-ups ever see, in the family's own account.</p>
+        <p>A sponsor never sees a family, and a family never sees a sponsor — no names, no faces, no towns. Sponsors see the totals; families know only that their books arrived with love. It is the same book, the same box, the same everything — "sponsored" is a word only grown-ups ever see, in the family's own account.</p>
       </div>
     </div>
   </section>
@@ -174,7 +160,7 @@
         <ul class="points">
           <li>Funds the next Bar Mitzvah child's one-year practice track: his Parsha found, his scroll read aloud word by word, the practice ladder, and the countdown to his day</li>
           <li>One track belongs to one child — the next child in line whose year it is</li>
-          <li>Counted on its own line of the meter above, so you can watch the lane fill</li>
+          <li>Counted on its own line of the pool, so the track lane fills one sponsored year at a time</li>
         </ul>
         <p class="disclosure">A sponsorship is a purchase that funds a child's practice track. It is not a tax-deductible donation.</p>
         <p class="center" style="font-weight:700;color:#6b4f26">Being connected — online checkout for this card is not open yet.</p>
@@ -227,7 +213,7 @@
       </div>
       <div class="card">
         <h3>Who receives the books I sponsor?</h3>
-        <p>Families who joined the sponsored-books list inside their free accounts, matched by us in sign-up order. To protect every family's privacy and dignity, sponsors and families remain anonymous to each other — you will see the meter move, and that movement is real children reading.</p>
+        <p>Families who joined the sponsored-books list inside their free accounts, matched by us in sign-up order. To protect every family's privacy and dignity, sponsors and families remain anonymous to each other — every sponsorship becomes real children reading.</p>
       </div>
       <div class="card">
         <h3>What if I pause or stop?</h3>
@@ -235,7 +221,7 @@
       </div>
       <div class="card">
         <h3>What if more is sponsored than the list needs today?</h3>
-        <p>It waits in the pool, counted on the meter, and goes out book by book as the list moves — sponsorships never expire into thin air, and the meter always shows sponsored next to delivered so you can see the pool at work.</p>
+        <p>It waits in the pool and goes out book by book as the list moves — sponsorships never expire into thin air, and every sponsored book stays in the pool until a child's turn comes.</p>
       </div>
     </div>
     <p class="center" style="margin-top:1.4rem"><a class="cta" href="shop.html#sponsor-shelf">See sponsoring in the shop →</a> <a class="cta" href="membership.html">See how membership works</a></p>
@@ -250,20 +236,6 @@
 <div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
-<!-- ============================================================================
-  Book of Life Kids — corner login panel (HTML + CSS snippet)
-  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
-
-  Paste this whole block ONCE per page, just before </body>, followed by:
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script src="bolk-audio.js?v=20261221w"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -449,9 +421,10 @@
 
   </div>
 </div>
-<script src="tzedakah.js?v=20261221w"></script>
+<script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261223d"></script>
+<script src="bolk-auth.js?v=20261224h"></script>
+<script src="bolk-shabbat.js?v=20261224e"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -594,6 +567,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=3">
+<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>
