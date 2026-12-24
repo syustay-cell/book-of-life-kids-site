@@ -57,13 +57,22 @@
 
   var CSS = [
     '#bm-print-wrap{text-align:center;margin:1rem auto 0;max-width:640px}',
-    '#bm-print-btn{cursor:pointer;-webkit-appearance:none;appearance:none;background:#2e9e5b;color:#fff;border:none;border-radius:14px;padding:.85rem 1.4rem;font-family:inherit;font-size:1.05rem;font-weight:800;box-shadow:0 6px 20px rgba(46,158,91,.35)}',
-    '#bm-print-btn[disabled]{opacity:.6;cursor:wait}',
+    '#bm-print-btn{cursor:pointer;-webkit-appearance:none;appearance:none;background:#2e9e5b;color:#fff;border:none;border-radius:14px;padding:.85rem 1.4rem;font-family:inherit;font-size:1.05rem;font-weight:800;box-shadow:0 6px 20px rgba(46,158,91,.35);animation:haftprintpulse 3.4s ease-in-out infinite}',
+    /* Same calm breathing family as "See your Parsha": the two primary buttons call out together (Serg, 2026-12-24). On-palette green, never a strobe. */
+    '@keyframes haftprintpulse{0%,100%{transform:scale(1);box-shadow:0 6px 20px rgba(46,158,91,.35),0 0 0 0 rgba(46,158,91,0)}50%{transform:scale(1.035);box-shadow:0 10px 34px rgba(46,158,91,.5),0 0 0 6px rgba(46,158,91,.16)}}',
+    '@media (prefers-reduced-motion: reduce){#bm-print-btn{animation:none}}',
+    '#bm-print-btn[disabled]{opacity:.6;cursor:wait;animation:none}',
     '#bm-print-note{font-size:.9rem;color:#6b4f26;margin-top:.5rem}',
     '#haftarah-sheet{display:none}',
+    /* Scoped print (2026-12-24): only this sheet prints, and only when the
+       weekend-sheet button asks for it. The scroll's own print rules live
+       in bar-mitzvah.html and also key off a body class, so the two print
+       documents can never bleed into each other. */
     '@media print{',
-    '  body>*{display:none !important}',
-    '  body>#haftarah-sheet{display:block !important}',
+    '  html,body{background:#fff !important}',
+    '  body::before,body::after{display:none !important;background:none !important}',
+    '  body.printing-haftarah>*{display:none !important}',
+    '  body.printing-haftarah>#haftarah-sheet{display:block !important}',
     '  @page{size:Letter;margin:16mm 15mm}',
     '}',
     '#haftarah-sheet{font-family:"Noto Serif Hebrew",Georgia,serif;color:#3a2a18}',
@@ -71,9 +80,9 @@
     '#haftarah-sheet .frame-foot{position:fixed;bottom:4mm;left:0;right:0;text-align:center;font-family:sans-serif;font-size:8.5pt;color:#6b4f26}',
     '#haftarah-sheet .head{text-align:center;position:relative;border-bottom:1.5px solid #b8860b;padding-bottom:10px}',
     '#haftarah-sheet .bh{position:absolute;top:0;right:2px;font-size:10pt;color:#6b4f26}',
-    '#haftarah-sheet .age{position:absolute;top:0;left:0;background:#b8860b;color:#fff;border-radius:50%;width:54px;height:54px;text-align:center;font-family:sans-serif}',
-    '#haftarah-sheet .age .n{font-size:20pt;font-weight:800;line-height:1;padding-top:9px}',
-    '#haftarah-sheet .age .t{font-size:6.5pt;letter-spacing:.5px}',
+    '#haftarah-sheet .age{position:absolute;top:6px;left:6px;background:#b8860b;color:#fff;border-radius:50%;width:62px;height:62px;text-align:center;font-family:sans-serif}',
+    '#haftarah-sheet .age .n{font-size:21pt;font-weight:800;line-height:1;padding-top:8px}',
+    '#haftarah-sheet .age .t{display:block;font-size:6pt;letter-spacing:.2px;line-height:1.15}',
     '#haftarah-sheet .kicker{font-family:sans-serif;font-size:9pt;letter-spacing:3px;color:#6b4f26}',
     '#haftarah-sheet h1{font-size:23pt;margin:4px 0 2px;font-weight:700}',
     '#haftarah-sheet .sub{font-size:12.5pt;color:#6b4f26}',
@@ -203,15 +212,17 @@
       var sheet = document.getElementById('haftarah-sheet');
       sheet.innerHTML = html;
       btn.disabled = false; note('');
+      document.body.classList.add('printing-haftarah');
       window.print();
     }).catch(function () {
       btn.disabled = false;
       note('The sheet could not be prepared just now — the text source did not answer. Try again in a moment.');
     });
   }
-  function note(t) { var n = document.getElementById('bm-print-note'); if (n) n.textContent = t || ''; }
+      function note(t) { var n = document.getElementById('bm-print-note'); if (n) n.textContent = t || ''; }
 
   function mount() {
+    window.addEventListener('afterprint', function () { document.body.classList.remove('printing-haftarah'); });
     var wrap0 = document.getElementById('see-parsha-wrap');
     if (!wrap0 || document.getElementById('bm-print-wrap')) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -240,7 +251,10 @@
         var b = document.querySelector('#bolk-auth-root .bolk-corner-btn'); if (b) b.click();
       }
     });
-    function sync() { var r = result(); wrap.hidden = !r; }
+    /* Only write when the value changes: the node sits inside #reveal
+       now, and a subtree observer that re-hides itself on every write
+       loops the page (caught 2026-12-24). */
+    function sync() { var r = result(); var hide = !r; if (wrap.hidden !== hide) wrap.hidden = hide; }
     var rev = document.getElementById('reveal');
     if (window.MutationObserver && rev) new MutationObserver(sync).observe(rev, { attributes: true, childList: true, subtree: true, characterData: true });
     sync();

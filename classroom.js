@@ -187,12 +187,16 @@
     var band = window.BOLK_ageBand(birth);
     if (band === "current" && rec && (rec.lane === "0-5" || rec.lane === "5-12")) band = "alive";
     document.body.setAttribute("data-band", band);
+    /* The Weekly Test label follows the band: 5–12 for the alive front,
+       12+ for the older front (Larisa's live proof, 2026-12-24). */
+    var yvKids = document.querySelector('#yeshivaLoop .yv-tabs button[data-yv-view="kids"]');
+    if (yvKids) yvKids.textContent = band === "alive" ? "⭐ Weekly Test · Ages 5–12" : "⭐ Weekly Test · Ages 12+";
     var link = document.getElementById("bolkAliveCss");
     if (band === "alive" && !link) {
       link = document.createElement("link");
       link.id = "bolkAliveCss";
       link.rel = "stylesheet";
-      link.href = "classroom-alive.css?v=20261224d";
+      link.href = "classroom-alive.css?v=20261224g";
       document.head.appendChild(link);
     } else if (band !== "alive" && link) {
       link.remove();
@@ -832,6 +836,19 @@ function syncClassroom() {
   function lockedLine(L, st) {
     var first = identity && !GUEST_LOCK ? (identity.name || "").split(/\s+/)[0] : "";
     var hi = first ? ", " + first : "";
+    /* Space parity: under-12 taps a locked letter and reads the Space
+       "still closed" note under the path (with OK), while the teacher
+       still speaks the line. */
+    if (document.body.getAttribute("data-band") === "alive") {
+      var ln = document.getElementById("aliveLockNote");
+      if (ln) {
+        var kid = first || "this learner";
+        ln.innerHTML = '\ud83d\udd12 ' + L.name + ' is still closed. A letter opens when the letter before it is finished — all five steps and every worksheet in its stack — and its week arrives on ' + kid + '&rsquo;s journey (' + L.name + ' arrives in week ' + aliveWeek(L.order) + '). Letters already started are never locked. <button type="button" onclick="this.parentNode.hidden=true">OK</button>';
+        ln.hidden = false;
+        var tapped = document.querySelector('#letterPath .tile.coming[data-order="' + L.order + '"]');
+        if (tapped) { tapped.classList.remove("al-shake"); void tapped.offsetWidth; tapped.classList.add("al-shake"); }
+      }
+    }
     if (st.reason === "week") {
       var rec = prof();
       var cur = currentOpenLetter(rec, paceFor(rec));
@@ -868,6 +885,7 @@ function syncClassroom() {
     paceEl.style.display = "";
   }
 
+  /* ---------- letter path ---------- */
   /* ---------- letter path ---------- */
   var pathEl = document.getElementById("letterPath");
   /* ---------- Continue card (resume at the next undone step) ----------
@@ -958,12 +976,55 @@ function syncClassroom() {
     return { order: null, step: null, text: 'Every letter is mastered — the whole Aleph-Bet is done! 🎉' };
   };
   window.BOLK_openLesson = function (order, step) { openLesson(order, step); };
+  var pathEl = document.getElementById("letterPath");
+  /* KIDS BOARD (alive band, under-12) — the Space picture Serg set as the
+     standard (2026-12-24): character letters with eyes in each letter's own
+     color, gold stars, "N/21 sheets" / "✅ Finished!", an orange NEXT! badge
+     on the next letter, dimmed locked cards with a round Week-N lock badge,
+     outline stars and "still closed", under a
+     "stars · N letters mastered · N finished" line with a rainbow bar.
+     Same engine, same ledger, same gate — presentation only; the 12+ front
+     keeps the existing markup below. */
+  function aliveSheetDone(order) {
+    try { return sheetCounts(order, sheetToday()).done; } catch (e) { return 0; }
+  }
+  function aliveFinished(order) { return doneSet(order).size >= 5 && aliveSheetDone(order) >= 21; }
+  /* Badge week from the picture: two letters a week, Shin 11, Tav 12. */
+  function aliveWeek(order) { return order >= 22 ? 12 : Math.max(1, Math.ceil(order / 2)); }
+  function renderAliveHeader() {
+    var el = document.getElementById("aliveHeader");
+    if (!el) return;
+    if (document.body.getAttribute("data-band") !== "alive") { el.hidden = true; return; }
+    var totalStars = allRows().length + (window.BOLK_wordStarCount ? window.BOLK_wordStarCount() : 0);
+    var mastered = 0, finished = 0;
+    LETTERS.forEach(function (L) {
+      if (doneSet(L.order).size >= 5) mastered++;
+      if (aliveFinished(L.order)) finished++;
+    });
+    var pct = Math.round((mastered / LETTERS.length) * 100);
+    el.hidden = false;
+    el.innerHTML = '<div class="alive-stats"><span class="as-num">' + totalStars + '</span> stars' +
+      ' <span class="as-dot">·</span> <span class="as-num">' + mastered + '</span> letters mastered' +
+      ' <span class="as-dot">·</span> <span class="as-num">' + finished + '</span> finished</div>' +
+      '<div class="alive-rainbow" role="img" aria-label="' + mastered + ' of 22 letters mastered"><i style="width:' + pct + '%"></i></div>';
+  }
   function renderPath() {
     renderPace();
     renderContinue();
     var rec = prof();
     var pace = paceFor(rec);
+    var alive = document.body.getAttribute("data-band") === "alive";
+    var lockNote = document.getElementById("aliveLockNote");
+    if (lockNote) { lockNote.hidden = true; lockNote.innerHTML = ""; }
+    renderAliveHeader();
     pathEl.innerHTML = "";
+    var aliveNext = null;
+    if (alive) {
+      for (var ai = 0; ai < LETTERS.length; ai++) {
+        var aL = LETTERS[ai];
+        if (letterState(rec, aL.order, pace).state !== "coming" && !aliveFinished(aL.order)) { aliveNext = aL.order; break; }
+      }
+    }
     LETTERS.forEach(function (L) {
       var done = doneSet(L.order);
       var st = letterState(rec, L.order, pace);
@@ -975,20 +1036,43 @@ function syncClassroom() {
            finishing first), and a tap earns the teacher's line. */
         btn.className = "tile coming";
         btn.setAttribute("aria-label", "Letter " + L.name + " — coming. " + (st.reason === "week" ? "Opens the week of " + st.opens + "." : "Opens when " + st.prev.name + " is finished."));
-        btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
-          '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
-          '<span class="coming-note">🔒 Coming<br>' + (st.reason === "week" ? "Opens the week of " + st.opens : "After " + st.prev.name + " is finished") + "</span>";
+        if (alive) {
+          btn.className = "tile coming alive-locked";
+          btn.setAttribute("data-order", String(L.order));
+          btn.innerHTML = '<span class="al-lock"><span class="al-ghost hebrew" lang="he" aria-hidden="true" style="--lc:' + (L.color || "#a08a74") + '">' + L.glyph + '</span>' +
+            '<span class="al-lock-in"><svg class="al-lock-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg><span class="al-week">Week ' + aliveWeek(L.order) + '</span></span></span>' +
+            '<span class="tname">' + L.name + '</span>' +
+            '<span class="al-stars off" aria-hidden="true">☆☆☆☆☆</span>' +
+            '<span class="coming-note">still closed</span>';
+        } else {
+          btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+            '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+            '<span class="coming-note">🔒 Coming<br>' + (st.reason === "week" ? "Opens the week of " + st.opens : "After " + st.prev.name + " is finished") + "</span>";
+        }
         btn.addEventListener("click", function () { lockedLine(L, st); });
         pathEl.appendChild(btn);
         return;
       }
-      btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
-      btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
-      var dots = "";
-      ACT_KEYS.forEach(function (k) { dots += done.has(k) ? "★" : "☆"; });
-      btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
-        '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
-        '<span class="dots" aria-hidden="true">' + dots + "</span>";
+      if (alive) {
+        var finished = aliveFinished(L.order);
+        btn.className = "tile alive-card" + (done.size >= 5 ? " mastered" : "") + (finished ? " finished" : "") + (L.order === aliveNext ? " next" : "");
+        btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 stars, " + aliveSheetDone(L.order) + " of 21 sheets today" + (finished ? ", finished" : "") + (L.order === aliveNext ? ", next" : ""));
+        var astars = "";
+        ACT_KEYS.forEach(function (k) { astars += done.has(k) ? "★" : "☆"; });
+        btn.innerHTML = (L.order === aliveNext ? '<span class="al-next">NEXT!</span>' : "") +
+          '<span class="al-glyph" style="--lc:' + (L.color || "#f59e0b") + '"><span class="hebrew" lang="he">' + L.glyph + '</span><span class="al-eyes" aria-hidden="true"><i></i><i></i></span></span>' +
+          '<span class="tname">' + L.name + '</span>' +
+          '<span class="al-stars" aria-hidden="true">' + astars + '</span>' +
+          (finished ? '<span class="al-done"><span class="al-check" aria-hidden="true">✓</span> Finished!</span>' : '<span class="al-sheets"><svg class="al-ic-doc" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm7 1.5V8h4.5L13 3.5zM8 11v1.6h8V11H8zm0 3v1.6h8V14H8zm0 3v1.6h5V17H8z"/></svg> ' + aliveSheetDone(L.order) + '/21 sheets</span>');
+      } else {
+        btn.className = "tile" + (done.size >= 5 ? " mastered" : "");
+        btn.setAttribute("aria-label", "Letter " + L.name + ", " + done.size + " of 5 activities done");
+        var dots = "";
+        ACT_KEYS.forEach(function (k) { dots += done.has(k) ? "★" : "☆"; });
+        btn.innerHTML = '<span class="glyph hebrew" lang="he">' + L.glyph + "</span>" +
+          '<span class="tname">' + L.name + (L.finalGlyph ? ' <span class="final hebrew" lang="he">' + L.finalGlyph + "</span>" : "") + "</span>" +
+          '<span class="dots" aria-hidden="true">' + dots + "</span>";
+      }
       btn.addEventListener("click", function () { openLesson(L.order); });
       pathEl.appendChild(btn);
     });
