@@ -2165,6 +2165,169 @@
         if (px < 0 || py < 0 || px >= W || py >= W) return false;
         return kd[(py * W + px) * 4 + 3] > 110;
       }
+      /* MARK GUARANTEE (defect fix, 2026-12-24): the mark a glyph
+         names — dagesh (U+05BC), shin dot (U+05C1), sin dot
+         (U+05C2) — must not depend on the device font's raster.
+         Some devices drop or wash out a combining mark when the
+         glyph rasterizes; the mask then has no dot, so the child
+         sees a dotless letter and has no dot to trace. The glyph
+         STRING is the source of truth: soft forms (Vet, Khaf, Fe,
+         Sin) carry no U+05BC/U+05C2, so they never get a mark. If
+         the mask has no separate mark component, paint the dot
+         into the mask RIGHT HERE — before the ghost tint is made
+         and before the skeleton is sampled — so the faint letter
+         and the trace dot come from the same repaired mask. Words
+         (more than one base letter) are left alone; their marks
+         belong to their own letters. */
+      (function ensureMark() {
+        var g = o.glyph || "";
+        var wantDagesh = g.indexOf("\u05BC") >= 0;
+        var wantShin = g.indexOf("\u05C1") >= 0;
+        var wantSin = g.indexOf("\u05C2") >= 0;
+        if (!wantDagesh && !wantShin && !wantSin) return;
+        var bases = 0, ci;
+        for (ci = 0; ci < g.length; ci++) { var uc = g.charCodeAt(ci); if (uc >= 0x05D0 && uc <= 0x05EA) bases++; }
+        if (bases !== 1) return;
+        /* ink components of the mask (8-connected, alpha > 110) */
+        var N = W * W, seen = new Uint8Array(N), comps = [];
+        var px, py, idx, ux, uy, dxx, dyy, nx, ny, stack, cur, c, nidx;
+        for (py = 0; py < W; py++) for (px = 0; px < W; px++) {
+          idx = py * W + px;
+          if (seen[idx] || !opaque(px, py)) continue;
+          stack = [idx]; seen[idx] = 1;
+          c = { area: 0, minX: W, maxX: -1, minY: W, maxY: -1, sx: 0, sy: 0 };
+          while (stack.length) {
+            cur = stack.pop(); ux = cur % W; uy = (cur / W) | 0;
+            c.area++; c.sx += ux; c.sy += uy;
+            if (ux < c.minX) c.minX = ux; if (ux > c.maxX) c.maxX = ux;
+            if (uy < c.minY) c.minY = uy; if (uy > c.maxY) c.maxY = uy;
+            for (dyy = -1; dyy <= 1; dyy++) for (dxx = -1; dxx <= 1; dxx++) {
+              nx = ux + dxx; ny = uy + dyy;
+              if (nx < 0 || ny < 0 || nx >= W || ny >= W) continue;
+              nidx = ny * W + nx;
+              if (!seen[nidx] && opaque(nx, ny)) { seen[nidx] = 1; stack.push(nidx); }
+            }
+          }
+          c.cx = c.sx / c.area; c.cy = c.sy / c.area;
+          comps.push(c);
+        }
+        if (!comps.length) return;
+        comps.sort(function (a, b) { return b.area - a.area; });
+        var main = comps[0];
+        var ib = { minX: W, maxX: -1, minY: W, maxY: -1 };
+        comps.forEach(function (q) {
+          if (q.minX < ib.minX) ib.minX = q.minX; if (q.maxX > ib.maxX) ib.maxX = q.maxX;
+          if (q.minY < ib.minY) ib.minY = q.minY; if (q.maxY > ib.maxY) ib.maxY = q.maxY;
+        });
+        var rad = Math.max(1.5, 0.045 * (ib.maxX - ib.minX + 1));
+        /* Is the mark already in the mask as its own component? */
+        var hasMark = false;
+        for (ci = 1; ci < comps.length && !hasMark; ci++) {
+          var q = comps[ci];
+          if (q.area > main.area * 0.3) continue;
+          if (wantDagesh) {
+            if (q.cx >= main.minX && q.cx <= main.maxX && q.cy >= main.minY && q.cy <= main.maxY) hasMark = true;
+          } else {
+            if (q.cy < main.cy && (wantShin ? q.cx >= main.cx : q.cx <= main.cx)) hasMark = true;
+          }
+        }
+        if (hasMark) return;
+        var cx = main.cx, cy = main.cy;
+        if (wantDagesh) {
+          /* Enclosed background holes (a closed letter): flood the
+             background from the border; what stays enclosed is a
+             hole. The dot goes at the centroid of the hole nearest
+             the ink-box centre. */
+          var bg = new Uint8Array(N);
+          for (idx = 0; idx < N; idx++) if (!opaque(idx % W, (idx / W) | 0)) bg[idx] = 1;
+          var bst = [];
+          var seed = function (i2) { if (bg[i2] === 1) { bg[i2] = 2; bst.push(i2); } };
+          for (px = 0; px < W; px++) { seed(px); seed((W - 1) * W + px); }
+          for (py = 0; py < W; py++) { seed(py * W); seed(py * W + W - 1); }
+          while (bst.length) {
+            cur = bst.pop(); ux = cur % W; uy = (cur / W) | 0;
+            if (ux > 0) seed(cur - 1); if (ux < W - 1) seed(cur + 1);
+            if (uy > 0) seed(cur - W); if (uy < W - 1) seed(cur + W);
+          }
+          var icx = (ib.minX + ib.maxX) / 2, icy = (ib.minY + ib.maxY) / 2;
+          var best = null, bestD = Infinity, bseen = new Uint8Array(N);
+          for (idx = 0; idx < N; idx++) {
+            if (bg[idx] !== 1 || bseen[idx]) continue;
+            bseen[idx] = 1; stack = [idx];
+            var hc = { area: 0, sx: 0, sy: 0 };
+            while (stack.length) {
+              cur = stack.pop(); ux = cur % W; uy = (cur / W) | 0;
+              hc.area++; hc.sx += ux; hc.sy += uy;
+              if (ux > 0 && bg[cur - 1] === 1 && !bseen[cur - 1]) { bseen[cur - 1] = 1; stack.push(cur - 1); }
+              if (ux < W - 1 && bg[cur + 1] === 1 && !bseen[cur + 1]) { bseen[cur + 1] = 1; stack.push(cur + 1); }
+              if (uy > 0 && bg[cur - W] === 1 && !bseen[cur - W]) { bseen[cur - W] = 1; stack.push(cur - W); }
+              if (uy < W - 1 && bg[cur + W] === 1 && !bseen[cur + W]) { bseen[cur + W] = 1; stack.push(cur + W); }
+            }
+            if (hc.area < 4) continue;
+            var hcx = hc.sx / hc.area, hcy = hc.sy / hc.area;
+            var hd = (hcx - icx) * (hcx - icx) + (hcy - icy) * (hcy - icy);
+            if (hd < bestD) { bestD = hd; best = { x: hcx, y: hcy }; }
+          }
+          if (best) { cx = best.x; cy = best.y; }
+          else {
+            /* No enclosed hole (open letters such as Bet, Kaf,
+               Pe): put the dot inside the letter's own box, near
+               its centre, at the most open background point —
+               clearance from ink minus a distance penalty from
+               the box centre, so an open side never drags the
+               dot out to the edge. */
+            var dist = new Uint16Array(N);
+            for (py = 0; py < W; py++) for (px = 0; px < W; px++) dist[py * W + px] = opaque(px, py) ? 0 : 60000;
+            for (py = 1; py < W; py++) for (px = 1; px < W; px++) {
+              idx = py * W + px; var dv = dist[idx];
+              if (!dv) continue;
+              var mv = Math.min(dist[idx - 1] + 3, dist[idx - W] + 3, dist[idx - W - 1] + 4);
+              if (px < W - 1) mv = Math.min(mv, dist[idx - W + 1] + 4);
+              if (mv < dv) dist[idx] = mv;
+            }
+            for (py = W - 2; py >= 0; py--) for (px = W - 2; px >= 0; px--) {
+              idx = py * W + px; var dv2 = dist[idx];
+              if (!dv2) continue;
+              var mv2 = Math.min(dist[idx + 1] + 3, dist[idx + W] + 3, dist[idx + W + 1] + 4);
+              if (px > 0) mv2 = Math.min(mv2, dist[idx + W - 1] + 4);
+              if (mv2 < dv2) dist[idx] = mv2;
+            }
+            var acx = (main.minX + main.maxX) / 2, acy = main.minY + (main.maxY - main.minY) * 0.54;
+            var bestScore = -Infinity, pick = { x: acx, y: acy };
+            for (py = Math.max(1, main.minY); py <= Math.min(W - 2, main.maxY); py++) for (px = Math.max(1, main.minX); px <= Math.min(W - 2, main.maxX); px++) {
+              idx = py * W + px;
+              if (opaque(px, py)) continue;
+              var score = dist[idx] - 6 * Math.hypot(px - acx, py - acy);
+              if (score > bestScore) { bestScore = score; pick = { x: px, y: py }; }
+            }
+            cx = pick.x; cy = pick.y;
+          }
+        } else {
+          /* Shin/sin dot: a separate dot above the right (shin) or
+             left (sin) branch top of the letter. */
+          var mainW = main.maxX - main.minX;
+          var x0 = Math.round(wantShin ? main.minX + mainW * 0.62 : main.minX);
+          var x1 = Math.round(wantShin ? main.maxX : main.minX + mainW * 0.38);
+          var topY = W, bxSum = 0, bxN = 0;
+          for (py = main.minY; py <= main.maxY && topY === W; py++) {
+            for (px = x0; px <= x1; px++) {
+              if (opaque(px, py)) { topY = py; bxSum += px; bxN++; }
+            }
+          }
+          if (topY < W) {
+            cx = bxSum / bxN;
+            var r2 = rad;
+            if (topY - r2 * 2.7 < 2) r2 = Math.max(1.5, (topY - 2) / 2.7);
+            rad = r2;
+            cy = topY - rad * 1.7;
+          }
+        }
+        /* Paint the mark into the mask and refresh kd so the ghost
+           tint and the skeleton sampling both see it. */
+        kx.fillStyle = "#000";
+        kx.beginPath(); kx.arc(cx, cy, rad, 0, Math.PI * 2); kx.fill();
+        kd = kx.getImageData(0, 0, W, W).data;
+      })();
       /* The faint letter (Round 6): the SAME mask, tinted warm
          gold-gray once per build and blitted under the dots on
          every guide pass. */
