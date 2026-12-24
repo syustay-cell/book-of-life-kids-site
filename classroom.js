@@ -159,10 +159,42 @@
     var pk = document.querySelector(".picker");
     if (pk) { pk.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
+  /* ---------- Age-band front (Serg's ruling, 2026-12-24) ----------
+     ONE classroom, age-selected front: under 12 gets the ALIVE front
+     (storybook presentation + living animations, classroom-alive.css);
+     12 and older keeps the CURRENT front exactly as it stands. Both
+     bands run this same engine over the same Supabase ledger — the
+     band selects a presentation layer only, never a second copy.
+     No birthdate (guest, or the parent profile) = current front. */
+  window.BOLK_ageBand = function (birthDate) {
+    if (!birthDate) return "current";
+    var dob = new Date(birthDate + "T00:00:00");
+    if (isNaN(dob.getTime())) return "current";
+    var now = new Date();
+    var age = now.getFullYear() - dob.getFullYear();
+    var m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+    return age < 12 ? "alive" : "current";
+  };
+  function applyAgeBand() {
+    var band = window.BOLK_ageBand(identity && identity.birthDate);
+    document.body.setAttribute("data-band", band);
+    var link = document.getElementById("bolkAliveCss");
+    if (band === "alive" && !link) {
+      link = document.createElement("link");
+      link.id = "bolkAliveCss";
+      link.rel = "stylesheet";
+      link.href = "classroom-alive.css?v=20261224a";
+      document.head.appendChild(link);
+    } else if (band !== "alive" && link) {
+      link.remove();
+    }
+  }
   function setIdentity(name, birthDate, keyOverride) {
     autoResolved = false;
     identity = { name: name, birthDate: birthDate, key: keyOverride || keyOf(name, birthDate) };
     prof(); save();
+    applyAgeBand();
     renderPicker(); renderSummary(); renderPath(); closeLesson();
     if (window.BOLK_setYeshivaProfile) window.BOLK_setYeshivaProfile(name, birthDate);
     if (window.BOLK_onProfileChange) window.BOLK_onProfileChange();
