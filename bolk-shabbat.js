@@ -42,7 +42,7 @@
     'Asia/Tel_Aviv': [32.08, 34.78], 'Australia/Sydney': [-33.87, 151.21]
   };
 
-  var forced = null;
+  var forced = null, forcedWindow = null;
   try {
     var q = new URLSearchParams(location.search).get('shabbat');
     if (q === 'open' || q === 'warn' || q === 'closed') forced = q;
@@ -92,14 +92,22 @@
   }
 
   /* ---------- session ending ---------- */
-  var sb = null;
-  function endSessions() {
+  var sb = null, sessionsEndedFor = null, signInGuardArmed = false;
+  function endSessions(w) {
+    var key = w ? String(w.end) : 'forced';
+    if (sessionsEndedFor === key) return;      /* once per closing, never per tick */
+    sessionsEndedFor = key;
     try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
     try {
       if (window.supabase && window.supabase.createClient) {
         if (!sb) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-        sb.auth.signOut().catch(function () {});
-        sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_IN') sb.auth.signOut().catch(function () {}); });
+        sb.auth.getSession().then(function (res) {
+          if (res && res.data && res.data.session) sb.auth.signOut().catch(function () {});
+        }).catch(function () {});
+        if (!signInGuardArmed) {
+          signInGuardArmed = true;
+          sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_IN' && veilUp) sb.auth.signOut().catch(function () {}); });
+        }
       }
     } catch (e) {}
   }
@@ -121,9 +129,12 @@
     var s = document.createElement('style'); s.id = 'bolk-shabbat-css'; s.textContent = CSS;
     (document.head || document.documentElement).appendChild(s);
   }
+  var veilUp = false, veilEndShown = null;
   function showVeil(w) {
     addCss();
-    endSessions();
+    endSessions(w);
+    if (veilUp && w && veilEndShown === w.end && document.getElementById('bolk-shabbat-veil')) return;
+    veilUp = true; veilEndShown = w ? w.end : null;
     var veil = document.getElementById('bolk-shabbat-veil');
     if (!veil) {
       veil = document.createElement('div'); veil.id = 'bolk-shabbat-veil';
@@ -146,6 +157,7 @@
     document.title = 'Shabbat Shalom — Book of Life Kids is resting';
   }
   function hideVeil() {
+    veilUp = false; veilEndShown = null;
     var v = document.getElementById('bolk-shabbat-veil');
     if (v) v.remove();
   }
@@ -183,7 +195,10 @@
       if (now >= w.start && now < w.end) cur = w;
       if (w.start > now && (!next || w.start < next.start)) next = w;
     });
-    if (forced === 'closed') { showVeil(cur || { end: now + 3600000, parsha: '' }); return; }
+    if (forced === 'closed') {
+      if (!forcedWindow) forcedWindow = { end: now + 3600000, parsha: '' };
+      showVeil(cur || forcedWindow); return;
+    }
     if (forced === 'warn') { showWarn({ start: now + 30 * 60000 }, now); return; }
     if (forced === 'open') { hideVeil(); hideWarn(); return; }
     if (cur) { showVeil(cur); return; }
