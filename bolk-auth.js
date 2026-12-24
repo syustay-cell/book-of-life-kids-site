@@ -319,7 +319,7 @@
     if (!body || !state.user) return;
     body.innerHTML = '<p class="bolk-note" style="text-align:left">Loading progress…</p>';
     Promise.all([
-      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).order('created_at'),
+      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).is('removed_at', null).order('created_at'),
       sb.rpc('classroom_pull_all'),
       window.BOLK.myScores(),
       lettersData()
@@ -484,7 +484,7 @@
        Shown once (the choice is remembered on the profile). */
     if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && !state.kidsPitchDone && !state.kidsPitchPending) {
       state.kidsPitchPending = true;
-      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).limit(1).then(function (r) {
+      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).limit(1).then(function (r) {
         state.kidsPitchPending = false;
         state.kidsPitchDone = true;
         if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
@@ -981,10 +981,20 @@
       var raw = localStorage.getItem('bolkClassroomSite.v2');
       var store = raw ? JSON.parse(raw) : {};
       if (!store.profiles) store.profiles = {};
+      /* A removed child keeps the local record (Restore brings it back)
+         but leaves the classroom's switcher. Removed rows go first, so a
+         child removed and then added again counts as active. */
       rows.forEach(function (k) {
+        if (!k.removed_at) return;
+        var gone = store.profiles[(k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')];
+        if (gone) gone.removed = true;
+      });
+      rows.forEach(function (k) {
+        if (k.removed_at) return;
         var key = k.is_parent ? 'parent' : ((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''));
         var rec = store.profiles[key];
         if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
+        delete rec.removed;
         rec.name = k.name || rec.name;
         if (k.teacher) rec.teacher = k.teacher;
         if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
@@ -1004,7 +1014,7 @@
           }
         });
       }
-      if (!store.lastKey || !store.profiles[store.lastKey]) store.lastKey = 'parent';
+      if (!store.lastKey || !store.profiles[store.lastKey] || store.profiles[store.lastKey].removed) store.lastKey = 'parent';
       localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
     } catch (e) {}
   }
@@ -1105,6 +1115,26 @@
     top.innerHTML = html;
   }
 
+  /* Recently removed children (2026-12-23): removal keeps the record for
+     30 days, restorable with one tap. Their paid books never leave Your
+     Books — the books list reads by account, not by the child row, and
+     the database never cascades a child delete onto a book. */
+  function removedKidsHTML(removedKids) {
+    if (!removedKids || !removedKids.length) return '';
+    var rows = removedKids.map(function (k) {
+      var until = '';
+      try {
+        var t = new Date(k.removed_at).getTime() + 30 * 864e5;
+        until = ' · restorable until ' + new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (e) {}
+      return '<div class="bolk-row" data-removed-child="' + esc(k.id) + '"><span><strong>' + esc(k.name) + '</strong>' + esc(until) + '</span>'
+        + '<button type="button" class="bolk-btn small" data-restore-child="' + esc(k.id) + '">↩ Restore</button></div>';
+    }).join('');
+    return '<div class="bolk-dd-sec" id="bolk-removed-children">'
+      + '<p class="bolk-note" style="text-align:left">Recently removed — kept for 30 days. Tap Restore to bring them back.</p>'
+      + rows + '</div>';
+  }
+
   function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
@@ -1130,8 +1160,15 @@
           totals[s.child_key].games += 1;
         });
         var list = $('bolk-children-list');
-        var parentRow = null, kidRows = [];
-        (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
+        var parentRow = null, kidRows = [], removedKids = [];
+        (r.data || []).forEach(function (k) {
+          if (k.is_parent) parentRow = k;
+          else if (k.removed_at) {
+            /* Past 30 days Restore is refused, so the row is not offered. */
+            if (new Date(k.removed_at).getTime() + 30 * 864e5 > Date.now()) removedKids.push(k);
+          }
+          else kidRows.push(k);
+        });
         lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
         if (r.error || !kidRows.length) {
@@ -1148,7 +1185,7 @@
             if (rb) rb.addEventListener('click', function () { renderChildren(); });
             return;
           }
-          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML();
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML() + removedKidsHTML(removedKids);
           renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
           wireKidKeys();
           wireProgressDoor();
@@ -1172,7 +1209,7 @@
           return '<div class="bolk-child" id="bolk-child-' + k.id + '">' + av + '<span class="nm">' + line + '</span>'
             + '<button type="button" class="bolk-child-remove" data-remove-child="' + k.id + '" aria-label="Remove ' + esc(nm) + '">Remove</button></div>'
             + kidKeyBox(k, linkByChild[k.id] || null);
-        }).join('') + progressDoorHTML();
+        }).join('') + progressDoorHTML() + removedKidsHTML(removedKids);
         wireKidKeys();
         wireProgressDoor();
         renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
@@ -1437,7 +1474,12 @@
     });
   });
 
+  /* Every sign-out ends in a page reload (2026-12-24), so nothing the
+     last family saw (names, referral link, children, gifts) can reach
+     the next family that signs in on this browser. */
+  var loggingOut = false;
   $('bolk-logout').addEventListener('click', function () {
+    loggingOut = true; /* reload below, after the device stores are wiped */
     sb.auth.signOut().then(function () {
       state.user = null; state.profile = null; state.membership = null;
       state.kidsPitchDone = false; state.kidsPitchPending = false;
@@ -1458,7 +1500,7 @@
          SIGNED_OUT reload in onAuthStateChange below. */
       clearMembershipMarking();
       setCorner(); closePanel();
-      if (/classroom\.html/.test(window.location.pathname)) window.location.reload();
+      window.location.reload();
     });
   });
 
@@ -1579,7 +1621,7 @@
   function myChildren() {
     if (!state.user) return Promise.resolve([]);
     return sb.from('children').select('id,name,lane,birth_date')
-      .eq('parent_id', state.user.id).eq('is_parent', false).order('created_at')
+      .eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
       .then(function (r) { return (r && r.data) || []; });
   }
 
@@ -1822,13 +1864,12 @@
       var row = null;
       lastKidRows.forEach(function (k) { if (k.id === childId) row = k; });
       var nm = row ? row.name : 'this child';
-      if (!window.confirm('Remove ' + nm + '? Their Golden Key stops working. Their progress is deleted.')) return;
+      if (!window.confirm('Remove ' + nm + '? Their Golden Key pauses, and their record is kept for 30 days so you can restore them with one tap. Their books stay in Your Books. A paid monthly box does not stop by itself: to change your plan, write to hello@bookoflifekids.com.')) return;
       rmBtn.disabled = true;
-      /* Her key dies first, then the profile itself — the parent owns
-         both rows, so the plain client deletes are the whole path. */
-      sb.from('child_links').delete().eq('child_id', childId).then(function () {
-        return sb.from('children').delete().eq('id', childId);
-      }).then(function (r) {
+      /* Soft removal (2026-12-23): the child record is kept for 30 days
+         and is restorable with a tap; paid books stay in Your Books
+         because they belong to the account, not the child row. */
+      sb.rpc('remove_child', { p_child: childId }).then(function (r) {
         if (r && r.error) { alert('Could not remove ' + nm + ': ' + r.error.message); rmBtn.disabled = false; return; }
         if (row) {
           try {
@@ -1836,14 +1877,29 @@
             if (raw) {
               var store = JSON.parse(raw);
               var key = (row.name || '').trim().toLowerCase() + '|' + (row.birth_date || '');
-              if (store.profiles) delete store.profiles[key];
               if (store.lastKey === key) store.lastKey = 'parent';
               localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
             }
           } catch (e) {}
         }
         renderChildren();
-      });
+      }, function () { alert('Could not remove ' + nm + ' just now.'); rmBtn.disabled = false; });
+      return;
+    }
+    var rsBtn = t.closest('[data-restore-child]');
+    if (rsBtn) {
+      var restoreId = rsBtn.getAttribute('data-restore-child');
+      rsBtn.disabled = true;
+      sb.rpc('restore_child', { p_child: restoreId }).then(function (r) {
+        if (r && r.error) { alert('Could not restore this child: ' + r.error.message); rsBtn.disabled = false; return; }
+        var out = r && r.data;
+        if (out && out.restored === false) {
+          alert(out.reason === 'window_expired' ? 'The 30-day restore window has passed.' : 'Could not restore this child just now.');
+          rsBtn.disabled = false;
+          return;
+        }
+        renderChildren();
+      }, function () { alert('Could not restore this child just now.'); rsBtn.disabled = false; });
     }
   });
 
@@ -1938,13 +1994,9 @@
       setCorner();
       if (event === 'SIGNED_OUT') {
         try { localStorage.removeItem(WELCOME_KEY); } catch (e) {}
-        /* membership.html reads its session exactly once, at boot,
-           through its own getSession() — its calculator (children by
-           name vs. the signed-out count stepper) can only re-render
-           by booting again. Same remedy the Classroom page already
-           gets on logout: reload, and the page comes back in its
-           signed-out presentation, badges and strip already gone. */
-        if (/membership\.html/.test(window.location.pathname)) window.location.reload();
+        /* Signed out from another tab, or the session ended: reload
+           here too. The Log out button does its own reload. */
+        if (!loggingOut) window.location.reload();
       }
     }
   });
