@@ -190,11 +190,10 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 .helper-slot{ width:100%; height:100%; }
 /* ---------- the living helper (2026-12-23) ---------- */
 @media (max-width:640px){ .menachem-card{ flex-direction:column; text-align:center; } }
-.helper-master{ position:fixed; top:.55rem; right:.7rem; z-index:999; display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:0 .7rem; border:0; border-radius:999px; background:#fffaf0; color:#3a2a18; font:800 .95rem Nunito,sans-serif; cursor:pointer; box-shadow:0 1px 6px rgba(120,85,20,.25); }
+.helper-master{ position:fixed; top:3rem; right:.7rem; z-index:999; display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:0 .7rem; border:0; border-radius:999px; background:#fffaf0; color:#3a2a18; font:800 .95rem Nunito,sans-serif; cursor:pointer; box-shadow:0 1px 6px rgba(120,85,20,.25); }
 .helper-master i{ width:44px; height:26px; border-radius:13px; background:#c9b899; position:relative; transition:background .2s; }
 .helper-master i:after{ content:""; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
 .helper-master[aria-checked="true"] i{ background:#256b4c; } .helper-master[aria-checked="true"] i:after{ transform:translateX(18px); }
-.bh-mark{ padding-right:9.5rem !important; }
 /* him */
 .helper{z-index:30;transform-origin:0 0;pointer-events:none;top:0;left:0;opacity:0;transition:opacity .35s}
 .helper.ready{opacity:1}.h-in{position:absolute;inset:0;transform-origin:0 0}.h-in canvas,.h-still{width:100%;height:100%;display:block}
