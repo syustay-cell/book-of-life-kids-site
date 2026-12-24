@@ -1398,7 +1398,10 @@
   function bolkCheckFullPrint(){
     if (bolkFull !== null) return Promise.resolve(bolkFull);
     try {
-      if (!window.BOLK || !window.BOLK.client || !window.BOLK.getProfile || !window.BOLK.getProfile()){ bolkFull = false; return Promise.resolve(false); }
+      var prof = (window.BOLK && window.BOLK.getProfile) ? window.BOLK.getProfile() : null;
+      /* The owner does not pay: owner role = full print, no memberships query. */
+      if (prof && prof.role === 'owner'){ bolkFull = true; return Promise.resolve(true); }
+      if (!window.BOLK || !window.BOLK.client || !prof){ bolkFull = false; return Promise.resolve(false); }
       var sb = window.BOLK.client;
       return sb.auth.getUser().then(function(u){
         var user = u && u.data ? u.data.user : null;
