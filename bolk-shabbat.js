@@ -1,0 +1,223 @@
+/* Book of Life Kids — Shomer Shabbat gate (bolk-shabbat.js)
+ *
+ * Serg's ruling (2026-12-24): the doors close for Shabbat and Yom Tov.
+ * WHY, in his words: "I don't want someone recording himself on Shabbat,
+ * sending it to the rabbi, and the rabbi sees the time he did it was on
+ * Shabbat. It's wrong — I caught a sin." No access, no recording,
+ * no timestamp, no sin caught.
+ *
+ * Mechanism (plan: SHOMER-SHABBAT-READING-PRINT-FULL-PLAN-2026-12-24, Part 3.9):
+ *  - A timer driven by Hebcal times (candle-lighting -> Havdalah, Yom Tov
+ *    included), following EACH VISITOR'S OWN location.
+ *  - Warning window: from 60 minutes before closing, an in-site notice
+ *    every 10 minutes that the doors are about to close.
+ *  - Closed: member login is shut, active sessions are signed out at the
+ *    closing moment and on any page load during the window, kid-key
+ *    sessions end too, and the sleeping screen covers the site.
+ *  - Reopen: at Shabbat/Yom Tov out, the doors open and a notification
+ *    goes out on-site that the doors are open again.
+ * Enforcement lives in the site's own front door (login + session layer) —
+ * a real lock for every normal visitor. The gate includes the owner
+ * (standing law), like the email-verification gate.
+ *
+ * Proof hooks (append to any page URL): ?shabbat=open | ?shabbat=warn |
+ * ?shabbat=closed forces a state for testing, with a synthetic window.
+ */
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://brtflcjxriwpdgrmiflm.supabase.co';
+  var SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YsETejfKxXPakgipzksVvQ_Mmo7ewnO';
+  var WARN_MS = 60 * 60 * 1000;          /* warnings begin 60 min before close */
+  var TICK_MS = 30 * 1000;               /* state re-check cadence */
+  var CACHE_KEY = 'bolkShabbat.v1';      /* cached windows for THIS location */
+  var REOPEN_KEY = 'bolkShabbat.reopenedFor';
+  var DEFAULTS = { lat: 40.787, lon: -73.328 }; /* Dix Hills, NY fallback */
+  var TZ_COORDS = {
+    'America/New_York': [40.787, -73.328], 'America/Detroit': [42.33, -83.05],
+    'America/Chicago': [41.88, -87.63], 'America/Denver': [39.74, -104.99],
+    'America/Phoenix': [33.45, -112.07], 'America/Los_Angeles': [34.05, -118.24],
+    'America/Anchorage': [61.22, -149.9], 'Pacific/Honolulu': [21.31, -157.86],
+    'America/Toronto': [43.65, -79.38], 'Europe/London': [51.51, -0.13],
+    'Europe/Paris': [48.85, 2.35], 'Asia/Jerusalem': [31.78, 35.21],
+    'Asia/Tel_Aviv': [32.08, 34.78], 'Australia/Sydney': [-33.87, 151.21]
+  };
+
+  var forced = null;
+  try {
+    var q = new URLSearchParams(location.search).get('shabbat');
+    if (q === 'open' || q === 'warn' || q === 'closed') forced = q;
+  } catch (e) {}
+
+  function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch (e) { return 'America/New_York'; } }
+  function coords() {
+    var z = TZ_COORDS[tz()];
+    return z ? { lat: z[0], lon: z[1] } : DEFAULTS;
+  }
+  function fmtTime(d) {
+    try { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return d.toLocaleTimeString(); }
+  }
+  function fmtDayTime(d) {
+    try { return d.toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit' }); } catch (e) { return fmtTime(d); }
+  }
+
+  /* ---------- windows (Hebcal candle-lighting -> havdalah pairs) ---------- */
+  function loadCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.tz === tz() && (Date.now() - c.at) < 12 * 3600 * 1000) return c.windows;
+    } catch (e) {}
+    return null;
+  }
+  function saveCache(windows) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ tz: tz(), at: Date.now(), windows: windows })); } catch (e) {}
+  }
+  function fetchWindows(lat, lon) {
+    var now = new Date();
+    var start = new Date(now.getTime() - 24 * 3600 * 1000);
+    var end = new Date(now.getTime() + 45 * 24 * 3600 * 1000);
+    function iso(d) { return d.toISOString().slice(0, 10); }
+    var url = 'https://www.hebcal.com/hebcal?cfg=json&v=1&start=' + iso(start) + '&end=' + iso(end) +
+      '&c=on&maj=on&tzid=' + encodeURIComponent(tz()) + '&latitude=' + lat + '&longitude=' + lon;
+    return fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+      var items = (data && data.items) || [];
+      var windows = [], open = null, parsha = '';
+      items.forEach(function (it) { if (it.category === 'parashat') parsha = it.title || parsha; });
+      items.forEach(function (it) {
+        if (it.category === 'candles') open = { start: new Date(it.date).getTime(), title: it.title || '', parsha: parsha };
+        if (it.category === 'havdalah' && open) { open.end = new Date(it.date).getTime(); windows.push(open); open = null; }
+      });
+      saveCache(windows);
+      return windows;
+    }).catch(function () { return loadCache() || []; });
+  }
+
+  /* ---------- session ending ---------- */
+  var sb = null;
+  function endSessions() {
+    try { sessionStorage.removeItem('bolkKid'); } catch (e) {}
+    try {
+      if (window.supabase && window.supabase.createClient) {
+        if (!sb) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        sb.auth.signOut().catch(function () {});
+        sb.auth.onAuthStateChange(function (evt) { if (evt === 'SIGNED_IN') sb.auth.signOut().catch(function () {}); });
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- UI ---------- */
+  var CSS = [
+    '#bolk-shabbat-veil{position:fixed;inset:0;z-index:200000;background:#1d2b53;background:linear-gradient(180deg,#141f42,#1d2b53 55%,#2a3560);color:#f7ecd2;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem}',
+    '#bolk-shabbat-veil .moon{font-size:3.2rem;line-height:1}',
+    '#bolk-shabbat-veil h1{font-size:1.9rem;margin:.6rem 0 .2rem;color:#f7ecd2}',
+    '#bolk-shabbat-veil .parsha{color:#d9b45b;font-weight:800;margin:.2rem 0 .8rem}',
+    '#bolk-shabbat-veil p{max-width:34rem;margin:.45rem auto;line-height:1.55}',
+    '#bolk-shabbat-veil .facts{opacity:.85;font-size:.92rem;margin-top:1rem}',
+    '#bolk-shabbat-veil .back{font-weight:800;color:#d9b45b;margin-top:.4rem}',
+    '#bolk-shabbat-warn{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:199999;background:#f7ecd2;color:#6b4f26;border:2px solid #b8860b;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;max-width:min(92vw,34rem);text-align:center}',
+    '#bolk-shabbat-toast{position:fixed;left:50%;transform:translateX(-50%);top:1rem;z-index:199999;background:#2e9e5b;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;max-width:min(92vw,34rem);text-align:center}'
+  ].join('\n');
+  function addCss() {
+    if (document.getElementById('bolk-shabbat-css')) return;
+    var s = document.createElement('style'); s.id = 'bolk-shabbat-css'; s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  function showVeil(w) {
+    addCss();
+    endSessions();
+    var veil = document.getElementById('bolk-shabbat-veil');
+    if (!veil) {
+      veil = document.createElement('div'); veil.id = 'bolk-shabbat-veil';
+      document.body.appendChild(veil);
+    }
+    var when = w ? new Date(w.end) : null;
+    var loc = '';
+    try {
+      loc = 'You are seeing this for <b>' + tz().replace(/_/g, ' ') + '</b> · your time now: <b>' +
+        new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + '</b>';
+    } catch (e) {}
+    veil.innerHTML =
+      '<div><div class="moon" aria-hidden="true">🌙</div>' +
+      '<h1>Shabbat Shalom</h1>' +
+      (w && w.parsha ? '<div class="parsha">' + w.parsha + '</div>' : '') +
+      '<p><b>I&rsquo;m sorry, this app can&rsquo;t be used at this time.</b></p>' +
+      '<p>It is Shabbat, and Book of Life Kids is Shomer Shabbat — our app rests, just like we do. Reading, learning, and playing here pause until Shabbat ends. Families print their pages before Shabbat, and we&rsquo;ll see you right after.</p>' +
+      (when ? '<p class="back">We&rsquo;ll be back at ' + fmtDayTime(when) + '.</p>' : '') +
+      '<p class="facts">' + loc + '</p></div>';
+    document.title = 'Shabbat Shalom — Book of Life Kids is resting';
+  }
+  function hideVeil() {
+    var v = document.getElementById('bolk-shabbat-veil');
+    if (v) v.remove();
+  }
+  var lastWarnSlot = -1;
+  function showWarn(w, now) {
+    addCss();
+    var minsLeft = Math.max(1, Math.round((w.start - now) / 60000));
+    var slot = Math.floor((w.start - now) / (10 * 60 * 1000));
+    var el = document.getElementById('bolk-shabbat-warn');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'bolk-shabbat-warn';
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '🌙 Shabbat is coming — the doors close at ' + fmtTime(new Date(w.start)) +
+      ' (in about ' + minsLeft + ' minutes). Finish up, and print anything your family needs for Shabbat.';
+    if (slot !== lastWarnSlot) {           /* the every-10-minutes notification beat */
+      lastWarnSlot = slot;
+      try { document.title = '🌙 Closing at ' + fmtTime(new Date(w.start)) + ' — Book of Life Kids'; } catch (e) {}
+    }
+  }
+  function hideWarn() { var el = document.getElementById('bolk-shabbat-warn'); if (el) el.remove(); }
+  function showReopened() {
+    addCss();
+    if (document.getElementById('bolk-shabbat-toast')) return;
+    var t = document.createElement('div'); t.id = 'bolk-shabbat-toast';
+    t.textContent = '✨ Shabbat is out — the doors are open again. Welcome back!';
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 12000);
+  }
+
+  /* ---------- state machine ---------- */
+  function applyState(windows, now) {
+    var cur = null, next = null;
+    windows.forEach(function (w) {
+      if (now >= w.start && now < w.end) cur = w;
+      if (w.start > now && (!next || w.start < next.start)) next = w;
+    });
+    if (forced === 'closed') { showVeil(cur || { end: now + 3600000, parsha: '' }); return; }
+    if (forced === 'warn') { showWarn({ start: now + 30 * 60000 }, now); return; }
+    if (forced === 'open') { hideVeil(); hideWarn(); return; }
+    if (cur) { showVeil(cur); return; }
+    hideVeil();
+    /* reopened since last visit? */
+    try {
+      var lastEnd = 0;
+      windows.forEach(function (w) { if (w.end <= now && w.end > lastEnd) lastEnd = w.end; });
+      if (lastEnd && (now - lastEnd) < 3 * 3600 * 1000 && localStorage.getItem(REOPEN_KEY) !== String(lastEnd)) {
+        localStorage.setItem(REOPEN_KEY, String(lastEnd));
+        showReopened();
+      }
+    } catch (e) {}
+    if (next && (next.start - now) <= WARN_MS) showWarn(next, now); else hideWarn();
+  }
+
+  function run() {
+    var cached = loadCache();
+    if (cached) applyState(cached, Date.now());
+    var c = coords();
+    function refresh(lat, lon) {
+      fetchWindows(lat, lon).then(function (w) { applyState(w, Date.now()); });
+    }
+    refresh(c.lat, c.lon);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        refresh(pos.coords.latitude, pos.coords.longitude);
+      }, function () {}, { timeout: 8000, maximumAge: 3600000 });
+    }
+    setInterval(function () {
+      var w = loadCache();
+      if (w) applyState(w, Date.now());
+    }, TICK_MS);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
