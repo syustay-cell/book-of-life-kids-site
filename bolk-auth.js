@@ -1100,6 +1100,10 @@ $('bolk-login-form').addEventListener('submit', function (e) {
        pops over the Classroom uninvited. PIN setup waits for the
        deliberate tap into that child's management card (Set PIN). */
   }
+  /* The Classroom's own picker and the account switcher are ONE switch
+     (Serg, 2026-12-24): a name picked in the Classroom goes through this
+     same door, so the corner, the panel and the family card all follow. */
+  window.BOLK_switchProfile = setActiveProfile;
 
   /* Family boxes (Serg, 2026-12-23 2:26 PM): every profile — parent first,
      then each child — is a slim one-line strip with a hamburger handle.
@@ -2545,7 +2549,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
       + '#bolk-auth-root .bolk-fam-box.parent{border-color:rgba(184,134,11,.55);background:linear-gradient(180deg,#fffbe9,#fdf3d3)}'
       + '#bolk-auth-root .bolk-fam-head{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;font-family:inherit;font-size:.94rem;font-weight:800;color:#3a2a18;background:transparent;border:none;padding:.5rem .65rem;cursor:pointer}'
       + '#bolk-auth-root .bolk-fam-head .bolk-avatar{width:32px;height:32px;font-size:.95rem;margin:0}'
-      + '#bolk-auth-root .bolk-fam-head .fam-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#bolk-auth-root .bolk-fam-head .fam-line{flex:1;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}'
       + '#bolk-auth-root .bolk-fam-head .fam-stars{flex:0 0 auto;white-space:nowrap}'
       + '#bolk-auth-root .bolk-fam-ham{flex:0 0 auto;font-size:1.15rem;line-height:1;color:#6b4f26;border:1.5px solid #e7dcc0;border-radius:10px;padding:.12rem .4rem;background:#fffdf4}'
       + '#bolk-auth-root .bolk-fam-box.open .bolk-fam-ham{background:#fdf0d0;border-color:#b8860b}'

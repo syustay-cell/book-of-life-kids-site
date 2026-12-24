@@ -123,9 +123,19 @@
     '#bolk-shabbat-veil .back{font-weight:800;color:#d9b45b;margin-top:.4rem}',
     '#bolk-shabbat-warn{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:199999;background:#f7ecd2;color:#6b4f26;border:2px solid #b8860b;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;max-width:min(92vw,34rem);text-align:center}',
     '#bolk-shabbat-toast{position:fixed;left:50%;transform:translateX(-50%);top:1rem;z-index:199999;background:#2e9e5b;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;max-width:min(92vw,34rem);text-align:center}',
-    '#bolk-shabbat-pill{position:fixed;left:.8rem;bottom:.8rem;z-index:99990;background:#f7ecd2;color:#6b4f26;border:1.5px solid #b8860b;border-radius:999px;padding:.38rem .8rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.15);opacity:.92}',
-    '#bolk-shabbat-note{position:fixed;left:.8rem;bottom:3.4rem;z-index:99991;background:rgba(29,43,83,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#f7ecd2;border:1px solid rgba(184,134,11,.65);border-radius:14px;padding:.85rem 1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:.92rem;line-height:1.5;max-width:min(88vw,21rem);box-shadow:0 10px 34px rgba(0,0,0,.35);transition:opacity .5s ease}',
-    '#bolk-shabbat-note.fading{opacity:0}'
+    /* Serg's ruling (2026-12-24): the closing note lives in the ACCOUNT
+       area as a message the member opens. It does not float on the
+       classroom and never sits where the kippah message pops up. */
+    '#bolk-shabbat-account{margin:.9rem 0 .3rem;border:1.5px solid rgba(184,134,11,.55);border-radius:16px;background:linear-gradient(160deg,#1d2b53,#2a3560);color:#f7ecd2;overflow:hidden;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif}',
+    '#bolk-shabbat-account-btn{display:flex;align-items:center;gap:.55rem;width:100%;background:transparent;border:0;color:#f7ecd2;font:800 .95rem Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;padding:.75rem .9rem;cursor:pointer;min-height:48px}',
+    '#bolk-shabbat-account-btn .sa-chev{margin-left:auto;font-style:normal;transition:transform .2s ease}',
+    '#bolk-shabbat-account-btn[aria-expanded="true"] .sa-chev{transform:rotate(180deg)}',
+    '#bolk-shabbat-account-btn:focus-visible{outline:3px solid #d9b45b;outline-offset:-3px}',
+    '#bolk-shabbat-account-msg{padding:0 .9rem .9rem;font-size:.9rem;line-height:1.5;color:#f7ecd2}',
+    '#bolk-shabbat-account-msg[hidden]{display:none}',
+    '#bolk-shabbat-account-msg p{margin:.35rem 0 0}',
+    '#bolk-shabbat-account-msg .sa-when{color:#d9b45b;font-weight:800;margin-top:.5rem}',
+    '#bolk-shabbat-account-msg .sa-when:empty{display:none}'
   ].join('\n');
   function addCss() {
     if (document.getElementById('bolk-shabbat-css')) return;
@@ -192,40 +202,41 @@
   }
 
 
-  /* ---------- the little closing note (open hours only) ---------- */
+  /* ---------- the closing note: lives in the ACCOUNT area (open hours) ---------- */
   var NOTE_TEXT = 'We rest on Shabbat. Book of Life Kids is Shomer Shabbat. When Shabbat or Yom Tov comes in, sign-in closes and the whole site goes to sleep. When it goes out, the doors open again. Print what your family needs before candle-lighting — Shabbat Shalom!';
-  var noteTimer = null;
-  function closeNote() {
-    var n = document.getElementById('bolk-shabbat-note');
-    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
-    if (n) { n.classList.add('fading'); setTimeout(function () { n.remove(); }, 500); }
-    document.removeEventListener('click', noteOutside, true);
+  var lastNext = null;
+  function setAccountWhen(next) {
+    lastNext = next;
+    var w = document.getElementById('bolk-shabbat-account-when');
+    if (!w) return;
+    w.textContent = next ? 'Next closing: ' + fmtDayTime(new Date(next.start)) : '';
   }
-  function noteOutside(e) {
-    var n = document.getElementById('bolk-shabbat-note');
-    if (n && !n.contains(e.target)) closeNote();
-  }
-  function openNote() {
+  function ensureAccountNote() {
     addCss();
-    if (document.getElementById('bolk-shabbat-note')) { closeNote(); return; }
-    var n = document.createElement('div'); n.id = 'bolk-shabbat-note';
-    n.textContent = NOTE_TEXT;
-    document.body.appendChild(n);
-    setTimeout(function () { document.addEventListener('click', noteOutside, true); }, 50);
-    noteTimer = setTimeout(closeNote, 6000);   /* fades away on its own after ~6s */
-  }
-  function showPill() {
-    addCss();
-    if (document.getElementById('bolk-shabbat-pill')) return;
-    var p = document.createElement('button'); p.id = 'bolk-shabbat-pill'; p.type = 'button';
-    p.textContent = '🌙 We close for Shabbat & Yom Tov';
-    p.addEventListener('click', function (e) { e.stopPropagation(); openNote(); });
-    document.body.appendChild(p);
-  }
-  function hidePill() {
-    var p = document.getElementById('bolk-shabbat-pill');
-    if (p) p.remove();
-    closeNote();
+    if (document.getElementById('bolk-shabbat-account')) return;
+    /* Top of the account content, under the sticky name header: the
+       member opens the account and the Shabbat message is right there
+       to open and read. */
+    var view = document.querySelector('[data-view="account"]');
+    if (!view) return;
+    var box = document.createElement('div');
+    box.id = 'bolk-shabbat-account';
+    box.innerHTML =
+      '<button type="button" id="bolk-shabbat-account-btn" aria-expanded="false" aria-controls="bolk-shabbat-account-msg">' +
+      '<span aria-hidden="true">🌙</span><span>Shabbat &amp; Yom Tov</span><i class="sa-chev" aria-hidden="true">▾</i></button>' +
+      '<div id="bolk-shabbat-account-msg" hidden><p>' + NOTE_TEXT + '</p>' +
+      '<p class="sa-when" id="bolk-shabbat-account-when"></p></div>';
+    var after = view.querySelector('#bolk-family-top') || view.querySelector('#bolk-children-list');
+    if (after && after.parentNode === view) view.insertBefore(box, after.nextSibling);
+    else view.insertBefore(box, view.firstChild);
+    var btn = document.getElementById('bolk-shabbat-account-btn');
+    var msg = document.getElementById('bolk-shabbat-account-msg');
+    btn.addEventListener('click', function () {
+      var open = msg.hidden;
+      msg.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    setAccountWhen(lastNext);
   }
 
   /* ---------- state machine ---------- */
@@ -236,14 +247,16 @@
       if (w.start > now && (!next || w.start < next.start)) next = w;
     });
     if (forced === 'closed') {
-      hidePill();
+      ensureAccountNote(); setAccountWhen(null);
       if (!forcedWindow) forcedWindow = { end: now + 3600000, parsha: '' };
       showVeil(cur || forcedWindow); return;
     }
-    if (forced === 'warn') { hidePill(); showWarn({ start: now + 30 * 60000 }, now); return; }
-    if (forced === 'open') { hideVeil(); hideWarn(); showPill(); return; }
-    if (cur) { hidePill(); showVeil(cur); return; }
+    if (forced === 'warn') { ensureAccountNote(); setAccountWhen(null); showWarn({ start: now + 30 * 60000 }, now); return; }
+    if (forced === 'open') { hideVeil(); hideWarn(); ensureAccountNote(); setAccountWhen(next); return; }
+    if (cur) { ensureAccountNote(); setAccountWhen(null); showVeil(cur); return; }
     hideVeil();
+    ensureAccountNote();
+    setAccountWhen(next);
     /* reopened since last visit? */
     try {
       var lastEnd = 0;
@@ -253,10 +266,11 @@
         showReopened();
       }
     } catch (e) {}
-    if (next && (next.start - now) <= WARN_MS) { hidePill(); showWarn(next, now); } else { hideWarn(); showPill(); }
+    if (next && (next.start - now) <= WARN_MS) { showWarn(next, now); } else { hideWarn(); }
   }
 
   function run() {
+    ensureAccountNote();
     var cached = loadCache();
     if (cached) applyState(cached, Date.now());
     var c = coords();
