@@ -192,7 +192,7 @@
       link = document.createElement("link");
       link.id = "bolkAliveCss";
       link.rel = "stylesheet";
-      link.href = "classroom-alive.css?v=20261224e";
+      link.href = "classroom-alive.css?v=20261224f";
       document.head.appendChild(link);
     } else if (band !== "alive" && link) {
       link.remove();
@@ -832,6 +832,19 @@ function syncClassroom() {
   function lockedLine(L, st) {
     var first = identity && !GUEST_LOCK ? (identity.name || "").split(/\s+/)[0] : "";
     var hi = first ? ", " + first : "";
+    /* Space parity: under-12 taps a locked letter and reads the Space
+       "still closed" note under the path (with OK), while the teacher
+       still speaks the line. */
+    if (document.body.getAttribute("data-band") === "alive") {
+      var ln = document.getElementById("aliveLockNote");
+      if (ln) {
+        var kid = first || "this learner";
+        ln.innerHTML = '\ud83d\udd12 ' + L.name + ' is still closed. A letter opens when the letter before it is finished — all five steps and every worksheet in its stack — and its week arrives on ' + kid + '&rsquo;s journey (' + L.name + ' arrives in week ' + aliveWeek(L.order) + '). Letters already started are never locked. <button type="button" onclick="this.parentNode.hidden=true">OK</button>';
+        ln.hidden = false;
+        var tapped = document.querySelector('#letterPath .tile.coming[data-order="' + L.order + '"]');
+        if (tapped) { tapped.classList.remove("al-shake"); void tapped.offsetWidth; tapped.classList.add("al-shake"); }
+      }
+    }
     if (st.reason === "week") {
       var rec = prof();
       var cur = currentOpenLetter(rec, paceFor(rec));
@@ -997,6 +1010,8 @@ function syncClassroom() {
     var rec = prof();
     var pace = paceFor(rec);
     var alive = document.body.getAttribute("data-band") === "alive";
+    var lockNote = document.getElementById("aliveLockNote");
+    if (lockNote) { lockNote.hidden = true; lockNote.innerHTML = ""; }
     renderAliveHeader();
     pathEl.innerHTML = "";
     var aliveNext = null;
@@ -1019,6 +1034,7 @@ function syncClassroom() {
         btn.setAttribute("aria-label", "Letter " + L.name + " — coming. " + (st.reason === "week" ? "Opens the week of " + st.opens + "." : "Opens when " + st.prev.name + " is finished."));
         if (alive) {
           btn.className = "tile coming alive-locked";
+          btn.setAttribute("data-order", String(L.order));
           btn.innerHTML = '<span class="al-lock"><span class="al-ghost hebrew" lang="he" aria-hidden="true" style="--lc:' + (L.color || "#a08a74") + '">' + L.glyph + '</span>' +
             '<span class="al-lock-in"><svg class="al-lock-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3H9z"/></svg><span class="al-week">Week ' + aliveWeek(L.order) + '</span></span></span>' +
             '<span class="tname">' + L.name + '</span>' +

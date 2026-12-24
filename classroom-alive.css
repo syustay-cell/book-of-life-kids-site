@@ -79,7 +79,7 @@ body[data-band="alive"] .menachem-card.speaking {
  * they land. */
 @keyframes bolk-alive-bob {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
+  50% { transform: translateY(-4px); }
 }
 @keyframes bolk-alive-star-pop {
   0% { transform: scale(0.6); }
@@ -106,7 +106,7 @@ body[data-band="alive"] .path .tile {
   border: 2.5px solid #e0a23a;
   border-radius: 22px;
   box-shadow: 0 5px 0 #e9cf9a, 0 10px 18px rgba(184, 134, 11, 0.2);
-  animation: bolk-alive-bob 3.8s ease-in-out infinite;
+  animation: bolk-alive-bob 2.4s ease-in-out infinite;
 }
 body[data-band="alive"] .path .tile:nth-child(2n) {
   animation-delay: -1.9s;
@@ -233,7 +233,7 @@ body[data-band="alive"] .path .tile.alive-card {
   border-radius: 20px;
   padding: .55rem .2rem .5rem;
   box-shadow: 0 3px 0 rgba(46, 158, 91, .22), 0 8px 14px rgba(107, 79, 38, .10);
-  animation: bolk-alive-bob 3.8s ease-in-out infinite;
+  animation: bolk-alive-bob 2.4s ease-in-out infinite;
   overflow: visible;
 }
 body[data-band="alive"] .path .tile.alive-card.mastered {
@@ -435,6 +435,77 @@ body[data-band="alive"] .path .tile.alive-locked .coming-note {
 }
 body[data-band="alive"] .path .tile.alive-locked .al-stars.off { font-size: .86rem; }
 
+/* Space board parity (2026-12-24): eyes blink like the Space letter
+ * characters (letter-blink 4.8s); stars pop when they land (star-pop
+ * 0.45s); finished / mastered / NEXT cards carry the Space ring states;
+ * locked cards are dashed and dimmed; wide screens use the Space
+ * 6-column path. Scoped to the alive band. */
+@keyframes bolk-alive-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93.5% { transform: scaleY(0.08); }
+  97% { transform: scaleY(1); }
+}
+@keyframes bolk-alive-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+body[data-band="alive"] .al-eyes {
+  transform-origin: center;
+  animation: bolk-alive-blink 4.8s ease-in-out infinite;
+}
+body[data-band="alive"] .al-stars {
+  animation: bolk-alive-star-pop 0.45s ease-out;
+}
+body[data-band="alive"] .path .tile.alive-card.mastered { border-color: #22c55e; }
+body[data-band="alive"] .path .tile.alive-card.finished {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, .35), 0 3px 0 rgba(22, 163, 74, .25), 0 8px 14px rgba(107, 79, 38, .10);
+}
+body[data-band="alive"] .path .tile.alive-card.next {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .55), 0 3px 0 rgba(200, 120, 10, .25), 0 8px 14px rgba(107, 79, 38, .12);
+}
+body[data-band="alive"] .path .tile.alive-locked {
+  border: 1.5px dashed #d9c7a6;
+  opacity: .78;
+}
+body[data-band="alive"] .path .tile.alive-locked .al-ghost { opacity: .42; filter: grayscale(.4); }
+body[data-band="alive"] .path .tile.alive-locked.al-shake { animation: bolk-alive-shake 0.4s ease-in-out; }
+@media (min-width: 640px) {
+  body[data-band="alive"] .path {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 760px;
+    gap: .9rem .7rem;
+  }
+  body[data-band="alive"] .alive-header { max-width: 760px; }
+}
+
+/* The Space "still closed" note under the path (tap a locked letter). */
+body[data-band="alive"] .alive-lock-note {
+  max-width: 760px;
+  margin: .85rem auto 0;
+  padding: .8rem 1rem;
+  border-radius: 18px;
+  background: #fff7e0;
+  border: 1.5px solid #f3e3c2;
+  color: #3f2d1e;
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1.4;
+}
+body[data-band="alive"] .alive-lock-note button {
+  margin-left: .5rem;
+  padding: .2rem .85rem;
+  min-height: 0;
+  border-radius: 999px;
+  border: 1.5px solid #f3e3c2;
+  background: #fffdf7;
+  color: #6b4f26;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* Small phones: keep 4 columns and readable cards */
 @media (max-width: 420px) {
   body[data-band="alive"] .path { gap: .55rem .4rem; }
@@ -449,5 +520,9 @@ body[data-band="alive"] .path .tile.alive-locked .al-stars.off { font-size: .86r
   body[data-band="alive"] .al-done { font-size: .62rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-band="alive"] .al-glyph { animation: none; }
+  body[data-band="alive"] .al-glyph,
+  body[data-band="alive"] .al-eyes,
+  body[data-band="alive"] .al-stars,
+  body[data-band="alive"] .path .tile.alive-card,
+  body[data-band="alive"] .path .tile.alive-locked.al-shake { animation: none; }
 }
