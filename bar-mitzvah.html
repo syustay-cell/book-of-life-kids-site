@@ -50,7 +50,8 @@
 </style>
 <style>
   .bm-form{max-width:640px;margin:0 auto}
-  .bm-form label{display:block;font-weight:bold;margin:1.1rem 0 .45rem;font-size:1.05rem}
+  .bm-form label{display:block;font-weight:bold;margin:.85rem 0 .4rem;font-size:1.05rem}
+  .bm-form > label:first-child{margin-top:0}
   .bm-form input[type="date"],.bm-form input[type="time"]{width:100%;font-size:1.15rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px}
   .sunmoon{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
   .sunmoon button{font-family:inherit;font-size:1.05rem;padding:.9rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-height:60px}
@@ -59,8 +60,15 @@
   .exact-toggle button{background:none;border:none;color:var(--gold);font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:underline;padding:.3rem 0}
   .fineprint{font-size:.9rem;color:#6b4f26;margin-top:.6rem}
   .bm-form input[type="text"]{width:100%;font-size:1.15rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px}
-  .when-pics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:.8rem .6rem}
-  .when-pics svg{width:104px;max-width:100%;height:auto;display:block;border-radius:8px}
+  .when-pics button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.55rem .5rem}
+  .when-pics svg{width:68px;max-width:100%;height:auto;display:block;border-radius:8px}
+  .intro-more-sec{padding:.4rem 0 .2rem}
+  .intro-more{max-width:680px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.6rem .95rem}
+  .intro-more summary{cursor:pointer;font-weight:800;color:#6b4f26;font-size:1rem;list-style:none;display:flex;align-items:center;gap:.45rem}
+  .intro-more summary::-webkit-details-marker{display:none}
+  .intro-more summary::before{content:"▾";color:var(--gold);font-size:.9rem;transition:transform .2s ease}
+  .intro-more[open] summary::before{transform:rotate(180deg)}
+  .intro-more .intro-copy{font-size:1rem;margin:.7rem auto 0;text-align:left}
   .when-label{font-weight:800}
   .place-wrap{position:relative}
   .place-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#fffdf4;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(120,85,20,.22);list-style:none;margin:0;padding:.3rem;max-height:264px;overflow:auto;text-align:left}
@@ -89,21 +97,35 @@
   .stage p{font-size:.95rem}
   .stepnum{display:inline-block;background:var(--gold);color:#fff;font-size:.75rem;font-weight:bold;letter-spacing:.08em;padding:.15rem .55rem;border-radius:999px;margin-bottom:.45rem}
   .ladder{max-width:760px;margin:0 auto}
-  .aliyah{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 6px 24px rgba(120,85,20,.12);margin-bottom:.9rem}
-  .aliyah h3{font-size:1.15rem}
-  .aliyah .range{color:var(--gold);font-size:1.05rem;margin:.15rem 0 .6rem}
-  .aliyah ol{list-style:none;counter-reset:stg}
+  /* Aliyah sliding boxes (Serg, 2026-12-24): every Aliyah starts
+     minimized; tap it and it slides open in full; tap again and it
+     rolls shut. One open at a time, like the family boxes. The handle
+     is the same three little lines (☰) as the family boxes, sitting
+     bottom-right, with no button chrome — just the lines. */
+  .aliyah{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;box-shadow:0 6px 24px rgba(120,85,20,.12);margin-bottom:.7rem;overflow:hidden}
+  .aliyah-head{display:block;position:relative;width:100%;text-align:left;font-family:inherit;color:inherit;background:transparent;border:none;cursor:pointer;padding:.85rem 1.15rem 1.15rem}
+  .aliyah-head .aliyah-title{display:block;font-weight:800;font-size:1.15rem;line-height:1.35;padding-right:2.6rem}
+  .aliyah-head .range{display:block;color:var(--gold);font-size:1.05rem;margin:.1rem 0 0}
+  .aliyah-ham{position:absolute;right:.85rem;bottom:.25rem;font-size:1.15rem;line-height:1;color:#6b4f26;letter-spacing:-.06em;transition:color .2s ease}
+  .aliyah.open .aliyah-ham{color:var(--gold)}
+  .aliyah-head:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:12px}
+  .aliyah-body{display:none;padding:.15rem 1.3rem 1rem;border-top:1px dashed var(--line)}
+  .aliyah.open .aliyah-body{display:block;animation:famRoll .2s ease}
+  @keyframes famRoll{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  .aliyah ol{list-style:none;counter-reset:stg;margin-top:.35rem}
   .aliyah li{padding:.28rem 0 .28rem 0;font-size:.98rem;border-top:1px dashed var(--line)}
   .aliyah li:first-child{border-top:none}
   .aliyah li strong{color:var(--ink)}
   .hook{max-width:640px;margin:1.4rem auto 0}
-  @media (prefers-reduced-motion: reduce){.reveal.show{animation:none}}
+  @media (prefers-reduced-motion: reduce){.reveal.show{animation:none}.aliyah.open .aliyah-body{animation:none}.aliyah-ham{transition:none}}
 </style>
 <style>
-  .see-parsha-wrap{text-align:center;margin:1.6rem auto 0;max-width:640px}
+  .see-parsha-wrap{text-align:center;margin:1.4rem auto .4rem;max-width:640px}
   .see-parsha-wrap[hidden]{display:none}
-  .parsha-doorway{display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:18px;padding:1.3rem 1.2rem;text-align:center;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:bold;box-shadow:0 10px 30px rgba(120,85,20,.22);animation:doorpulse 2.4s ease-in-out infinite}
-  @keyframes doorpulse{0%,100%{box-shadow:0 8px 28px rgba(120,85,20,.18);transform:scale(1)}50%{box-shadow:0 8px 38px rgba(224,123,42,.45);transform:scale(1.012)}}
+  .parsha-doorway{display:block;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background:linear-gradient(180deg,#fdf6dd,#f3e3b3);border:2px solid var(--gold);border-radius:18px;padding:1.3rem 1.2rem;text-align:center;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:var(--ink);font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:bold;box-shadow:0 10px 30px rgba(120,85,20,.22);animation:doorpulse 3.4s ease-in-out infinite}
+  /* Alive, not a strobe: a calm breathing pulse, same family as the
+     footer number's breathing glow (Serg, 2026-12-24). */
+  @keyframes doorpulse{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(120,85,20,.18),0 0 0 0 rgba(224,123,42,0);border-color:var(--gold)}50%{transform:scale(1.035);box-shadow:0 12px 42px rgba(224,123,42,.55),0 0 0 6px rgba(224,123,42,.14);border-color:var(--flame)}}
   .scroll-overlay{position:fixed;inset:0;background:rgba(58,42,24,.55);display:none;z-index:60;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
   .scroll-overlay.open{display:flex}
   .scroll-sheet{background:linear-gradient(180deg,#fdf6dd,#f7ecd2 12%,#f7ecd2 88%,#eeddb4);border:2px solid var(--gold);border-radius:6px 6px 18px 18px;max-width:760px;width:100%;margin:auto;padding:1.6rem 1.5rem 2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);transform-origin:top center;animation:unroll .55s ease-out}
@@ -131,7 +153,11 @@
   .verse .en{display:block;margin-top:.15rem;font-size:1.02rem}
   body.bigletters .verse .he{font-size:1.8rem}
   body.bigletters .verse .en{font-size:1.2rem}
-  @media print{body>*{display:none}.scroll-overlay{position:static;display:block!important;background:none;padding:0}.scroll-overlay .scroll-sheet{box-shadow:none;animation:none}.scroll-tools,.scroll-close,#scrollScrub{display:none!important}.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.print-first-page .verse{display:none}body.print-first-page .verse.print-page1{display:block}body.print-first-page .aliyah-mark{display:none}body.print-first-page .aliyah-mark.print-page1{display:block}body.print-first-page .print-note{display:block!important}}
+  /* Print states are scoped (2026-12-24): the scroll prints only when its
+     own Print button (or Ctrl+P inside the open overlay) adds
+     body.printing-scroll. The weekend sheet uses body.printing-haftarah
+     in haftarah-print.js, so neither sheet can leak into the other. */
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
 </head>
@@ -158,30 +184,20 @@
 
 <div class="wrap">
 
-  <section id="intro">
-    <div class="kicker">Practice your Bar Mitzvah or Bat Mitzvah Parsha</div>
-    <h2>📖 His Parsha Is Waiting for Him</h2>
-    <div class="intro-copy">
-      <p>Somewhere on the calendar is a Shabbat with his name on it — the week he stands up, opens the sefer Torah, and reads his Parsha out loud, in front of everyone he loves. This is where he finds that Parsha, and practices it piece by piece, the way you climb stairs: one aliyah at a time. For a daughter, everything here works the same way — her Bat Mitzvah, at twelve, with her Parsha.</p>
-      <p>And let's be clear about what this is: <strong>a practice companion that works with his rabbi and teacher — never instead of them.</strong> They guide him. We simply help him practice between lessons, a little at a time, until the words and the tune feel like his own.</p>
-      <p>The words he practices here are the very words in the weekly scroll on our Books page. It is one portion engine with two faces: a reading face for the whole family, and this practice face for the boy or girl getting ready.</p>
-    </div>
-  </section>
-
   <section id="finder">
     <div class="kicker">The Finder</div>
     <h2>🔎 Find Your Parsha</h2>
     <p class="lede">Tell us the day he was born, and we will find his Hebrew birthday, his Bar Mitzvah day, the Parsha he will read, and the seven aliyot that are his to climb.</p>
 
     <form class="card bm-form" id="bm-form" novalidate>
+      <label for="birth-date">When was he born? (regular calendar)</label>
+      <input type="date" id="birth-date" name="birth-date" required>
+
       <label>Who is getting ready?</label>
       <div class="sunmoon" role="group" aria-label="Son or daughter">
         <button type="button" data-who="boy" aria-pressed="true">👦 A son — Bar Mitzvah at 13</button>
         <button type="button" data-who="girl" aria-pressed="false">👧 A daughter — Bat Mitzvah at 12</button>
       </div>
-
-      <label for="birth-date">When was he born? (regular calendar)</label>
-      <input type="date" id="birth-date" name="birth-date" required>
 
       <label>What time of day?</label>
       <div class="sunmoon when-pics" role="group" aria-label="Time of birth">
@@ -218,6 +234,17 @@
     </form>
   </section>
 
+  <section id="intro" class="intro-more-sec">
+    <details class="intro-more">
+      <summary>What this page is — and how it works</summary>
+      <div class="intro-copy">
+      <p>Somewhere on the calendar is a Shabbat with his name on it — the week he stands up, opens the sefer Torah, and reads his Parsha out loud, in front of everyone he loves. This is where he finds that Parsha, and practices it piece by piece, the way you climb stairs: one aliyah at a time. For a daughter, everything here works the same way — her Bat Mitzvah, at twelve, with her Parsha.</p>
+      <p>And let's be clear about what this is: <strong>a practice companion that works with his rabbi and teacher — never instead of them.</strong> They guide him. We simply help him practice between lessons, a little at a time, until the words and the tune feel like his own.</p>
+      <p>The words he practices here are the very words in the weekly scroll on our Books page. It is one portion engine with two faces: a reading face for the whole family, and this practice face for the boy or girl getting ready.</p>
+    </div>
+    </details>
+  </section>
+
   <section class="reveal" id="reveal" aria-live="polite">
     <div class="kicker" id="reveal-kicker">He Was Born On</div>
     <div class="keepsake" id="keepsake">
@@ -232,15 +259,16 @@
     <p class="fact" id="bm-range"></p>
     <p class="small-note">Bar / Bat Mitzvah Parsha by the Diaspora schedule.</p>
 
+  <div class="see-parsha-wrap" id="see-parsha-wrap" hidden>
+    <button class="parsha-doorway" id="seeParshaBtn" type="button">See your Parsha</button>
+    <p id="bmLoginNote" class="center" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.8rem 1rem;font-weight:700">📜 The scroll is free with a free account — log in or create one (the Log in button at the top corner) and your Parsha scroll opens right up. No membership needed.</p>
+  </div>
+
     <h2 style="margin-top:2rem">🪜 <span id="ladder-title">His Practice Ladder</span></h2>
     <p class="lede">Seven aliyot, four steps each. One small climb at a time — that is how a big day gets ready.</p>
     <div class="ladder" id="ladder"></div>
   </section>
 
-  <div class="see-parsha-wrap" id="see-parsha-wrap" hidden>
-    <button class="parsha-doorway" id="seeParshaBtn" type="button">See your Parsha</button>
-    <p id="bmLoginNote" class="center" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.8rem 1rem;font-weight:700">📜 The scroll is free with a free account — log in or create one (the Log in button at the top corner) and your Parsha scroll opens right up. No membership needed.</p>
-  </div>
 
 <style>
   /* ===== Leining practice player (ported from the approved demo):
@@ -946,11 +974,23 @@
         if (!range) return;
         const div = document.createElement('div');
         div.className = 'aliyah';
-        const h = document.createElement('h3');
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'aliyah-head';
+        head.setAttribute('aria-expanded', 'false');
+        const h = document.createElement('span');
+        h.className = 'aliyah-title';
         h.textContent = 'Aliyah ' + (i + 1) + ' · ' + ORDINALS[i] + ' Aliyah';
-        const rg = document.createElement('div');
+        const rg = document.createElement('span');
         rg.className = 'range';
         rg.textContent = range;
+        const ham = document.createElement('span');
+        ham.className = 'aliyah-ham';
+        ham.setAttribute('aria-hidden', 'true');
+        ham.textContent = '☰';
+        head.appendChild(h); head.appendChild(rg); head.appendChild(ham);
+        const body = document.createElement('div');
+        body.className = 'aliyah-body';
         const ol = document.createElement('ol');
         STAGES.forEach(function(st){
           const li = document.createElement('li');
@@ -960,7 +1000,20 @@
           li.appendChild(document.createTextNode(st[1] + '.'));
           ol.appendChild(li);
         });
-        div.appendChild(h); div.appendChild(rg); div.appendChild(ol);
+        body.appendChild(ol);
+        head.addEventListener('click', function(){
+          const wasOpen = div.classList.contains('open');
+          ladder.querySelectorAll('.aliyah.open').forEach(function(other){
+            other.classList.remove('open');
+            const oh = other.querySelector('.aliyah-head');
+            if (oh) oh.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            div.classList.add('open');
+            head.setAttribute('aria-expanded', 'true');
+          }
+        });
+        div.appendChild(head); div.appendChild(body);
         ladder.appendChild(div);
       });
     } else {
@@ -971,6 +1024,7 @@
     }
     const rev = document.getElementById('reveal');
     rev.classList.add('show');
+    try { window.dispatchEvent(new CustomEvent('bolk-parsha-result')); } catch (e) { window.dispatchEvent(new Event('bolk-parsha-result')); }
     rev.scrollIntoView({behavior:'smooth', block:'start'});
   }
 
@@ -1213,10 +1267,11 @@
     var r = readResult();
     if (r) { current = r; wrap.hidden = false; }
   }
-  var revEl = document.getElementById('reveal');
-  if (window.MutationObserver && revEl){
-    new MutationObserver(refresh).observe(revEl, {attributes: true, childList: true, subtree: true, characterData: true});
-  }
+  /* The result reveal is filled by showResult(); it announces itself with
+     an event instead of a MutationObserver on #reveal, because the
+     "See your Parsha" doorway now lives inside #reveal and a subtree
+     observer watching its own hidden toggle would loop (page hang). */
+  window.addEventListener('bolk-parsha-result', refresh);
   refresh();
 
   function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -1343,7 +1398,10 @@
   function bolkCheckFullPrint(){
     if (bolkFull !== null) return Promise.resolve(bolkFull);
     try {
-      if (!window.BOLK || !window.BOLK.client || !window.BOLK.getProfile || !window.BOLK.getProfile()){ bolkFull = false; return Promise.resolve(false); }
+      var prof = (window.BOLK && window.BOLK.getProfile) ? window.BOLK.getProfile() : null;
+      /* The owner does not pay: owner role = full print, no memberships query. */
+      if (prof && prof.role === 'owner'){ bolkFull = true; return Promise.resolve(true); }
+      if (!window.BOLK || !window.BOLK.client || !prof){ bolkFull = false; return Promise.resolve(false); }
       var sb = window.BOLK.client;
       return sb.auth.getUser().then(function(u){
         var user = u && u.data ? u.data.user : null;
@@ -1371,7 +1429,20 @@
       }
     });
   }
-  window.addEventListener('beforeprint', prepPrint);
+  function beginScrollPrint(){
+    document.body.classList.add('printing-scroll');
+    prepPrint();
+    window.print();
+  }
+  window.addEventListener('beforeprint', function(){
+    if (document.body.classList.contains('printing-haftarah')) return;
+    if (overlay.classList.contains('open') && !document.body.classList.contains('printing-scroll')) document.body.classList.add('printing-scroll');
+    prepPrint();
+  });
+  window.addEventListener('afterprint', function(){
+    document.body.classList.remove('printing-scroll');
+    document.body.classList.remove('print-first-page');
+  });
   function setHeader(titleText){
     sTitle.textContent = titleText;
     sRange.textContent = current.rangeText;
@@ -1443,8 +1514,8 @@
   });
   document.getElementById('scrollLetters').addEventListener('click', function(){ document.body.classList.toggle('bigletters'); });
   document.getElementById('scrollPrint').addEventListener('click', function(){
-    if (bolkFull === null){ bolkCheckFullPrint().then(function(){ prepPrint(); window.print(); }); }
-    else { prepPrint(); window.print(); }
+    if (bolkFull === null){ bolkCheckFullPrint().then(beginScrollPrint); }
+    else { beginScrollPrint(); }
   });
 
   // Exposed for the test harness.
@@ -1639,7 +1710,9 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261223m"></script>
+<script src="bolk-auth.js?v=20261224h"></script>
+<script src="bolk-shabbat.js?v=20261224e"></script>
+<script src="haftarah-print.js?v=20261224e"></script>
 <script src="bolk-kid.js?v=20261223k"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
@@ -1666,6 +1739,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=5">
+<link rel="stylesheet" href="bolk-modern.css?v=6">
 </body>
 </html>

@@ -57,6 +57,7 @@
       }
       sess.rooms = d.rooms || {}; sess.full_access = !!d.full_access;
       applySpeakerOff();
+      if (sess.rooms.speakers === false) { var mSpk = document.getElementById('menachemSpk'); if (mSpk) mSpk.remove(); }
       sess.first_name = d.first_name; sess.child_key = d.child_key; sess.lane = d.lane; sess.teacher = d.teacher || sess.teacher || 'menachem';
       save();
       if (!sess.rooms[room]) location.replace('kid.html?t=' + encodeURIComponent(sess.token));
@@ -105,6 +106,10 @@
     if (page !== 'classroom.html') return;
     var picker = document.querySelector('.picker');
     if (!picker) return;
+    if (sess.rooms && sess.rooms.speakers === false) {
+      var ms = document.getElementById('menachemSpeak');
+      if (ms) ms.style.display = 'none';
+    }
     var trySet = function () {
       if (sess.child_key === 'parent' && window.BOLK_setActiveProfile) {
         window.BOLK_setActiveProfile('parent', sess.first_name || 'Parent', '');
@@ -122,12 +127,15 @@
 
   /* Golden Key speakers-off (Piece 2): no speakers drawn, no sound.
      The governor's gate already silences every governed voice from
-     this session's rooms map. The scroll pages' read-along button is not
+     this session's rooms map; the teacher's voice switch hides
+     itself the same way. The scroll pages' read-along button is not
      governor-drawn, so it is kept undrawn here. */
   function applySpeakerOff() {
     if (!sess.rooms || sess.rooms.speakers !== false) return;
     var ss = document.getElementById('scrollSpeak');
     if (ss) ss.style.display = 'none';
+    var ms = document.getElementById('menachemSpeak');
+    if (ms) ms.style.display = 'none';
   }
 
   /* ---- strip commerce + account surfaces, add kid chrome ---- */
@@ -183,8 +191,8 @@
        no gate here either;
      - the teacher is the child's own, read fresh from the Golden
        Key session record (sessionStorage 'bolkKid' -> teacher) at
-       the moment the bubble appears: 'rebecca' -> Rebecca,
-       anything else -> Menachem — the same normalization the
+       the moment the bubble appears: 'rebecca' -> Rebecca (ר),
+       anything else -> Menachem (מ) — the same normalization the
        rest of the kid room uses;
      - the styles are the #bolk-cover-bubble rules from
        bolk-modern.css, injected from JS only when the page does
@@ -217,8 +225,8 @@
 
   var FLAG = 'bolkCoverBubble.v1';
   var TEACHERS = {
-    menachem: { name: 'Menachem', face: 'teachers/menachem/face.webp' },
-    rebecca: { name: 'Rebecca', face: 'teachers/rebecca/face.webp' }
+    menachem: { name: 'Menachem', initial: 'מ' },
+    rebecca: { name: 'Rebecca', initial: 'ר' }
   };
   var TEXT = {
     scroll: 'Before we open the scroll, let\u2019s cover our heads \u2014 a kippah, a hat, or a scarf, whatever you have at home. It helps us remember Who we\u2019re learning with.',
@@ -266,7 +274,9 @@
     '#bolk-cover-bubble.out{ opacity:0; transform:translateY(8px); }',
     '#bolk-cover-bubble .bcb-avatar{',
     '  flex:0 0 auto; width:46px; height:46px; border-radius:50%;',
-    '  background:#fbf3df center/cover no-repeat; border:2px solid #b8860b;',
+    '  background:#2e9e5b; border:2px solid #b8860b; color:#f7ecd2;',
+    '  display:flex; align-items:center; justify-content:center;',
+    '  font-size:1.4rem; font-weight:900; line-height:1;',
     '  animation:bolkCoverBob 3.2s ease-in-out infinite;',
     '}',
     '@keyframes bolkCoverBob{',
@@ -340,7 +350,7 @@
     var av = document.createElement('div');
     av.className = 'bcb-avatar';
     av.setAttribute('aria-hidden', 'true');
-    av.style.backgroundImage = 'url(' + teacher.face + ')';
+    av.textContent = teacher.initial;
 
     var body = document.createElement('div');
     body.className = 'bcb-body';

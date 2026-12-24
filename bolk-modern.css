@@ -57,17 +57,6 @@ footer{
 }
 footer a{ color:var(--green); font-weight:700; }
 
-/* ---------- footer visitor counter (presentation only) ---------- */
-#bolkVisitorCount{
-  display:inline-block; font-weight:700;
-  animation:bolkCounterBreathe 3.6s ease-in-out infinite;
-}
-@keyframes bolkCounterBreathe{
-  0%,100%{ transform:scale(1); text-shadow:0 0 0 rgba(184,134,11,0); }
-  50%{ transform:scale(1.035); text-shadow:0 0 6px rgba(184,134,11,.35); }
-}
-@media (prefers-reduced-motion: reduce){ #bolkVisitorCount{ animation:none; } }
-
 /* ---------- cards and panels (the shared surfaces) ---------- */
 .card, .shelf-board, .product, .door, .stage, .track, .game,
 .howto, .inside, .preview, .member, .goal{
@@ -185,29 +174,34 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 
 /* ---------- Menachem the Helper card (2026-12-21) ---------- */
 .menachem-card{ display:flex; align-items:center; gap:.9rem; margin-top:1.2rem; text-align:left; }
-/* The painted Menachem or Rebecca stands here; the drawn faces are DELETED. */
-.menachem-av{ flex:0 0 auto; width:min(62vw,280px); aspect-ratio:4/5; }
-.helper-slot{ width:100%; height:100%; }
-/* ---------- the living helper (2026-12-23) ---------- */
-@media (max-width:640px){ .menachem-card{ flex-direction:column; text-align:center; } }
-.helper-master{ position:fixed; top:.55rem; right:.7rem; z-index:999; display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:0 .7rem; border:0; border-radius:999px; background:#fffaf0; color:#3a2a18; font:800 .95rem Nunito,sans-serif; cursor:pointer; box-shadow:0 1px 6px rgba(120,85,20,.25); }
-.helper-master i{ width:44px; height:26px; border-radius:13px; background:#c9b899; position:relative; transition:background .2s; }
-.helper-master i:after{ content:""; position:absolute; left:3px; top:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .2s; }
-.helper-master[aria-checked="true"] i{ background:#256b4c; } .helper-master[aria-checked="true"] i:after{ transform:translateX(18px); }
-.bh-mark{ padding-right:9.5rem !important; }
-/* him */
-.helper{z-index:30;transform-origin:0 0;pointer-events:none;top:0;left:0;opacity:0;transition:opacity .35s}
-.helper.ready{opacity:1}.h-in{position:absolute;inset:0;transform-origin:0 0}.h-in canvas,.h-still{width:100%;height:100%;display:block}
-.h-tap{position:absolute;left:9%;top:3%;width:82%;height:93%;background:none;border:0;padding:0;pointer-events:auto;clip-path:polygon(28% 0,76% 0,84% 36%,100% 50%,100% 100%,0 100%,2% 46%,24% 34%);-webkit-tap-highlight-color:transparent}
-.h-tap:focus-visible{outline:none}.helper:has(.h-tap:focus-visible){outline:3px solid #b8860b;border-radius:20%}
-.h-mute{position:absolute;right:15%;top:9%;width:17%;max-width:60px;aspect-ratio:1;border-radius:50%;background:#7a4d12;opacity:0;transform:scale(.5);transition:.2s;display:grid;place-items:center}
-.docked .h-mute{width:24%;max-width:none;right:5%}
-.h-mute svg{width:62%;fill:#fff;stroke:#fff;stroke-width:2;stroke-linecap:round}.h-mute path+path{fill:none}
-.muted .h-mute{opacity:1;transform:none}
-.helper.away{opacity:0}.helper .h-in{will-change:transform}
+/* The teacher, ALIVE (2026-12-22): an animated character — gentle bob,
+   blinking eyes, a wave every few seconds, livelier while speaking.
+   The gold initial coin that stood here is DELETED (Serg's defect
+   report, 2026-12-22: "Where is the avatar"). */
+.menachem-av{ flex:0 0 auto; width:64px; height:64px; border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle at 50% 32%, #fdf6dd, #e9f4e4);
+  box-shadow:0 4px 12px rgba(120,85,20,.25), inset 0 0 0 2px rgba(184,134,11,.55); }
+.menachem-av svg{ width:100%; height:100%; display:block; }
+.menachem-av .av-rebecca{ display:none; }
+.menachem-av[data-teacher="rebecca"] .av-rebecca{ display:block; }
+.menachem-av[data-teacher="rebecca"] .av-menachem{ display:none; }
+.menachem-av .av-bob{ animation:avBob 3.4s ease-in-out infinite; }
+.menachem-av .av-eyes{ transform-box:fill-box; transform-origin:center; animation:avBlink 4.8s infinite; }
+.menachem-av .av-wave{ transform-box:fill-box; transform-origin:15% 85%; animation:avWave 6.5s ease-in-out infinite; }
+.menachem-av.talking .av-bob{ animation-duration:.85s; }
+.menachem-av.talking .av-wave{ animation-duration:1.7s; }
+@keyframes avBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(1.4px); } }
+@keyframes avBlink{ 0%,93%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(.1); } }
+@keyframes avWave{ 0%,55%,100%{ transform:rotate(0deg); } 62%{ transform:rotate(-14deg); } 69%{ transform:rotate(8deg); } 76%{ transform:rotate(-10deg); } 83%{ transform:rotate(0deg); } }
+@media (prefers-reduced-motion: reduce){
+  .menachem-av .av-bob, .menachem-av .av-eyes, .menachem-av .av-wave{ animation:none; }
+}
 .menachem-body{ flex:1 1 auto; min-width:0; }
 .menachem-name{ font-weight:900; color:#7a4d12; }
 .menachem-line{ margin:.15rem 0 0; }
+.menachem-spk{ flex:0 0 auto; width:42px; height:42px; min-width:42px; border-radius:50%;
+  border:1.5px solid rgba(184,134,11,.55); background:#fffdf4; font-size:1.15rem;
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
 
 .menachem-redo{ flex-basis:100%; margin-top:.55rem; display:flex; align-items:center; gap:.6rem; flex-wrap:wrap;
   background:#fdf6dd; border:1.5px dashed rgba(184,134,11,.5); border-radius:14px; padding:.5rem .7rem; font-weight:700; }
@@ -353,7 +347,9 @@ a{ text-decoration-color:rgba(184,134,11,.45); text-underline-offset:2px; }
 #bolk-cover-bubble.out{ opacity:0; transform:translateY(8px); }
 #bolk-cover-bubble .bcb-avatar{
   flex:0 0 auto; width:46px; height:46px; border-radius:50%;
-  background:#fbf3df center/cover no-repeat; border:2px solid #b8860b;
+  background:#2e9e5b; border:2px solid #b8860b; color:#f7ecd2;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; font-weight:900; line-height:1;
   animation:bolkCoverBob 3.2s ease-in-out infinite;
 }
 @keyframes bolkCoverBob{
