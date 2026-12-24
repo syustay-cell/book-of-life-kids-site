@@ -12,6 +12,14 @@ and the database change record (owner decision, 2026-12-22). The vault repo
 - `welcome-email/index.ts` — built 2026-12-21, NOT yet deployed (waits on the
   Resend key paste + Database Webhook setup; see its runbook in the goal files).
 
+## migrations/
+The as-applied SQL record, in date order, copied from the dated build files
+on 2026-12-22. A rebuild applies them in filename order. Known caveat (both
+advisors, 2026-12-22): this is the historical record, not yet a reconciled
+Supabase CLI migration chain — the live database is the truth, and the formal
+baseline reconciliation is a separate, planned project. Never edit a file that
+has already been applied to the live database; add a new dated file instead.
+
 ## Phase 1 rabbi dashboard migrations (2026-12-24, CANDIDATE — not yet applied)
 - `20261224-01-rabbi-scoped-access.sql` — F10: a rabbi reads NO full child row;
   `_rabbi_link_ok()` is the live gate (verified + current rabbi + accepted link

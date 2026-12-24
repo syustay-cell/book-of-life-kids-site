@@ -136,7 +136,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -393,7 +393,7 @@
           curVerse=vref;
           versesEl.querySelectorAll('.lp-verse').forEach(function(d){d.classList.remove('active');});
           var vd=document.getElementById('lp-verse-'+vref.replace(':','-'));
-          if(vd){vd.classList.add('active');if(!audio.paused&&!audio.ended)vd.scrollIntoView({block:'center',behavior:'smooth'});}
+          if(vd){vd.classList.add('active');vd.scrollIntoView({block:'center',behavior:'smooth'});}
         }
       }
     }
@@ -1350,7 +1350,7 @@
         if (!user){ bolkFull = false; return false; }
         return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
           var row=r.data, full=false;
-          if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
+          if(row&&row.status==='active'){
             var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
             full=/plus|door|deliver/.test(tier);
           }
@@ -1453,6 +1453,22 @@
     shapeSefaria: shapeSefaria, findLocal: findLocal, readResult: readResult};
 })();
 </script>
+<!-- ============================================================================
+  Book of Life Kids — corner login panel (HTML + CSS snippet)
+  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
+
+  Paste this whole block ONCE per page, just before </body>, followed by:
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="bolk-audio.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261224i"></script>
+<script src="bolk-barmitzvah.js?v=20261224a"></script>
+<script src="bolk-recordings.js?v=20261224a"></script>
+  (If bolk-auth.js is in a subfolder, adjust the src path.)
+
+  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
+  Nunito rounded sans, clean white card, big rounded corners, soft
+  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
+  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -1639,10 +1655,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261224a"></script>
-<script src="bolk-kid.js?v=20261223k"></script>
-<script src="bolk-barmitzvah.js?v=20261224a"></script>
-<script src="bolk-recordings.js?v=20261224a"></script>
+<script src="bolk-auth.js?v=20261224i"></script>
+<script src="bolk-kid.js?v=20261221w"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -1668,6 +1682,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=5">
+<link rel="stylesheet" href="bolk-modern.css?v=3">
 </body>
 </html>

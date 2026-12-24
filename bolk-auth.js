@@ -226,9 +226,6 @@
     var t = e.target && e.target.closest ? e.target.closest('.bolk-signup-open') : null;
     if (!t) return;
     e.preventDefault();
-    /* Keep this same tap from reaching the click-outside-to-close
-       listener below (it would close the dialog in the same tap). */
-    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     if (state.user) { route(); } else { show('signup'); }
   });
   document.addEventListener('click', function (e) {
@@ -319,7 +316,7 @@
     if (!body || !state.user) return;
     body.innerHTML = '<p class="bolk-note" style="text-align:left">Loading progress…</p>';
     Promise.all([
-      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).is('removed_at', null).order('created_at'),
+      sb.from('children').select('name,birth_date,lane,is_parent').eq('parent_id', state.user.id).order('created_at'),
       sb.rpc('classroom_pull_all'),
       window.BOLK.myScores(),
       lettersData()
@@ -489,7 +486,7 @@
        Shown once (the choice is remembered on the profile). */
     if (p.role !== 'owner' && !(p.survey && p.survey.kids_pitch_seen) && !state.kidsPitchDone && !state.kidsPitchPending) {
       state.kidsPitchPending = true;
-      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).limit(1).then(function (r) {
+      sb.from('children').select('id').eq('parent_id', state.user.id).eq('is_parent', false).limit(1).then(function (r) {
         state.kidsPitchPending = false;
         state.kidsPitchDone = true;
         if (r.data && r.data.length === 0) { show('kids-pitch'); } else { route(); }
@@ -513,15 +510,6 @@
       })
       .then(function () { return state.profile; });
   }
-  /* A membership is live while the paid period runs — active, or canceled
-     with current_period_end still in the future (a canceled family keeps
-     access to period end). One rule for every tier gate. */
-  function membershipLive(m) {
-    if (!m) return false;
-    if (m.status === 'active') return !m.current_period_end || new Date(m.current_period_end) > new Date();
-    if (m.status === 'canceled') return !!m.current_period_end && new Date(m.current_period_end) > new Date();
-    return false;
-  }
   /* Tier emblems (Serg, 2026-12-21): the corner identity block shows
      the SIGNED-IN account's tier emblem next to the active name —
      owner Torah, Member Torah-by-the-name (its card carries the
@@ -530,7 +518,7 @@
   function tierOf() {
     if (state.profile && state.profile.role === 'owner') return 'owner';
     var m = state.membership;
-    if (membershipLive(m)) {
+    if (m && m.status === 'active' && (!m.current_period_end || new Date(m.current_period_end) > new Date())) {
       return m.tier === 'plus' ? 'plus' : 'member';
     }
     return 'free';
@@ -597,7 +585,6 @@
          auto-open after login left it hanging over the page for the
          whole session). Sign-in now just updates the corner; the
          panel opens only when the visitor clicks it. */
-      tryAttachReferral();
       loadProfile().then(function () { setCorner(); closePanel(); checkMembershipWelcome(); });
     });
   });
@@ -611,23 +598,11 @@
   $('bolk-signup-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var email = $('bolk-signup-email').value.trim();
-    var refField = $('bolk-signup-ref');
-    if (refField && refField.value.trim()) {
-      if (!setRefStash(refField.value)) {
-        msg('bolk-signup-msg', 'That friend code does not look right — check it, or leave it empty.', 'err');
-        return;
-      }
-    }
     msg('bolk-signup-msg', 'Creating your account…');
-    /* The code travels with the account, so confirming the email in
-       another browser or device still credits the friend. */
-    var friendRef = getRefStash();
     sb.auth.signUp({
       email: email,
       password: $('bolk-signup-password').value,
-      options: friendRef
-        ? { emailRedirectTo: SITE + '/', data: { bolk_ref: friendRef } }
-        : { emailRedirectTo: SITE + '/' }
+      options: { emailRedirectTo: SITE + '/' }
     }).then(function (r) {
       if (r.error) { msg('bolk-signup-msg', r.error.message, 'err'); return; }
       // With Confirm email ON there is no usable session yet — the gate.
@@ -761,10 +736,10 @@
     var jobs = [];
     var summary = { membership: 'Free account', listens: null, tokens: null };
 
-    jobs.push(sb.from('memberships').select('status,tier,current_period_end').eq('profile_id', state.user.id).maybeSingle()
+    jobs.push(sb.from('memberships').select('status,tier').eq('profile_id', state.user.id).maybeSingle()
       .then(function (r) {
         if (p && p.role === 'owner') summary.membership = 'Owner — everything is open';
-        else if (r.data && membershipLive(r.data)) summary.membership = (r.data.tier === 'plus' ? 'The Library 📚' : 'Rising Star ⭐') + ' — everything is open';
+        else if (r.data && r.data.status === 'active') summary.membership = (r.data.tier === 'plus' ? 'The Library 📚' : 'Rising Star ⭐') + ' — everything is open';
       }));
     jobs.push(sb.from('listens').select('count').eq('profile_id', state.user.id)
       .eq('week_start', mondayOf(new Date())).maybeSingle()
@@ -1079,20 +1054,10 @@
       var raw = localStorage.getItem('bolkClassroomSite.v2');
       var store = raw ? JSON.parse(raw) : {};
       if (!store.profiles) store.profiles = {};
-      /* A removed child keeps the local record (Restore brings it back)
-         but leaves the classroom's switcher. Removed rows go first, so a
-         child removed and then added again counts as active. */
       rows.forEach(function (k) {
-        if (!k.removed_at) return;
-        var gone = store.profiles[(k.name || '').trim().toLowerCase() + '|' + (k.birth_date || '')];
-        if (gone) gone.removed = true;
-      });
-      rows.forEach(function (k) {
-        if (k.removed_at) return;
         var key = k.is_parent ? 'parent' : ((k.name || '').trim().toLowerCase() + '|' + (k.birth_date || ''));
         var rec = store.profiles[key];
         if (!rec) { rec = { name: k.name || '', birthDate: k.birth_date || '', done: {} }; store.profiles[key] = rec; }
-        delete rec.removed;
         rec.name = k.name || rec.name;
         if (k.teacher) rec.teacher = k.teacher;
         if (!k.is_parent) { rec.birthDate = k.birth_date || ''; if (k.lane) rec.lane = k.lane; }
@@ -1112,7 +1077,7 @@
           }
         });
       }
-      if (!store.lastKey || !store.profiles[store.lastKey] || store.profiles[store.lastKey].removed) store.lastKey = 'parent';
+      if (!store.lastKey || !store.profiles[store.lastKey]) store.lastKey = 'parent';
       localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
     } catch (e) {}
   }
@@ -1213,26 +1178,6 @@
     top.innerHTML = html;
   }
 
-  /* Recently removed children (2026-12-23): removal keeps the record for
-     30 days, restorable with one tap. Their paid books never leave Your
-     Books — the books list reads by account, not by the child row, and
-     the database never cascades a child delete onto a book. */
-  function removedKidsHTML(removedKids) {
-    if (!removedKids || !removedKids.length) return '';
-    var rows = removedKids.map(function (k) {
-      var until = '';
-      try {
-        var t = new Date(k.removed_at).getTime() + 30 * 864e5;
-        until = ' · restorable until ' + new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      } catch (e) {}
-      return '<div class="bolk-row" data-removed-child="' + esc(k.id) + '"><span><strong>' + esc(k.name) + '</strong>' + esc(until) + '</span>'
-        + '<button type="button" class="bolk-btn small" data-restore-child="' + esc(k.id) + '">↩ Restore</button></div>';
-    }).join('');
-    return '<div class="bolk-dd-sec" id="bolk-removed-children">'
-      + '<p class="bolk-note" style="text-align:left">Recently removed — kept for 30 days. Tap Restore to bring them back.</p>'
-      + rows + '</div>';
-  }
-
   function renderChildrenNow(retry) {
     Promise.all([
       sb.from('children').select('*').eq('parent_id', state.user.id).order('created_at'),
@@ -1258,15 +1203,8 @@
           totals[s.child_key].games += 1;
         });
         var list = $('bolk-children-list');
-        var parentRow = null, kidRows = [], removedKids = [];
-        (r.data || []).forEach(function (k) {
-          if (k.is_parent) parentRow = k;
-          else if (k.removed_at) {
-            /* Past 30 days Restore is refused, so the row is not offered. */
-            if (new Date(k.removed_at).getTime() + 30 * 864e5 > Date.now()) removedKids.push(k);
-          }
-          else kidRows.push(k);
-        });
+        var parentRow = null, kidRows = [];
+        (r.data || []).forEach(function (k) { if (k.is_parent) parentRow = k; else kidRows.push(k); });
         lastKidRows = kidRows; lastParentRow = parentRow;
         if (!r.error && r.data) bindProfilesToStore(r.data);
         if (r.error || !kidRows.length) {
@@ -1283,7 +1221,7 @@
             if (rb) rb.addEventListener('click', function () { renderChildren(); });
             return;
           }
-          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML() + removedKidsHTML(removedKids);
+          list.innerHTML = '<p class="bolk-note" style="text-align:left">No children added yet.</p>' + progressDoorHTML();
           renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
           wireKidKeys();
           wireProgressDoor();
@@ -1307,7 +1245,7 @@
           return '<div class="bolk-child" id="bolk-child-' + k.id + '">' + av + '<span class="nm">' + line + '</span>'
             + '<button type="button" class="bolk-child-remove" data-remove-child="' + k.id + '" aria-label="Remove ' + esc(nm) + '">Remove</button></div>'
             + kidKeyBox(k, linkByChild[k.id] || null);
-        }).join('') + progressDoorHTML() + removedKidsHTML(removedKids);
+        }).join('') + progressDoorHTML();
         wireKidKeys();
         wireProgressDoor();
         renderFamilyTop(parentRow, kidRows, cpByChild, totals, linkByChild);
@@ -1608,81 +1546,25 @@
      hidden and the account works exactly as before.
      ========================================================================== */
 
-  /* Referral capture (Meter Plan Slice 1, 2026-12-22): a personal
-     link (?ref=<profile uuid>) is stashed on arrival on any page in
-     localStorage AND a 30-day first-party cookie (bolk_ref). A new
-     account may also type a friend's code in the signup form. The
-     stash is attached once the new account exists and its email is
-     verified (attach_referral's own gate), and only cleared on a
-     clean answer, so an early attempt never loses the referral. */
-  var REF_MAX_AGE = 30 * 86400; /* 30 days, in seconds */
-  function parseRefCode(raw) {
-    if (!raw) return null;
-    raw = String(raw).trim();
-    var m = /[?&]ref=([^&#\s]+)/.exec(raw);
-    if (m) { try { raw = decodeURIComponent(m[1]); } catch (e) { raw = m[1]; } }
-    raw = raw.trim();
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw) ? raw : null;
-  }
-  function setRefStash(ref) {
-    ref = parseRefCode(ref);
-    if (!ref) return false;
-    try { localStorage.setItem('bolk_ref', ref); } catch (e) {}
-    try {
-      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = 'bolk_ref=' + encodeURIComponent(ref) +
-        '; Max-Age=' + REF_MAX_AGE + '; Path=/; SameSite=Lax' + sec;
-    } catch (e) {}
-    return true;
-  }
-  function getRefStash() {
-    var ref = null;
-    try { ref = localStorage.getItem('bolk_ref'); } catch (e) {}
-    if (!ref) {
-      try {
-        var m = document.cookie.match(/(?:^|;\s*)bolk_ref=([^;]+)/);
-        if (m) ref = decodeURIComponent(m[1]);
-      } catch (e) {}
-    }
-    return parseRefCode(ref);
-  }
-  function clearRefStash() {
-    try { localStorage.removeItem('bolk_ref'); } catch (e) {}
-    try {
-      var sec = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = 'bolk_ref=; Max-Age=0; Path=/; SameSite=Lax' + sec;
-    } catch (e) {}
-  }
+  /* Referral capture: a personal link (?ref=<profile uuid>) is
+     stashed on arrival, on any page, and attached once the new
+     account exists and its email is verified (attach_referral's own
+     gate). The stash is only cleared on a clean answer, so an early
+     attempt never loses the referral. */
   try {
-    var refParam = parseRefCode(new URLSearchParams(window.location.search).get('ref'));
-    if (refParam) setRefStash(refParam);
+    var refParam = new URLSearchParams(window.location.search).get('ref');
+    if (refParam) localStorage.setItem('bolk_ref', refParam);
   } catch (e) {}
   function tryAttachReferral() {
     if (!state.user || !state.user.email_confirmed_at) return;
-    var uid = state.user.id, doneKey = 'bolk_ref_done_' + uid, done = null;
-    try { done = localStorage.getItem(doneKey); } catch (e) {}
-    /* The code she signed up with wins over a link this browser saw. */
-    var ref = (!done && parseRefCode((state.user.user_metadata || {}).bolk_ref)) || getRefStash();
+    var ref = null;
+    try { ref = localStorage.getItem('bolk_ref'); } catch (e) {}
     if (!ref) return;
-    if (ref === uid) { clearRefStash(); return; }
+    if (ref === state.user.id) { try { localStorage.removeItem('bolk_ref'); } catch (e) {} return; }
     sb.rpc('attach_referral', { p_referrer: ref }).then(function (r) {
-      if (r.error) return;
-      clearRefStash();
-      try { localStorage.setItem(doneKey, '1'); } catch (e) {}
+      if (!r.error) { try { localStorage.removeItem('bolk_ref'); } catch (e) {} }
     }, function () { /* keep the stash — a later visit retries */ });
   }
-  /* "Have a friend's code?" — one plain field added to the signup form
-     on every page (the form markup is repeated in each HTML page). */
-  (function addSignupRefField() {
-    var form = document.getElementById('bolk-signup-form');
-    if (!form || document.getElementById('bolk-signup-ref')) return;
-    var wrap = document.createElement('div');
-    wrap.innerHTML =
-      '<label class="bolk-sr" for="bolk-signup-ref">Have a friend\'s code?</label>' +
-      '<input type="text" id="bolk-signup-ref" autocomplete="off" placeholder="Have a friend\'s code? (optional)">';
-    var btn = form.querySelector('button[type="submit"]');
-    if (btn) form.insertBefore(wrap, btn); else form.appendChild(wrap);
-  })();
 
   /* The one checkout door: POST the signed-in session's JWT to
      create-checkout and follow the URL it returns. The page never
@@ -1714,7 +1596,7 @@
   function myChildren() {
     if (!state.user) return Promise.resolve([]);
     return sb.from('children').select('id,name,lane,birth_date')
-      .eq('parent_id', state.user.id).eq('is_parent', false).is('removed_at', null).order('created_at')
+      .eq('parent_id', state.user.id).eq('is_parent', false).order('created_at')
       .then(function (r) { return (r && r.data) || []; });
   }
 
@@ -1727,7 +1609,7 @@
   function myTierKey() {
     if (state.profile && state.profile.role === 'owner') return 'owner';
     var m = state.membership;
-    if (membershipLive(m)) {
+    if (m && m.status === 'active' && (!m.current_period_end || new Date(m.current_period_end) > new Date())) {
       return m.tier === 'plus' ? 'plus' : 'member';
     }
     return 'free';
@@ -1753,13 +1635,11 @@
       '<div id="bolk-gifts-box" class="bolk-dd-sec" hidden></div>' +
       '<div id="bolk-ref-box" class="bolk-dd-sec">' +
         '<div class="bolk-dd-title">💛 Share Book of Life Kids</div>' +
-        '<p class="bolk-note" style="text-align:left">Your personal link — when a friend joins through it, you get 1 drop (the first five friends who join). When a friend becomes a paying member, you get 4 more drops.</p>' +
+        '<p class="bolk-note" style="text-align:left">Your personal link — when a friend joins through it and becomes a member, your meter fills.</p>' +
         '<div class="bolk-ref-row"><input type="text" id="bolk-ref-link" readonly aria-label="Your personal referral link">' +
         '<button type="button" class="bolk-btn small" id="bolk-copy-ref">Copy</button></div>' +
-        '<p class="bolk-note" style="text-align:left">A friend can also type this link or its code in the signup form on their own device.</p>' +
         '<p class="bolk-msg" id="bolk-ref-msg" role="status"></p>' +
-      '</div>' +
-      '<div id="bolk-refs-box" class="bolk-dd-sec" hidden></div>';
+      '</div>';
     var title = $('bolk-account-title');
     if (title && title.parentNode === view) view.insertBefore(head, title.nextSibling);
     else view.insertBefore(head, view.firstChild);
@@ -1771,7 +1651,7 @@
     $('bolk-menu-gifts').addEventListener('click', function () {
       var t = $('bolk-gifts-box');
       if (t && !t.hidden) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else { var m = $('bolk-refs-box'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else { var m = $('bolk-meter-box'); if (m) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
     $('bolk-menu-settings').addEventListener('click', function () {
       /* Settings = the same welcome-survey fields, prefilled from the
@@ -1819,14 +1699,11 @@
     }
     if (refEl && !refEl.value) refEl.value = SITE + '/?ref=' + state.user.id;
     renderMeter();
-    renderReferrals();
     renderGifts();
   }
 
-  /* ----- the kindness meter (Meter Plan Slice 1): drops from
-     referrals fill it. No free-month claim path and no claim button
-     (the Meter Plan replaces the free-month meter; the Kindness Cup
-     panel comes in Slice 2). ----- */
+  /* ----- the liquid meter: referrals + gifts fill it; full = one
+     free month, claimed by her own click, bankable (RUNBOOK §2/§8) - */
   function renderMeter() {
     var box = $('bolk-meter-box');
     if (!box || !state.user) return;
@@ -1834,40 +1711,43 @@
       if (r.error || !r.data) { box.hidden = true; return; }
       var d = r.data;
       var units = d.units || 0, full = d.full_at || 10;
-      if (!(full > 0)) full = 10;
-      // The live count, cycle by cycle: every full set of drops earns
-      // a book, and the overflow is already filling the next cycle.
-      // No calendar or month boundary — the count alone moves the
-      // cycle, so this never freezes at 100%.
-      var cycleUnits = ((units % full) + full) % full;
-      var pct = Math.round(100 * cycleUnits / full);
-      box.innerHTML = '<div class="bolk-dd-title">💛 Your kindness meter</div>' +
-        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + cycleUnits + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Kindness meter" style="position:relative;height:28px;border-radius:999px;overflow:hidden;background:#f7ecd2;border:1.5px solid rgba(184,134,11,.4);margin:.5rem 0 .35rem">' +
-        '<div class="bolk-meter-fill" style="width:' + pct + '%"></div>' +
-        '<span class="bolk-meter-pct" aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;letter-spacing:.03em;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(31,61,43,.35);pointer-events:none">' + pct + '%</span></div>' +
-        '<p class="bolk-note" style="text-align:left;margin:.1rem 0 0;font-size:.72rem;line-height:1.35;color:#7c6a4d">' + cycleUnits + ' of ' + full + ' drops — friends who join through your link, friends who become members, and gifts you give fill it.</p>';
-
-      box.hidden = false;
-    }, function () { box.hidden = true; });
-  }
-
-  /* ----- friends who joined through your link: safe view only
-     (my_referrals: display ordinal + state + date; never a friend's
-     name, email, or profile id). ----- */
-  function renderReferrals() {
-    var box = $('bolk-refs-box');
-    if (!box || !state.user) return;
-    sb.rpc('my_referrals').then(function (r) {
-      if (r.error || !r.data || !r.data.length) { box.hidden = true; return; }
-      var label = { signed_up: 'signed up', paying: 'paying member', credited: 'paying member — credited' };
-      var h = '<div class="bolk-dd-sub">Friends who joined through your link</div>';
-      r.data.forEach(function (x) {
-        h += '<div class="bolk-gift-row"><span>Friend ' + esc(x.ordinal) + ' — ' +
-          esc(label[x.state] || x.state) +
-          (x.created_at ? ' · ' + esc(fmtDate(x.created_at)) : '') + '</span></div>';
-      });
+      var banked = d.free_months_banked || 0, awaiting = d.free_months_awaiting_stripe || 0;
+      var pct = Math.max(0, Math.min(100, Math.round(100 * units / full)));
+      var h = '<div class="bolk-dd-title">💧 Your free-month meter</div>' +
+        '<div class="bolk-meter-track" role="progressbar" aria-valuenow="' + units + '" aria-valuemin="0" aria-valuemax="' + full + '" aria-label="Free-month meter">' +
+        '<div class="bolk-meter-fill" style="width:' + pct + '%"></div></div>' +
+        '<p class="bolk-note" style="text-align:left">' + units + ' of ' + full + ' toward a free month — gifts you give and friends who join through your link fill it.</p>';
+      if (units >= full) {
+        h += '<button type="button" class="bolk-btn small" id="bolk-claim-month">🎁 Claim my free month</button>';
+      }
+      if (banked > 0) {
+        h += '<p class="bolk-note" style="text-align:left">🎁 You have ' + banked + ' free month' + (banked === 1 ? '' : 's') + ' banked.</p>' +
+          '<button type="button" class="bolk-btn small ghost" id="bolk-use-month">Use a free month</button>';
+      }
+      if (awaiting > 0) {
+        h += '<p class="bolk-note" style="text-align:left">Your free month is being applied to your subscription — it lands on your next bill.</p>';
+      }
+      h += '<p class="bolk-msg" id="bolk-meter-msg" role="status"></p>';
       box.innerHTML = h;
       box.hidden = false;
+      var claim = $('bolk-claim-month');
+      if (claim) claim.addEventListener('click', function () {
+        claim.disabled = true;
+        sb.rpc('claim_free_month').then(function (rr) {
+          if (rr.error) { msg('bolk-meter-msg', rr.error.message, 'err'); claim.disabled = false; return; }
+          msg('bolk-meter-msg', 'Your free month is banked. 🎁', 'ok');
+          renderMeter();
+        });
+      });
+      var use = $('bolk-use-month');
+      if (use) use.addEventListener('click', function () {
+        use.disabled = true;
+        sb.rpc('use_free_month').then(function (rr) {
+          if (rr.error) { msg('bolk-meter-msg', rr.error.message, 'err'); use.disabled = false; return; }
+          msg('bolk-meter-msg', (rr.data && rr.data.note) || 'Done.', 'ok');
+          renderMeter();
+        });
+      });
     }, function () { box.hidden = true; });
   }
 
@@ -1902,10 +1782,7 @@
               ? '<button type="button" class="bolk-btn small" data-takeover-gift="' + esc(g.gift_id) + '">Continue it myself</button>' : '') +
             '</div>';
         } else if (g.claimed_by_me) {
-          /* Gifts run end to end: a waiting gift shows its start date. */
-          var waits = g.status === 'claimed' && g.starts_at && new Date(g.starts_at) > new Date();
-          h += '<div class="bolk-gift-row"><span>🎁 Gift from ' + esc(g.giver_name) + ' — ' + term + ' · ' +
-            (waits ? 'starts ' + esc(fmtDate(g.starts_at)) : esc(g.status)) + '</span></div>';
+          h += '<div class="bolk-gift-row"><span>🎁 Gift from ' + esc(g.giver_name) + ' — ' + term + ' · ' + esc(g.status) + '</span></div>';
         }
       });
       if (given.length) {
@@ -1935,10 +1812,7 @@
       claimBtn.disabled = true;
       sb.rpc('claim_gift', { p_gift: claimBtn.getAttribute('data-claim-gift') }).then(function (r) {
         if (r.error) { msg('bolk-gift-msg', r.error.message, 'err'); claimBtn.disabled = false; return; }
-        var starts = r.data && r.data.starts_at;
-        msg('bolk-gift-msg', starts
-          ? 'The gift is yours 💛 It starts ' + fmtDate(starts) + ', when your other gift ends.'
-          : 'The gift is yours — welcome! 💛', 'ok');
+        msg('bolk-gift-msg', 'The gift is yours — welcome! 💛', 'ok');
         loadProfile().then(function () { renderAccount(); checkMembershipWelcome(); });
       });
       return;
@@ -1957,12 +1831,13 @@
       var row = null;
       lastKidRows.forEach(function (k) { if (k.id === childId) row = k; });
       var nm = row ? row.name : 'this child';
-      if (!window.confirm('Remove ' + nm + '? Their Golden Key pauses, and their record is kept for 30 days so you can restore them with one tap. Their books stay in Your Books. A paid monthly box does not stop by itself: to change your plan, write to hello@bookoflifekids.com.')) return;
+      if (!window.confirm('Remove ' + nm + '? Their Golden Key stops working. Their progress is deleted.')) return;
       rmBtn.disabled = true;
-      /* Soft removal (2026-12-23): the child record is kept for 30 days
-         and is restorable with a tap; paid books stay in Your Books
-         because they belong to the account, not the child row. */
-      sb.rpc('remove_child', { p_child: childId }).then(function (r) {
+      /* Her key dies first, then the profile itself — the parent owns
+         both rows, so the plain client deletes are the whole path. */
+      sb.from('child_links').delete().eq('child_id', childId).then(function () {
+        return sb.from('children').delete().eq('id', childId);
+      }).then(function (r) {
         if (r && r.error) { alert('Could not remove ' + nm + ': ' + r.error.message); rmBtn.disabled = false; return; }
         if (row) {
           try {
@@ -1970,29 +1845,14 @@
             if (raw) {
               var store = JSON.parse(raw);
               var key = (row.name || '').trim().toLowerCase() + '|' + (row.birth_date || '');
+              if (store.profiles) delete store.profiles[key];
               if (store.lastKey === key) store.lastKey = 'parent';
               localStorage.setItem('bolkClassroomSite.v2', JSON.stringify(store));
             }
           } catch (e) {}
         }
         renderChildren();
-      }, function () { alert('Could not remove ' + nm + ' just now.'); rmBtn.disabled = false; });
-      return;
-    }
-    var rsBtn = t.closest('[data-restore-child]');
-    if (rsBtn) {
-      var restoreId = rsBtn.getAttribute('data-restore-child');
-      rsBtn.disabled = true;
-      sb.rpc('restore_child', { p_child: restoreId }).then(function (r) {
-        if (r && r.error) { alert('Could not restore this child: ' + r.error.message); rsBtn.disabled = false; return; }
-        var out = r && r.data;
-        if (out && out.restored === false) {
-          alert(out.reason === 'window_expired' ? 'The 30-day restore window has passed.' : 'Could not restore this child just now.');
-          rsBtn.disabled = false;
-          return;
-        }
-        renderChildren();
-      }, function () { alert('Could not restore this child just now.'); rsBtn.disabled = false; });
+      });
     }
   });
 
@@ -2031,7 +1891,8 @@
     if (!state.user || !state.profile) return;
     var cur = { status: 'none', tier: 'free' };
     if (state.profile.role === 'owner') cur = { status: 'owner', tier: 'owner' };
-    else if (membershipLive(state.membership)) {
+    else if (state.membership && state.membership.status === 'active' &&
+      (!state.membership.current_period_end || new Date(state.membership.current_period_end) > new Date())) {
       cur = { status: 'active', tier: state.membership.tier === 'plus' ? 'plus' : 'member' };
     }
     var prev = null;
@@ -2047,7 +1908,7 @@
     var name = tierName(tier);
     var text = tier === 'plus'
       ? 'Welcome to ' + name + '! Your membership is live — every book opens in full, every movie plays, listening is unlimited, and each child on your plan has their own printed box on its way. It is all open now, under your name in the corner.'
-      : 'Welcome to ' + name + '! Your membership is live — samples and previews of every book and movie are open now, for every child in your family. It is all open now, under your name in the corner.';
+      : 'Welcome to ' + name + '! Your membership is live — every book opens in full, every movie plays, and listening is unlimited, for every child in your family. It is all open now, under your name in the corner.';
     var toast = document.createElement('div');
     toast.id = 'bolk-welcome-toast';
     toast.setAttribute('role', 'status');
@@ -2062,9 +1923,6 @@
   /* ---------- session bootstrap + auth events ---------- */
   sb.auth.getSession().then(function (r) {
     state.user = r.data.session ? r.data.session.user : null;
-    /* Credit the friend on arrival, not only once she has walked the
-       whole welcome and opened her account panel. */
-    if (state.user) tryAttachReferral();
     if (state.user) loadProfile().then(function () { setCorner(); checkMembershipWelcome(); }); else setCorner();
     if (window.location.hash.indexOf('reset-password') !== -1 && state.user) show('reset');
   });
@@ -2150,7 +2008,8 @@
             return sb.from('memberships').select('status,current_period_end')
               .eq('profile_id', user.id).maybeSingle()
               .then(function (r) {
-                return membershipLive(r.data);
+                if (!r.data || r.data.status !== 'active') return false;
+                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
               }, function () { return false; });
           }, function () { return false; });
       }, function () { return false; });
@@ -2170,7 +2029,8 @@
             return sb.from('memberships').select('status,tier,current_period_end')
               .eq('profile_id', user.id).maybeSingle()
               .then(function (r) {
-                return !!r.data && r.data.tier === 'plus' && membershipLive(r.data);
+                if (!r.data || r.data.status !== 'active' || r.data.tier !== 'plus') return false;
+                return !r.data.current_period_end || new Date(r.data.current_period_end) > new Date();
               }, function () { return false; });
           }, function () { return false; });
       }, function () { return false; });
@@ -2477,8 +2337,8 @@
   var FLAG = 'bolkCoverBubble.v1';
   var LEARNING_PAGE = /(?:^|\/)(classroom|listen|haazinu|haazinu-little|vayechi|kid)\.html$/;
   var TEACHERS = {
-    menachem: { name: 'Menachem', face: 'teachers/menachem/face.webp' },
-    rebecca: { name: 'Rebecca', face: 'teachers/rebecca/face.webp' }
+    menachem: { name: 'Menachem', initial: 'מ' },
+    rebecca: { name: 'Rebecca', initial: 'ר' }
   };
   var TEXT = {
     scroll: 'Before we open the scroll, let\u2019s cover our heads \u2014 a kippah, a hat, or a scarf, whatever you have at home. It helps us remember Who we\u2019re learning with.',
@@ -2496,9 +2356,8 @@
 
   /* The child's teacher, from the site's own records (see header). */
   function coverTeacherKey() {
-    var card = document.getElementById('menachemAv');            /* the Classroom's own card knows best */
-    var t = card && card.getAttribute('data-teacher');
-    if (!t) try {
+    var t = null;
+    try {
       var kid = JSON.parse(sessionStorage.getItem('bolkKid') || 'null');
       if (kid && kid.teacher) t = kid.teacher;
     } catch (e) {}
@@ -2533,7 +2392,7 @@
     var av = document.createElement('div');
     av.className = 'bcb-avatar';
     av.setAttribute('aria-hidden', 'true');
-    av.style.backgroundImage = 'url(' + teacher.face + ')';
+    av.textContent = teacher.initial;
 
     var body = document.createElement('div');
     body.className = 'bcb-body';
@@ -2551,9 +2410,7 @@
     body.appendChild(ready);
 
     box.appendChild(x);
-    /* In the Classroom the living teacher is already on the page, so
-       the note carries no second picture of the same teacher. */
-    if (!document.getElementById('helperSlot')) box.appendChild(av);
+    box.appendChild(av);
     box.appendChild(body);
     document.body.appendChild(box);
 

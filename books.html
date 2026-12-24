@@ -158,7 +158,7 @@
 </style>
 </head>
 <body>
-<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב״ה</div>
+<div class="bh-mark" style="text-align:right;font-size:.85rem;line-height:1.2;color:#6b4f26;padding:.5rem .7rem 0 0">ב׳ה</div>
 <header>
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
@@ -190,7 +190,7 @@
   </section>
 
   <section id="bar-mitzvah-door" style="margin:0 0 1.6rem">
-    <a class="card door" href="bar-mitzvah.html#finder">
+    <a class="card door" href="bar-mitzvah.html">
       <h3>🎶 Practice your Bar Mitzvah or Bat Mitzvah Parsha</h3>
       <p>Find your Bar Mitzvah Parsha, count the days, and practice it piece by piece — the same portion, the reading face and the practice face.</p>
       <span class="enter">Enter →</span>
@@ -345,7 +345,7 @@
       <img class="cover" src="images/vayechi-cover.jpg" alt="Cover of Parashat Vayechi — Yaakov Blesses His Children, a coloring and activity book for ages 13 and up">
       <div class="card">
         <h3>Parashat Vayechi — Yaakov Blesses His Children <span class="badge">Ready now</span></h3>
-        <p>This week's book, ages 13+: <strong>40 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Yaakov's blessings, from the crossed hands over Ephraim and Menasheh to the great procession to Makhpelah.</p>
+        <p>This week's book, ages 13+: <strong>40 pages</strong> that open with the turned Parsha Scroll — nine painted moments of Yaakov's blessings, from the crossed hands over Ephraim and Menasheh to the great procession to Machpelah.</p>
         <p>Then the doing begins: the whole story told across six pages, eight coloring pages — the fish of the blessing, Yehudah's lion, Yosef's fruitful branch, Binyamin's wolf — a word search, a match-the-blessing game, a maze, and count-and-find. Seven workbook pages to trace and write the Hebrew words, drawing pages, questions to answer in your own words, and pages to do together with a parent.</p>
         <p class="center">
           <a class="cta" href="vayechi.html">🎧 Listen free</a>
@@ -678,7 +678,7 @@
         if(!user){bolkFull=false;return false;}
         return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
           var row=r.data, full=false;
-          if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
+          if(row&&row.status==='active'){
             var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
             full=/plus|door|deliver/.test(tier);
           }
@@ -762,6 +762,20 @@
   }catch(e){}
 })();
 </script>
+<!-- ============================================================================
+  Book of Life Kids — corner login panel (HTML + CSS snippet)
+  DRAFT — built 2026-12-19, NOT live. See integration-plan.md for placement.
+
+  Paste this whole block ONCE per page, just before </body>, followed by:
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="bolk-audio.js?v=20261221w"></script>
+<script src="bolk-auth.js?v=20261224i"></script>
+  (If bolk-auth.js is in a subfolder, adjust the src path.)
+
+  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
+  Nunito rounded sans, clean white card, big rounded corners, soft
+  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
+  ========================================================================== -->
 <style>
   #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -948,9 +962,8 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261224a"></script>
-<script src="bolk-books.js?v=20261223m"></script>
-<script src="bolk-kid.js?v=20261223k"></script>
+<script src="bolk-auth.js?v=20261224i"></script>
+<script src="bolk-kid.js?v=20261221w"></script>
 <script>
   /* Redesign presentation adapter: the tappable survey cards write to the
      hidden #bolk-survey-for field — same id, same values bolk-auth.js reads. */
@@ -976,6 +989,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }}).catch(function(){});
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="bolk-modern.css?v=5">
+<link rel="stylesheet" href="bolk-modern.css?v=3">
 </body>
 </html>
