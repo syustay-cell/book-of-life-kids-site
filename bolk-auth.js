@@ -1474,7 +1474,12 @@
     });
   });
 
+  /* Every sign-out ends in a page reload (2026-12-24), so nothing the
+     last family saw (names, referral link, children, gifts) can reach
+     the next family that signs in on this browser. */
+  var loggingOut = false;
   $('bolk-logout').addEventListener('click', function () {
+    loggingOut = true; /* reload below, after the device stores are wiped */
     sb.auth.signOut().then(function () {
       state.user = null; state.profile = null; state.membership = null;
       state.kidsPitchDone = false; state.kidsPitchPending = false;
@@ -1495,7 +1500,7 @@
          SIGNED_OUT reload in onAuthStateChange below. */
       clearMembershipMarking();
       setCorner(); closePanel();
-      if (/classroom\.html/.test(window.location.pathname)) window.location.reload();
+      window.location.reload();
     });
   });
 
@@ -1989,13 +1994,9 @@
       setCorner();
       if (event === 'SIGNED_OUT') {
         try { localStorage.removeItem(WELCOME_KEY); } catch (e) {}
-        /* membership.html reads its session exactly once, at boot,
-           through its own getSession() — its calculator (children by
-           name vs. the signed-out count stepper) can only re-render
-           by booting again. Same remedy the Classroom page already
-           gets on logout: reload, and the page comes back in its
-           signed-out presentation, badges and strip already gone. */
-        if (/membership\.html/.test(window.location.pathname)) window.location.reload();
+        /* Signed out from another tab, or the session ended: reload
+           here too. The Log out button does its own reload. */
+        if (!loggingOut) window.location.reload();
       }
     }
   });
