@@ -196,7 +196,7 @@
       link = document.createElement("link");
       link.id = "bolkAliveCss";
       link.rel = "stylesheet";
-      link.href = "classroom-alive.css?v=20261224g";
+      link.href = "classroom-alive.css?v=20261224h";
       document.head.appendChild(link);
     } else if (band !== "alive" && link) {
       link.remove();
