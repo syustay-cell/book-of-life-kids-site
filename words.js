@@ -1436,7 +1436,7 @@
         optionGridHTML(item, testOptions(item)) + "</div>";
     }
     h += '<div id="wTestFoot">' + testFootHTML() + "</div></div>" +
-      '<p class="w-note" style="text-align:center">Today is ' + localToday() + " · the test can be retaken as many times as you like.</p>";
+      '<p class="w-note" style="text-align:center">Today is ' + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + " · the test can be retaken as many times as you like.</p>";
     BODY.innerHTML = h;
     el("wBack").addEventListener("click", goHome);
     BODY.querySelectorAll("[data-testopt]").forEach(function (btn) {
