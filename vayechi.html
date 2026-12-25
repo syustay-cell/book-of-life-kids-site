@@ -323,7 +323,7 @@
   </div>
 </div>
 
-<script src="content/portion-data.js?v=20261221w"></script>
+<script src="portion-loader.js?v=20261224a"></script>
 <script>
 (function(){
   var overlay=document.getElementById('scrollOverlay'),body=document.getElementById('scrollBody'),
@@ -537,6 +537,7 @@
     }catch(e){}
     return Promise.resolve(null);
   }
+  document.addEventListener('bolk:portions',function(){if(overlay.classList.contains('open'))render();});
   function openScroll(){
     // This page is Vayechi's own page (the book's printed code lands here),
     // so the scroll always opens on Vayechi itself, whichever week it is;

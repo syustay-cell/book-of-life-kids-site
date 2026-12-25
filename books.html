@@ -473,7 +473,7 @@
   </div>
 </div>
 
-<script src="content/portion-data.js?v=20261221w"></script>
+<script src="portion-loader.js?v=20261224a"></script>
 <script>
 /* Week-table shelf rotation (2026-12-22): only proofed rows activate; each
    activated week renders as a dated section. Past weeks stay buyable; this
@@ -564,6 +564,7 @@
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+  document.addEventListener('bolk:portions',function(){render();});
 })();
 </script>
 <script>
@@ -779,6 +780,7 @@
     }catch(e){}
     return Promise.resolve(null);
   }
+  document.addEventListener('bolk:portions',function(){if(overlay.classList.contains('open'))render();});
   function openScroll(){
     var P=portions(); curIdx=-1; if(P){curIdx=P.length-1; for(var i=0;i<P.length;i++){if(P[i].current){curIdx=i;break;}}} idx=curIdx; render(); overlay.classList.add('open');
   }
