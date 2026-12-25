@@ -1401,18 +1401,21 @@
       var prof = (window.BOLK && window.BOLK.getProfile) ? window.BOLK.getProfile() : null;
       /* The owner does not pay: owner role = full print, no memberships query. */
       if (prof && prof.role === 'owner'){ bolkFull = true; return Promise.resolve(true); }
-      if (!window.BOLK || !window.BOLK.client || !prof){ bolkFull = false; return Promise.resolve(false); }
+      if (!window.BOLK || !window.BOLK.client){ bolkFull = false; return Promise.resolve(false); }
       var sb = window.BOLK.client;
       return sb.auth.getUser().then(function(u){
         var user = u && u.data ? u.data.user : null;
         if (!user){ bolkFull = false; return false; }
-        return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
+        return sb.from('profiles').select('role').eq('id',user.id).maybeSingle().then(function(pr){
+          if(pr&&pr.data&&pr.data.role==='owner'){bolkFull=true;return true;}
+          return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
           var row=r.data, full=false;
           if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
             var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
             full=/plus|door|deliver/.test(tier);
           }
-          bolkFull=full; return full;
+            bolkFull=full; return full;
+          });
         });
       }).catch(function(){ bolkFull = false; return false; });
     } catch(e){ bolkFull = false; return Promise.resolve(false); }
