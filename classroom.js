@@ -1454,6 +1454,12 @@ function syncClassroom() {
          pruned — they are thinning noise, not strokes. */
   function skeletonPaths(bin, gw, gh, spacing) {
     var skel = thinZS(bin, gw, gh);
+    /* F-S3: the centreline as thinned, before any pruning —
+       the gap repair at the end of this function measures
+       coverage against this, because a hairline raster can
+       make a real piece of the letter read as a spur and be
+       pruned away with the hairs. */
+    var skelFull = skel.slice();
     var N = gw * gh, i, j, x, y;
     var DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1];
     function at(px, py) { return (px < 0 || py < 0 || px >= gw || py >= gh) ? 0 : skel[py * gw + px]; }
@@ -1853,6 +1859,97 @@ function syncClassroom() {
       }
       if (keepK) keptDots.push(dd2);
     }
+    /* GAP REPAIR (F-S3, 2026-12-27): Serg's phone catch — on a
+       thinner device raster the dotted line broke (a hole
+       mid-stroke, a stroke starting late, a detached tail).
+       Cause, traced through this pipeline: a hairline raster
+       splits the skeleton, and a split-off piece can fall to
+       the segment rules (or sit past the thinning rules'
+       reach), so a stretch of the letter's own centreline ends
+       up with no dots on it. On the rasters the design was
+       approved on, no centreline pixel sits farther than ~0.63
+       dot spacings from a kept dot, so this pass inserts
+       NOTHING there — the approved row comes out exactly as it
+       went in. Where a stretch of centreline does sit beyond
+       0.75 spacings from every kept dot, walk that stretch and
+       lay dots along it at the same spacing, spliced into the
+       sequence after the kept dot they stand nearest. Only the
+       holes close: the spacing, the ink, the connection and
+       speed behaviour, and every dot already placed stay
+       exactly as they were. (Measured against the centreline as thinned,
+       before any pruning — the snapshot `skelFull` — because
+       the pruning itself is one of the ways a real piece
+       loses its dots.) */
+    (function repairGaps() {
+      function nearestDot(x, y) {
+        var best = Infinity, bi = -1;
+        for (var i = 0; i < keptDots.length; i++) {
+          var dx = keptDots[i].x - x, dy = keptDots[i].y - y, d2 = dx * dx + dy * dy;
+          if (d2 < best) { best = d2; bi = i; }
+        }
+        return { d: Math.sqrt(best), i: bi };
+      }
+      var lim = spacing * 0.75;
+      var under = {};
+      for (var p = 0; p < skelFull.length; p++) {
+        if (!skelFull[p]) continue;
+        if (nearestDot(gx(p), gy(p)).d > lim) under[p] = 1;
+      }
+      var keys = Object.keys(under);
+      if (!keys.length) return;
+      var seenU = {}, inserts = [];
+      keys.forEach(function (key) {
+        var start = +key;
+        if (seenU[start]) return;
+        var cluster = [], queue = [start]; seenU[start] = 1;
+        while (queue.length) {
+          var cur = queue.shift(); cluster.push(cur);
+          var cx = gx(cur), cy = gy(cur);
+          for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) {
+            if (!ox && !oy) continue;
+            var nx = cx + ox, ny = cy + oy;
+            if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+            var np = ny * gw + nx;
+            if (skelFull[np] && !seenU[np]) { seenU[np] = 1; queue.push(np); }
+          }
+        }
+        /* Greedy cover: place a dot on the cluster pixel that
+           is currently farthest from every dot (kept or just
+           placed), repeat until the whole cluster stands within
+           the limit. A placed dot keeps the thinning pass's own
+           near-duplicate floor (0.45 spacings) from every other
+           dot, so the row never gains a micro-step. */
+        var guard = 0;
+        while (guard++ < cluster.length + 2) {
+          var worstP = -1, worstD = lim;
+          cluster.forEach(function (cp) {
+            var x = gx(cp), y = gy(cp), best = Infinity;
+            keptDots.forEach(function (d) {
+              var dx = d.x - x, dy = d.y - y, d2 = dx * dx + dy * dy;
+              if (d2 < best) best = d2;
+            });
+            inserts.forEach(function (d) {
+              var dx = d.x - x, dy = d.y - y, d2 = dx * dx + dy * dy;
+              if (d2 < best) best = d2;
+            });
+            best = Math.sqrt(best);
+            if (best > worstD) { worstD = best; worstP = cp; }
+          });
+          if (worstP < 0) break;
+          var wx = gx(worstP), wy = gy(worstP), nd = nearestDot(wx, wy);
+          inserts.push({ x: wx, y: wy, seg: nd.i >= 0 ? keptDots[nd.i].seg : 0, segStart: false, after: nd.i });
+        }
+      });
+      if (!inserts.length) return;
+      inserts.sort(function (a, b) { return a.after - b.after; });
+      var merged = [];
+      keptDots.forEach(function (d, i) {
+        merged.push(d);
+        inserts.forEach(function (ins) { if (ins.after === i) merged.push(ins); });
+      });
+      inserts.forEach(function (ins) { delete ins.after; });
+      keptDots = merged;
+    })();
     var seenSeg = {};
     keptDots.forEach(function (d) { d.segStart = !seenSeg[d.seg]; seenSeg[d.seg] = 1; });
     out = keptDots;
