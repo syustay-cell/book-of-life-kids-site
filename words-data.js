@@ -14,6 +14,173 @@
 window.BOLK_WORDS_DATA = {
  "weeks": [
   {
+   "weekSlug": "shemot",
+   "weekLabel": "This Week — Parshas Shemot",
+   "words": [
+    {
+     "id": "shemot",
+     "hebrew": "שְׁמוֹת",
+     "translit": "Shemot",
+     "meaning": "Names — the name of our Parsha and our Book",
+     "spokenMeaning": "Names",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "שְׁ",
+       "translit": "She",
+       "letters": [
+        {
+         "order": 21
+        }
+       ]
+      },
+      {
+       "hebrew": "מוֹ",
+       "translit": "mo",
+       "letters": [
+        {
+         "order": 13
+        },
+        {
+         "order": 6
+        }
+       ]
+      },
+      {
+       "hebrew": "ת",
+       "translit": "t",
+       "letters": [
+        {
+         "order": 22
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "moshe",
+     "hebrew": "מֹשֶׁה",
+     "translit": "Moshe",
+     "meaning": "Moshe, drawn from the water",
+     "spokenMeaning": "Moshe",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "מֹ",
+       "translit": "Mo",
+       "letters": [
+        {
+         "order": 13
+        }
+       ]
+      },
+      {
+       "hebrew": "שֶׁה",
+       "translit": "sheh",
+       "letters": [
+        {
+         "order": 21
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tevah",
+     "hebrew": "תֵּבָה",
+     "translit": "Tevah",
+     "meaning": "Basket, an ark",
+     "spokenMeaning": "Basket",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "תֵּ",
+       "translit": "Te",
+       "letters": [
+        {
+         "order": 22
+        }
+       ]
+      },
+      {
+       "hebrew": "בָה",
+       "translit": "vah",
+       "letters": [
+        {
+         "order": 2
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sneh",
+     "hebrew": "סְנֶה",
+     "translit": "Sneh",
+     "meaning": "The burning bush",
+     "spokenMeaning": "Burning bush",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "סְ",
+       "translit": "Se",
+       "letters": [
+        {
+         "order": 15
+        }
+       ]
+      },
+      {
+       "hebrew": "נֶה",
+       "translit": "neh",
+       "letters": [
+        {
+         "order": 14
+        },
+        {
+         "order": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "esh",
+     "hebrew": "אֵשׁ",
+     "translit": "Esh",
+     "meaning": "Fire",
+     "spokenMeaning": "Fire",
+     "source": "parsha",
+     "syllables": [
+      {
+       "hebrew": "אֵ",
+       "translit": "E",
+       "letters": [
+        {
+         "order": 1
+        }
+       ]
+      },
+      {
+       "hebrew": "שׁ",
+       "translit": "sh",
+       "letters": [
+        {
+         "order": 21
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "weekSlug": "vayechi",
    "weekLabel": "This Week — Parshas Vayechi",
    "words": [
