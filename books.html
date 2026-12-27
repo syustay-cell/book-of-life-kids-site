@@ -127,6 +127,11 @@
   @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
   .week-section{margin-bottom:1.6rem}
+  .week-head{margin:0}
+  .week-toggle{background:none;border:none;font:inherit;color:inherit;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;padding:0}
+  .week-handle{font-size:1.15rem;color:var(--gold);font-weight:900;flex:none}
+  .week-section.week-closed .editions{display:none}
+  .week-section.week-closed .book-group{padding-top:1rem;padding-bottom:1rem}
   .week-section.featured-week .card.book-group{border-color:var(--gold);box-shadow:0 8px 32px rgba(184,134,11,.22)}
   .week-dates{text-align:center;color:#6b4f26;font-size:.95rem;margin:-.35rem 0 1rem}
   .week-dates strong{color:var(--ink)}
@@ -368,7 +373,8 @@
     'vayigash-0-5':{sample:'sample-pages-vayigash-0-5',full:'book-vayigash-0-5',total:50,print:'books/vayigash-0-5-full.pdf'},
     'vayechi-0-5':{sample:'sample-pages-vayechi-0-5',full:'book-vayechi-0-5',total:50,print:'books/vayechi-0-5-full.pdf'},
     'shemot-0-5':{sample:'sample-pages-shemot-0-5',full:'book-shemot-0-5',total:50,print:'books/shemot-0-5-full.pdf'},
-    'shemot-5-12':{sample:'sample-pages-shemot-5-12',full:'book-shemot-5-12',total:50,print:'books/shemot-5-12-full.pdf'}
+    'shemot-5-12':{sample:'sample-pages-shemot-5-12',full:'book-shemot-5-12',total:50,print:'books/shemot-5-12-full.pdf'},
+    'haazinu-0-5':{sample:'sample-pages-haazinu-0-5',full:'book-haazinu-0-5',total:50,print:'books/haazinu-little-kids-book-APPROVED-2026-12-17.pdf'}
   };
   var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
       count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
@@ -486,7 +492,7 @@
 (function(){
   var BOLK_SHELF_WEEKS=[
     {parshaId:'haazinu',heading:"📖 Parshas Ha'azinu — Moshe Sings to Heaven and Earth",hebrewDate:'',shabbatEn:'',proofed:true,editions:[
-      {cover:'images/haazinu-cover.jpg',coverAlt:"Cover of Parshas Ha'azinu, little ones",status:'ready',age:'Newborn–5',line:'Big pictures to color first — then puzzles, counting, and games that grow with the child.',pages:'50 pages',actions:'<a class="cta" href="haazinu-little.html">🎧 Listen free</a> <a class="cta" href="shop.html#showcase-haazinu-little">🛍️ Buy this book</a>',one:false},
+      {book:'haazinu-0-5',cover:'book-haazinu-0-5/page-01.jpg',coverAlt:"Cover of Parshas Ha'azinu, little ones",status:'ready',age:'Newborn–5',line:'Big pictures to color first — then puzzles, counting, and games that grow with the child.',pages:'50 pages',look:true,listen:'haazinu-little.html',one:false},
       {soonTitle:"Parshas Ha'azinu",status:'soon',age:'Ages 5–12',line:'The whole story in full, lots of coloring, word games, and a few workbook pages — it joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',actions:'<a class="cta" href="haazinu.html">🎧 Enter the listening room</a>',one:false}
     ]},
     {parshaId:'miketz',heading:'📖 Parshas Miketz',hebrewDate:'2 Tevet 5787',shabbatEn:'Saturday, December 12, 2026',proofed:false,editions:[]},
@@ -542,10 +548,30 @@
       var canBuy=(ph==='past'||ph==='current');
       var eds=wk.editions.map(function(ed){return editionHtml(ed,ph,canBuy);}).join('');
       var one=wk.editions.length===1&&wk.editions[0].one?' one':'';
-      var cls='week-section'+(ph==='current'?' featured-week':'');
-      html+='<section class="'+cls+'" id="week-'+esc(wk.parshaId)+'">'+weekDates(wk)+'<div class="card book-group"><h3>'+wk.heading+'</h3><div class="editions'+one+'">'+eds+'</div></div></section>';
+      var isOpen=(ph==='current');
+      var cls='week-section'+(ph==='current'?' featured-week':'')+(isOpen?' week-open':' week-closed');
+      html+='<section class="'+cls+'" id="week-'+esc(wk.parshaId)+'">'+weekDates(wk)+'<div class="card book-group"><h3 class="week-head"><button class="week-toggle" type="button" aria-expanded="'+(isOpen?'true':'false')+'"><span>'+wk.heading+'</span><span class="week-handle" aria-hidden="true">'+(isOpen?'\u25BE':'\u25B8')+'</span></button></h3><div class="editions'+one+'">'+eds+'</div></div></section>';
     });
     shelf.innerHTML=html;
+    /* Closed sliding boxes (Serg, 2026-12-27): past weeks rest closed so
+       the page reads in one glance — this week open on top, each older
+       week one tap away. A link straight to a week opens its box. */
+    shelf.addEventListener('click',function(e){
+      var btn=e.target.closest?e.target.closest('.week-toggle'):null;
+      if(!btn)return;
+      var sec=btn.closest('.week-section'),open=sec.classList.toggle('week-open');
+      sec.classList.toggle('week-closed',!open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      var h=btn.querySelector('.week-handle'); if(h)h.textContent=open?'\u25BE':'\u25B8';
+    });
+    if(window.location.hash){
+      var target=document.querySelector(window.location.hash+'.week-section');
+      if(target&&target.classList.contains('week-closed')){
+        target.classList.remove('week-closed'); target.classList.add('week-open');
+        var tb=target.querySelector('.week-toggle');
+        if(tb){tb.setAttribute('aria-expanded','true'); var th=tb.querySelector('.week-handle'); if(th)th.textContent='\u25BE';}
+      }
+    }
     if(feat&&curWeek){
       var P=window.PORTIONS||[],p=null,i;for(i=0;i<P.length;i++){if(P[i].id===curWeek.parshaId){p=P[i];break;}}
       var title=p?(p.nameHe+' · '+p.nameEn):(curWeek.heading.replace(/^📖\s*/,''));
