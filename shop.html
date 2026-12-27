@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.88);--line:#d9be7f}
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:#fffcf0;--line:#d9be7f}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6}
@@ -94,7 +94,7 @@
   .product h3{font-size:1.3rem;margin:1.05rem 0 .25rem;text-align:center}
   .product .meta{text-align:center;color:#6b4f26;font-size:.98rem}
   .product .meta strong{color:var(--ink)}
-  .inside{margin:.75rem 0 .2rem;background:rgba(255,255,255,.55);border:1px dashed var(--line);border-radius:12px;padding:.7rem .95rem;font-size:.97rem}
+  .inside{margin:.75rem 0 .2rem;background:#fffdf6;border:1px dashed var(--line);border-radius:12px;padding:.7rem .95rem;font-size:.97rem}
   .inside b{color:#8a5a10}
   .inside ul{margin:.3rem 0 .1rem 1.15rem}
   .inside li{margin-bottom:.22rem}
@@ -245,16 +245,6 @@
       <p class="lede">Three weeks of Torah, side by side — last week to revisit, this week to learn together, and next week to look forward to.</p>
       <div class="shelf-row parsha-row">
 
-        <div class="product" id="parsha-vayechi">
-          <div class="stage">
-            <div class="book3d"><img src="images/vayechi-cover.jpg" alt="Parshas Vayechi book cover — Yaakov blessing his children, gathered around his bed"></div>
-          </div>
-          <div class="shelf-board" aria-hidden="true"></div>
-          <h3>Parshas Vayechi <span class="ribbon">Last week</span></h3>
-          <p class="meta">Sefer Bereishit · Yaakov blesses his children</p>
-          <p class="btnrow"><a class="cta ghostbtn" href="books.html">📜 Read the portion</a> <a class="cta ghostbtn" href="play.html">🎮 Play its games</a></p>
-        </div>
-
         <div class="product" id="parsha-shemot">
           <div class="stage">
             <div class="book3d"><img src="images/shemot-cover.jpg" alt="Parshas Shemot book cover — baby Moshe in his basket on the Nile, with Miriam watching over him"></div>
@@ -264,6 +254,16 @@
           <p class="meta">Sefer Shemot · Names — Moshe is born</p>
           <p class="meta">This week's book arrives in the Monthly Box — made for your child, at their own level.</p>
           <p class="btnrow"><a class="cta" href="#buy-monthly-box">🎁 Get it in the Monthly Box</a></p>
+        </div>
+
+        <div class="product" id="parsha-vayechi">
+          <div class="stage">
+            <div class="book3d"><img src="images/vayechi-cover.jpg" alt="Parshas Vayechi book cover — Yaakov blessing his children, gathered around his bed"></div>
+          </div>
+          <div class="shelf-board" aria-hidden="true"></div>
+          <h3>Parshas Vayechi <span class="ribbon">Last week</span></h3>
+          <p class="meta">Sefer Bereishit · Yaakov blesses his children</p>
+          <p class="btnrow"><a class="cta ghostbtn" href="books.html">📜 Read the portion</a> <a class="cta ghostbtn" href="play.html">🎮 Play its games</a></p>
         </div>
 
         <div class="product" id="parsha-vaera">
@@ -1160,7 +1160,7 @@ window.bolkDetails=(function(){
 </footer>
 <script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
 <style>
-  #bolk-auth-root{position:fixed;top:.55rem;left:.7rem;z-index:1000;display:flex;align-items:center;gap:.5rem;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
+  #bolk-auth-root{position:absolute;top:.55rem;left:.7rem;z-index:1000;display:flex;align-items:center;gap:.5rem;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
   .bolk-corner-btn{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;background:transparent;border:none;color:#3a2a18;padding:.3rem .55rem;border-radius:999px;font-size:.92rem;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:none;text-shadow:0 1px 0 rgba(255,252,240,.85),0 0 7px rgba(255,252,240,.75)}
   .bolk-corner-btn:hover{box-shadow:none;text-decoration:underline}
