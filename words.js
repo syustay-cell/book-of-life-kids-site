@@ -1430,7 +1430,7 @@
     } else if (item.kind === "decode") {
       h += '<div class="panel"><p class="w-panel-title">A word you\'ve never been taught!</p>' +
         '<p class="w-instr taphear" id="wDecodeQ" role="button" tabindex="0" aria-label="Hear the parts">Listen to its letter parts, blend them in your head, and pick what it says. (Tap here to hear the parts.)</p>' +
-        (st.wrongIds.size > 0
+        (st.showHelp || st.wrongIds.size > 0
           ? '<div style="margin-top:1rem"><p class="w-partlabel">Hint — its syllables:</p><div class="w-reader">' + syllableReaderHTML(item.word) + "</div></div>"
           : "") +
         optionGridHTML(item, testOptions(item)) + "</div>";
@@ -1444,7 +1444,19 @@
     });
     BODY.querySelectorAll(".w-reader").forEach(function (r) { wireSyllableReader(r, item.word); });
     var parts = el("wDecodeQ");
-    if (parts) parts.addEventListener("click", function () { wToggle(parts, wordPartsSteps(item.word)); });
+    if (parts) parts.addEventListener("click", function () {
+      var wasCurrent = !!(window.BOLK_AUDIO && window.BOLK_AUDIO.isCurrent(SEQ_KEY, parts));
+      var started = false;
+      wToggle(parts, wordPartsSteps(item.word), null, { onStep: function () { started = true; } }).then(function (played) {
+        if (!played && !started && !wasCurrent && !st.showHelp) {
+          /* The parts made no sound (the governor was gated, the player
+             wedged, a claim died): never leave the child with nothing —
+             show the syllable parts, each one tappable to hear. */
+          st.showHelp = true;
+          renderTest();
+        }
+      });
+    });
     if (item.kind === "build") {
       mountTileBuilder(el("wTestBuilder"), item.word, function () {
         if (st.solved) return;
