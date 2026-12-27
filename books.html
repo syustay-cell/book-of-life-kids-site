@@ -540,9 +540,18 @@
     var ci=currentIdx(),shelf=document.getElementById('shelf-weeks'),feat=document.getElementById('this-weeks-parsha-mount');
     if(!shelf)return;
     var html='',curWeek=null;
+    /* The portion list arrives only for accounts with digital access
+       (portion-loader.js by design). Without it, the shelf's own table
+       still knows the shape of the year: the last proofed week in the
+       table is this week, so a logged-out family still meets this
+       week's book first — open — with the older weeks closed below. */
+    var hasP=!!(window.PORTIONS&&window.PORTIONS.length),fbPos=-1,fi;
+    if(!hasP){for(fi=0;fi<BOLK_SHELF_WEEKS.length;fi++){if(BOLK_SHELF_WEEKS[fi].proofed)fbPos=fi;}}
     BOLK_SHELF_WEEKS.slice().reverse().forEach(function(wk){
       if(!wk.proofed)return;
-      var ph=weekPhase(wk,ci);
+      var ph;
+      if(hasP){ph=weekPhase(wk,ci);}
+      else{var tp=BOLK_SHELF_WEEKS.indexOf(wk);ph=tp===fbPos?'current':(tp<fbPos?'past':(tp===fbPos+1?'next':'future'));};
       if(ph==='future')return;
       if(ph==='current')curWeek=wk;
       var canBuy=(ph==='past'||ph==='current');
