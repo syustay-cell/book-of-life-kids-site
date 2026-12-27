@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:#fffcf0;--line:#d9be7f}
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:#fffcf0;--cardbg:#fffdf6;--line:#d9be7f}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;line-height:1.6}
@@ -180,6 +180,9 @@
     .v-count{margin-top:.55rem;font-size:.88rem}
     .v-close{top:.5rem;right:.5rem;width:40px;height:40px;font-size:1.05rem}
   }
+
+  /* CARDS NEVER GHOST (Serg, completed 2026-12-27): the shared .card sits at 96% over this page's poster backdrop — the poster's own printed pill bled through onto card titles. On poster pages every card is fully solid. */
+  body .card{background:#fffdf6!important}
 </style>
 <style>
   .doors{display:grid;grid-template-columns:1fr;gap:1.2rem}
