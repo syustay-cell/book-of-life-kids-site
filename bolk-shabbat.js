@@ -121,7 +121,8 @@
     '#bolk-shabbat-veil p{max-width:34rem;margin:.45rem auto;line-height:1.55}',
     '#bolk-shabbat-veil .facts{opacity:.85;font-size:.92rem;margin-top:1rem}',
     '#bolk-shabbat-veil .back{font-weight:800;color:#d9b45b;margin-top:.4rem}',
-    '#bolk-shabbat-warn{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:199999;background:#f7ecd2;color:#6b4f26;border:2px solid #b8860b;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;max-width:min(92vw,34rem);text-align:center}',
+    '#bolk-shabbat-warn{position:fixed;left:50%;transform:translateX(-50%);bottom:.6rem;z-index:199999;background:#f7ecd2;color:#6b4f26;border:2px solid #b8860b;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.55rem 2.3rem .55rem .9rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:.92rem;line-height:1.35;max-width:min(94vw,34rem);text-align:left}',
+    '#bolk-shabbat-warn .bolk-warn-x{position:absolute;top:.25rem;right:.4rem;background:none;border:none;font-size:1.1rem;line-height:1;color:#6b4f26;cursor:pointer;padding:.3rem;font-family:inherit}',
     '#bolk-shabbat-toast{position:fixed;left:50%;transform:translateX(-50%);top:1rem;z-index:199999;background:#2e9e5b;color:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.7rem 1.1rem;font-family:Nunito,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;max-width:min(92vw,34rem);text-align:center}',
     /* Serg's ruling (2026-12-24): the closing note lives in the ACCOUNT
        area as a message the member opens. It does not float on the
@@ -177,7 +178,11 @@
     if (v) v.remove();
   }
   var lastWarnSlot = -1;
+  function warnDismissed(w) {
+    try { return sessionStorage.getItem('bolkShabbat.warnDismissed') === String(w.start); } catch (e) { return false; }
+  }
   function showWarn(w, now) {
+    if (warnDismissed(w)) { hideWarn(); return; }
     addCss();
     var minsLeft = Math.max(1, Math.round((w.start - now) / 60000));
     var slot = Math.floor((w.start - now) / (10 * 60 * 1000));
@@ -187,7 +192,13 @@
       document.body.appendChild(el);
     }
     el.innerHTML = '🌙 Shabbat is coming — the doors close at ' + fmtTime(new Date(w.start)) +
-      ' (in about ' + minsLeft + ' minutes). Finish up, and print anything your family needs for Shabbat.';
+      ' (in about ' + minsLeft + ' minutes). Finish up, and print anything your family needs for Shabbat.' +
+      '<button type="button" class="bolk-warn-x" aria-label="Close this reminder">✕</button>';
+    var xBtn = el.querySelector('.bolk-warn-x');
+    if (xBtn) xBtn.onclick = function () {
+      try { sessionStorage.setItem('bolkShabbat.warnDismissed', String(w.start)); } catch (e) {}
+      hideWarn();
+    };
     if (slot !== lastWarnSlot) {           /* the every-10-minutes notification beat */
       lastWarnSlot = slot;
       try { document.title = '🌙 Closing at ' + fmtTime(new Date(w.start)) + ' — Book of Life Kids'; } catch (e) {}
