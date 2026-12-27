@@ -204,6 +204,9 @@
   #orderLines .ol-row span:last-child{font-weight:800;white-space:nowrap}
   .print-bh{display:none}
   @media print{.print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}}
+
+  /* CARDS NEVER GHOST (Serg, completed 2026-12-27): the shared .card sits at 96% over this page's poster backdrop — the poster's own printed pill bled through onto card titles. On poster pages every card is fully solid. */
+  body .card{background:#fffdf6!important}
 </style>
 
 </head>
