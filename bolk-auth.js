@@ -2284,6 +2284,30 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     });
   }
 
+  /* Add a child from anywhere (the order list's "+ Add another child"
+     row rides this) — the SAME insert the account panel's form makes:
+     lane from the birth date unless given, Hebrew date text computed
+     the same way, Menachem the default teacher. One code path, so a
+     child added mid-order is identical to one added in the panel. */
+  function addChild(opts) {
+    if (!state.user) return Promise.reject(new Error('Please log in first.'));
+    var birth = opts.birth_date || null;
+    var row = {
+      parent_id: state.user.id,
+      name: String(opts.name || '').trim(),
+      lane: opts.lane || laneFor(birth),
+      teacher: opts.teacher || 'menachem',
+      birth_date: birth,
+      born_after_sunset: !!opts.born_after_sunset,
+      hebrew_date_text: birth ? hebrewText(birth, !!opts.born_after_sunset) : null
+    };
+    if (!row.name) return Promise.reject(new Error("The child's name is needed."));
+    return sb.from('children').insert(row).then(function (r) {
+      if (r && r.error) throw new Error(r.error.message);
+      return row;
+    });
+  }
+
   /* The signed-in parent's children (id, name, lane, birth_date) — the
      pickers that personalize an order (e.g. the one-time book) read
      this. Empty array when signed out. */
@@ -2952,6 +2976,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     startCheckout: startCheckout,
     planCheckout: planCheckout,
     myChildren: myChildren,
+    addChild: addChild,
     getProfile: function () { return state.profile; },
     /* The token that came with a link on this device (for the membership page);
        claimFreeGrant() also reads the signup metadata copy. */

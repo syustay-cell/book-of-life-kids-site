@@ -777,6 +777,52 @@ Deno.serve(async (req) => {
         } else {
           console.log("gift session completed but not paid", s.id, s.payment_status);
         }
+      } else if (kind === "giftbox") {
+        // ---- GIFTBOX: a one-time box set for another family's child
+        // (Serg, 2026-12-28). Payment flips the gift to
+        // awaiting_address; the receiving parent's claim page does the
+        // rest. The invitation email rides Resend when its key is in
+        // the function's secrets; until then the buyer's own status
+        // list carries the claim link, and an email failure here must
+        // never fail the payment record.
+        if (s.mode === "payment" && s.payment_status === "paid" && s.metadata?.bolk_giftbox_id) {
+          const gid = s.metadata.bolk_giftbox_id;
+          const { data: g } = await admin.from("box_gifts")
+            .select("id, status, parent_email, child_first, claim_token, buyer_profile")
+            .eq("id", gid).maybeSingle();
+          if (g && g.status === "pending_payment") {
+            const { error } = await admin.from("box_gifts").update({
+              status: "awaiting_address",
+              stripe_payment_intent: (s.payment_intent as string) || null,
+              paid_at: new Date().toISOString(),
+            }).eq("id", gid);
+            if (error) throw error;
+            const resendKey = Deno.env.get("RESEND_API_KEY");
+            if (resendKey) {
+              try {
+                const { data: bp } = await admin.from("profiles")
+                  .select("display_name").eq("id", g.buyer_profile).maybeSingle();
+                const dn = (bp?.display_name as string) || "";
+                const fam = dn.includes(" ") ? dn.split(" ").slice(-1)[0] : dn;
+                const link = `https://bookoflifekids.com/gift-claim.html?g=${g.claim_token}`;
+                await fetch("https://api.resend.com/emails", {
+                  method: "POST",
+                  headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    from: "Book of Life Kids <hello@bookoflifekids.com>",
+                    to: [g.parent_email],
+                    subject: `A gift for ${g.child_first} 💛`,
+                    html: `<p>Shalom!</p><p>The <strong>${fam || "A friend"} family</strong> has gifted your household a set of Book of Life Kids books for <strong>${g.child_first}</strong>. The books are already paid for — all we need is your address.</p><p>Please complete your address and tap confirm: that's your green light for us to ship them to your house.</p><p><a href="${link}">Give your address and confirm →</a></p><p>With love,<br>Book of Life Kids</p>`,
+                  }),
+                });
+              } catch (e) {
+                console.error("giftbox email failed (the buyer's link still works)", e);
+              }
+            }
+          }
+        } else {
+          console.log("giftbox session completed but not paid", s.id, s.payment_status);
+        }
       } else if (kind === "book") {
         // ---- ONE-TIME PERSONALIZED BOOK ($15): a single payment, NO
         // subscription, NO membership change. Queue the generation
