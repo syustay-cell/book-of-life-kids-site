@@ -288,7 +288,7 @@
 
 <script src="blessings-data.js?v=20261228c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261228d"></script>
+<script src="bolk-auth.js?v=20261228e"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
 <script>
 (function () {
@@ -391,6 +391,11 @@
     cur = null;
     for (var i = 0; i < B.items.length; i++) if (B.items[i].id === id) cur = B.items[i];
     if (!cur) return;
+    /* The head-covering reminder belongs to this moment too (Serg,
+       2026-12-28): a blessing is a prayer moment of the same kind as
+       the lesson and the scroll. Once per session, whichever
+       qualifying moment comes first — bolk-auth.js owns the flag. */
+    if (window.BOLK_showCoverBubble) window.BOLK_showCoverBubble('bless');
     document.getElementById('blessTitle').textContent = cur.title;
     document.getElementById('blessHeTitle').textContent = cur.heTitle;
     renderBody();
