@@ -368,7 +368,7 @@
     var hset = (hid && B.holidays && B.holidays[hid]) ? B.holidays[hid] : null;
     var starredIds = hset ? hset.items : [];
     if (hset) {
-      var hItems = B.items.filter(function (it) { return starredIds.indexOf(it.id) >= 0; });
+      var hItems = starredIds.map(function (id) { return B.items.filter(function (it) { return it.id === id; })[0]; }).filter(Boolean);
       if (hItems.length) {
         html += '<section><div class="moment-head holiday-head"><h2>⭐ ' + esc(hset.name) + ' is here</h2><p>Its blessings are at the top of the room while the chag is with us — when it passes, they settle back into their places.</p></div><div class="bless-grid">';
         hItems.forEach(function (it) { html += cardHtml(it, true); });
