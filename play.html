@@ -69,8 +69,11 @@
   .badge.preview{background:var(--flame)}
   /* Play Room (Serg's design, 2026-12-20): icon filter buttons on top,
      one grid of door cards, one stage — never a long scroll. */
-  #filters{position:sticky;top:.4rem;z-index:40;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.6rem .4rem;background:#fffaf0;border:2px solid #efe3c8;border-radius:26px;box-shadow:0 4px 14px rgba(58,42,24,.10);margin-top:1rem}
-  .filter-btn{font-family:inherit;font-weight:900;font-size:.98rem;padding:.55rem 1.05rem;border-radius:999px;border:2px solid #e7dcc0;background:#fffdf6;color:var(--ink);cursor:pointer}
+  /* Filter bar (Serg, 2026-12-28): GLASS — the chips float over the
+     page, the games show through behind them; no solid block closing
+     the list in. */
+  #filters{position:sticky;top:.4rem;z-index:40;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.6rem .4rem;background:rgba(255,250,240,.66);-webkit-backdrop-filter:blur(12px) saturate(1.35);backdrop-filter:blur(12px) saturate(1.35);border:2px solid rgba(231,220,192,.55);border-radius:26px;box-shadow:0 4px 14px rgba(58,42,24,.10);margin-top:1rem}
+  .filter-btn{font-family:inherit;font-weight:900;font-size:.98rem;padding:.55rem 1.05rem;border-radius:999px;border:2px solid rgba(231,220,192,.8);background:rgba(255,253,246,.78);color:var(--ink);cursor:pointer}
   .filter-btn:hover{border-color:var(--gold)}
   .filter-btn.active{background:var(--flame);border-color:var(--flame);color:#fff;box-shadow:0 3px 0 #bd5f13}
   .filter-btn .n{opacity:.75;font-size:.85em}
@@ -122,7 +125,19 @@
   .door .go{display:inline-block;margin-top:auto;background:#2e9e5b;color:#fff;font-weight:900;font-size:.9rem;padding:.42rem 1.05rem;border-radius:999px;box-shadow:0 3px 0 #1f7a45}
   .door .taste{display:block;font-weight:800;font-size:.8rem;color:#7a5a1e}
   #lobby{scroll-margin-top:6rem}
-  #stage{margin-top:1.4rem;scroll-margin-top:6rem}
+  /* The player (Serg, 2026-12-28): a game opens as a transparent
+     overlay panel floating OVER the list — the list never scrolls,
+     never moves; closing returns to the exact spot. The old in-page
+     stage + scroll-down behavior is deleted, not bypassed. */
+  #stage{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(43,32,18,.48);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:stageIn .22s ease}
+  #stage[hidden]{display:none}
+  @keyframes stageIn{from{opacity:0}to{opacity:1}}
+  .stage-panel{background:rgba(255,253,244,.94);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:2px solid rgba(239,227,200,.8);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.38);width:100%;max-width:920px;max-height:92dvh;overflow:auto;padding:1.05rem 1.15rem 1.25rem;animation:panelIn .3s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes panelIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+  .stage-panel:fullscreen{max-width:none;max-height:none;width:100%;height:100%;border-radius:0;background:#fffdf4}
+  .stage-btns{display:flex;gap:.5rem;flex:0 0 auto}
+  html.stage-open,body.stage-open{overflow:hidden}
+  @media (prefers-reduced-motion: reduce){#stage,.stage-panel{animation:none}}
   /* — the games-page header (modern, 2026-12-22) — */
   .play-hero{display:flex;align-items:center;gap:1rem;max-width:680px;margin:0 auto 1rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1rem 1.2rem;box-shadow:0 6px 24px rgba(120,85,20,.12);text-align:left}
   .play-hero-icon{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:4.2rem;height:4.2rem;border-radius:50%;background:var(--parchment);border:2px solid #efe3c8;font-size:2.5rem;line-height:1}
@@ -325,8 +340,10 @@
     </div>
     <div id="lobby"></div>
     <div id="stage" hidden>
-      <div class="stage-bar"><h3 id="stage-title"></h3><button class="cta" id="stage-close" type="button">✕ All games</button></div>
-      <div id="stage-body"></div>
+      <div class="stage-panel" role="dialog" aria-modal="true" aria-labelledby="stage-title">
+        <div class="stage-bar"><h3 id="stage-title"></h3><span class="stage-btns"><button class="cta" id="stage-fs" type="button">⛶ Full screen</button><button class="cta" id="stage-close" type="button">✕ All games</button></span></div>
+        <div id="stage-body"></div>
+      </div>
     </div>
     <div id="vault" aria-hidden="true"></div>
     <div id="share-modal" hidden>
@@ -3792,12 +3809,17 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
    intact, into an offscreen vault that keeps its real width, so
    boards keep their geometry; the vault is clipped to zero height
    (see the #vault rule) so it adds nothing to the page's height.
-   Tapping a door moves its card into the stage; closing returns it.
+   Tapping a door moves its card into the stage — since 2026-12-28
+   the stage is a transparent OVERLAY panel floating over the list
+   (Serg's order): the page behind never scrolls, a Full screen
+   button is the player's own choice, and closing the panel returns
+   to the exact spot in the list. The old scroll-down stage is gone.
    Free / Members / taste states stay on the cards themselves. */
 (function(){
   var lobby=document.getElementById('lobby'), stage=document.getElementById('stage'),
       stageBody=document.getElementById('stage-body'), stageTitle=document.getElementById('stage-title'),
-      vault=document.getElementById('vault'), closeBtn=document.getElementById('stage-close');
+      vault=document.getElementById('vault'), closeBtn=document.getElementById('stage-close'),
+      panel=stage.querySelector('.stage-panel'), fsBtn=document.getElementById('stage-fs');
   if(!lobby||!stage||!vault)return;
   var KIND={
     'game-picture-match':'memory','game-memory':'memory','game-jigsaw':'jigsaw',
@@ -3813,11 +3835,35 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
   lobby.appendChild(grid);
   var counts={all:0};
   var openCard=null;
+  function lockScroll(on){
+    document.documentElement.classList.toggle('stage-open',on);
+    document.body.classList.toggle('stage-open',on);
+  }
   function closeStage(){
+    if(document.fullscreenElement&&document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
     if(openCard){ vault.appendChild(openCard); openCard=null; }
     stage.hidden=true; stageTitle.textContent='';
+    lockScroll(false);
   }
-  closeBtn.addEventListener('click',function(){ closeStage(); lobby.scrollIntoView({behavior:'smooth',block:'start'}); });
+  closeBtn.addEventListener('click',function(){ closeStage(); });
+  /* Tap the dimmed area around the panel = close, same as ✕. */
+  stage.addEventListener('click',function(e){ if(e.target===stage) closeStage(); });
+  /* Esc closes the panel (in full screen, Esc leaves full screen
+     first — the browser's own rule — and the panel stays open). */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!stage.hidden&&!document.fullscreenElement) closeStage();
+  });
+  /* Full screen is the player's choice (Serg, 2026-12-28). */
+  if(fsBtn&&panel){
+    fsBtn.addEventListener('click',function(){
+      if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+      else if(panel.requestFullscreen){ panel.requestFullscreen().catch(function(){}); }
+      else if(panel.webkitRequestFullscreen){ panel.webkitRequestFullscreen(); }
+    });
+    document.addEventListener('fullscreenchange',function(){
+      fsBtn.textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen';
+    });
+  }
   /* What each game button shows BEFORE anyone presses it (Serg,
      2026-12-22): a big icon and a one-line hint of what the game is. */
   var META=window.PLAY_META||{
@@ -3867,7 +3913,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       closeStage();
       openCard=card; stageBody.appendChild(card);
       stageTitle.textContent=title; stage.hidden=false;
-      stage.scrollIntoView({behavior:'smooth',block:'start'});
+      lockScroll(true);
     });
     grid.appendChild(door);
     vault.appendChild(card);
@@ -3884,7 +3930,6 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       Array.prototype.forEach.call(grid.children,function(door){
         door.style.display=(f==='all'||door.dataset.kind===f)?'':'none';
       });
-      lobby.scrollIntoView({behavior:'smooth',block:'start'});
     });
   });
 })();
