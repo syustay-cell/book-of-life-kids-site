@@ -370,9 +370,9 @@
 (function(){
   try{
     var now = new Date();
-    var he = new Intl.DateTimeFormat('he-IL-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(now);
-    var en = new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).format(now);
-    document.getElementById('hebrew-date').textContent = he + ' · ' + en;
+    var HD=['','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳','י׳','י״א','י״ב','י״ג','י״ד','ט״ו','ט״ז','י״ז','י״ח','י״ט','כ׳','כ״א','כ״ב','כ״ג','כ״ד','כ״ה','כ״ו','כ״ז','כ״ח','כ״ט','ל׳']; var HM={'Tishri':'תשרי','Tishrei':'תשרי','Heshvan':'חשון','Cheshvan':'חשון','Kislev':'כסלו','Tevet':'טבת','Shvat':'שבט','Shevat':'שבט','Adar':'אדר','Adar I':'אדר א׳','Adar II':'אדר ב׳','Nisan':'ניסן','Iyar':'אייר','Sivan':'סיון','Tamuz':'תמוז','Tammuz':'תמוז','Av':'אב','Elul':'אלול'}; var hp={}; new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).formatToParts(now).forEach(function(p){hp[p.type]=p.value;}); var he=((HD[parseInt(hp.day,10)]||hp.day)+' ב'+(HM[hp.month]||hp.month)+' '+hp.year);
+    var en=(hp.day+' '+hp.month+' '+hp.year);
+    document.getElementById('hebrew-date').innerHTML = '<span dir="rtl">' + he + '</span> · ' + en;
   }catch(e){}
 })();
 </script>
