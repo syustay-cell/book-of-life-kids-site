@@ -76,6 +76,7 @@
   .filter-btn .n{opacity:.75;font-size:.85em}
   /* Games System (2026-12-20): the points chip, the pop-out share
      button, and the share chooser. */
+  .state-pending{visibility:hidden}
   .arch-h{font-size:1.35rem;margin:1.6rem 0 .3rem}
   .arch-sub{color:#8a6d3b;max-width:640px}
   .arch-box{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:.8rem 0;overflow:hidden}
@@ -316,6 +317,7 @@
       <button type="button" class="filter-btn" data-filter="crossword">✏️ Crosswords</button>
     </div>
     <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games include a free taste — members get the whole game.</p>
+    <script>document.querySelector('.shelf-sub').classList.add('state-pending');var _ld=document.querySelector('#play .lede');if(_ld)_ld.classList.add('state-pending');</script>
     <div id="score-chip" hidden></div>
     <div id="period-row" hidden>
       <button type="button" class="period-btn" id="period-week"></button>
@@ -3896,6 +3898,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
    copy anywhere — every game is simply open, in full. The visitor state
    is the page's native copy; this pass only adjusts signed-in states. */
 (function(){
+  function reveal(){ Array.prototype.forEach.call(document.querySelectorAll('.state-pending'),function(el){ el.classList.remove('state-pending'); }); }
   var tries=0;
   var wait=setInterval(function(){
     tries++;
@@ -3903,9 +3906,9 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       clearInterval(wait);
       BOLK.client.auth.getSession().then(function(s){
         var user=s&&s.data&&s.data.session&&s.data.session.user;
-        if(!user)return; /* visitor: native lure stays */
+        if(!user){ reveal(); return; } /* visitor: native lure stays */
         BOLK.hasFullAccess().then(function(full){
-          var state=full?'full':'free';
+          var state=full?'full':'free'; reveal();
           var sub=document.querySelector('.shelf-sub');
           if(sub)sub.textContent= full
             ? '⭐ Your whole shelf is open — every game, in full.'
@@ -3928,9 +3931,9 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
               if(pb){ if(full){ pb.remove(); } else { pb.textContent='Free game'; } }
             }
           });
-        },function(){});
-      },function(){});
-    } else if(tries>60){ clearInterval(wait); }
+        },function(){ reveal(); });
+      },function(){ reveal(); });
+    } else if(tries>60){ clearInterval(wait); reveal(); }
   },100);
 })();
 </script>
