@@ -3888,6 +3888,53 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 })();
 </script>
 <script>
+/* State-correct framing (Serg's catch, Sun 2026-12-27 8:30 PM): previews
+   are the pull for visitors who are NOT logged in. The moment an account
+   is signed in, the lure comes off: a free account sees its real free
+   access (free games in full, tastes of Members games), and a full-access
+   account (owner / member / grant) sees no preview framing or teaser
+   copy anywhere — every game is simply open, in full. The visitor state
+   is the page's native copy; this pass only adjusts signed-in states. */
+(function(){
+  var tries=0;
+  var wait=setInterval(function(){
+    tries++;
+    if(window.BOLK&&BOLK.hasFullAccess&&BOLK.client){
+      clearInterval(wait);
+      BOLK.client.auth.getSession().then(function(s){
+        var user=s&&s.data&&s.data.session&&s.data.session.user;
+        if(!user)return; /* visitor: native lure stays */
+        BOLK.hasFullAccess().then(function(full){
+          var state=full?'full':'free';
+          var sub=document.querySelector('.shelf-sub');
+          if(sub)sub.textContent= full
+            ? '⭐ Your whole shelf is open — every game, in full.'
+            : '🎁 Your free games are open in full · ⭐ Members games include a free taste — members get the whole game.';
+          var lede=document.querySelector('#play .lede');
+          if(lede)lede.textContent= full
+            ? 'Every game in this room grows out of the week’s Parsha — its people, its places, and its Hebrew words. Your whole shelf is open: every game in full, new games with every Parsha, the drawing pages, and points and ranks that grow with each child.'
+            : 'Every game in this room grows out of the week’s Parsha — its people, its places, and its Hebrew words. Your free games are open in full, right here — and every Members game includes a free taste. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.';
+          Array.prototype.forEach.call(document.querySelectorAll('#play .card.game .badge.preview'),function(b){
+            if(full){ b.style.display='none'; } else { b.textContent='Free game'; }
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('#lobby .door'),function(door){
+            var isMember=!!door.querySelector('.badge.member');
+            if(isMember&&full){
+              var t=door.querySelector('.taste'); if(t)t.remove();
+              var go=door.querySelector('.go'); if(go)go.textContent='▶ Play';
+            }
+            if(!isMember){
+              var pb=door.querySelector('.badge.preview');
+              if(pb){ if(full){ pb.remove(); } else { pb.textContent='Free game'; } }
+            }
+          });
+        },function(){});
+      },function(){});
+    } else if(tries>60){ clearInterval(wait); }
+  },100);
+})();
+</script>
+<script>
 /* The Games System (Serg's GO, 2026-12-20): points + high scores on
    the account, and the share card. An adapter watches every game's
    own completion line ("⭐ N points" — the signal every engine
