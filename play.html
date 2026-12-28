@@ -3928,9 +3928,35 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       filterBtns.forEach(function(x){ x.classList.remove('active'); });
       b.classList.add('active');
       closeStage();
-      Array.prototype.forEach.call(grid.children,function(door){
+      /* Filter IN PLACE (Serg's standard, 2026-12-28): filtering hides
+         doors, the page gets shorter, and the browser would clamp the
+         scroll and lose the reader's place. So anchor first: remember
+         the door at the top of the screen and its offset, filter, then
+         put that same door (or the next one still showing) back at the
+         same offset. The reader's spot does not move. */
+      var doors=Array.prototype.slice.call(grid.children);
+      var anchor=null, anchorTop=0, i, r;
+      for(i=0;i<doors.length;i++){
+        if(doors[i].style.display==='none')continue;
+        r=doors[i].getBoundingClientRect();
+        if(r.bottom>0){ anchor=doors[i]; anchorTop=r.top; break; }
+      }
+      Array.prototype.forEach.call(doors,function(door){
         door.style.display=(f==='all'||door.dataset.kind===f)?'':'none';
       });
+      if(anchor){
+        var target=anchor;
+        if(target.style.display==='none'){
+          target=null;
+          var idx=doors.indexOf(anchor), j;
+          for(j=idx+1;j<doors.length;j++){ if(doors[j].style.display!=='none'){ target=doors[j]; break; } }
+          if(!target){ for(j=idx-1;j>=0;j--){ if(doors[j].style.display!=='none'){ target=doors[j]; break; } } }
+        }
+        if(target){
+          var delta=target.getBoundingClientRect().top-anchorTop;
+          if(delta)window.scrollTo(0,window.scrollY+delta);
+        }
+      }
     });
   });
 })();
