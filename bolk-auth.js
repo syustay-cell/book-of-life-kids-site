@@ -3308,20 +3308,27 @@ $('bolk-login-form').addEventListener('submit', function (e) {
 
    Shows at most ONCE per browser session (sessionStorage flag
    'bolkCoverBubble.v1' = '1', set the moment it appears), shared by
-   every trigger and across all pages. It shows ONLY at these entry
+   every trigger and across all pages. It shows ONLY at these learning
    moments, and never logged-out (a live account session or a Golden
    Key session is required):
-     1. Entering the Classroom (classroom.html) — a clean entry moment
-        in normal page flow at the top of the page, inside
-        #bolk-cover-entry, never floating over the steps overview.
-     2. Entering a letter lesson at its first step — classroom.js calls
+     1. Entering a letter lesson at its first step — classroom.js calls
         window.BOLK_showCoverBubble('learn') from openLesson().
-     3. Opening a Parsha book reader — the #scrollOverlay gaining the
+     2. Opening a Parsha book reader — the #scrollOverlay gaining the
         'open' class (books.html, vayechi.html), observed only.
-     4. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
+     3. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
         'open' signal on bar-mitzvah.html, observed only.
    Never on the overview/steps page as a floating pop-up, never while
    browsing logged-out, never mid-activity. No arrival timers.
+
+   WHY THERE IS NO CLASSROOM-ENTRY TRIGGER (Serg-caught, 2026-12-28):
+   the note once also fired on classroom.html page entry (inline, at
+   the top). But sign-in lands every family IN the Classroom, so the
+   entry note spent the session's single showing on page arrival —
+   before any learning began — and the Parsha scroll, the moment
+   Serg checks, never received it. Page arrival is not a learning
+   moment; the Classroom's qualifying moment is the lesson itself
+   (trigger 1). The #bolk-cover-entry mount remains in classroom.html,
+   unused by this block, in case Serg ever rules the entry back in.
 
    Teacher purity: the note IS the child's teacher, resolved from the
    same records the site already uses — the Golden Key session's teacher
@@ -3461,16 +3468,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
   }
 
   onReady(function () {
-    var page = pageName();
-    /* (1) Entering the Classroom — a clean entry moment in normal page
-       flow at the top of the page, never a floating pop-up. */
-    if (page === 'classroom.html') {
-      var entry = document.getElementById('bolk-cover-entry');
-      if (entry) showBubble('learn', { inline: true, container: entry });
-      return;
-    }
-
-    /* (2/3) The Parsha reader and the Bar Mitzvah practice scroll —
+    /* (1/2) The Parsha reader and the Bar Mitzvah practice scroll —
        observe-only. The scroll lives in an overlay (#scrollOverlay)
        that gains the class 'open'; watching the class never touches
        the scroll's own behaviour, and if the overlay is already open
