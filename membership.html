@@ -222,6 +222,29 @@
       <p class="lede">One tap opens your children's list — tap the ones who get a monthly box, and the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
       <div class="card calc-card">
         <p class="center"><button class="cta calc-door" id="calc-door" type="button">📚 Order books for your kids</button></p>
+        <div id="calc-choice" style="display:none">
+          <p class="calc-label" style="text-align:center">Who are the books for?</p>
+          <p class="center" style="display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap">
+            <button class="cta" id="calc-for-mine" type="button">👨‍👩‍👧 For my kids</button>
+            <button class="cta" id="calc-for-gift" type="button" style="background:#b8860b">🎁 A gift for another family</button>
+          </p>
+        </div>
+        <div id="calc-giftbox" style="display:none">
+          <p class="calc-label">Gift a box set — $45, one time</p>
+          <p class="calc-note" style="text-align:left">For a neighbor's or a family member's child: you pay, and the child's parent gets a message with one link. They give their address and tap confirm — that's the green light — and the books ship to their house. You never see their address; you just watch the gift's status below.</p>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+            <div style="flex:1;min-width:130px"><label class="calc-label" for="gb-first">Child's first name</label>
+            <input class="calc-input" id="gb-first" type="text" style="width:100%"></div>
+            <div style="flex:1;min-width:130px"><label class="calc-label" for="gb-last">Child's last name</label>
+            <input class="calc-input" id="gb-last" type="text" style="width:100%"></div>
+          </div>
+          <label class="calc-label" for="gb-email" style="margin-top:.5rem">The parent's email</label>
+          <input class="calc-input" id="gb-email" type="email" style="width:100%">
+          <p class="center" style="margin-top:.8rem"><button class="cta" id="gb-start" type="button" style="background:#b8860b">🎁 Give the gift — $45</button></p>
+          <p class="calc-msg" id="gb-msg" role="status"></p>
+          <p class="calc-note">Paid for by your family — stated on the parent's message, so they know the books come with love and cost them nothing. Rather gift a membership? <a href="#gift">The membership gift door is below ↓</a></p>
+          <div id="giftbox-list" style="margin-top:1rem"></div>
+        </div>
         <div id="calc-flow" style="display:none">
           <div id="calc-kids"></div>
           <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
@@ -465,7 +488,7 @@
 </div>
 <script src="tzedakah.js?v=20261223e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261228b"></script>
+<script src="bolk-auth.js?v=20261228d"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
 <script src="bolk-books.js?v=20261223m"></script>
 <script>
@@ -602,14 +625,123 @@
      children registered yet, the door leads to registering them
      first, then straight back to the list. One path, no dead end. */
   function revealCalc() {
+    /* The door opens onto the choice first (Serg, 2026-12-28): for my
+       kids, or a gift for another family. The member-top panel's
+       Change-your-plan anchor skips straight to her own list. */
+    $('calc-choice').style.display = '';
+    var door = $('calc-door');
+    if (door) door.style.display = 'none';
+  }
+  function revealFlow() {
+    $('calc-choice').style.display = 'none';
+    $('calc-giftbox').style.display = 'none';
     $('calc-flow').style.display = '';
     var door = $('calc-door');
     if (door) door.style.display = 'none';
   }
+  function revealGiftbox() {
+    $('calc-choice').style.display = 'none';
+    $('calc-flow').style.display = 'none';
+    $('calc-giftbox').style.display = '';
+    var door = $('calc-door');
+    if (door) door.style.display = 'none';
+    loadGiftboxList();
+  }
   $('calc-door').addEventListener('click', revealCalc);
+  $('calc-for-mine').addEventListener('click', revealFlow);
+  $('calc-for-gift').addEventListener('click', revealGiftbox);
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('#member-top a[href="#calculator"]') : null;
-    if (a) revealCalc();
+    if (a) revealFlow();
+  });
+
+  /* ---------------- the gift-a-box path ---------------- */
+  var GB_STATUS = {
+    pending_payment: 'Completing the payment…',
+    awaiting_address: '💌 Waiting for the family to give their address',
+    address_confirmed: '✅ Address confirmed — the books are being prepared',
+    shipped: '📚 Shipped',
+    refunded: 'Refunded',
+    payment_failed: 'Payment did not go through'
+  };
+  function loadGiftboxList() {
+    var host = $('giftbox-list');
+    if (!session || !host) return;
+    sb.from('box_gifts').select('id,child_first,child_last,parent_email,status,claim_token,created_at')
+      .eq('buyer_profile', session.user.id).order('created_at', { ascending: false })
+      .then(function (r) {
+        var rows = (r && r.data) || [];
+        if (!rows.length) { host.innerHTML = ''; return; }
+        host.innerHTML = '<p class="calc-label">Your book gifts</p>' + rows.map(function (g) {
+          var link = 'https://bookoflifekids.com/gift-claim.html?g=' + g.claim_token;
+          var acts = '';
+          if (g.status === 'awaiting_address') {
+            acts = ' <button class="bolk-link" data-gb-copy="' + link + '" type="button">Copy the family\'s link</button>' +
+              ' · <button class="bolk-link" data-gb-email="' + g.id + '" type="button">Change the parent\'s email</button>' +
+              ' · <button class="bolk-link" data-gb-refund="' + g.id + '" type="button">Refund</button>';
+          } else if (g.status === 'address_confirmed') {
+            acts = ' <button class="bolk-link" data-gb-refund="' + g.id + '" type="button">Refund</button>';
+          }
+          return '<div class="calc-line"><span>🎁 For <strong>' + esc(g.child_first) + ' ' + esc(g.child_last) + '</strong> — ' +
+            (GB_STATUS[g.status] || g.status) + acts + '</span></div>';
+        }).join('') +
+        '<p class="calc-note" style="text-align:left">Until our mail key is in, the family\'s message travels by the link — copy it and send it to the parent yourself; the automatic email joins the moment the key lands.</p>';
+      });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var copy = t.getAttribute('data-gb-copy');
+    if (copy && navigator.clipboard) {
+      navigator.clipboard.writeText(copy).then(function () { t.textContent = '🔗 Link copied!'; });
+      return;
+    }
+    var em = t.getAttribute('data-gb-email');
+    if (em) {
+      var next = window.prompt("The parent's new email:");
+      if (next && BOLK.planCheckout) {
+        BOLK.planCheckout({ mode: 'giftbox_email', gift_id: em, parent_email: next })
+          .then(function () { $('gb-msg').textContent = 'The email is updated — copy the family\'s link above and send it to the new address.'; loadGiftboxList(); },
+                function (err) { $('gb-msg').textContent = err.message || 'That could not be updated.'; });
+      }
+      return;
+    }
+    var rf = t.getAttribute('data-gb-refund');
+    if (rf && BOLK.planCheckout) {
+      if (!window.confirm('Refund this gift back to your card?')) return;
+      BOLK.planCheckout({ mode: 'giftbox_refund', gift_id: rf })
+        .then(function () { $('gb-msg').textContent = 'Refunded — the money is on its way back to your card.'; loadGiftboxList(); },
+              function (err) { $('gb-msg').textContent = err.message || 'That could not be refunded.'; });
+    }
+  });
+  $('gb-start').addEventListener('click', function () {
+    var first = $('gb-first').value.trim(), last = $('gb-last').value.trim(), email = $('gb-email').value.trim();
+    if (!first || !last || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      $('gb-msg').textContent = "The child's first and last name and the parent's email, please — the message goes to that exact address.";
+      return;
+    }
+    if (!session) {
+      $('gb-msg').textContent = 'First, create your free account — it takes a minute, and your gift will be ready to give.';
+      openSignup();
+      return;
+    }
+    var btn = $('gb-start');
+    btn.disabled = true;
+    $('gb-msg').textContent = 'Opening your secure checkout…';
+    BOLK.planCheckout({ mode: 'giftbox', child_first: first, child_last: last, parent_email: email })
+      .then(function (j) {
+        if (j.owner_test) {
+          $('gb-msg').textContent = '🔑 Owner test — the gift is fully designed and nothing was charged. A real family would now pay $45 and the parent would get the address link.';
+          btn.disabled = false;
+          return;
+        }
+        if (j.url) { window.location.href = j.url; return; }
+        $('gb-msg').textContent = 'The gift could not start just now — please try again.';
+        btn.disabled = false;
+      }, function (err) {
+        $('gb-msg').textContent = err.message || 'The gift could not start just now — please try again.';
+        btn.disabled = false;
+      });
   });
 
   function renderCalcKids() {
@@ -636,9 +768,53 @@
       box.innerHTML = '<span class="calc-label">Who gets a monthly box?</span>' + kids.map(function (k) {
         return '<label class="calc-kid"><input type="checkbox" data-box-for="' + esc(k.name) + '"> ' +
           '<span><strong>' + esc(k.name) + '</strong> gets a box</span></label>';
-      }).join('');
+      }).join('') +
+      /* Add a child right here (Serg, 2026-12-28) — the same
+         registration as the account panel's, in the same spot as the
+         list it joins. Never a trip elsewhere in the site. */
+      '<p style="margin-top:.5rem"><button class="bolk-link" id="calc-add-toggle" type="button">+ Add another child</button></p>' +
+      '<div id="calc-add-form" style="display:none;margin-top:.4rem">' +
+        '<label class="calc-label" for="ca-name">Child\'s name</label>' +
+        '<input class="calc-input" id="ca-name" type="text" style="width:100%">' +
+        '<label class="calc-label" for="ca-birth" style="margin-top:.4rem">Birth date</label>' +
+        '<input class="calc-input" id="ca-birth" type="date" style="width:100%">' +
+        '<label class="calc-kid" style="margin-top:.4rem"><input type="checkbox" id="ca-sunset"> <span>Born after sunset</span></label>' +
+        '<label class="calc-label" for="ca-teacher">Teacher</label>' +
+        '<select class="calc-input" id="ca-teacher" style="width:100%">' +
+          '<option value="menachem">Menachem</option><option value="rebecca">Rebecca</option></select>' +
+        '<p style="margin-top:.6rem"><button class="cta" id="ca-add" type="button">Add to my list</button></p>' +
+        '<p class="calc-msg" id="ca-msg" role="status"></p>' +
+      '</div>';
       box.querySelectorAll('input[data-box-for]').forEach(function (cb) {
         cb.addEventListener('change', renderCalc);
+      });
+      $('calc-add-toggle').addEventListener('click', function () {
+        var f = $('calc-add-form');
+        f.style.display = f.style.display === 'none' ? '' : 'none';
+      });
+      $('ca-add').addEventListener('click', function () {
+        var name = $('ca-name').value.trim();
+        if (!name) { $('ca-msg').textContent = "The child's name is needed."; return; }
+        var btn = $('ca-add');
+        btn.disabled = true;
+        BOLK.addChild({
+          name: name,
+          birth_date: $('ca-birth').value || null,
+          born_after_sunset: $('ca-sunset').checked,
+          teacher: $('ca-teacher').value
+        }).then(function () {
+          return BOLK.myChildren();
+        }).then(function (fresh) {
+          kids = fresh || kids;
+          renderCalcKids();
+          document.querySelectorAll('#calc-kids input[data-box-for]').forEach(function (cb) {
+            if (cb.getAttribute('data-box-for') === name) cb.checked = true;
+          });
+          renderCalc();
+        }, function (err) {
+          $('ca-msg').textContent = err.message || 'That child could not be added just now.';
+          btn.disabled = false;
+        });
       });
     } else {
       box.innerHTML = '<span class="calc-label">How many children get a monthly box?</span>' +
@@ -932,6 +1108,10 @@
     renderGiftReceipt();
     feelingLaw();
     handleFreeLink();
+    if (new URLSearchParams(window.location.search).get('giftbox') === 'success') {
+      revealGiftbox();
+      $('gb-msg').textContent = '💛 Your gift is paid for. The family\'s link is in your list below — send it to the parent, and the books ship the moment they confirm their address.';
+    }
   });
 })();
 </script>

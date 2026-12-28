@@ -133,6 +133,8 @@ const BOOK_PACKAGES: Record<string, { title: string; lane: string }> = {
 };
 
 const BOX_CENTS = 3600;
+const BOX_GIFT_CENTS = 4500; // the one-time Monthly Box price ($45)
+const BOX_GIFT_PRICE_ID = "price_1UottRKmpdjwBG8d6FPLanJO"; // $45 one-time, Monthly Box product
 const DEAL_CENTS = 10000;
 const STRETCH_CENTS = 3300;
 const MAX_CHILDREN = 12;
@@ -707,6 +709,98 @@ Deno.serve(async (req) => {
         term_months: term, charged_months: chargedMonths,
         tier: tierFor(n), lines: receiptLines(n, names),
       });
+    }
+
+    // ================================================================
+    // GIFTBOX — a one-time box set for ANOTHER family's child
+    // (Serg, approved 2026-12-28). The buyer pays; the receiving
+    // parent gets the claim link, gives the address on the claim
+    // page, and taps the green light — only then does anything ship.
+    // The buyer watches a status and never sees the address.
+    // ================================================================
+    if (mode === "giftbox") {
+      const childFirst = String(body.child_first || "").trim();
+      const childLast = String(body.child_last || "").trim();
+      const parentEmail = String(body.parent_email || "").trim().toLowerCase();
+      if (!childFirst || !childLast || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(parentEmail)) {
+        return json({ error: "the child's first and last name and the parent's email are needed" }, 400);
+      }
+      const role = await callerRole(profileId);
+      if (role === "owner") {
+        return json({ owner_test: true, giftbox: true, amount_cents: BOX_GIFT_CENTS });
+      }
+      const { data: row, error: rErr } = await admin.from("box_gifts").insert({
+        buyer_profile: profileId,
+        child_first: childFirst,
+        child_last: childLast,
+        parent_email: parentEmail,
+        amount_cents: BOX_GIFT_CENTS,
+        status: "pending_payment",
+      }).select("id, claim_token").single();
+      if (rErr || !row) {
+        console.error("box gift insert failed", rErr);
+        return json({ error: "could not start the gift" }, 500);
+      }
+      const meta = {
+        bolk_kind: "giftbox",
+        bolk_profile_id: profileId,
+        bolk_giftbox_id: row.id as string,
+      };
+      const session = await stripe.checkout.sessions.create({
+        mode: "payment",
+        payment_method_types: ONE_TIME_PAYMENT_METHODS,
+        line_items: [{ price: BOX_GIFT_PRICE_ID, quantity: 1 }],
+        customer_email: email,
+        client_reference_id: profileId,
+        metadata: meta,
+        payment_intent_data: { metadata: meta },
+        success_url: `${SITE}/membership.html?giftbox=success`,
+        cancel_url: `${SITE}/membership.html?giftbox=cancelled`,
+      });
+      await admin.from("box_gifts")
+        .update({ stripe_session_id: session.id })
+        .eq("id", row.id);
+      return json({
+        url: session.url, session_id: session.id, giftbox_id: row.id,
+        amount_cents: BOX_GIFT_CENTS,
+        claim_url: `${SITE}/gift-claim.html?g=${row.claim_token}`,
+      });
+    }
+
+    // The buyer changes the recipient email on an unshipped gift, or
+    // takes a refund when the family never claims it. Her status list
+    // rides the box_gifts table itself (RLS: her own rows only).
+    if (mode === "giftbox_email" || mode === "giftbox_refund") {
+      const giftId = String(body.gift_id || "");
+      if (!giftId) return json({ error: "gift_id is required" }, 400);
+      const { data: row, error: rErr } = await admin.from("box_gifts")
+        .select("id, status, claim_token, stripe_payment_intent")
+        .eq("id", giftId).eq("buyer_profile", profileId).maybeSingle();
+      if (rErr || !row) return json({ error: "gift not found" }, 404);
+      if (mode === "giftbox_email") {
+        const parentEmail = String(body.parent_email || "").trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(parentEmail)) {
+          return json({ error: "a valid parent email is needed" }, 400);
+        }
+        if (row.status !== "awaiting_address") {
+          return json({ error: "the email can only change while the gift waits for the family's address" }, 409);
+        }
+        await admin.from("box_gifts").update({ parent_email: parentEmail }).eq("id", giftId);
+        return json({
+          updated: true,
+          claim_url: `${SITE}/gift-claim.html?g=${row.claim_token}`,
+        });
+      }
+      // giftbox_refund
+      if (row.status !== "awaiting_address" && row.status !== "address_confirmed") {
+        return json({ error: "only an unshipped gift can be refunded here" }, 409);
+      }
+      if (!row.stripe_payment_intent) {
+        return json({ error: "the payment is not on record yet — try again in a moment" }, 409);
+      }
+      await stripe.refunds.create({ payment_intent: row.stripe_payment_intent as string });
+      await admin.from("box_gifts").update({ status: "refunded" }).eq("id", giftId);
+      return json({ refunded: true });
     }
 
     // ================================================================
