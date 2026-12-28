@@ -100,6 +100,21 @@
   .nav-unit-next{align-items:flex-end;text-align:right}
   .nav-label{font-size:.78rem;color:#6b4f26;white-space:nowrap}
   @media(max-width:560px){.nav-label{font-size:.7rem}}
+  /* The Snooze Speaker (Serg, 2026-12-28): the scroll's Listen button
+     leaves the tools row and sits in the header, YELLOW on purpose —
+     different from every other control on the page — and ALIVE: it
+     breathes, and a soft ring keeps sounding off it, so a child's eye
+     finds the button that makes the Torah speak. One design on every
+     scroll. Tap starts the reading; tap again puts it to sleep (the
+     label becomes Pause). */
+  .snooze-speak{position:relative;background:linear-gradient(180deg,#ffe066,#ffc61a);color:#5a3d00;border:2px solid #b8860b;border-radius:999px;padding:.8rem 1.5rem;min-height:58px;font-family:inherit;font-size:1.12rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(184,134,11,.45);animation:ssBreathe 2.8s ease-in-out infinite}
+  .snooze-speak::after{content:'';position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(255,198,26,.8);animation:ssRing 2.8s ease-out infinite;pointer-events:none}
+  @keyframes ssBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @keyframes ssRing{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.snooze-speak{animation:none}.snooze-speak::after{animation:none;opacity:0}}
+  .nav-unit-listen{align-items:center;justify-content:center}
+  .scroll-listenrow{display:flex;justify-content:center;margin:.1rem 0 .9rem}
+
   .scroll-close{position:absolute;right:0;top:0;background:none;border:1px solid var(--line);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
   .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
   .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
@@ -301,6 +316,7 @@
           <button class="back-arrow" id="scrollBack" type="button" title="Last week's Parsha" aria-label="Last week's Parsha">←</button>
           <span class="nav-label" aria-hidden="true">Last week's Parsha</span>
         </div>
+        <div class="nav-unit nav-unit-listen"><button type="button" id="scrollSpeak" class="snooze-speak" style="display:none">🔊 Listen to Moses read</button></div>
         <div class="nav-unit nav-unit-next">
           <button class="next-arrow" id="scrollNext" type="button" title="Next week's Parsha" aria-label="Next week's Parsha">→</button>
           <span class="nav-label" aria-hidden="true">Next week's Parsha</span>
@@ -308,7 +324,7 @@
       </div>
     </div>
     <div class="scroll-tools">
-      <button type="button" id="scrollSpeak" style="display:none">🔊 Listen to Moses read</button>
+      
       <button type="button" data-mode="both" class="on">Hebrew + English</button>
       <button type="button" data-mode="he">Hebrew only</button>
       <button type="button" data-mode="en">English only</button>
