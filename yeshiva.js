@@ -15,7 +15,7 @@ const VERSES = [{"ref": "1:1", "he": "וְאֵ֗לֶּה שְׁמוֹת֙ בְּ
 const WORDS = [
   {he:"שמות", name:"Shemot", gloss:"Names — the name of this week's Parsha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
   {he:"משה", name:"Moshe", gloss:"Moshe — drawn out of the water", act:"From the workbook: Trace, then write the Hebrew word"},
-  {he:"תבה", name:"Teivah", gloss:"Ark — the little ark on the river", act:"From the workbook: Matching — Hebrew word to picture and English"},
+  {he:"תבה", name:"Tevah", gloss:"Ark — the little ark on the river", act:"From the workbook: Matching — Hebrew word to picture and English"},
   {he:"סנה", name:"Sneh", gloss:"The burning bush", act:"From the workbook: Count, match, and trace — short phrase practice"},
   {he:"אש", name:"Esh", gloss:"Fire", act:"From the workbook: Match and trace — the fire that did not burn up the bush"}
 ];
@@ -51,7 +51,7 @@ const KIDS_Q = [
    q:"What does this Hebrew word mean?",
    options:["Fire","Ark — the little basket-boat","Names"],
    answer:1,
-   model:"Teivah means ark — the little ark that kept baby Moshe safe on the river.",
+   model:"Tevah means ark — the little ark that kept baby Moshe safe on the river.",
    hint:"It is one of the Words of the Week — the thing Moshe's mother made for him."},
   {skill:"Hebrew Words of Shemot", bighe:"סנה",
    q:"What does this Hebrew word mean?",
@@ -86,7 +86,7 @@ const ADULT_Q = [
   {skill:"Shemot Vocabulary",
    q:"What does the word תבה mean?",
    options:["Ark — a little vessel that floats","A woven hat","A river reed"], answer:0,
-   model:"Teivah — ark. The same word names Noah's ark; here it is the little ark of bulrushes (Exodus 2:3)."},
+   model:"Tevah — ark. The same word names Noah's ark; here it is the little ark of bulrushes (Exodus 2:3)."},
   {skill:"Shemot Vocabulary",
    q:"What does the word סנה mean?",
    options:["The bush — the burning bush","A burning lamp","A desert well"], answer:0,
@@ -292,11 +292,11 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
   const ITEMS = [
     {type:"hear",
      title:"Game 1 · Hear the Word",
-     grown:"Grown-up: say the word out loud yourself: Teivah!",
-     word:"תבה", wordName:"Teivah",
-     prompt:"Which picture is the Teivah?",
+     grown:"Grown-up: say the word out loud yourself: Tevah!",
+     word:"תבה", wordName:"Tevah",
+     prompt:"Which picture is the Tevah?",
      options:[{pic:"🧺", cap:"Basket", right:true},{pic:"🐟", cap:"Fish", right:false},{pic:"🌙", cap:"Moon", right:false}],
-     yes:"Yes! The Teivah kept baby Moshe safe! 🧺"},
+     yes:"Yes! The Tevah kept baby Moshe safe! 🧺"},
     {type:"say",
      title:"Game 2 · Say the Word",
      grown:"Grown-up: this one is all voice. Your child says the word out loud — then you tap what you heard.",
@@ -318,7 +318,7 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
       "<h3>You showed what you know!</h3><p>Kol hakavod — what a learner you are!</p>" +
       "<button class='yv-btn' id='littleAgain' type='button'>Play again</button></div>" +
       "<details class='parentnotes'><summary>For grown-ups — today's showing</summary><div id='littleSummary'></div></details>";
-    const p = prof(); const names = {1:"Heard the word Teivah and found the basket", 2:"Said the word Esh out loud", 3:"Found the word Esh in the Parsha line"};
+    const p = prof(); const names = {1:"Heard the word Tevah and found the basket", 2:"Said the word Esh out loud", 3:"Found the word Esh in the Parsha line"};
     let s = "<ul style='margin:8px 0;padding-left:20px'>";
     [1,2,3].forEach(function(n){ s += "<li>" + names[n] + ": " + (p && p.little.heard[n] ? "Heard it ✓" : "Not yet — a good thing to practice together") + "</li>"; });
     s += "</ul><p style='font-size:14px'>Saved under the learning name above. Nothing here is a score — it is a note of what to celebrate and what to practice.</p>";
