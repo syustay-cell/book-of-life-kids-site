@@ -187,8 +187,7 @@ VERSES.forEach(function(v){
   row.className = "verse"; row.tabIndex = 0;
   row.innerHTML = '<span class="ref">Exodus ' + v.ref + '</span>' +
     '<div class="he" lang="he">' + v.he + '</div>' +
-    '<div class="en">' + v.en + '</div>' +
-    '<div class="tr">Sound-out line — coming soon</div>';
+    '<div class="en">' + v.en;
   function pick(){ vwrap.querySelectorAll(".verse").forEach(x=>x.classList.remove("active")); row.classList.add("active"); }
   row.addEventListener("click", pick);
   row.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
