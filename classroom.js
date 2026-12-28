@@ -2806,6 +2806,132 @@ function syncClassroom() {
         else strokes[strokes.length - 1].b = si2 + 1;
         dots[si2].stroke = strokes.length - 1;
       }
+      /* FRAGMENT REPAIR + ORPHAN MARKS (Afrayim glyph verdicts,
+         2026-12-28): the skeleton walk sometimes emits one branch
+         in pieces — a pinched two-dot stretch, a peg on a branch
+         tip, a detached foot — and it can miss a small separate
+         mark altogether (a painted shin/sin dot the device font
+         dropped: the dot stands in the mask, the walk emits no
+         dot for it). The MASK is the ground truth for what
+         belongs together: dots sharing one mask component are one
+         piece of the letter; a component of its own is a mark.
+         So: main-component fragments are merged back into the
+         stroke they continue, bumps that add no territory are
+         pruned, and a small mask component the walk produced no
+         dot for gains its centroid as a one-dot stroke. Marks —
+         components of their own — are never merged or pruned. */
+      (function repairStrokes() {
+        if (!dots.length || typeof bin === "undefined" || !bin) return;
+        var compId = new Int32Array(gw * gh), i3;
+        for (i3 = 0; i3 < compId.length; i3++) compId[i3] = -1;
+        var comps = [], stack2, cur3, ux3, uy3, nx3, ny3, c3, ni3;
+        for (i3 = 0; i3 < bin.length; i3++) {
+          if (!bin[i3] || compId[i3] >= 0) continue;
+          c3 = { area: 0, sx: 0, sy: 0, minX: gw, maxX: -1, minY: gh, maxY: -1 };
+          stack2 = [i3]; compId[i3] = comps.length;
+          while (stack2.length) {
+            cur3 = stack2.pop(); ux3 = cur3 % gw; uy3 = (cur3 / gw) | 0;
+            c3.area++; c3.sx += ux3; c3.sy += uy3;
+            if (ux3 < c3.minX) c3.minX = ux3; if (ux3 > c3.maxX) c3.maxX = ux3;
+            if (uy3 < c3.minY) c3.minY = uy3; if (uy3 > c3.maxY) c3.maxY = uy3;
+            for (var dy3 = -1; dy3 <= 1; dy3++) for (var dx3 = -1; dx3 <= 1; dx3++) {
+              nx3 = ux3 + dx3; ny3 = uy3 + dy3;
+              if (nx3 < 0 || ny3 < 0 || nx3 >= gw || ny3 >= gh) continue;
+              ni3 = ny3 * gw + nx3;
+              if (bin[ni3] && compId[ni3] < 0) { compId[ni3] = comps.length; stack2.push(ni3); }
+            }
+          }
+          comps.push(c3);
+        }
+        if (!comps.length) return;
+        var mainComp = 0;
+        comps.forEach(function (c4, ci4) { if (c4.area > comps[mainComp].area) mainComp = ci4; });
+        function dotComp(d) {
+          var cx3 = Math.min(gw - 1, Math.max(0, Math.floor(d.x / cell)));
+          var cy3 = Math.min(gh - 1, Math.max(0, Math.floor(d.y / cell)));
+          return compId[cy3 * gw + cx3];
+        }
+        function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+        var sts = strokes.map(function (st) {
+          return { list: dots.slice(st.a, st.b), mark: false, dead: false, comps: [] };
+        });
+        var compStrokes = {};
+        sts.forEach(function (s2, si4) {
+          var seen = {};
+          s2.list.forEach(function (d) { var cc = dotComp(d); if (cc >= 0) seen[cc] = true; });
+          s2.comps = Object.keys(seen).map(Number);
+          s2.comps.forEach(function (cc) { (compStrokes[cc] = compStrokes[cc] || []).push(si4); });
+        });
+        sts.forEach(function (s2) {
+          s2.mark = s2.comps.length > 0 && s2.comps.every(function (cc) { return cc !== mainComp && compStrokes[cc].length === 1; });
+        });
+        /* Prune: a tiny main-component stroke whose every dot lies
+           within the parent line's own ink adds nothing visible. */
+        sts.forEach(function (s2, si4) {
+          if (s2.mark || s2.list.length > 3) return;
+          var covered = s2.list.every(function (d) {
+            return sts.some(function (o2, oi) {
+              return oi !== si4 && !o2.mark && !o2.dead && o2.list.some(function (od) { return dist(d, od) <= spacing; });
+            });
+          });
+          if (covered) s2.dead = true;
+        });
+        /* Merge: a small main-component fragment whose end nearly
+           touches another main stroke's end continues it. */
+        var joined = true, guard = 0;
+        while (joined && guard++ < 60) {
+          joined = false;
+          for (var fi = 0; fi < sts.length && !joined; fi++) {
+            var F = sts[fi];
+            if (F.dead || F.mark || F.list.length > 8) continue;
+            for (var pi2 = 0; pi2 < sts.length && !joined; pi2++) {
+              if (pi2 === fi) continue;
+              var P = sts[pi2];
+              if (P.dead || P.mark) continue;
+              var fE = [F.list[0], F.list[F.list.length - 1]], pE = [P.list[0], P.list[P.list.length - 1]], best = null;
+              fE.forEach(function (fe, fei) { pE.forEach(function (pe, pei) {
+                var dd = dist(fe, pe);
+                if (dd <= spacing * 2.3 && (!best || dd < best.dd)) best = { dd: dd, fei: fei, pei: pei };
+              }); });
+              if (best) {
+                var rev = F.list.slice().reverse();
+                if (best.pei === 1) P.list = P.list.concat(best.fei === 0 ? F.list : rev);
+                else P.list = (best.fei === 0 ? rev : F.list).concat(P.list);
+                F.dead = true; joined = true;
+              }
+            }
+          }
+        }
+        /* Orphan marks: a small component the walk gave no dot. */
+        var compHasDot = {};
+        sts.forEach(function (s2) { if (!s2.dead) s2.list.forEach(function (d) { var cc = dotComp(d); if (cc >= 0) compHasDot[cc] = true; }); });
+        comps.forEach(function (c4, ci4) {
+          if (ci4 === mainComp || compHasDot[ci4]) return;
+          if (c4.area > Math.max(60, comps[mainComp].area * 0.04)) return;
+          if (c4.maxX - c4.minX > gw * 0.25 || c4.maxY - c4.minY > gh * 0.25) return;
+          sts.push({ list: [{ x: (c4.sx / c4.area + 0.5) * cell, y: (c4.sy / c4.area + 0.5) * cell, seg: -1, segStart: true, hit: false }], mark: true, dead: false, comps: [ci4] });
+        });
+        /* Rebuild the dot sequence and the stroke ranges. */
+        var ndots = [];
+        sts.forEach(function (s2) { if (!s2.dead) s2.list.forEach(function (d) { ndots.push(d); }); });
+        if (ndots.length && ndots.length <= dots.length + comps.length) {
+          dots = ndots;
+          strokes = [];
+          var pos = 0;
+          sts.forEach(function (s2) {
+            if (s2.dead || !s2.list.length) return;
+            strokes.push({ a: pos, b: pos + s2.list.length, dir: 0, next: pos, got: 0, done: false, mark: !!s2.mark });
+            s2.list.forEach(function (d, di4) {
+              d.stroke = strokes.length - 1;
+              d.brk = di4 === 0 && pos > 0;
+              d.segStart = di4 === 0;
+              d.ord = pos + di4;
+            });
+            pos += s2.list.length;
+          });
+          path = dots.map(function (_, i) { return i; });
+        }
+      })();
       /* Connections survive a rebuild by IDENTITY (the law from
          the coverage rounds, unchanged): connNorm remembers the
          connected dots in normalized coordinates, and a rebuilt
@@ -2885,7 +3011,7 @@ function syncClassroom() {
             if (dots[n4].x < mnx) mnx = dots[n4].x; if (dots[n4].x > mxx) mxx = dots[n4].x;
             if (dots[n4].y < mny) mny = dots[n4].y; if (dots[n4].y > mxy) mxy = dots[n4].y;
           }
-          st.w = Math.max(spacing * 0.45, Math.min(strokeW, Math.max(mxx - mnx, mxy - mny)));
+          st.w = st.mark ? Math.max(spacing * 0.45, Math.min(strokeW, Math.max(mxx - mnx, mxy - mny))) : strokeW;
         });
       }
       deriveStrokeStates();
