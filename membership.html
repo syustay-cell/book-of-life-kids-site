@@ -114,6 +114,11 @@
          next — and their card on the journey is badged "This is you."
          Filled by the page script at the bottom of this file. -->
     <div id="bolk-welcome-strip" hidden></div>
+    <!-- The member's own status LEADS the page (Serg, 2026-12-28): a
+         signed-in member sees her plan first — what it is, what it
+         costs, which children have boxes — not after scrolling the
+         whole new-customer checkout. Filled by loadPlan() below. -->
+    <div id="member-top" class="card" style="display:none;border:2px solid #b8860b;background:#fdf6e0"></div>
 
     <div class="journey">
 
@@ -211,7 +216,6 @@
       <h2>Build your family's membership</h2>
       <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
       <div class="card calc-card">
-        <div id="calc-current" style="display:none"></div>
         <div id="calc-kids"></div>
         <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
         <p class="center" style="margin-top:1rem"><button class="cta" id="calc-start" type="button">Start — $10 a month</button></p>
@@ -525,22 +529,30 @@
   var stepCount = 0;
   var planState = null;     // the caller's live plan (mode 'plan')
 
-  /* The member's plan today, stated plainly above the calculator:
-     what she already pays, and that changing it happens right here. */
+  /* The member's plan today LEADS the page (Serg, 2026-12-28): the
+     #member-top panel under the header — her plan, its cost, and the
+     children who have boxes — with the way down to the pre-checked
+     calculator. This is the page's one status surface. */
   function renderCurrentPlan() {
-    var host = $('calc-current');
+    var host = $('member-top');
     if (!planState || !planState.has_plan) {
       if (planState && planState.owner) {
         host.style.display = '';
-        host.innerHTML = '<p class="calc-note" style="text-align:left">🔑 <strong>Owner account:</strong> you can walk every step of this flow — nothing is ever charged to you.</p>';
+        host.innerHTML = '<h3 style="margin:.1rem 0 .4rem">🔑 Owner account</h3>' +
+          '<p style="margin:0">You can walk every step of the membership flow — nothing is ever charged to you.</p>';
       } else host.style.display = 'none';
       return;
     }
-    var labels = (planState.lines || []).map(function (L) { return esc(L.label); }).join(' · ');
+    var rows = (planState.lines || []).map(function (L) {
+      return '<div class="calc-line"><span>' + esc(L.label) + '</span><strong>' + dollars(L.cents) + ' a month</strong></div>';
+    }).join('');
     host.style.display = '';
-    host.innerHTML = '<p class="calc-note" style="text-align:left">⭐ <strong>Your plan today: ' + dollars(planState.monthly_cents) +
-      ' a month</strong> — ' + labels + '. Change the boxes below and tap <strong>Update my plan</strong>: only the difference is charged to your card on file, or credited to your next bill.' +
-      (planState.owner ? ' 🔑 Owner account — your walk-throughs never charge you.' : '') + '</p>';
+    host.innerHTML = '<h3 style="margin:.1rem 0 .4rem">⭐ Your membership</h3>' +
+      '<div class="calc-receipt">' + rows +
+      '<div class="calc-line calc-line-total"><span>Your total</span><strong>' + dollars(planState.monthly_cents) + ' a month</strong></div></div>' +
+      '<p style="margin:.55rem 0 0">This is your plan as it stands — the boxes below open already set to it. Change anything and tap <strong>Update my plan</strong>: only the difference is charged to your card on file, or credited to your next bill. No new subscription is ever created.' +
+      (planState.owner ? ' 🔑 Owner account — your walk-throughs never charge you.' : '') + '</p>' +
+      '<p style="margin-top:.6rem"><a class="cta" href="#calculator">Change your plan ↓</a></p>';
     $('calc-note').textContent = 'Your plan changes right here, on the subscription you already have. No new subscription is ever created, and you are never charged twice.';
   }
 
