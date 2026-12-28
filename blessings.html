@@ -448,7 +448,20 @@
   function loadTikkun() {
     tk = { profile: null, journey: null, marks: [] };
     if (!window.BOLK || !BOLK.client || state === 'visitor' || state === 'unknown') { renderTikkunStrip(); return Promise.resolve(); }
-    return Promise.resolve(BOLK.getProfile()).then(function (prof) {
+    // The profile can lag the session (the same race the state
+    // resolver waits out): a null profile here means "not loaded
+    // yet," never "no account" — wait for it before concluding
+    // there is no journey, or the strip would sit empty until the
+    // reader happens to open.
+    var tries = 0;
+    function grabProfile() {
+      return Promise.resolve(BOLK.getProfile()).then(function (prof) {
+        if (prof || tries >= 10) return prof;
+        tries++;
+        return new Promise(function (res) { setTimeout(res, 450); }).then(grabProfile);
+      });
+    }
+    return grabProfile().then(function (prof) {
       tk.profile = prof;
       if (!prof) { renderTikkunStrip(); return; }
       return BOLK.client.from('tikkun_journeys').select('id, started_on, completed_at').eq('profile_id', prof.id).order('created_at', { ascending: false }).limit(1)
@@ -513,7 +526,15 @@
     var host = document.getElementById('bless-practices');
     if (!host) return;
     if (!(window.BOLK && BOLK.client)) { renderPractices(); return; }
-    BOLK.getProfile().then(function (prof) {
+    var prTries = 0;
+    function prGrab() {
+      return Promise.resolve(BOLK.getProfile()).then(function (prof) {
+        if (prof || prTries >= 10) return prof;
+        prTries++;
+        return new Promise(function (res) { setTimeout(res, 450); }).then(prGrab);
+      });
+    }
+    prGrab().then(function (prof) {
       pr.profile = prof || null;
       if (!prof) { renderPractices(); return; }
       BOLK.client.from('practice_starts').select('practice, started_on').eq('profile_id', prof.id).eq('practice', 'tefillin').maybeSingle().then(function (r1) {
