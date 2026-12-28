@@ -44,6 +44,18 @@
   .bless-card .meta{color:#6b4f26;font-size:.92rem}
   .bless-open{align-self:flex-start;margin-top:.5rem;background:linear-gradient(180deg,#37b76a,#2e9e5b);color:#fff;border:none;border-radius:999px;padding:.6rem 1.3rem;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(46,158,91,.35)}
 
+  .prac-wrap{margin-top:1rem;text-align:left}
+  .prac-row{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem 0;border-top:1px solid var(--line)}
+  .prac-row:first-of-type{border-top:none}
+  .prac-ic{font-size:1.6rem;line-height:1.2}
+  .prac-body{flex:1;min-width:0}
+  .prac-name{font-weight:900;color:var(--ink)}
+  .prac-sub{color:#6b4f26;font-size:.92rem;margin-top:.15rem}
+  .fill-strip{display:flex;gap:.28rem;margin-top:.5rem;flex-wrap:wrap}
+  .fill-sq{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;color:#fff;background:var(--card)}
+  .fill-sq.done{background:var(--green);border-color:var(--green)}
+  .fill-sq.today{border-color:var(--gold);border-width:2.5px}
+  .fill-sq.rest{background:transparent;border-style:dashed;color:#b8860b}
   .state-note{border:1.5px dashed var(--gold);border-radius:16px;padding:1rem 1.2rem;text-align:center;font-weight:700;color:#6b4f26;background:rgba(255,253,244,.8);margin-top:1rem}
   .state-note a{color:var(--green);font-weight:900}
   footer{text-align:center;padding:2.2rem 1rem 2.6rem;color:#6b4f26}
@@ -244,6 +256,7 @@
     </div>
     <div id="bless-state"></div>
     <div id="tikkun-state"></div>
+    <div id="bless-practices"></div>
   </section>
   <div id="bless-moments"></div>
   <section>
@@ -294,7 +307,7 @@
   </div>
 </div>
 
-<script src="blessings-data.js?v=20261228e"></script>
+<script src="blessings-data.js?v=20261228f"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261228d"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
@@ -449,7 +462,122 @@
         });
     }).catch(function () { renderTikkunStrip(); });
   }
+  /* ===== DAILY PRACTICES — ONE MARKING SYSTEM (Serg, 2026-12-28) =====
+     Every daily practice in the room marks its days the same way: a
+     man begins it himself, each day he does it the day FILLS IN, and
+     his filled days stand in a row beside the counters. Tefillin is
+     the first practice on the shared tables (practice_starts /
+     practice_marks); the Tikkun row below reads the Tikkun's own
+     journey into the same display. TEFILLIN CALENDAR LAW: tefillin
+     is never worn on Shabbat or Yom Tov, so on those days the row
+     offers NO mark and the fill-strip shows a rest square, never a
+     gap. Day type comes from the same Hebrew calendar the room's
+     holiday star uses (Intl), plus the local weekday for Shabbat.
+     (Chol HaMoed: the mark is offered — a man's own custom rules;
+     flagged for the Rabbi's review package.) */
+  var pr = { profile: null, started: false, marks: [] };
+  function hebParts(d) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).formatToParts(d);
+      var mon = '', day = 0;
+      parts.forEach(function (p) { if (p.type === 'month') mon = p.value; if (p.type === 'day') day = parseInt(p.value, 10) || 0; });
+      return { mon: mon, day: day };
+    } catch (e) { return { mon: '', day: 0 }; }
+  }
+  function dayType(d) {
+    if (d.getDay() === 6) return 'shabbat';
+    var h = hebParts(d);
+    var yt = { 'Tishri': [1, 2, 10, 15, 22, 23], 'Nisan': [15, 16, 21, 22], 'Sivan': [6, 7] };
+    if (yt[h.mon] && yt[h.mon].indexOf(h.day) >= 0) return 'yomtov';
+    return 'plain';
+  }
+  function prDateStr(d) {
+    var pp = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    var o = {}; pp.forEach(function (x) { o[x.type] = x.value; });
+    return o.year + '-' + o.month + '-' + o.day;
+  }
+  function fillStrip(marks, daysBack) {
+    var out = '<div class="fill-strip" aria-hidden="true">';
+    var todayStr = prDateStr(new Date());
+    for (var i = daysBack - 1; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var ds = prDateStr(d);
+      var t = dayType(d);
+      if (t !== 'plain') out += '<span class="fill-sq rest" title="No tefillin — rest day">🌙</span>';
+      else if (marks.indexOf(ds) >= 0) out += '<span class="fill-sq done' + (ds === todayStr ? ' today' : '') + '">✓</span>';
+      else out += '<span class="fill-sq' + (ds === todayStr ? ' today' : '') + '"></span>';
+    }
+    return out + '</div>';
+  }
+  function loadPractices() {
+    var host = document.getElementById('bless-practices');
+    if (!host) return;
+    if (!(window.BOLK && BOLK.client)) { renderPractices(); return; }
+    BOLK.getProfile().then(function (prof) {
+      pr.profile = prof || null;
+      if (!prof) { renderPractices(); return; }
+      BOLK.client.from('practice_starts').select('practice, started_on').eq('profile_id', prof.id).eq('practice', 'tefillin').maybeSingle().then(function (r1) {
+        pr.started = !!(r1 && r1.data);
+        BOLK.client.from('practice_marks').select('day_date').eq('profile_id', prof.id).eq('practice', 'tefillin').then(function (r2) {
+          pr.marks = (r2 && r2.data) ? r2.data.map(function (x) { return x.day_date; }) : [];
+          renderPractices();
+        }, function () { renderPractices(); });
+      }, function () { renderPractices(); });
+    }, function () { renderPractices(); });
+  }
+  function renderPractices() {
+    var host = document.getElementById('bless-practices');
+    if (!host) return;
+    var html = '<div class="card prac-wrap"><div class="kicker">🌅 Daily Practices</div>' +
+      '<p style="margin-top:.4rem">A practice you begin yourself — mark each day as you do it, and watch your days fill in, one by one.</p>';
+    /* — Tefillin row — */
+    var t = dayType(new Date());
+    var todayStr = prDateStr(new Date());
+    html += '<div class="prac-row"><div class="prac-ic">🕎</div><div class="prac-body">' +
+      '<div class="prac-name">Tefillin</div><div class="prac-sub">Every weekday morning — never on Shabbat or Yom Tov.</div>';
+    if (!pr.profile) {
+      html += '<div class="prac-sub" style="margin-top:.45rem">Sign in to begin the daily tefillin reminder.</div>';
+    } else if (!pr.started) {
+      html += '<div style="margin-top:.55rem"><button type="button" class="bless-open" id="pr-begin">🌅 Begin the tefillin reminder</button></div>';
+    } else {
+      html += fillStrip(pr.marks, 14);
+      if (t !== 'plain') {
+        html += '<div class="prac-sub" style="margin-top:.45rem">🌙 No tefillin today — ' + (t === 'shabbat' ? 'Shabbat' : 'Yom Tov') + '. The reminder rests with the day.</div>';
+      } else if (pr.marks.indexOf(todayStr) >= 0) {
+        html += '<div class="prac-sub" style="margin-top:.45rem">✓ Today is filled in · ' + pr.marks.length + ' day' + (pr.marks.length === 1 ? '' : 's') + ' filled in.</div>';
+      } else {
+        html += '<div class="prac-sub" style="margin-top:.45rem">' + pr.marks.length + ' day' + (pr.marks.length === 1 ? '' : 's') + ' filled in.</div>' +
+          '<div style="margin-top:.5rem"><button type="button" class="bless-open" id="pr-mark">✓ I put on tefillin today — fill in today</button></div>';
+      }
+    }
+    html += '</div></div>';
+    /* — Tikkun row (the same display, read from the Tikkun journey) — */
+    html += '<div class="prac-row"><div class="prac-ic">📖</div><div class="prac-body">' +
+      '<div class="prac-name">Tikkun HaKlali — the 40 days</div>';
+    if (tk.profile && tk.journey) {
+      if (tk.journey.completed_at || tk.marks.length >= 40) html += '<div class="prac-sub">🌟 The 40 days are complete — forty days, read and marked.</div>';
+      else html += '<div class="prac-sub">Day ' + tkDayNumber() + ' of 40 · ' + tk.marks.length + ' of 40 days read' + (tkMarkedToday() ? ' · ✓ today is marked' : ' — mark it in the reader below') + '.</div>';
+    } else {
+      html += '<div class="prac-sub">The ten psalms, one sitting a day, for forty days — begin it in the Tikkun reader below.</div>';
+    }
+    html += '</div></div></div>';
+    host.innerHTML = html;
+    var b1 = document.getElementById('pr-begin');
+    if (b1) b1.addEventListener('click', function () {
+      BOLK.client.from('practice_starts').insert({ profile_id: pr.profile.id, practice: 'tefillin' }).then(function (r) {
+        if (!r.error) { pr.started = true; renderPractices(); }
+      });
+    });
+    var b2 = document.getElementById('pr-mark');
+    if (b2) b2.addEventListener('click', function () {
+      BOLK.client.from('practice_marks').insert({ profile_id: pr.profile.id, practice: 'tefillin', day_date: todayStr }).then(function (r) {
+        if (!r.error) { pr.marks.push(todayStr); renderPractices(); }
+      });
+    });
+  }
+
   function renderTikkunStrip() {
+    loadPractices();
     var host = document.getElementById('tikkun-state');
     if (!host) return;
     if (!tk.journey) { host.innerHTML = ''; return; }
