@@ -35,6 +35,10 @@
   .bless-card.starred{border:2px solid #b8860b;box-shadow:0 0 0 3px rgba(255,192,26,.25),0 10px 24px rgba(107,79,38,.18)}
   .star-badge{position:absolute;top:.55rem;left:.7rem;font-size:1.25rem;line-height:1;filter:drop-shadow(0 1px 2px rgba(107,79,38,.45))}
   .holiday-head h2{color:#8a6508}
+  .bless-intro .en{font-style:normal;color:#6b4f26}
+  .tikkun-card{margin-top:1.2rem;background:#fdf6e0;border:1.5px solid #b8860b;border-radius:14px;padding:1rem 1.1rem;text-align:center}
+  .tikkun-card h4{margin:.1rem 0 .4rem;color:#8a6508}
+  .tikkun-card p{margin:.2rem 0 .7rem;color:#4a3a20}
   .bless-card .he-title{font-size:1.5rem;font-weight:800;direction:rtl;text-align:right;color:#6b4f26}
   .bless-card h3{font-size:1.2rem}
   .bless-card .meta{color:#6b4f26;font-size:.92rem}
@@ -239,6 +243,7 @@
       <p style="margin-top:.5rem">Not a book you flip through — a room you walk into at the moment you need it. Waking up. Sitting down to eat. Lighting the candles. Lying down to sleep. Every blessing in Hebrew, in English, and sounded out — so the whole family can say it together.</p>
     </div>
     <div id="bless-state"></div>
+    <div id="tikkun-state"></div>
   </section>
   <div id="bless-moments"></div>
   <section>
@@ -289,7 +294,7 @@
   </div>
 </div>
 
-<script src="blessings-data.js?v=20261228d"></script>
+<script src="blessings-data.js?v=20261228e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261228d"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
@@ -392,6 +397,7 @@
     var body = document.getElementById('blessBody');
     if (!cur) { body.innerHTML = ''; return; }
     var html = '';
+    if (cur.intro) html += '<div class="seg bless-intro"><span class="en">' + esc(cur.intro) + '</span></div>';
     cur.segs.forEach(function (s) {
       html += '<div class="seg">';
       if (mode !== 'en') html += '<span class="he" lang="he">' + esc(s.he) + '</span>';
@@ -399,7 +405,111 @@
       else if (mode !== 'he' && s.en) html += '<span class="en">' + esc(s.en) + '</span>';
       html += '</div>';
     });
+    if (cur.id === 'tikkun-haklali') html += '<div id="tikkun-reader-card"></div>';
     body.innerHTML = html;
+    if (cur.id === 'tikkun-haklali') renderTikkunCard();
+  }
+
+  /* ===== TIKKUN HAKLALI — THE 40 DAYS (Serg, 2026-12-28) =====
+     A man presses Begin himself; nobody is enrolled for him. The
+     counter is truthful: the calendar day number and the count of
+     days actually marked are both shown as they are — a missed day
+     is never hidden and never back-filled. The journey completes at
+     40 marks. The daily reminder today is this room's notice (the
+     strip at the top of the room + this card); the email reminder
+     rides the same Resend key as the rest of the house's mail and
+     lights up when Serg pastes it (Decision 22). */
+  var tk = { profile: null, journey: null, marks: [] };
+  function tkToday() {
+    var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    var y = '', m = '', d = '';
+    parts.forEach(function (p) { if (p.type === 'year') y = p.value; if (p.type === 'month') m = p.value; if (p.type === 'day') d = p.value; });
+    return y + '-' + m + '-' + d;
+  }
+  function tkDayNumber() {
+    if (!tk.journey) return 0;
+    var a = Date.parse(tk.journey.started_on + 'T12:00:00Z'), b = Date.parse(tkToday() + 'T12:00:00Z');
+    return Math.max(1, Math.round((b - a) / 86400000) + 1);
+  }
+  function tkMarkedToday() { return tk.marks.indexOf(tkToday()) >= 0; }
+  function loadTikkun() {
+    tk = { profile: null, journey: null, marks: [] };
+    if (!window.BOLK || !BOLK.client || state === 'visitor' || state === 'unknown') { renderTikkunStrip(); return Promise.resolve(); }
+    return Promise.resolve(BOLK.getProfile()).then(function (prof) {
+      tk.profile = prof;
+      if (!prof) { renderTikkunStrip(); return; }
+      return BOLK.client.from('tikkun_journeys').select('id, started_on, completed_at').eq('profile_id', prof.id).order('created_at', { ascending: false }).limit(1)
+        .then(function (r) {
+          tk.journey = (r.data && r.data[0]) || null;
+          if (!tk.journey) { renderTikkunStrip(); return; }
+          return BOLK.client.from('tikkun_days').select('day_date').eq('journey_id', tk.journey.id).then(function (r2) {
+            tk.marks = (r2.data || []).map(function (x) { return x.day_date; });
+            renderTikkunStrip();
+          });
+        });
+    }).catch(function () { renderTikkunStrip(); });
+  }
+  function renderTikkunStrip() {
+    var host = document.getElementById('tikkun-state');
+    if (!host) return;
+    if (!tk.journey) { host.innerHTML = ''; return; }
+    if (tk.journey.completed_at || tk.marks.length >= 40) {
+      host.innerHTML = '<div class="state-note">🌟 Your 40 days of Tikkun HaKlali are complete — forty days, read and marked. May it stand for you and your house.</div>';
+    } else if (tkMarkedToday()) {
+      host.innerHTML = '<div class="state-note">📖 Day ' + tkDayNumber() + ' of 40 — today\u2019s Tikkun is read and marked. ' + tk.marks.length + ' of 40 days read. Come back tomorrow for Day ' + (tkDayNumber() + 1) + '.</div>';
+    } else {
+      host.innerHTML = '<div class="state-note">📖 Day ' + tkDayNumber() + ' of 40 — today\u2019s Tikkun HaKlali is waiting for you below. ' + tk.marks.length + ' of 40 days read so far.</div>';
+    }
+  }
+  function renderTikkunCard() {
+    var host = document.getElementById('tikkun-reader-card');
+    if (!host) return;
+    if (state === 'visitor' || state === 'unknown') {
+      host.innerHTML = '<div class="tikkun-card"><h4>The 40 days</h4><p>The forty-day walk belongs to a free account, so your days are kept for you. Join, then press Begin here.</p></div>';
+      return;
+    }
+    if (!tk.profile) {
+      host.innerHTML = '<div class="tikkun-card"><h4>The 40 days</h4><p>One moment — your account is still arriving…</p></div>';
+      loadTikkun().then(renderTikkunCard);
+      return;
+    }
+    if (!tk.journey) {
+      host.innerHTML = '<div class="tikkun-card"><h4>The 40 days</h4><p>Read the ten psalms each day for forty days. When you are ready, begin — the room walks with you, day by day, and shows where you stand.</p><button type="button" class="bless-open" id="tk-begin">🌱 Begin the 40 days</button></div>';
+      document.getElementById('tk-begin').addEventListener('click', function () {
+        BOLK.client.from('tikkun_journeys').insert({ profile_id: tk.profile.id }).select('id, started_on, completed_at').single().then(function (r) {
+          if (r.error) { host.querySelector('p').textContent = 'That could not be started just now — please try again in a moment.'; return; }
+          tk.journey = r.data; tk.marks = [];
+          renderTikkunStrip(); renderTikkunCard();
+        });
+      });
+      return;
+    }
+    if (tk.journey.completed_at || tk.marks.length >= 40) {
+      host.innerHTML = '<div class="tikkun-card"><h4>🌟 The 40 days are complete</h4><p>Forty days of Tikkun HaKlali, read and marked. When you wish, you may begin the walk again.</p><button type="button" class="bless-open" id="tk-again">Begin the 40 days again</button></div>';
+      document.getElementById('tk-again').addEventListener('click', function () {
+        BOLK.client.from('tikkun_journeys').insert({ profile_id: tk.profile.id }).select('id, started_on, completed_at').single().then(function (r) {
+          if (!r.error && r.data) { tk.journey = r.data; tk.marks = []; renderTikkunStrip(); renderTikkunCard(); }
+        });
+      });
+      return;
+    }
+    var n = tkDayNumber();
+    if (tkMarkedToday()) {
+      host.innerHTML = '<div class="tikkun-card"><h4>Day ' + n + ' of 40</h4><p>✓ Today is marked — ' + tk.marks.length + ' of 40 days read. Come back tomorrow for Day ' + (n + 1) + '.</p></div>';
+    } else {
+      host.innerHTML = '<div class="tikkun-card"><h4>Day ' + n + ' of 40</h4><p>' + tk.marks.length + ' of 40 days read. When you have read today\u2019s Tikkun through, mark your day:</p><button type="button" class="bless-open" id="tk-mark">✓ I read today\u2019s Tikkun — mark Day ' + n + '</button></div>';
+      document.getElementById('tk-mark').addEventListener('click', function () {
+        BOLK.client.from('tikkun_days').insert({ journey_id: tk.journey.id, profile_id: tk.profile.id, day_date: tkToday() }).then(function (r) {
+          if (r.error) return;
+          tk.marks.push(tkToday());
+          if (tk.marks.length >= 40) {
+            BOLK.client.from('tikkun_journeys').update({ completed_at: new Date().toISOString() }).eq('id', tk.journey.id).then(function () {
+              tk.journey.completed_at = new Date().toISOString(); renderTikkunStrip(); renderTikkunCard();
+            });
+          } else { renderTikkunStrip(); renderTikkunCard(); }
+        });
+      });
+    }
   }
 
   var audio = document.getElementById('blessAudio');
@@ -488,10 +598,10 @@
   window.addEventListener('afterprint', function () { document.body.classList.remove('printing-blessing'); document.body.classList.remove('print-locked'); });
 
   function resolveState() {
-    if (!(window.BOLK && BOLK.client)) { renderState(); renderMoments(); return; }
+    if (!(window.BOLK && BOLK.client)) { renderState(); renderMoments(); loadTikkun(); return; }
     BOLK.client.auth.getSession().then(function (r) {
       var sess = r && r.data ? r.data.session : null;
-      if (!sess) { state = 'visitor'; renderState(); renderMoments(); return; }
+      if (!sess) { state = 'visitor'; renderState(); renderMoments(); loadTikkun(); return; }
       /* The profile loads a beat after the session — asking too early
          answers null, and the owner would be read as a plain member
          (he holds a membership too). Wait for the profile to exist. */
@@ -504,15 +614,15 @@
         if (++tries > 14) { finishState(sess, null); return; }
         setTimeout(waitProfile, 400);
       })();
-    }, function () { state = 'visitor'; renderState(); renderMoments(); });
+    }, function () { state = 'visitor'; renderState(); renderMoments(); loadTikkun(); });
   }
   function finishState(sess, prof) {
-    if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); return; }
+    if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); loadTikkun(); return; }
     BOLK.client.from('memberships').select('status, current_period_end').eq('profile_id', sess.user.id).maybeSingle().then(function (m) {
       var row = m && m.data;
       var live = !!row && ((row.status === 'active' && (!row.current_period_end || new Date(row.current_period_end) > new Date())) || (row.status === 'canceled' && row.current_period_end && new Date(row.current_period_end) > new Date()));
-      state = live ? 'member' : 'free'; renderState(); renderMoments();
-    }, function () { state = 'free'; renderState(); renderMoments(); });
+      state = live ? 'member' : 'free'; renderState(); renderMoments(); loadTikkun();
+    }, function () { state = 'free'; renderState(); renderMoments(); loadTikkun(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resolveState); else resolveState();
 })();
