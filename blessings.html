@@ -402,15 +402,27 @@
     BOLK.client.auth.getSession().then(function (r) {
       var sess = r && r.data ? r.data.session : null;
       if (!sess) { state = 'visitor'; renderState(); renderMoments(); return; }
-      Promise.resolve(BOLK.getProfile()).then(function (prof) {
-        if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); return; }
-        BOLK.client.from('memberships').select('status, current_period_end').eq('profile_id', sess.user.id).maybeSingle().then(function (m) {
-          var row = m && m.data;
-          var live = !!row && ((row.status === 'active' && (!row.current_period_end || new Date(row.current_period_end) > new Date())) || (row.status === 'canceled' && row.current_period_end && new Date(row.current_period_end) > new Date()));
-          state = live ? 'member' : 'free'; renderState(); renderMoments();
-        }, function () { state = 'free'; renderState(); renderMoments(); });
-      }, function () { state = 'free'; renderState(); renderMoments(); });
+      /* The profile loads a beat after the session — asking too early
+         answers null, and the owner would be read as a plain member
+         (he holds a membership too). Wait for the profile to exist. */
+      var tries = 0;
+      (function waitProfile() {
+        var prof = null;
+        try { prof = BOLK.getProfile(); } catch (e) {}
+        if (prof && typeof prof.then === 'function') { prof.then(function (p2) { finishState(sess, p2); }, function () { finishState(sess, null); }); return; }
+        if (prof) { finishState(sess, prof); return; }
+        if (++tries > 14) { finishState(sess, null); return; }
+        setTimeout(waitProfile, 400);
+      })();
     }, function () { state = 'visitor'; renderState(); renderMoments(); });
+  }
+  function finishState(sess, prof) {
+    if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); return; }
+    BOLK.client.from('memberships').select('status, current_period_end').eq('profile_id', sess.user.id).maybeSingle().then(function (m) {
+      var row = m && m.data;
+      var live = !!row && ((row.status === 'active' && (!row.current_period_end || new Date(row.current_period_end) > new Date())) || (row.status === 'canceled' && row.current_period_end && new Date(row.current_period_end) > new Date()));
+      state = live ? 'member' : 'free'; renderState(); renderMoments();
+    }, function () { state = 'free'; renderState(); renderMoments(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resolveState); else resolveState();
 })();
