@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Blessings Room — Book of Life Kids</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+<meta name="description" content="The Blessings Room: our family siddur, organized by the moments of the day — morning blessings, blessings over food, Birkat Hamazon, bedtime Shema, Shabbat, and the traveler's prayer. Nusach Edot HaMizrach.">
+<link rel="canonical" href="https://bookoflifekids.com/blessings.html">
+<style>
+  :root{--parchment:#f7ecd2;--ink:#3a2a18;--gold:#b8860b;--flame:#e07b2a;--card:rgba(255,252,240,.92);--line:#d9be7f;--green:#2e9e5b}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:radial-gradient(ellipse at 50% 0%,#fdf6dd 0%,var(--parchment) 55%,#eeddb4 100%);color:var(--ink);font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 1.25rem}
+  header{text-align:center;padding:2.2rem 1.25rem .6rem;position:relative}
+  .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
+  @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  h1{font-size:clamp(2rem,6.5vw,3.2rem);letter-spacing:.02em;margin:.3rem 0 .1rem}
+  .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.2rem);color:#6b4f26}
+  nav{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1.2rem auto .4rem;max-width:1020px;padding:0 1.25rem}
+  nav a{background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;padding:.5rem 1rem;border-radius:999px;font-size:.95rem}
+  nav a.on{border-color:var(--gold);font-weight:800}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:1.3rem 1.4rem;box-shadow:0 8px 24px rgba(58,42,24,.08)}
+  .center{text-align:center}
+  .kicker{color:var(--gold);letter-spacing:.14em;font-size:.8rem;text-transform:uppercase;text-align:center}
+  section{padding:1.4rem 0 .4rem}
+  .moment-head{display:flex;align-items:baseline;gap:.6rem;margin:.6rem 0 .8rem}
+  .moment-head h2{font-size:1.55rem}
+  .moment-head p{color:#6b4f26}
+  .bless-grid{display:grid;grid-template-columns:1fr;gap:.9rem}
+  @media(min-width:760px){.bless-grid{grid-template-columns:1fr 1fr}}
+  .bless-card{display:flex;flex-direction:column;gap:.3rem;text-align:left}
+  .bless-card .he-title{font-size:1.5rem;font-weight:800;direction:rtl;text-align:right;color:#6b4f26}
+  .bless-card h3{font-size:1.2rem}
+  .bless-card .meta{color:#6b4f26;font-size:.92rem}
+  .bless-open{align-self:flex-start;margin-top:.5rem;background:linear-gradient(180deg,#37b76a,#2e9e5b);color:#fff;border:none;border-radius:999px;padding:.6rem 1.3rem;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(46,158,91,.35)}
+
+  .state-note{border:1.5px dashed var(--gold);border-radius:16px;padding:1rem 1.2rem;text-align:center;font-weight:700;color:#6b4f26;background:rgba(255,253,244,.8);margin-top:1rem}
+  .state-note a{color:var(--green);font-weight:900}
+  footer{text-align:center;padding:2.2rem 1rem 2.6rem;color:#6b4f26}
+  /* ===== The reader (rides the scroll reader's design language) ===== */
+  .bless-overlay{position:fixed;inset:0;background:rgba(58,42,24,.55);display:none;z-index:60;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem}
+  .bless-overlay.open{display:flex}
+  .bless-sheet{background:linear-gradient(180deg,#fffdf4,#f7ecd2);border-radius:22px;max-width:860px;width:100%;padding:1.6rem 1.5rem 2rem;box-shadow:0 24px 60px rgba(58,42,24,.35);position:relative}
+  .print-bh{display:none}
+  .bless-head{text-align:center;border-bottom:1px solid var(--line);padding-bottom:.9rem;margin-bottom:1rem;position:relative}
+  .bless-head h3{font-size:1.7rem}
+  .bless-head .he-title{font-size:1.3rem;color:#6b4f26;direction:rtl}
+  .bless-close{position:absolute;right:0;top:0;background:none;border:1px solid var(--line);border-radius:999px;width:2.6rem;height:2.6rem;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+  .bless-listenrow{display:flex;justify-content:center;margin:.1rem 0 .9rem}
+  .snooze-speak{position:relative;background:linear-gradient(180deg,#ffe066,#ffc61a);color:#5a3d00;border:2px solid #b8860b;border-radius:999px;padding:.8rem 1.5rem;min-height:58px;font-family:inherit;font-size:1.12rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(184,134,11,.45);animation:ssBreathe 2.8s ease-in-out infinite}
+  .snooze-speak::after{content:'';position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(255,198,26,.8);animation:ssRing 2.8s ease-out infinite;pointer-events:none}
+  @keyframes ssBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @keyframes ssRing{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.snooze-speak{animation:none}.snooze-speak::after{animation:none;opacity:0}}
+  .bless-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
+  .bless-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+  .bless-tools button.on{background:var(--ink);color:var(--parchment)}
+  .seg{margin:0 0 1rem}
+  .seg .he{display:block;font-size:1.28rem;line-height:1.9;direction:rtl;text-align:right;font-family:'Noto Serif Hebrew',Georgia,serif}
+  .seg .tr{display:block;font-style:italic;color:#6b4f26;margin-top:.15rem}
+  .seg .en{display:block;margin-top:.15rem}
+  body.big-letters .seg .he{font-size:1.6rem}
+  .bless-note{display:none;text-align:center;color:#6b4f26;margin-top:1.2rem}
+  #blessPrintNote.screen-show{display:block!important}
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-blessing>*{display:none!important}body.printing-blessing>.bless-overlay{position:static;display:block!important;background:none;padding:0}body.printing-blessing .bless-sheet{box-shadow:none;animation:none}body.printing-blessing .bless-tools,body.printing-blessing .bless-listenrow,body.printing-blessing .bless-close{display:none!important}body.printing-blessing .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-blessing.print-locked .seg{display:none!important}body.printing-blessing.print-locked .bless-note{display:block!important}}
+</style>
+<link rel="stylesheet" href="bolk-modern.css?v=7">
+</head>
+<body>
+<header>
+  <div class="flame" aria-hidden="true">🕯️</div>
+  <h1>The Blessings Room</h1>
+  <p class="tagline">Our family siddur — the right blessing, at the right moment, in the words of Edot HaMizrach.</p>
+</header>
+<nav aria-label="Sections">
+  <a href="index.html">🏠 Home</a>
+  <a href="books.html">📚 Books</a>
+  <a href="listen.html">🎧 Listen &amp; Watch</a>
+  <a href="play.html">🧩 Play</a>
+  <a href="classroom.html">✏️ Classroom</a>
+  <a href="blessings.html" class="on">🙏 Blessings</a>
+  <a href="shop.html">🛍️ Shop</a>
+  <a href="events.html">🎉 Events</a>
+  <a href="membership.html">⭐ Membership</a>
+  <a href="sponsor.html">💛 Sponsor</a>
+</nav>
+<main class="wrap">
+  <section>
+    <div class="card center">
+      <div class="kicker">A Siddur by Moments</div>
+      <p style="margin-top:.5rem">Not a book you flip through — a room you walk into at the moment you need it. Waking up. Sitting down to eat. Lighting the candles. Lying down to sleep. Every blessing in Hebrew, in English, and sounded out — so the whole family can say it together.</p>
+    </div>
+    <div id="bless-state"></div>
+  </section>
+  <div id="bless-moments"></div>
+  <section>
+    <div class="card">
+      <div class="kicker">About These Words</div>
+      <p style="margin-top:.5rem">The Hebrew follows <strong>Siddur Edot HaMizrach</strong> (the Shaliehsaboo Edition, released CC0 through Sefaria) and the English is the Sefaria Community Translation (CC0). The transliteration is our own, made for this room. Before this room opens to members, Rabbi Sacks reviews the wording and the nusach — nothing here is guessed.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Book of Life Kids · The Blessings Room</p>
+  <p id="bolk-footer-count"></p>
+</footer>
+
+<div class="bless-overlay" id="blessOverlay" role="dialog" aria-modal="true" aria-label="Blessing reader">
+  <div class="bless-sheet">
+    <div class="print-bh" aria-hidden="true">ב״ה</div>
+    <div class="bless-head">
+      <button class="bless-close" id="blessClose" type="button" aria-label="Close">✕</button>
+      <h3 id="blessTitle">Blessing</h3>
+      <div class="he-title" id="blessHeTitle"></div>
+    </div>
+    <div class="bless-listenrow"><button type="button" id="blessSpeak" class="snooze-speak" style="display:none">🔊 Listen</button></div>
+    <div class="bless-tools">
+      <button type="button" data-mode="both" class="on">Hebrew + English</button>
+      <button type="button" data-mode="he">Hebrew only</button>
+      <button type="button" data-mode="en">English only</button>
+      <button type="button" data-mode="tr">Hebrew + Transliteration</button>
+      <button type="button" id="blessLetters">🔠 Bigger letters</button>
+      <button type="button" id="blessPrint">🖨️ Print</button>
+    </div>
+    <audio id="blessAudio" preload="metadata" hidden></audio>
+    <div id="blessBody"></div>
+    <p class="bless-note" id="blessPrintNote">✦ Printing is for paying members — join as a Member (or any plan above) and the blessings are yours to print at home. ✦</p>
+  </div>
+</div>
+
+<script src="blessings-data.js?v=20261228a"></script>
+<script src="bolk-auth.js?v=20261228b"></script>
+<script src="bolk-shabbat.js?v=20261227a"></script>
+<script>
+(function () {
+  var B = window.BLESSINGS || { open: false, moments: [], items: [] };
+  var state = 'visitor'; /* visitor | free | member | owner */
+  var cur = null, mode = 'both';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function canOpen() { return state === 'owner' || (state === 'member' && B.open); }
+
+  function renderState() {
+    var host = document.getElementById('bless-state');
+    if (state === 'owner' && !B.open) {
+      host.innerHTML = '<div class="state-note">🔑 Owner staging: the room is fully open to you. Members meet the review note until Rabbi Sacks has reviewed the nusach and you open the room.</div>';
+    } else if (state === 'member' && !B.open) {
+      host.innerHTML = '<div class="state-note">🙏 This room is being prepared with care — Rabbi Sacks is reviewing the wording before it opens. Members will find it open here the moment the review is complete.</div>';
+    } else if (state === 'free' || state === 'visitor') {
+      host.innerHTML = '<div class="state-note">⭐ The Blessings Room is part of <a href="membership.html">Membership</a> — every blessing, in Hebrew, English, and sounded out, for $10 a month. <a href="join.html">Join the family</a> and come in.</div>';
+    } else host.innerHTML = '';
+  }
+
+  function renderMoments() {
+    var host = document.getElementById('bless-moments');
+    var html = '';
+    B.moments.forEach(function (m) {
+      var items = B.items.filter(function (it) { return it.moment === m.id; });
+      if (!items.length) return;
+      html += '<section><div class="moment-head"><h2>' + m.icon + ' ' + esc(m.title) + '</h2><p>' + esc(m.line) + '</p></div><div class="bless-grid">';
+      items.forEach(function (it) {
+        var trCount = it.segs.filter(function (s) { return s.tr; }).length;
+        var meta = it.segs.length + ' parts · Hebrew' + (it.segs.some(function (s) { return s.en; }) ? ' · English' : '') + (trCount === it.segs.length ? ' · sounded out' : (trCount ? ' · transliteration in part' : ''));
+        html += '<div class="card bless-card"><div class="he-title" lang="he">' + esc(it.heTitle) + '</div><h3>' + esc(it.title) + '</h3><p class="meta">' + esc(meta) + '</p>' +
+          '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + (canOpen() ? '📖 Open' : '🔒 Members') + '</button></div>';
+      });
+      html += '</div></section>';
+    });
+    host.innerHTML = html;
+    host.querySelectorAll('[data-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openBlessing(btn.getAttribute('data-open')); });
+    });
+  }
+
+  function renderBody() {
+    var body = document.getElementById('blessBody');
+    if (!cur) { body.innerHTML = ''; return; }
+    var html = '';
+    cur.segs.forEach(function (s) {
+      html += '<div class="seg">';
+      if (mode !== 'en') html += '<span class="he" lang="he">' + esc(s.he) + '</span>';
+      if (mode === 'tr') { if (s.tr) html += '<span class="tr">' + esc(s.tr) + '</span>'; else if (s.en) html += '<span class="en">' + esc(s.en) + '</span>'; }
+      else if (mode !== 'he' && s.en) html += '<span class="en">' + esc(s.en) + '</span>';
+      html += '</div>';
+    });
+    body.innerHTML = html;
+  }
+
+  var audio = document.getElementById('blessAudio');
+  var speakBtn = document.getElementById('blessSpeak');
+  function stopSpeak() { try { audio.pause(); } catch (e) {} speakBtn.textContent = '🔊 Listen'; }
+  speakBtn.addEventListener('click', function () {
+    if (!audio.src) return;
+    if (audio.paused) { var p = audio.play(); speakBtn.textContent = '⏸️ Pause'; if (p && p.catch) p.catch(function () { speakBtn.textContent = '🔊 Listen'; }); }
+    else stopSpeak();
+  });
+  audio.addEventListener('ended', stopSpeak);
+
+  function openBlessing(id) {
+    if (!canOpen()) {
+      var host = document.getElementById('bless-state');
+      host.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    cur = null;
+    for (var i = 0; i < B.items.length; i++) if (B.items[i].id === id) cur = B.items[i];
+    if (!cur) return;
+    document.getElementById('blessTitle').textContent = cur.title;
+    document.getElementById('blessHeTitle').textContent = cur.heTitle;
+    renderBody();
+    document.getElementById('blessOverlay').classList.add('open');
+    /* The speaker appears only where a human recording exists —
+       no recording, no button, no fake (the scroll's own rule). */
+    speakBtn.style.display = 'none'; stopSpeak(); audio.removeAttribute('src');
+    fetch('audio/blessings/' + cur.id + '/timing.json').then(function (r) { if (!r.ok) throw new Error('none'); return r.json(); }).then(function (m) {
+      audio.src = 'audio/blessings/' + cur.id + '/' + m.audio; audio.load(); speakBtn.style.display = '';
+    }).catch(function () {});
+  }
+  function closeBlessing() { stopSpeak(); document.getElementById('blessOverlay').classList.remove('open'); }
+  document.getElementById('blessClose').addEventListener('click', closeBlessing);
+  document.getElementById('blessOverlay').addEventListener('click', function (e) { if (e.target === this) closeBlessing(); });
+  document.querySelectorAll('.bless-tools [data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      mode = b.getAttribute('data-mode');
+      document.querySelectorAll('.bless-tools [data-mode]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderBody();
+    });
+  });
+  document.getElementById('blessLetters').addEventListener('click', function () { document.body.classList.toggle('big-letters'); });
+
+  /* Print gate (Serg, 2026-12-28): the same law as every print
+     surface — owner or a live paid membership prints; everyone else
+     meets the note, on paper too. */
+  var printOk = null;
+  function resolvePrint() {
+    if (printOk !== null) return Promise.resolve(printOk);
+    if (!(window.BOLK && BOLK.canPrint)) { printOk = false; return Promise.resolve(false); }
+    return BOLK.canPrint().then(function (ok) { printOk = !!ok; return printOk; }, function () { printOk = false; return false; });
+  }
+  function prepPrint() { document.body.classList.toggle('print-locked', printOk !== true); }
+  document.getElementById('blessPrint').addEventListener('click', function () {
+    resolvePrint().then(function (ok) {
+      document.body.classList.add('printing-blessing'); prepPrint();
+      if (!ok) { var n = document.getElementById('blessPrintNote'); n.classList.add('screen-show'); if (n.scrollIntoView) n.scrollIntoView({ block: 'nearest' }); return; }
+      window.print();
+    });
+  });
+  window.addEventListener('beforeprint', function () {
+    if (document.getElementById('blessOverlay').classList.contains('open') && !document.body.classList.contains('printing-blessing')) document.body.classList.add('printing-blessing');
+    prepPrint();
+  });
+  window.addEventListener('afterprint', function () { document.body.classList.remove('printing-blessing'); document.body.classList.remove('print-locked'); });
+
+  function resolveState() {
+    if (!(window.BOLK && BOLK.client)) { renderState(); renderMoments(); return; }
+    BOLK.client.auth.getSession().then(function (r) {
+      var sess = r && r.data ? r.data.session : null;
+      if (!sess) { state = 'visitor'; renderState(); renderMoments(); return; }
+      BOLK.getProfile().then(function (prof) {
+        if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); return; }
+        BOLK.client.from('memberships').select('status, current_period_end').eq('profile_id', sess.user.id).maybeSingle().then(function (m) {
+          var row = m && m.data;
+          var live = !!row && ((row.status === 'active' && (!row.current_period_end || new Date(row.current_period_end) > new Date())) || (row.status === 'canceled' && row.current_period_end && new Date(row.current_period_end) > new Date()));
+          state = live ? 'member' : 'free'; renderState(); renderMoments();
+        }, function () { state = 'free'; renderState(); renderMoments(); });
+      }, function () { state = 'free'; renderState(); renderMoments(); });
+    }, function () { state = 'visitor'; renderState(); renderMoments(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resolveState); else resolveState();
+})();
+</script>
+</body>
+</html>
