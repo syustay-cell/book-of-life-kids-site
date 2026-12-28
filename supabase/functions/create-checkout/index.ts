@@ -9,6 +9,24 @@
 //   mode 'family'   -> a Stripe SUBSCRIPTION Checkout Session for the
 //                      caller's own family, priced by the calculator
 //                      rules recomputed HERE (never a client total).
+//                      A caller who ALREADY holds a live self-funded
+//                      subscription never gets a second one: her plan
+//                      is CHANGED in place (items swapped on the same
+//                      subscription, proration invoiced immediately —
+//                      the difference is charged or credited, nothing
+//                      more), and the answer carries the old total,
+//                      the new total, and what was due today.
+//   mode 'plan'     -> read-only: the caller's current plan as Stripe
+//                      holds it (has_plan, monthly total, box children),
+//                      so the calculator can show "your plan today" and
+//                      pre-check the right boxes.
+//   OWNER: a caller whose profile role is 'owner' walks every flow
+//                      end-to-end and is NEVER charged: no Checkout
+//                      Session is created and no subscription is
+//                      touched; the answer is the simulated result the
+//                      page renders as its confirmation (Serg's order,
+//                      2026-12-28 — the owner tests with his own $10
+//                      subscription and must never be billed twice).
 //   mode 'gift'     -> a one-time PAYMENT Checkout Session for exactly
 //                      the chosen term. Billing-Integrity Law: NO
 //                      subscription object is created on the giver,
@@ -262,13 +280,12 @@ async function stripeSubStillBilling(subId: string): Promise<Stripe.Subscription
   }
 }
 
-const ALREADY_SUBSCRIBED =
-  "You already have a membership, so nothing was charged. To add a box or change your plan, write to hello@bookoflifekids.com and we will update the plan you have.";
-
-// Family checkout must not mint a second paid subscription. The Stripe
-// portal cannot add a box to a plan, so the caller gets a clear message
-// instead; gift/sponsor-covered families are told what covers them.
-async function blockDuplicateFamilySubscription(profileId: string): Promise<Response | null> {
+// A gift/sponsor-covered family starting a family checkout is told what
+// covers them. A SELF-funded family is never blocked here any more: her
+// plan is changed in place by changeFamilyPlan() below (Serg's order,
+// 2026-12-28 — the old "write to hello@" dead-end is deleted; a member
+// changes her plan in the flow, on her existing subscription).
+async function blockCoveredFamilyCheckout(profileId: string): Promise<Response | null> {
   const { data, error } = await admin.from("memberships")
     .select("status, funded_by, stripe_subscription_id, stripe_customer_id, current_period_end")
     .eq("profile_id", profileId)
@@ -278,27 +295,7 @@ async function blockDuplicateFamilySubscription(profileId: string): Promise<Resp
     return json({ error: "could not verify membership" }, 500);
   }
   const mem = data as MembershipGuardRow | null;
-  // When the row names a subscription, Stripe decides. The row's own date
-  // can be stale (a late or missed event) while Stripe is still billing.
-  if (mem?.stripe_subscription_id) {
-    if (await stripeSubStillBilling(mem.stripe_subscription_id)) {
-      return json({
-        error: ALREADY_SUBSCRIBED,
-        code: "already_subscribed",
-      }, 409);
-    }
-    // Stripe no longer bills it. A gift may still cover the family.
-    if (mem.funded_by === "self") return null;
-  }
   if (!membershipIsLive(mem)) return null;
-
-  if (mem!.funded_by === "self" && !mem!.stripe_subscription_id) {
-    // Rare inconsistent row; still block to avoid parallel paid paths.
-    return json({
-      error: "you already have an active membership — contact support before starting another checkout",
-      code: "already_subscribed",
-    }, 409);
-  }
   if (mem!.funded_by === "gift") {
     return json({
       error: "your membership is covered by a gift — use Continue it myself on that gift, or wait until it ends",
@@ -311,7 +308,157 @@ async function blockDuplicateFamilySubscription(profileId: string): Promise<Resp
       code: "sponsored_active",
     }, 409);
   }
+  if (mem!.funded_by === "self" && !mem!.stripe_subscription_id) {
+    // Rare inconsistent row; still block to avoid parallel paid paths.
+    return json({
+      error: "you already have an active membership — contact support before starting another checkout",
+      code: "already_subscribed",
+    }, 409);
+  }
   return null;
+}
+
+async function callerRole(profileId: string): Promise<string | null> {
+  const { data, error } = await admin.from("profiles")
+    .select("role").eq("id", profileId).maybeSingle();
+  if (error) { console.error("profile lookup failed", error); return null; }
+  return (data?.role as string) || null;
+}
+
+// The caller's own billing subscription, when Stripe says it is still
+// billing. Stripe decides — the row's own dates can be stale.
+async function liveSelfSubscription(profileId: string): Promise<Stripe.Subscription | null> {
+  const { data, error } = await admin.from("memberships")
+    .select("stripe_subscription_id, funded_by")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  if (error || !data?.stripe_subscription_id) return null;
+  if (data.funded_by !== "self") return null;
+  return stripeSubStillBilling(data.stripe_subscription_id as string);
+}
+
+// What a subscription currently IS, in the calculator's own terms: the
+// box count read from its lines (the webhook's boxSelection rules), the
+// children named in its metadata, and the true monthly total summed
+// from its items.
+// Two membership-priced prices live on the Plus product (the webhook's
+// house-price set); they are never box lines.
+const PLUS_HOUSE_PRICE_IDS = new Set([
+  "price_1UottSKmpdjwBG8dHsRMa9jd", // $10/mo on the Plus product
+  "price_1UottZKmpdjwBG8dKnLxTdAd", // $100/yr on the Plus product
+]);
+
+function subSelection(sub: Stripe.Subscription): { count: number; childIds: string[]; monthlyCents: number } {
+  let count = 0;
+  let monthlyCents = 0;
+  for (const it of sub.items.data) {
+    const id = it.price?.id ?? "";
+    const cents = it.price?.unit_amount ?? 0;
+    const qty = it.quantity ?? 1;
+    monthlyCents += cents * qty;
+    if (id === DEAL_PRICE_ID) count += 3;
+    else if (it.price?.product !== PLUS_PRODUCT_ID || PLUS_HOUSE_PRICE_IDS.has(id)) continue;
+    else if (it.price?.recurring?.interval !== "year" && cents >= 9900) {
+      count += 3 + Math.max(0, Math.round((cents - 10000) / 3300));
+    } else count += qty;
+  }
+  const childIds = (sub.metadata?.bolk_box_child_ids || "")
+    .split(",").map((x) => x.trim()).filter(Boolean);
+  return { count, childIds, monthlyCents };
+}
+
+async function namesForChildIds(profileId: string, ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const { data } = await admin.from("children")
+    .select("id, name").eq("parent_id", profileId);
+  const byId = new Map((data || []).map((k) => [k.id as string, k.name as string]));
+  return ids.map((id) => byId.get(id) || "").filter(Boolean);
+}
+
+// PLAN CHANGE (Serg, 2026-12-28): swap the items on the member's
+// EXISTING subscription — never a second subscription. Proration is
+// invoiced immediately (always_invoice): an upgrade charges only the
+// difference for the rest of the period; a downgrade credits it. If
+// the difference cannot be collected, the swap is reverted untouched
+// (proration_behavior 'none') and the member is told plainly.
+async function changeFamilyPlan(
+  sub: Stripe.Subscription,
+  n: number,
+  names: string[],
+  boxChildIds: string[],
+  profileId: string,
+): Promise<Response> {
+  // The calculator is monthly. A yearly plan changes at its renewal,
+  // never silently mid-cycle into a different cadence.
+  if (sub.items.data.some((it) => it.price?.recurring?.interval === "year")) {
+    return json({
+      error: "Your membership is on the yearly plan, so it changes when it renews rather than mid-cycle — nothing was charged.",
+      code: "yearly_plan",
+    }, 409);
+  }
+  const meta = {
+    bolk_kind: "family",
+    bolk_profile_id: profileId,
+    bolk_tier: tierFor(n),
+    bolk_child_count: String(n),
+    ...(n > 0 ? { bolk_box_child_ids: boxChildIds.join(",") } : {}),
+  };
+  const target = await subscriptionLineItems(n);
+  const items: Stripe.SubscriptionUpdateParams.Item[] = [
+    ...sub.items.data.map((it) => ({ id: it.id, deleted: true })),
+    ...target.map((t) => {
+      const item: Stripe.SubscriptionUpdateParams.Item = { quantity: t.quantity ?? 1 };
+      if (t.price) item.price = t.price as string;
+      if (t.price_data) item.price_data = t.price_data as Stripe.SubscriptionUpdateParams.Item.PriceData;
+      return item;
+    }),
+  ];
+  const updated = await stripe.subscriptions.update(sub.id, {
+    items,
+    proration_behavior: "always_invoice",
+    metadata: meta,
+    expand: ["latest_invoice"],
+  });
+  const inv = updated.latest_invoice as Stripe.Invoice | null;
+  let dueNow = 0;
+  let credit = 0;
+  if (inv) {
+    if (typeof inv.total === "number" && inv.total < 0) credit = -inv.total;
+    if (inv.amount_due > 0 && inv.status !== "paid") {
+      let paidInv: Stripe.Invoice | null = null;
+      try { paidInv = await stripe.invoices.pay(inv.id); } catch { paidInv = null; }
+      if (!paidInv || paidInv.status !== "paid") {
+        // Revert the swap exactly: original items back by price id,
+        // no proration either way, original metadata restored.
+        await stripe.subscriptions.update(sub.id, {
+          items: [
+            ...updated.items.data.map((it) => ({ id: it.id, deleted: true })),
+            ...sub.items.data.map((it) => ({ price: it.price.id, quantity: it.quantity ?? 1 })),
+          ],
+          proration_behavior: "none",
+          metadata: sub.metadata || {},
+        });
+        return json({
+          error: `Your saved card was declined for the ${"$" + (inv.amount_due / 100).toFixed(2)} difference, so your plan was not changed. Update the card on your membership, then try again.`,
+          code: "proration_declined",
+        }, 402);
+      }
+      dueNow = paidInv.amount_paid;
+    } else if (inv.status === "paid") {
+      dueNow = inv.amount_paid;
+    }
+  }
+  return json({
+    plan_changed: true,
+    changed: true,
+    old_monthly_cents: subSelection(sub).monthlyCents,
+    new_monthly_cents: monthlyCents(n),
+    due_now_cents: dueNow,
+    credit_cents: credit,
+    monthly_cents: monthlyCents(n),
+    tier: tierFor(n),
+    lines: receiptLines(n, names),
+  });
 }
 
 Deno.serve(async (req) => {
@@ -336,7 +483,28 @@ Deno.serve(async (req) => {
 
   try {
     // ================================================================
-    // FAMILY — her own subscription
+    // PLAN — read-only: the caller's current plan, as Stripe holds it
+    // ================================================================
+    if (mode === "plan") {
+      const role = await callerRole(profileId);
+      const sub = await liveSelfSubscription(profileId);
+      if (!sub) return json({ has_plan: false, owner: role === "owner" });
+      const sel = subSelection(sub);
+      const planNames = await namesForChildIds(profileId, sel.childIds);
+      return json({
+        has_plan: true,
+        owner: role === "owner",
+        monthly_cents: sel.monthlyCents,
+        child_count: sel.count,
+        box_child_names: planNames,
+        tier: tierFor(sel.count),
+        lines: receiptLines(sel.count, planNames),
+      });
+    }
+
+    // ================================================================
+    // FAMILY — her own subscription (new, changed in place, or the
+    // owner's charge-free test walk)
     // ================================================================
     if (mode === "family") {
       const n = Number(body.child_count);
@@ -348,8 +516,6 @@ Deno.serve(async (req) => {
       if (names.length !== n) {
         return json({ error: "box_child_names must name every box child" }, 400);
       }
-      const blocked = await blockDuplicateFamilySubscription(profileId);
-      if (blocked) return blocked;
       // A box is optional per child, so n may be anything from 0 to all of
       // them. Every box must name a different real child of this account.
       const { data: kids, error: kidsErr } = await admin.from("children")
@@ -369,6 +535,47 @@ Deno.serve(async (req) => {
         }
         boxChildIds.push(unused.splice(at, 1)[0].id);
       }
+      const role = await callerRole(profileId);
+      const liveSub = await liveSelfSubscription(profileId);
+      // OWNER: the full flow, simulated — no Stripe object is created
+      // or touched, and nothing can ever be charged to the owner.
+      if (role === "owner") {
+        return json({
+          owner_test: true,
+          plan_changed: !!liveSub,
+          changed: true,
+          old_monthly_cents: liveSub ? subSelection(liveSub).monthlyCents : 0,
+          new_monthly_cents: monthlyCents(n),
+          due_now_cents: 0,
+          credit_cents: 0,
+          monthly_cents: monthlyCents(n),
+          tier: tierFor(n),
+          lines: receiptLines(n, names),
+        });
+      }
+      // MEMBER: change the plan she already pays for, in place.
+      if (liveSub) {
+        const sel = subSelection(liveSub);
+        const sameIds = sel.childIds.length === boxChildIds.length &&
+          sel.childIds.every((id) => boxChildIds.includes(id));
+        if (sel.count === n && sameIds) {
+          return json({
+            plan_changed: true,
+            changed: false,
+            old_monthly_cents: sel.monthlyCents,
+            new_monthly_cents: sel.monthlyCents,
+            due_now_cents: 0,
+            credit_cents: 0,
+            monthly_cents: sel.monthlyCents,
+            tier: tierFor(n),
+            lines: receiptLines(n, names),
+          });
+        }
+        return await changeFamilyPlan(liveSub, n, names, boxChildIds, profileId);
+      }
+      // Gift/sponsor coverage is not hers to re-plan here.
+      const blocked = await blockCoveredFamilyCheckout(profileId);
+      if (blocked) return blocked;
       const monthly = monthlyCents(n);
       const meta = {
         bolk_kind: "family",
@@ -520,7 +727,10 @@ Deno.serve(async (req) => {
       }
       if (own?.stripe_subscription_id &&
           await stripeSubStillBilling(own.stripe_subscription_id as string)) {
-        return json({ error: ALREADY_SUBSCRIBED, code: "already_subscribed" }, 409);
+        return json({
+          error: "You already have a paying membership of your own, so this gift can't be continued on top of it — nothing was charged.",
+          code: "already_subscribed",
+        }, 409);
       }
       // continue_gift_myself() enforces: caller claimed this gift, the
       // state allows it. It also stamps takeover_state='checkout_opened'
