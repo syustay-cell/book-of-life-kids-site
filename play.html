@@ -146,7 +146,8 @@
   .play-parsha{color:#6b4f26;font-size:1rem;margin-top:.1rem}
 .play-note{margin:2px 0 0;font-size:.86rem;color:#6b4f26}
   .shelf-sub{text-align:center;color:#6b4f26;font-size:.95rem;margin-top:.8rem}
-  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+  .stage-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.6rem;flex-wrap:wrap}
+  @media(max-width:560px){.stage-bar{gap:.5rem}.stage-bar h3{font-size:1.12rem;flex:1 1 100%}.stage-btns .cta{padding:.5rem .85rem;font-size:.92rem}}
   .stage-bar h3{margin:0;font-size:clamp(1.2rem,3.5vw,1.5rem)}
   /* The vault holds the built game cards offscreen until one opens in
      the stage. height:0 + overflow:hidden are LOAD-BEARING: without
@@ -184,8 +185,13 @@
   .mm-meta{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;justify-content:center;font-size:.95rem;color:#6b4f26;margin-bottom:.7rem}
   .mm-board{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;max-width:620px;margin:0 auto}
   @media(max-width:560px){.mm-board{grid-template-columns:repeat(3,1fr)}}
-  .mm-card{aspect-ratio:3/3.4;perspective:600px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
-  .mm-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+  .mm-card{position:relative;aspect-ratio:3/3.4;perspective:600px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit}
+  /* Serg-caught 2026-12-28: height:100% does NOT resolve against an
+     aspect-ratio-sized button in Chromium — the inner collapsed to 0
+     and the faces rendered as 14px dots while the game counted flips
+     underneath. Absolute inset fills against the card's used size,
+     which aspect-ratio does define. Same pattern as .jig-grid. */
+  .mm-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
   .mm-card.up .mm-inner{transform:rotateY(180deg)}
   .mm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;padding:.3rem;border:2px solid var(--line);overflow:hidden}
   .mm-back{background:var(--ink);color:var(--gold);font-size:1.9rem;border-color:var(--ink)}
@@ -268,7 +274,7 @@
   .cw-grid{display:grid;gap:2px;max-width:560px;margin:0 auto}
   .cw-cell{position:relative;aspect-ratio:1}
   .cw-cell.block{background:var(--ink);border-radius:2px}
-  .cw-cell input{width:100%;height:100%;text-align:center;font-family:inherit;font-weight:900;font-size:clamp(.8rem,3.2vw,1.2rem);text-transform:uppercase;border:1.5px solid var(--line);border-radius:4px;background:#fffdf4;color:var(--ink);padding:0}
+  .cw-cell input{position:absolute;inset:0;text-align:center;font-family:inherit;font-weight:900;font-size:clamp(.8rem,3.2vw,1.2rem);text-transform:uppercase;border:1.5px solid var(--line);border-radius:4px;background:#fffdf4;color:var(--ink);padding:0}
   .cw-cell input:focus{border-color:var(--flame);outline:none}
   .cw-num{position:absolute;top:0;left:3px;font-size:.58rem;font-weight:800;color:#6b4f26;pointer-events:none;z-index:1}
   .cw-cell.good input{border-color:var(--gold);background:#f3e3b3}
@@ -3914,6 +3920,7 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       closeStage();
       openCard=card; stageBody.appendChild(card);
       stageTitle.textContent=title; stage.hidden=false;
+      if(panel)panel.scrollTop=0;
       lockScroll(true);
     });
     grid.appendChild(door);
