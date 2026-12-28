@@ -579,17 +579,6 @@
       html+='<section class="'+cls+'" id="week-'+esc(wk.parshaId)+'">'+weekDates(wk)+'<div class="card book-group"><h3 class="week-head"><button class="week-toggle" type="button" aria-expanded="'+(isOpen?'true':'false')+'"><span>'+wk.heading+'</span><span class="week-handle" aria-hidden="true">'+(isOpen?'\u25BE':'\u25B8')+'</span></button></h3><div class="editions'+one+'">'+eds+'</div></div></section>';
     });
     shelf.innerHTML=html;
-    /* Closed sliding boxes (Serg, 2026-12-27): past weeks rest closed so
-       the page reads in one glance — this week open on top, each older
-       week one tap away. A link straight to a week opens its box. */
-    shelf.addEventListener('click',function(e){
-      var btn=e.target.closest?e.target.closest('.week-toggle'):null;
-      if(!btn)return;
-      var sec=btn.closest('.week-section'),open=sec.classList.toggle('week-open');
-      sec.classList.toggle('week-closed',!open);
-      btn.setAttribute('aria-expanded',open?'true':'false');
-      var h=btn.querySelector('.week-handle'); if(h)h.textContent=open?'\u25BE':'\u25B8';
-    });
     if(window.location.hash){
       var target=document.querySelector(window.location.hash+'.week-section');
       if(target&&target.classList.contains('week-closed')){
@@ -621,6 +610,23 @@
       btn.addEventListener('click',function(){var slug=this.getAttribute('data-book');if(window.bolkOpenBookSample)window.bolkOpenBookSample(slug);});
     });
   }
+  /* Closed sliding boxes (Serg, 2026-12-27): past weeks rest closed so
+     the page reads in one glance — this week open on top, each older
+     week one tap away. A link straight to a week opens its box.
+     The listener is registered ONCE, here — render() runs again when
+     the portion data lands (bolk:portions), and a listener stacked
+     per render toggles the box twice per tap: dead buttons for every
+     signed-in family (Serg-caught 2026-12-28). Delegation from the
+     shelf element itself, which render() never replaces. */
+  var shelfEl=document.getElementById('shelf-weeks');
+  if(shelfEl)shelfEl.addEventListener('click',function(e){
+    var btn=e.target.closest?e.target.closest('.week-toggle'):null;
+    if(!btn)return;
+    var sec=btn.closest('.week-section'),open=sec.classList.toggle('week-open');
+    sec.classList.toggle('week-closed',!open);
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    var h=btn.querySelector('.week-handle'); if(h)h.textContent=open?'\u25BE':'\u25B8';
+  });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
   document.addEventListener('bolk:portions',function(){render();});
 })();
