@@ -116,7 +116,7 @@
   “It is not just everything for yourself. You have to help the others as well.”
 <div id="bolkVisitorCounter" style="display:none">&#128064; <span id="bolkVisitorCount"></span> visits and counting &#128155;</div>
 </footer>
-<script>try { var f1 = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var f2 = new Intl.DateTimeFormat('en-u-ca-hebrew', {day:'numeric', month:'long', year:'numeric'}); var now = new Date(); var el = document.querySelector('.hebrew-date'); if (el) el.textContent = f1.format(now) + ' · ' + f2.format(now); } catch(e) {}</script>
+<script>try { var HD=['','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳','י׳','י״א','י״ב','י״ג','י״ד','ט״ו','ט״ז','י״ז','י״ח','י״ט','כ׳','כ״א','כ״ב','כ״ג','כ״ד','כ״ה','כ״ו','כ״ז','כ״ח','כ״ט','ל׳']; var HM={'Tishri':'תשרי','Tishrei':'תשרי','Heshvan':'חשון','Cheshvan':'חשון','Kislev':'כסלו','Tevet':'טבת','Shvat':'שבט','Shevat':'שבט','Adar':'אדר','Adar I':'אדר א׳','Adar II':'אדר ב׳','Nisan':'ניסן','Iyar':'אייר','Sivan':'סיון','Tamuz':'תמוז','Tammuz':'תמוז','Av':'אב','Elul':'אלול'}; var hp={}; new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric'}).formatToParts(new Date()).forEach(function(p){hp[p.type]=p.value;}); var el=document.querySelector('.hebrew-date'); if(el) el.innerHTML='<span dir="rtl">'+((HD[parseInt(hp.day,10)]||hp.day)+' ב'+(HM[hp.month]||hp.month)+' '+hp.year)+'</span> · '+(hp.day+' '+hp.month+' '+hp.year); } catch(e) {}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261227b"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
