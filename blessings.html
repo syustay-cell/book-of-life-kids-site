@@ -402,7 +402,7 @@
     BOLK.client.auth.getSession().then(function (r) {
       var sess = r && r.data ? r.data.session : null;
       if (!sess) { state = 'visitor'; renderState(); renderMoments(); return; }
-      BOLK.getProfile().then(function (prof) {
+      Promise.resolve(BOLK.getProfile()).then(function (prof) {
         if (prof && prof.role === 'owner') { state = 'owner'; renderState(); renderMoments(); return; }
         BOLK.client.from('memberships').select('status, current_period_end').eq('profile_id', sess.user.id).maybeSingle().then(function (m) {
           var row = m && m.data;
