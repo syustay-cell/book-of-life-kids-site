@@ -2984,6 +2984,24 @@ $('bolk-login-form').addEventListener('submit', function (e) {
         }, legacy);
       }, function () { return false; });
     },
+    /* Printing (Serg, 2026-12-28): print is a PAYING-member privilege —
+       the owner, or a live paid membership of any tier ($10 Member and
+       everything above it). A free account does not print; a comp grant
+       does not print (it is not paying); a visitor does not print. Every
+       print path checks this at the moment of printing. */
+    canPrint: function () {
+      return sb.auth.getSession().then(function (s) {
+        var user = s && s.data && s.data.session && s.data.session.user;
+        if (!user) return false;
+        return sb.from('profiles').select('role').eq('id', user.id).maybeSingle()
+          .then(function (pr) {
+            if (pr.data && pr.data.role === 'owner') return true;
+            return sb.from('memberships').select('status,current_period_end')
+              .eq('profile_id', user.id).maybeSingle()
+              .then(function (r) { return membershipLive(r.data); }, function () { return false; });
+          }, function () { return false; });
+      }, function () { return false; });
+    },
     /* Top tier = Member Plus, or the owner (who stands above every
        tier). The Tier Law (Serg, 2026-12-21): the $10 Member tier gets
        SAMPLES; the top tier gets PRINTED + DIGITAL in full. Book
