@@ -26,6 +26,11 @@
   header{text-align:center;padding:2.4rem 1.25rem 1rem}
   .flame{font-size:2.6rem;animation:flicker 2.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(224,123,42,.55))}
   @keyframes flicker{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+  /* The one door into ordering (Serg, 2026-12-28): a living button —
+     the calm breathing pulse, never a harsh blink. */
+  .calc-door{font-size:1.25rem;padding:1rem 2rem;border-radius:999px;animation:doorBreathe 2.6s ease-in-out infinite}
+  @keyframes doorBreathe{0%,100%{transform:scale(1);box-shadow:0 6px 22px rgba(184,134,11,.35)}50%{transform:scale(1.045);box-shadow:0 10px 32px rgba(184,134,11,.55)}}
+  @media (prefers-reduced-motion: reduce){.calc-door{animation:none}}
   h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:.02em;margin:.35rem 0 .15rem}
   .hebrew-date{color:var(--gold);font-size:1.05rem;letter-spacing:.06em}
   .tagline{font-style:italic;font-size:clamp(1rem,3.5vw,1.25rem);color:#6b4f26;margin-top:.5rem}
@@ -214,13 +219,16 @@
     <div id="calculator" class="calc-wrap">
       <div class="kicker">The Family Calculator</div>
       <h2>Build your family's membership</h2>
-      <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
+      <p class="lede">One tap opens your children's list — tap the ones who get a monthly box, and the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
       <div class="card calc-card">
-        <div id="calc-kids"></div>
-        <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
-        <p class="center" style="margin-top:1rem"><button class="cta" id="calc-start" type="button">Start — $10 a month</button></p>
-        <p class="calc-msg" id="calc-msg" role="status"></p>
-        <p class="calc-note" id="calc-note">Your card is entered on Stripe's own secure page, never on this site. The total on the button is the total that is charged.</p>
+        <p class="center"><button class="cta calc-door" id="calc-door" type="button">📚 Order books for your kids</button></p>
+        <div id="calc-flow" style="display:none">
+          <div id="calc-kids"></div>
+          <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
+          <p class="center" style="margin-top:1rem"><button class="cta" id="calc-start" type="button">Start — $10 a month</button></p>
+          <p class="calc-msg" id="calc-msg" role="status"></p>
+          <p class="calc-note" id="calc-note">Your card is entered on Stripe's own secure page, never on this site. The total on the button is the total that is charged.</p>
+        </div>
       </div>
     </div>
 
@@ -588,8 +596,42 @@
     $('calc-start').textContent = (planState && planState.has_plan ? 'Update my plan — ' : 'Start — ') +
       dollars(monthlyCents(names.length)) + ' a month';
   }
+  /* The list stays under the door until the tap (Serg, 2026-12-28):
+     one living button leads; the kids, prices, and plan machinery
+     come out on the click — and for a signed-in parent with no
+     children registered yet, the door leads to registering them
+     first, then straight back to the list. One path, no dead end. */
+  function revealCalc() {
+    $('calc-flow').style.display = '';
+    var door = $('calc-door');
+    if (door) door.style.display = 'none';
+  }
+  $('calc-door').addEventListener('click', revealCalc);
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('#member-top a[href="#calculator"]') : null;
+    if (a) revealCalc();
+  });
+
   function renderCalcKids() {
     var box = $('calc-kids');
+    if (session && !kids.length) {
+      /* Signed in, no children yet: register first — no stepper, no
+         plan machinery, just the one next step and the way back. */
+      useStepper = false;
+      box.innerHTML = '<span class="calc-label">First, your children</span>' +
+        '<p class="calc-note" style="text-align:left">Your children aren\'t registered yet — that\'s the first step, and it takes a minute. Register them in your account, then come back here: your list will be waiting, with a box switch for each child.</p>' +
+        '<p style="margin-top:.6rem"><button class="cta" id="calc-register" type="button">Register your kids →</button> ' +
+        '<button class="cta" id="calc-refresh-kids" type="button" style="background:#2e9e5b">I\'ve added them — show my list</button></p>';
+      $('calc-start').style.display = 'none';
+      $('calc-register').addEventListener('click', function () {
+        var b = $('bolk-corner-btn');
+        if (b) b.click();
+      });
+      $('calc-refresh-kids').addEventListener('click', function () { window.location.reload(); });
+      renderCalc();
+      return;
+    }
+    $('calc-start').style.display = '';
     if (!useStepper && kids.length) {
       box.innerHTML = '<span class="calc-label">Who gets a monthly box?</span>' + kids.map(function (k) {
         return '<label class="calc-kid"><input type="checkbox" data-box-for="' + esc(k.name) + '"> ' +
