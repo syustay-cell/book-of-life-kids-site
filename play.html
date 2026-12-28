@@ -76,6 +76,15 @@
   .filter-btn .n{opacity:.75;font-size:.85em}
   /* Games System (2026-12-20): the points chip, the pop-out share
      button, and the share chooser. */
+  .arch-h{font-size:1.35rem;margin:1.6rem 0 .3rem}
+  .arch-sub{color:#8a6d3b;max-width:640px}
+  .arch-box{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:.8rem 0;overflow:hidden}
+  .arch-toggle{display:flex;width:100%;align-items:center;gap:.6rem;background:none;border:none;font:inherit;font-weight:900;font-size:1.05rem;color:var(--ink);padding:.85rem 1.1rem;cursor:pointer;text-align:left}
+  .arch-toggle .hnd{margin-left:auto;color:var(--gold)}
+  .arch-body{display:none;padding:0 1.1rem 1rem}
+  .arch-box.open .arch-body{display:block}
+  .arch-body ul{margin:.2rem 0 .7rem 1.2rem}
+  .arch-body li{margin:.15rem 0}
   #score-chip{margin:.9rem auto 0;max-width:560px;background:#fff8e6;border:2px solid var(--gold);border-radius:999px;padding:.45rem 1.1rem;font-weight:900;color:#7a4d12;box-shadow:0 3px 0 #e3cf9a}
   #score-chip a{color:var(--flame)}
   #period-row{margin:.6rem auto 0;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
@@ -292,6 +301,7 @@
         <h2>The Play Room</h2>
         <p class="play-parsha" id="play-parsha-line">This week's Parsha</p>
     <p class="play-note" id="play-pack-note" hidden></p>
+        <p class="play-note" id="play-back-week" hidden><a href="play.html">← Back to this week’s games</a></p>
       </div>
     </div>
     <p class="lede">Every game in this room grows out of the week's Parsha — its people, its places, and its Hebrew words. Every game marked Free preview is open for everyone, right here on this page — and the members’ shelf stands right beside it. Members get new games with every Parsha, the drawing pages, and points and ranks that grow with each child.</p>
@@ -609,6 +619,11 @@
       <a class="cta" href="mailto:hello@bookoflifekids.com?subject=Book%20of%20Life%20Kids%20—%20launch%20list&amp;body=Hi!%20My%20name%20is%20_____.%20Please%20add%20me%20to%20the%20launch%20list.">Join the launch list</a>
     </div>
   </section>
+    <section id="play-archive" aria-label="Past weeks' games">
+      <h3 class="arch-h">📦 Past Weeks’ Games — the Archive</h3>
+      <p class="arch-sub">Every week’s games stay saved here, by Parsha, in order. The front of the room always belongs to this week — open a box below to play an older week’s games.</p>
+      <div id="play-archive-boxes"></div>
+    </section>
 
 </div>
 
@@ -2630,17 +2645,26 @@ window.PLAY_PACKS={
  var today=new Date();today.setHours(0,0,0,0);var now=today.getTime();
  var weeks=window.PLAY_WEEKS,cur=weeks[weeks.length-1],i,r;
  for(i=0;i<weeks.length;i++){if(rowTime(weeks[i])>=now){cur=weeks[i];break;}}
+ var want=null; try{want=new URLSearchParams(location.search).get('pack');}catch(e){}
+ var archRow=null;
+ if(want){for(i=0;i<weeks.length;i++){var wr=weeks[i];if(wr.parshaId===want&&wr.proofed&&wr.pack&&window.PLAY_PACKS[wr.pack]){archRow=wr;break;}}}
  var show=null;
  if(cur.proofed&&cur.pack&&window.PLAY_PACKS[cur.pack]){show=cur;}
  else{for(i=weeks.indexOf(cur);i>=0;i--){r=weeks[i];if(r.proofed&&r.pack&&window.PLAY_PACKS[r.pack]){show=r;break;}}}
+ if(archRow){show=archRow;}
  if(!show){show=weeks[0];}
  var pack=window.PLAY_PACKS[show.pack];
- window.PLAY_WEEK=cur;window.PLAY_PACK=pack;
+ window.PLAY_WEEK=cur;window.PLAY_PACK=pack;window.PLAY_SHOWN_ID=show.parshaId;window.PLAY_ARCHIVE_VIEW=!!(archRow&&show!==cur);
  window.PLAY_META=pack.meta||{};window.PLAY_ICONS=pack.icons||{};
  var line=document.getElementById('play-parsha-line');
  if(line){
   if(show===cur){
    line.innerHTML='This week\'s Parsha · <strong>'+pack.name+'</strong> <span lang="he">'+pack.hebrew+'</span>';
+  }else if(window.PLAY_ARCHIVE_VIEW){
+   line.innerHTML='From the archive · <strong>'+pack.name+'</strong> <span lang="he">'+pack.hebrew+'</span>';
+   var note=document.getElementById('play-pack-note');
+   if(note){note.hidden=false;note.textContent='You opened '+pack.name+'’s games from the archive. This week is '+cur.name+'.';}
+   var back=document.getElementById('play-back-week'); if(back){back.hidden=false;}
   }else{
    line.innerHTML='Now playing · <strong>'+pack.name+'</strong> <span lang="he">'+pack.hebrew+'</span>';
    var note=document.getElementById('play-pack-note');
@@ -4101,5 +4125,29 @@ if(window.PLAY_ICONS){for(var _ik in window.PLAY_ICONS){ICONS[_ik]=window.PLAY_I
 })();
 </script>
 <link rel="stylesheet" href="bolk-modern.css?v=7">
+<script>
+(function(){
+ 'use strict';
+ var mount=document.getElementById('play-archive-boxes'); if(!mount) return;
+ var weeks=window.PLAY_WEEKS||[], cur=window.PLAY_WEEK, shownId=window.PLAY_SHOWN_ID;
+ var rows=weeks.filter(function(r){return r.proofed&&r.pack&&window.PLAY_PACKS&&window.PLAY_PACKS[r.pack]&&r.parshaId!==shownId&&(!cur||r.parshaId!==cur.parshaId);});
+ if(!rows.length){ var sec=document.getElementById('play-archive'); if(sec) sec.style.display='none'; return; }
+ rows.slice().reverse().forEach(function(r){
+  var pack=window.PLAY_PACKS[r.pack], seen={}, titles=[];
+  (pack.games||[]).forEach(function(g){ if(g.title&&!seen[g.prefix]){seen[g.prefix]=1;titles.push(g.title);} });
+  var box=document.createElement('div'); box.className='arch-box';
+  var head=document.createElement('button'); head.type='button'; head.className='arch-toggle'; head.setAttribute('aria-expanded','false');
+  head.innerHTML='<span>📦 '+r.name+' · <span lang="he">'+r.hebrew+'</span> — '+r.hebrewDate+'</span><span class="hnd">▸</span>';
+  var body=document.createElement('div'); body.className='arch-body';
+  var ul=document.createElement('ul');
+  titles.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+  body.appendChild(ul);
+  var link=document.createElement('a'); link.className='btn'; link.href='play.html?pack='+r.parshaId; link.textContent='▶ Play '+r.name+'’s games';
+  body.appendChild(link);
+  head.addEventListener('click',function(){ var open=box.classList.toggle('open'); head.setAttribute('aria-expanded',open?'true':'false'); head.querySelector('.hnd').textContent=open?'▾':'▸'; });
+  box.appendChild(head); box.appendChild(body); mount.appendChild(box);
+ });
+})();
+</script>
 </body>
 </html>
