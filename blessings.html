@@ -31,7 +31,10 @@
   .moment-head p{color:#6b4f26}
   .bless-grid{display:grid;grid-template-columns:1fr;gap:.9rem}
   @media(min-width:760px){.bless-grid{grid-template-columns:1fr 1fr}}
-  .bless-card{display:flex;flex-direction:column;gap:.3rem;text-align:left}
+  .bless-card{display:flex;flex-direction:column;gap:.3rem;text-align:left;position:relative}
+  .bless-card.starred{border:2px solid #b8860b;box-shadow:0 0 0 3px rgba(255,192,26,.25),0 10px 24px rgba(107,79,38,.18)}
+  .star-badge{position:absolute;top:.55rem;left:.7rem;font-size:1.25rem;line-height:1;filter:drop-shadow(0 1px 2px rgba(107,79,38,.45))}
+  .holiday-head h2{color:#8a6508}
   .bless-card .he-title{font-size:1.5rem;font-weight:800;direction:rtl;text-align:right;color:#6b4f26}
   .bless-card h3{font-size:1.2rem}
   .bless-card .meta{color:#6b4f26;font-size:.92rem}
@@ -286,9 +289,9 @@
   </div>
 </div>
 
-<script src="blessings-data.js?v=20261228c"></script>
+<script src="blessings-data.js?v=20261228d"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261228e"></script>
+<script src="bolk-auth.js?v=20261228d"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
 <script>
 (function () {
@@ -331,20 +334,52 @@
     } else host.innerHTML = '';
   }
 
+  /* THE ROOM KNOWS THE CALENDAR (Serg, 2026-12-28): "Holiday blessings
+     should be with a star on the top when it's a holiday." The Hebrew
+     date rides the same calendar the site's header uses. While a chag
+     is current, its blessings RISE to a starred section at the very
+     top of the room (they render once — they leave their ordinary
+     section, no duplicates); when the chag passes they settle back.
+     Sets live in the data file (B.holidays) so a set grows by data,
+     never by new code. */
+  function currentHoliday() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).formatToParts(new Date());
+      var mon = '', day = 0;
+      parts.forEach(function (p) { if (p.type === 'month') mon = p.value; if (p.type === 'day') day = parseInt(p.value, 10) || 0; });
+      if ((mon === 'Kislev' && day >= 25) || (mon === 'Tevet' && day <= 2)) return 'chanukah';
+      if (mon === 'Shevat' && day === 15) return 'tu-bishvat';
+      if ((mon === 'Adar' || mon === 'Adar II') && day === 14) return 'purim';
+      return null;
+    } catch (e) { return null; }
+  }
+
   function renderMoments() {
     var host = document.getElementById('bless-moments');
     var html = '';
+    function cardHtml(it, starred) {
+      var trCount = it.segs.filter(function (s) { return s.tr; }).length;
+      var meta = it.segs.length + ' parts · Hebrew' + (it.segs.some(function (s) { return s.en; }) ? ' · English' : '') + (trCount === it.segs.length ? ' · sounded out' : (trCount ? ' · transliteration in part' : ''));
+      var label = state === 'owner' ? '📖 Open' : (!B.open ? '🔒 In review' : (state === 'visitor' ? (canOpen(it.id) ? '📖 Preview' : '💛 Join to read') : '📖 Open'));
+      return '<div class="card bless-card' + (starred ? ' starred' : '') + '">' + (starred ? '<div class="star-badge" aria-label="For the holiday">⭐</div>' : '') + '<div class="he-title" lang="he">' + esc(it.heTitle) + '</div><h3>' + esc(it.title) + '</h3><p class="meta">' + esc(meta) + '</p>' +
+        '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + label + '</button></div>';
+    }
+    var hid = currentHoliday();
+    var hset = (hid && B.holidays && B.holidays[hid]) ? B.holidays[hid] : null;
+    var starredIds = hset ? hset.items : [];
+    if (hset) {
+      var hItems = B.items.filter(function (it) { return starredIds.indexOf(it.id) >= 0; });
+      if (hItems.length) {
+        html += '<section><div class="moment-head holiday-head"><h2>⭐ ' + esc(hset.name) + ' is here</h2><p>Its blessings are at the top of the room while the chag is with us — when it passes, they settle back into their places.</p></div><div class="bless-grid">';
+        hItems.forEach(function (it) { html += cardHtml(it, true); });
+        html += '</div></section>';
+      }
+    }
     B.moments.forEach(function (m) {
-      var items = B.items.filter(function (it) { return it.moment === m.id; });
+      var items = B.items.filter(function (it) { return it.moment === m.id && starredIds.indexOf(it.id) < 0; });
       if (!items.length) return;
       html += '<section><div class="moment-head"><h2>' + m.icon + ' ' + esc(m.title) + '</h2><p>' + esc(m.line) + '</p></div><div class="bless-grid">';
-      items.forEach(function (it) {
-        var trCount = it.segs.filter(function (s) { return s.tr; }).length;
-        var meta = it.segs.length + ' parts · Hebrew' + (it.segs.some(function (s) { return s.en; }) ? ' · English' : '') + (trCount === it.segs.length ? ' · sounded out' : (trCount ? ' · transliteration in part' : ''));
-        var label = state === 'owner' ? '📖 Open' : (!B.open ? '🔒 In review' : (state === 'visitor' ? (canOpen(it.id) ? '📖 Preview' : '💛 Join to read') : '📖 Open'));
-        html += '<div class="card bless-card"><div class="he-title" lang="he">' + esc(it.heTitle) + '</div><h3>' + esc(it.title) + '</h3><p class="meta">' + esc(meta) + '</p>' +
-          '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + label + '</button></div>';
-      });
+      items.forEach(function (it) { html += cardHtml(it, false); });
       html += '</div></section>';
     });
     host.innerHTML = html;
