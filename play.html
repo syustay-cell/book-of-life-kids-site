@@ -2827,10 +2827,24 @@ window.PLAY_PACKS={
       mmBoard.appendChild(b);
     });
   }
+  var mmLoneTimer=null;
   function mmFlip(card){
     if(mmLock||card.classList.contains('up')||card.classList.contains('matched'))return;
     card.classList.add('up');
-    if(!mmFirst){mmFirst=card;return;}
+    if(!mmFirst){
+      mmFirst=card;
+      /* Same rule as the big memory boards (Serg, 2026-12-28): a lone
+         flipped card closes itself after a short beat when no second
+         card is picked — a card stays open only as half of a pair. */
+      if(mmLoneTimer)clearTimeout(mmLoneTimer);
+      var mmLoneCard=card;
+      mmLoneTimer=setTimeout(function(){
+        mmLoneTimer=null;
+        if(mmFirst===mmLoneCard){ mmFirst=null; mmLoneCard.classList.remove('up'); }
+      },4000);
+      return;
+    }
+    if(mmLoneTimer){ clearTimeout(mmLoneTimer); mmLoneTimer=null; }
     mmFlips++;mmFlipsEl.textContent=String(mmFlips);
     var first=mmFirst;mmFirst=null;
     if(first.dataset.pair===card.dataset.pair&&first.dataset.kind!==card.dataset.kind){
