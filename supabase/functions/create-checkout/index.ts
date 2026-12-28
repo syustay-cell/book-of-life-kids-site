@@ -403,7 +403,7 @@ async function changeFamilyPlan(
     bolk_profile_id: profileId,
     bolk_tier: tierFor(n),
     bolk_child_count: String(n),
-    ...(n > 0 ? { bolk_box_child_ids: boxChildIds.join(",") } : {}),
+    bolk_box_child_ids: boxChildIds.join(","), // always set: Stripe merges metadata, so an omitted key would leave the old children on the plan
   };
   const target = await subscriptionLineItems(n);
   const items: Stripe.SubscriptionUpdateParams.Item[] = [
@@ -585,7 +585,7 @@ Deno.serve(async (req) => {
         bolk_tier: tierFor(n),
         bolk_child_count: String(n),
         // Which children the boxes are for (at most 12 ids, 443 characters).
-        ...(n > 0 ? { bolk_box_child_ids: boxChildIds.join(",") } : {}),
+        bolk_box_child_ids: boxChildIds.join(","), // always set: Stripe merges metadata, so an omitted key would leave the old children on the plan
       };
       const session = await stripe.checkout.sessions.create({
         mode: "subscription",
