@@ -2,7 +2,7 @@
    take the weekly test. Integrated from the staged Yeshiva Loop v1 prototype
    (hidden_files/yeshiva-loop-v1-2026-12-19/index.html) with the same content
    and rules — verses byte-exact from the site's content/portion-data.js,
-   questions from the approved Vayechi 5-12 package. Two changes from the
+   questions from the approved Shemot 5-12 package. Two changes from the
    prototype: (1) the learner name comes from the Classroom page's picker
    above (window.BOLK_setYeshivaProfile); progress still saves per name in
    localStorage. (2) Little Ones Game 1 speaks through the grown-up, not the
@@ -11,108 +11,108 @@
 /* ===== Scroll data: embedded byte-exact from the site's scroll text (Shemot, portion_texts; formerly content/portion-data.js) ===== */
 const VERSES = [{"ref": "1:1", "he": "וְאֵ֗לֶּה שְׁמוֹת֙ בְּנֵ֣י יִשְׂרָאֵ֔ל הַבָּאִ֖ים מִצְרָ֑יְמָה אֵ֣ת יַעֲקֹ֔ב אִ֥ישׁ וּבֵית֖וֹ בָּֽאוּ׃", "tr": "", "en": "NOW THESE are the names of the sons of Israel, who came into Egypt with Jacob; every man came with his household:"}, {"ref": "2:3", "he": "וְלֹא־יָכְלָ֣ה עוֹד֮ הַצְּפִינוֹ֒ וַתִּֽקַּֽח־לוֹ֙ תֵּ֣בַת גֹּ֔מֶא וַתַּחְמְרָ֥ה בַחֵמָ֖ר וּבַזָּ֑פֶת וַתָּ֤שֶׂם בָּהּ֙ אֶת־הַיֶּ֔לֶד וַתָּ֥שֶׂם בַּסּ֖וּף עַל־שְׂפַ֥ת הַיְאֹֽר׃", "tr": "", "en": "And when she could not longer hide him, she took for him an ark of bulrushes, and daubed it with slime and with pitch; and she put the child therein, and laid it in the flags by the river’s brink."}, {"ref": "2:4", "he": "וַתֵּתַצַּ֥ב אֲחֹת֖וֹ מֵרָחֹ֑ק לְדֵעָ֕ה מַה־יֵּעָשֶׂ֖ה לֽוֹ׃", "tr": "", "en": "And his sister stood afar off, to know what would be done to him."}, {"ref": "2:5", "he": "וַתֵּ֤רֶד בַּת־פַּרְעֹה֙ לִרְחֹ֣ץ עַל־הַיְאֹ֔ר וְנַעֲרֹתֶ֥יהָ הֹלְכֹ֖ת עַל־יַ֣ד הַיְאֹ֑ר וַתֵּ֤רֶא אֶת־הַתֵּבָה֙ בְּת֣וֹךְ הַסּ֔וּף וַתִּשְׁלַ֥ח אֶת־אֲמָתָ֖הּ וַתִּקָּחֶֽהָ", "tr": "", "en": "And the daughter of Pharaoh came down to bathe in the river; and her maidens walked along by the river-side; and she saw the ark among the flags, and sent her handmaid to fetch it."}, {"ref": "2:6", "he": "וַתִּפְתַּח֙ וַתִּרְאֵ֣הוּ אֶת־הַיֶּ֔לֶד וְהִנֵּה־נַ֖עַר בֹּכֶ֑ה וַתַּחְמֹ֣ל עָלָ֔יו וַתֹּ֕אמֶר מִיַּלְדֵ֥י הָֽעִבְרִ֖ים זֶֽה׃", "tr": "", "en": "And she opened it, and saw it, even the child; and behold a boy that wept. And she had compassion on him, and said: ‘This is one of the Hebrews’children.’"}, {"ref": "2:10", "he": "וַיִגְדַּ֣ל הַיֶּ֗לֶד וַתְּבִאֵ֙הוּ֙ לְבַת־פַּרְעֹ֔ה וַֽיְהִי־לָ֖הּ לְבֵ֑ן וַתִּקְרָ֤א שְׁמוֹ֙ מֹשֶׁ֔ה וַתֹּ֕אמֶר כִּ֥י מִן־הַמַּ֖יִם מְשִׁיתִֽהוּ׃", "tr": "", "en": "And the child grew, and she brought him unto Pharaoh’s daughter, and he became her son. And she called his name Moses, and said: ‘Because I drew him out of the water.’"}];
 
-/* ===== Words of the Week: the approved Vayechi 5–12 package's workbook pages ===== */
+/* ===== Words of the Week: the approved Shemot 5–12 package's workbook pages ===== */
 const WORDS = [
-  {he:"ברכה", name:"Berakhah", gloss:"Blessing", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
-  {he:"אפרים", name:"Ephraim", gloss:"Ephraim — the younger brother", act:"From the workbook: Trace, then write the Hebrew word"},
-  {he:"מנשה", name:"Menasheh", gloss:"Menasheh — the firstborn", act:"From the workbook: Matching — Hebrew word to picture and English"},
-  {he:"דג", name:"Dag", gloss:"Fish", act:"From the workbook: Count, match, and trace — short phrase practice"},
-  {he:"חסד", name:"Khesed", gloss:"Kindness", act:"From the workbook: Match and do — a kindness mitzvah you can do today"}
+  {he:"שמות", name:"Shemot", gloss:"Names — the name of this week's Parsha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
+  {he:"משה", name:"Moshe", gloss:"Moshe — drawn out of the water", act:"From the workbook: Trace, then write the Hebrew word"},
+  {he:"תבה", name:"Tevah", gloss:"Ark — the little ark on the river", act:"From the workbook: Matching — Hebrew word to picture and English"},
+  {he:"סנה", name:"Sneh", gloss:"The burning bush", act:"From the workbook: Count, match, and trace — short phrase practice"},
+  {he:"אש", name:"Esh", gloss:"Fire", act:"From the workbook: Match and trace — the fire that did not burn up the bush"}
 ];
 
 /* ===== Flagship test, ages 5–12: the package's own quiz + workbook + story,
-         plus exactly ONE review question from last week's Parsha, Vayigash ===== */
+         plus exactly ONE review question from last week's Parsha, Vayechi ===== */
 const KIDS_Q = [
-  {skill:"The Story of Vayechi",
-   q:"Where did Yaakov ask Yosef to bury him?",
-   options:["In Mitzrayim, close to Yosef","In Ma'arat HaMakhpelah, in Eretz Yisrael","By a spring, like a fruitful branch"],
+  {skill:"The Story of Shemot",
+   q:"Why did the new Pharaoh make the children of Israel into slaves?",
+   options:["Because they had done something wrong","Because they had grown many, and he was afraid of them","Because they asked him for work"],
    answer:1,
-   model:"Yaakov asked to rest with his fathers in Ma'arat HaMakhpelah, in Eretz Yisrael — not in Mitzrayim.",
-   hint:"Think about the promise Yaakov asked Yosef to make. Listen again: he did NOT want to stay in Mitzrayim."},
-  {skill:"The Story of Vayechi",
-   q:"What were the names of Yosef's two sons whom Yaakov blessed?",
-   options:["Reuven and Shimon","Dan and Gad","Ephraim and Menasheh"],
-   answer:2,
-   model:"Ephraim and Menasheh — Yosef's two sons. Yaakov counted them like his own sons.",
-   hint:"Yosef brought his two boys to Yaakov's bed. Their names are two of this week's Hebrew words."},
-  {skill:"The Story of Vayechi",
-   q:"Which son's blessing is pictured with a lion?",
-   options:["Yosef — a fruitful branch","Yehudah — a lion","Binyamin — a wolf"],
+   model:"Pharaoh saw how many the children of Israel had grown, and he was afraid — so he made them slaves and worked them hard (Exodus 1:9–11).",
+   hint:"Pharaoh was not angry about something they did. He was afraid of how MANY they had become."},
+  {skill:"The Story of Shemot",
+   q:"What did baby Moshe's mother put him in, to keep him safe?",
+   options:["A wooden boat","A little teivah — an ark of reeds, sealed with pitch","A basket of gold"],
    answer:1,
-   model:"Yehudah! His blessing pictures a lion, and kings would come from him.",
-   hint:"Each son got the picture that fit him. One was a lion, one a fruitful branch, one a wolf."},
-  {skill:"Finishing the Book",
-   q:"What do we call out when we finish Sefer Bereishit?",
-   options:["Shabbat Shalom!","Khazak, khazak, v'nitkhazek — be strong!","L'chaim!"],
+   model:"A teivah — a little ark of bulrushes, daubed with slime and pitch, and laid in the reeds by the river (Exodus 2:3).",
+   hint:"It is one of this week's Hebrew words. His sister stood nearby to watch over it."},
+  {skill:"The Story of Shemot",
+   q:"Who found baby Moshe in the river?",
+   options:["Pharaoh himself","Pharaoh's daughter, who had come down to bathe","A fisherman"],
    answer:1,
-   model:"“Khazak, khazak, v'nitkhazek — be strong!” We finish Sefer Bereishit and grow stronger together.",
-   hint:"Vayechi is the very last Parsha of Bereishit. We call out words that mean: be strong!"},
-  {skill:"Hebrew Words of Vayechi", bighe:"דג",
+   model:"Pharaoh's daughter found him. She had compassion on him, and she named him Moshe — “because I drew him out of the water” (Exodus 2:5–10).",
+   hint:"Someone from Pharaoh's own house came down to the river to bathe."},
+  {skill:"A New Book Begins",
+   q:"Shemot is the first Parsha of which book of the Torah?",
+   options:["Bereishit — Genesis, the first book","Shemot — Exodus, the second book","Vayikra — Leviticus, the third book"],
+   answer:1,
+   model:"Shemot — Exodus — the second book of the Torah. Its name means “Names.”",
+   hint:"Last week we finished the FIRST book and called out Khazak. This week a new book begins."},
+  {skill:"Hebrew Words of Shemot", bighe:"תבה",
    q:"What does this Hebrew word mean?",
-   options:["Kindness","Blessing","Fish"],
-   answer:2,
-   model:"Dag means fish — “May they multiply like fish!”",
-   hint:"It is one of the Words of the Week. Yaakov blessed the boys to multiply like… this."},
-  {skill:"Hebrew Words of Vayechi", bighe:"חסד",
+   options:["Fire","Ark — the little basket-boat","Names"],
+   answer:1,
+   model:"Tevah means ark — the little ark that kept baby Moshe safe on the river.",
+   hint:"It is one of the Words of the Week — the thing Moshe's mother made for him."},
+  {skill:"Hebrew Words of Shemot", bighe:"סנה",
    q:"What does this Hebrew word mean?",
-   options:["Fish","Kindness","Blessing"],
-   answer:1,
-   model:"Khesed means kindness — like Yosef, who fed and forgave his brothers.",
-   hint:"It is the word for what Yosef did for his brothers at the end of the story."},
-  {skill:"The Story of Vayechi",
-   q:"Why do parents bless boys to be like Ephraim and Menasheh?",
-   options:["Because they were the oldest brothers","Because they loved each other and were not jealous of the blessing","Because they lived in a palace"],
-   answer:1,
-   model:"They loved each other and were not jealous of the blessing — that is why parents still bless their boys to be like them.",
-   hint:"Yaakov put his right hand on the younger brother. How did the brothers feel about it?"},
-  {skill:"Last Week — Vayigash",
-   q:"Last week, in Vayigash, what did Yosef finally say to his brothers?",
-   options:["“I am Yosef”","“Please leave Mitzrayim”","“Bring me a gift”"],
+   options:["The burning bush","A shepherd's staff","A river"],
    answer:0,
-   model:"In Vayigash, Yosef said, “I am Joseph” (Genesis 45:3) — and this week we see his kindness to his whole family.",
-   hint:"For years the brothers did not know who the ruler of Mitzrayim really was. Last week, he told them."}
+   model:"Sneh means the bush — the burning bush that burned with fire but was not burned up.",
+   hint:"Moshe saw it in the desert, and its fire did not burn it up."},
+  {skill:"The Story of Shemot",
+   q:"What did Moshe see at the burning bush that was so wondrous?",
+   options:["The bush burned with fire, but the bush was not burned up","The bush turned into a tree of gold","The bush spoke with a lion's roar"],
+   answer:0,
+   model:"The bush burned with fire, and the bush was not consumed — and from the bush, Hashem called to Moshe (Exodus 3:2–4).",
+   hint:"The fire was real — but what did NOT happen to the bush?"},
+  {skill:"Last Week — Vayechi",
+   q:"Last week, in Vayechi, what did we call out when we finished the book of Bereishit?",
+   options:["“Khazak, khazak, v'nitkhazek — be strong!”","“Shabbat Shalom!”","“L'chaim!”"],
+   answer:0,
+   model:"“Khazak, khazak, v'nitkhazek — be strong!” We finished Bereishit strong — and now Shemot begins.",
+   hint:"It is the call-out that means: be strong, be strong, and let us grow stronger!"}
 ];
 
-/* ===== Grown-ups' test: Vayechi — scroll, vocabulary, understanding, reflection ===== */
+/* ===== Grown-ups' test: Shemot — scroll, vocabulary, understanding, reflection ===== */
 const ADULT_Q = [
   {skill:"Reading the Scroll",
-   q:"In the opening verse of Vayechi (Genesis 47:28), how many years did Yaakov live in Egypt?",
-   options:["Twelve","Seventeen","Forty"], answer:1,
-   model:"Seventeen — “And Jacob lived in the land of Egypt seventeen years” (Genesis 47:28)."},
+   q:"The scroll opens (Exodus 1:1) with “the names of the sons of Israel, who came into Egypt…” — with whom does the verse say they came?",
+   options:["With Moshe","With Yaakov — every man with his household","With Yosef alone"], answer:1,
+   model:"“Who came into Egypt with Jacob; every man came with his household” (Exodus 1:1)."},
   {skill:"Reading the Scroll",
-   q:"In his blessing (Genesis 48:16), Yaakov asks that “the angel who redeemed me from all evil” should…",
-   options:["carry his bones up to the Land","bow down upon the bed's head","bless the lads"], answer:2,
-   model:"“The angel who hath redeemed me from all evil, bless the lads” (Genesis 48:16)."},
-  {skill:"Vayechi Vocabulary",
-   q:"What does the word דג mean?",
-   options:["Blessing","Fish","Kindness"], answer:1,
-   model:"Dag — fish. Yaakov blessed the boys to multiply like fish."},
-  {skill:"Vayechi Vocabulary",
-   q:"What does the word ברכה mean?",
-   options:["Blessing","Fish","Kindness"], answer:0,
-   model:"Berakhah — a blessing: Hashem's gift passed on with loving words, as Yaakov blessed his children."},
-  {skill:"Vayechi Vocabulary",
-   q:"Menasheh was…",
-   options:["Yosef's younger son","Yaakov's youngest brother","Yosef's firstborn — the older son"], answer:2,
-   model:"Menasheh the older, and Ephraim the younger — which is why Yaakov's crossed hands surprised Yosef."},
+   q:"In Exodus 2:10, Pharaoh's daughter names the child Moshe. What reason does she give?",
+   options:["“Because he will lead them out”","“Because I drew him out of the water”","“Because he was found among the reeds”"], answer:1,
+   model:"“Because I drew him out of the water” (Exodus 2:10) — from the root mashah, to draw out."},
+  {skill:"Shemot Vocabulary",
+   q:"What does the word תבה mean?",
+   options:["Ark — a little vessel that floats","A woven hat","A river reed"], answer:0,
+   model:"Tevah — ark. The same word names Noah's ark; here it is the little ark of bulrushes (Exodus 2:3)."},
+  {skill:"Shemot Vocabulary",
+   q:"What does the word סנה mean?",
+   options:["The bush — the burning bush","A burning lamp","A desert well"], answer:0,
+   model:"Sneh — the bush that burned with fire and was not consumed (Exodus 3:2)."},
+  {skill:"Shemot Vocabulary",
+   q:"The name שמות — Shemot — means…",
+   options:["Freedom","Names","Journeys"], answer:1,
+   model:"Shemot means “Names” — the book opens with the names of the sons of Israel."},
   {skill:"Understanding the Story",
-   q:"Why did Yaakov cross his hands when he blessed the boys?",
-   options:["Because his eyes were dim and he could not see","To place his right hand on Ephraim, the younger","So that he could bless Yosef first"], answer:1,
-   model:"Yaakov crossed his hands on purpose — his right hand on Ephraim, the younger, and his left on Menasheh."},
+   q:"Why did Moshe's mother hide him for three months, and then place him in the teivah on the river?",
+   options:["Because Pharaoh had commanded that Hebrew baby boys be cast into the river","Because there was no room in the house","Because she wanted Pharaoh's daughter to find him"], answer:0,
+   model:"Pharaoh had commanded: “Every son that is born ye shall cast into the river” (Exodus 1:22). The teivah was her answer — hiding him on the very river of the decree."},
   {skill:"Understanding the Story",
-   q:"Yaakov was buried in Ma'arat HaMakhpelah, beside…",
-   options:["Sarah","Rivkah","Leah"], answer:2,
-   model:"Beside Leah — just as he had asked, in the cave where Avraham and Sarah, Yitzchak and Rivkah rested."},
+   q:"Who stood watch over the teivah, and what did she do when Pharaoh's daughter found the baby?",
+   options:["His mother; she ran and hid","His sister Miriam; she offered to find a Hebrew nurse — the baby's own mother","An Egyptian maid; she told Pharaoh"], answer:1,
+   model:"Miriam stood afar off, to know what would be done to him (Exodus 2:4) — then stepped forward with the offer that brought Moshe back to his own mother, to nurse him."},
   {skill:"Understanding the Story",
-   q:"Which mitzvah do we learn from Yosef hurrying to visit his father when Yaakov was sick?",
-   options:["Lo Titor — not holding a grudge","Bikur Kholim — visiting the sick","Khesed Shel Emes — kindness for someone who has died"], answer:1,
-   model:"Bikur Kholim. When Yosef heard Yaakov was sick, he hurried to him — and brought his sons along."},
+   q:"At the burning bush, what did Hashem tell Moshe to do before anything else?",
+   options:["Raise his staff","Remove his shoes, for the place was holy ground","Call Aaron to stand with him"], answer:1,
+   model:"“Put off thy shoes from off thy feet, for the place whereon thou standest is holy ground” (Exodus 3:5)."},
   {skill:"Understanding the Story",
-   q:"After Yaakov's death, how did Yosef answer his brothers' fear that he would punish them?",
-   options:["He punished them for selling him","He sent them back to the land of Canaan","He comforted them, and promised to provide for them and their little ones"], answer:2,
-   model:"“You thought of harm, but Hashem meant it for good… I will provide for you and your little ones.”"}
+   q:"When Moshe asked what name he should tell the children of Israel, what name was he given?",
+   options:["Ehyeh Asher Ehyeh — “I Will Be What I Will Be”","El Shaddai","The God of the Mountain"], answer:0,
+   model:"“Ehyeh Asher Ehyeh” (Exodus 3:14) — “I Will Be What I Will Be”; and “Ehyeh hath sent me unto you.”"}
 ];
-const ADULT_REFLECTION = "One question to sit with, from this week's book: What kind, true blessing would you like to give your family this week?";
+const ADULT_REFLECTION = "One question to sit with, from this week's book: Moshe turned aside to look at the burning bush. What wondrous thing might you be walking past — and what would it mean to stop, turn aside, and look?";
 
 /* ===== Profile + mastery state (localStorage) ===== */
 const LS_KEY = "yeshivaLoopV1.v1";
@@ -278,11 +278,11 @@ function renderResults(bucket){
   if(f) f();
 }
 runTest({bodyId:"yvKidsBody", progId:"yvKidsProg", bucket:"kids", questions:KIDS_Q,
-  progLabel:"Question", doneLabel:"Test complete", doneTitle:"You finished the Vayechi test! ⭐",
+  progLabel:"Question", doneLabel:"Test complete", doneTitle:"You finished the Shemot test! ⭐",
   doneText:"Every question you answered is a skill growing. A skill becomes <b>Mastered</b> when you show it cleanly on two different days — so come back another day and show it again!",
   againLabel:"Take the test again"});
 runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:ADULT_Q,
-  progLabel:"Question", doneLabel:"Assessment complete", doneTitle:"Your Vayechi learning, by skill",
+  progLabel:"Question", doneLabel:"Assessment complete", doneTitle:"Your Shemot learning, by skill",
   doneText:"This is a mastery record, not a grade. Retake any time — a retake counts fully, and a skill is Mastered when it is shown cleanly on two different days.",
   againLabel:"Retake the assessment", reflection: ADULT_REFLECTION});
 
@@ -292,22 +292,22 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
   const ITEMS = [
     {type:"hear",
      title:"Game 1 · Hear the Word",
-     grown:"Grown-up: say the word out loud yourself: Dag!",
-     word:"דג", wordName:"Dag",
-     prompt:"Which picture is the Dag?",
-     options:[{pic:"🐟", cap:"Fish", right:true},{pic:"🦁", cap:"Lion", right:false},{pic:"🍞", cap:"Bread", right:false}],
-     yes:"Yes! Dag is a fish! 🐟"},
+     grown:"Grown-up: say the word out loud yourself: Tevah!",
+     word:"תבה", wordName:"Tevah",
+     prompt:"Which picture is the Tevah?",
+     options:[{pic:"🧺", cap:"Basket", right:true},{pic:"🐟", cap:"Fish", right:false},{pic:"🌙", cap:"Moon", right:false}],
+     yes:"Yes! The Tevah kept baby Moshe safe! 🧺"},
     {type:"say",
      title:"Game 2 · Say the Word",
      grown:"Grown-up: this one is all voice. Your child says the word out loud — then you tap what you heard.",
-     bighe:"ברכה", bigcap:"Berakhah — Blessing",
+     bighe:"אש", bigcap:"Esh — Fire",
      prompt:"Say this word out loud!"},
     {type:"picture",
      title:"Game 3 · Find the Word",
      grown:"Grown-up: read the line out loud, and let your child tap the right word.",
-     prompt:"Yaakov blessed the boys to multiply like fish. Tap the word that means fish.",
-     options:[{pic:"", cap:"דג", right:true},{pic:"", cap:"חסד", right:false},{pic:"", cap:"ברכה", right:false}],
-     yes:"Yes! דג — Dag — fish! 🐟"}
+     prompt:"The bush burned with fire, but it did not burn up. Tap the word that means fire.",
+     options:[{pic:"", cap:"אש", right:true},{pic:"", cap:"תבה", right:false},{pic:"", cap:"שמות", right:false}],
+     yes:"Yes! אש — Esh — fire! 🔥"}
   ];
   let step = 0;
   function heard(n, val){
@@ -318,7 +318,7 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
       "<h3>You showed what you know!</h3><p>Kol hakavod — what a learner you are!</p>" +
       "<button class='yv-btn' id='littleAgain' type='button'>Play again</button></div>" +
       "<details class='parentnotes'><summary>For grown-ups — today's showing</summary><div id='littleSummary'></div></details>";
-    const p = prof(); const names = {1:"Heard the word Dag and found the fish", 2:"Said the word Berakhah out loud", 3:"Found the word Dag in the Parsha line"};
+    const p = prof(); const names = {1:"Heard the word Tevah and found the basket", 2:"Said the word Esh out loud", 3:"Found the word Esh in the Parsha line"};
     let s = "<ul style='margin:8px 0;padding-left:20px'>";
     [1,2,3].forEach(function(n){ s += "<li>" + names[n] + ": " + (p && p.little.heard[n] ? "Heard it ✓" : "Not yet — a good thing to practice together") + "</li>"; });
     s += "</ul><p style='font-size:14px'>Saved under the learning name above. Nothing here is a score — it is a note of what to celebrate and what to practice.</p>";
