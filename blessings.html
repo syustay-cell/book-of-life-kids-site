@@ -250,6 +250,19 @@
   <p id="bolk-footer-count"></p>
 </footer>
 
+<div class="bless-overlay" id="blessAsk" role="dialog" aria-modal="true" aria-label="Make a free membership">
+  <div class="bless-sheet" style="max-width:560px;text-align:center">
+    <div style="font-size:2.2rem" aria-hidden="true">💛</div>
+    <h3 style="font-size:1.5rem;margin:.4rem 0">You've been reading with us a while</h3>
+    <p>The whole Blessings Room is <strong>free with a free membership</strong> — make one in a minute, and every blessing is yours: at the table, at bedtime, and on the road. No card, no charge — reading the Siddur is not a paid privilege here.</p>
+    <p style="margin-top:.6rem;color:#6b4f26">Printing the blessings to take home is part of the $10 membership, whenever you're ready for it.</p>
+    <p style="margin-top:1.1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <button type="button" class="bless-open" id="blessAskJoin">📖 Make a free membership</button>
+      <button type="button" class="bless-open" id="blessAskBack" style="background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none">Keep looking around</button>
+    </p>
+  </div>
+</div>
+
 <div class="bless-overlay" id="blessOverlay" role="dialog" aria-modal="true" aria-label="Blessing reader">
   <div class="bless-sheet">
     <div class="print-bh" aria-hidden="true">ב״ה</div>
@@ -284,16 +297,37 @@
   var cur = null, mode = 'both';
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function canOpen() { return state === 'owner' || (state === 'member' && B.open); }
+  /* Access, as corrected by Serg (2026-12-28): reading the Siddur is
+     NOT a $10 privilege. Once the room opens (B.open, after Rabbi
+     Sacks' review): guests get a real PREVIEW — any two blessings —
+     and then the room politely asks them to make a membership; a FREE
+     membership reads the whole Siddur, the same way it reads the
+     Parsha. Printing stays with the $10 tier (the print gate below).
+     During staging (B.open false) only the owner reads; everyone else
+     meets the review note. */
+  var PREVIEW_LIMIT = 2;
+  function previewList() {
+    try { return JSON.parse(sessionStorage.getItem('bolkBlessPreview') || '[]'); } catch (e) { return []; }
+  }
+  function canOpen(id) {
+    if (state === 'owner') return true;
+    if (!B.open) return false;
+    if (state === 'member' || state === 'free') return true;
+    if (state === 'visitor' && id) {
+      var seen = previewList();
+      return seen.indexOf(id) >= 0 || seen.length < PREVIEW_LIMIT;
+    }
+    return false;
+  }
 
   function renderState() {
     var host = document.getElementById('bless-state');
     if (state === 'owner' && !B.open) {
-      host.innerHTML = '<div class="state-note">🔑 Owner staging: the room is fully open to you. Members meet the review note until Rabbi Sacks has reviewed the nusach and you open the room.</div>';
-    } else if (state === 'member' && !B.open) {
-      host.innerHTML = '<div class="state-note">🙏 This room is being prepared with care — Rabbi Sacks is reviewing the wording before it opens. Members will find it open here the moment the review is complete.</div>';
-    } else if (state === 'free' || state === 'visitor') {
-      host.innerHTML = '<div class="state-note">⭐ The Blessings Room is part of <a href="membership.html">Membership</a> — every blessing, in Hebrew, English, and sounded out, for $10 a month. <a href="join.html">Join the family</a> and come in.</div>';
+      host.innerHTML = '<div class="state-note">🔑 Owner staging: the room is fully open to you. Everyone else meets the review note until Rabbi Sacks has reviewed the nusach and you open the room — then guests get a two-blessing preview, and free members read it all.</div>';
+    } else if (!B.open) {
+      host.innerHTML = '<div class="state-note">🙏 This room is being prepared with care — Rabbi Sacks is reviewing the wording before it opens. When it opens, guests will be able to preview it, and every free member will read the whole Siddur — reading the blessings is not a paid privilege here.</div>';
+    } else if (state === 'visitor') {
+      host.innerHTML = '<div class="state-note">💛 You are visiting — open any two blessings on us. A <a href="join.html">free membership</a> opens the whole Siddur, and it takes a minute.</div>';
     } else host.innerHTML = '';
   }
 
@@ -307,8 +341,9 @@
       items.forEach(function (it) {
         var trCount = it.segs.filter(function (s) { return s.tr; }).length;
         var meta = it.segs.length + ' parts · Hebrew' + (it.segs.some(function (s) { return s.en; }) ? ' · English' : '') + (trCount === it.segs.length ? ' · sounded out' : (trCount ? ' · transliteration in part' : ''));
+        var label = state === 'owner' ? '📖 Open' : (!B.open ? '🔒 In review' : (state === 'visitor' ? (canOpen(it.id) ? '📖 Preview' : '💛 Join to read') : '📖 Open'));
         html += '<div class="card bless-card"><div class="he-title" lang="he">' + esc(it.heTitle) + '</div><h3>' + esc(it.title) + '</h3><p class="meta">' + esc(meta) + '</p>' +
-          '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + (canOpen() ? '📖 Open' : '🔒 Members') + '</button></div>';
+          '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + label + '</button></div>';
       });
       html += '</div></section>';
     });
@@ -343,10 +378,15 @@
   audio.addEventListener('ended', stopSpeak);
 
   function openBlessing(id) {
-    if (!canOpen()) {
+    if (!canOpen(id)) {
+      if (B.open && state === 'visitor') { showAsk(); return; }
       var host = document.getElementById('bless-state');
       host.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
+    }
+    if (B.open && state === 'visitor') {
+      var seen = previewList();
+      if (seen.indexOf(id) < 0) { seen.push(id); try { sessionStorage.setItem('bolkBlessPreview', JSON.stringify(seen)); } catch (e) {} renderMoments(); }
     }
     cur = null;
     for (var i = 0; i < B.items.length; i++) if (B.items[i].id === id) cur = B.items[i];
@@ -362,6 +402,16 @@
       audio.src = 'audio/blessings/' + cur.id + '/' + m.audio; audio.load(); speakBtn.style.display = '';
     }).catch(function () {});
   }
+  function showAsk() { document.getElementById('blessAsk').classList.add('open'); }
+  function hideAsk() { document.getElementById('blessAsk').classList.remove('open'); }
+  document.getElementById('blessAskBack').addEventListener('click', hideAsk);
+  document.getElementById('blessAsk').addEventListener('click', function (e) { if (e.target === this) hideAsk(); });
+  document.getElementById('blessAskJoin').addEventListener('click', function () {
+    hideAsk();
+    var btn = document.getElementById('bolk-corner-btn');
+    if (btn) btn.click();
+  });
+
   function closeBlessing() { stopSpeak(); document.getElementById('blessOverlay').classList.remove('open'); }
   document.getElementById('blessClose').addEventListener('click', closeBlessing);
   document.getElementById('blessOverlay').addEventListener('click', function (e) { if (e.target === this) closeBlessing(); });
