@@ -261,15 +261,23 @@
   .mz-labels{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:#6b4f26;max-width:520px;margin:0 auto .45rem}
   .mz-meta{text-align:center;font-size:.95rem;color:#6b4f26;margin-bottom:.6rem}
   .mz-boardwrap{position:relative;max-width:520px;margin:0 auto;touch-action:none}
-  .mz-grid{display:grid;gap:0;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#fffdf4}
-  .mz-marker{position:absolute;left:0;top:0;aspect-ratio:1;border-radius:50%;background:var(--flame);box-shadow:inset 0 0 0 2px #fffdf4;z-index:2;pointer-events:none;transition:left .16s ease,top .16s ease}
+  .mz-grid{display:grid;gap:0;border:2px solid #8a6a3b;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#f3e5bd,#ecdcae 55%,#e7d39e);box-shadow:0 10px 24px rgba(107,79,38,.22),inset 0 0 0 3px rgba(255,253,244,.5)}
+  .mz-cell{box-shadow:inset 0 0 0 1px rgba(138,106,59,.07)}
+  .mz-marker{position:absolute;left:0;top:0;aspect-ratio:1;z-index:2;pointer-events:none;transition:left .16s ease,top .16s ease;filter:drop-shadow(0 3px 3px rgba(58,40,15,.45));animation:mzBob 2.2s ease-in-out infinite}
+  .mz-marker svg{display:block;width:100%;height:100%}
+  @keyframes mzBob{0%,100%{transform:scale(1.45) translateY(0)}50%{transform:scale(1.45) translateY(-6%)}}
+  .burst-star{position:absolute;z-index:5;pointer-events:none;font-size:1.05rem;color:var(--gold);text-shadow:0 1px 2px rgba(107,79,38,.4);animation:burstFly .95s ease-out forwards}
+  @keyframes burstFly{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0deg)}18%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(var(--rot))}}
   .mz-cell{aspect-ratio:1;background:#fffdf4;cursor:pointer}
-  .mz-cell.wall{background:var(--ink);cursor:default}
-  .mz-cell.end{background:#f3e3b3;box-shadow:inset 0 0 0 2px var(--gold)}
+  .mz-cell.wall{background:linear-gradient(145deg,#5d4225,#453014 60%,#3a280f);box-shadow:inset 0 2px 3px rgba(255,236,190,.28),inset 0 -3px 5px rgba(0,0,0,.35),inset 2px 0 3px rgba(255,236,190,.10);cursor:default}
+  .mz-cell.start{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 7 L35 32 L26 32 L20 20 L14 32 L5 32 Z' fill='%23b8860b'/%3E%3Cpath d='M20 20 L26 32 L14 32 Z' fill='%236b4f26'/%3E%3C/svg%3E");background-size:82% 82%;background-position:center;background-repeat:no-repeat}
+  .mz-cell.end{background-color:#c9b183;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='5' fill='%23a68d5f'/%3E%3Cpath d='M11 34 L11 21 Q11 10 20 10 Q29 10 29 21 L29 34 Z' fill='%233a280f'/%3E%3Cpath d='M11 34 L11 21 Q11 10 20 10 Q29 10 29 21 L29 34' fill='none' stroke='%23f7ecd2' stroke-width='2'/%3E%3Ccircle cx='20' cy='7' r='2.4' fill='%23f7ecd2'/%3E%3C/svg%3E");background-size:88% 88%;background-position:center;background-repeat:no-repeat}
   .mz-cell.me{background:var(--flame);border-radius:50%;box-shadow:inset 0 0 0 2px #fffdf4;position:relative;z-index:1}
   .mz-pad{display:flex;gap:.45rem;justify-content:center;margin-top:.8rem}
   .mz-pad button{width:3rem;height:3rem;border-radius:12px;border:2px solid var(--line);background:#fffdf4;font-size:1.25rem;cursor:pointer;color:var(--ink);font-family:inherit}
   .mz-pad button:hover{border-color:var(--gold)}
+  .mz-pad button{transition:transform .12s ease,border-color .12s ease}
+  .mz-pad button:active{transform:scale(.88)}
   .mz-next{display:none;margin:.6rem auto 0;border:none;cursor:pointer;font-family:inherit}
   .mz-next.show{display:inline-block}
   .next-wrap{text-align:center}
@@ -293,7 +301,7 @@
   @media(max-width:560px){.mm-board.b10{grid-template-columns:repeat(4,1fr)}}
   .mm-next{display:none;margin:.6rem auto 0;border:none;cursor:pointer;font-family:inherit}
   .mm-next.show{display:inline-block}
-  @media (prefers-reduced-motion: reduce){.mz-marker{transition:none}}
+  @media (prefers-reduced-motion: reduce){.mz-marker{transition:none;animation:none;transform:scale(1.45)}}
 </style>
 
 </head>
@@ -2993,6 +3001,47 @@ window.PLAY_PACKS={
   function gShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function gStars(n){var s='';for(var i=0;i<3;i++){s+=(i<n?'★':'☆');}return s;}
   function gShake(elm){elm.classList.remove('shake');void elm.offsetWidth;elm.classList.add('shake');}
+  /* Warm sound + star-burst celebration (the modernize pass, 2026-12-28):
+     a soft WebAudio chime — no files, no voices — and a burst of stars
+     over the panel. Sound only ever follows a tap, so no autoplay rules
+     are touched; volume stays low, under the teacher-voice system. */
+  function bolkChime(notes){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+      var ctx=bolkChime._ctx||(bolkChime._ctx=new AC());
+      if(ctx.state==='suspended')ctx.resume();
+      var t=ctx.currentTime;
+      (notes||[523.25,659.25,783.99]).forEach(function(f,i){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+i*0.09);
+        g.gain.exponentialRampToValueAtTime(0.07,t+i*0.09+0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.09+0.55);
+        o.connect(g);g.connect(ctx.destination);
+        o.start(t+i*0.09);o.stop(t+i*0.09+0.6);
+      });
+    }catch(e){}
+  }
+  function bolkCelebrate(anchor){
+    try{
+      if(!anchor)return;
+      var panel=anchor.closest('.stage-panel')||anchor.parentElement; if(!panel)return;
+      var pr=panel.getBoundingClientRect(),ar=anchor.getBoundingClientRect();
+      var cx=ar.left-pr.left+ar.width/2, cy=ar.top-pr.top+ar.height/2;
+      for(var i=0;i<14;i++){
+        var sp=document.createElement('span');
+        sp.className='burst-star'; sp.textContent=(i%4===0)?'\u2726':'\u2605';
+        var ang=(i/14)*Math.PI*2+Math.random()*.5, dist=44+Math.random()*54;
+        sp.style.left=cx+'px'; sp.style.top=cy+'px';
+        sp.style.setProperty('--dx',(Math.cos(ang)*dist)+'px');
+        sp.style.setProperty('--dy',(Math.sin(ang)*dist-14)+'px');
+        sp.style.setProperty('--rot',((Math.random()*160-80))+'deg');
+        if(i%3===1)sp.style.color='#2e9e5b'; if(i%3===2)sp.style.color='#e8762d';
+        panel.appendChild(sp);
+        (function(el){ setTimeout(function(){ el.remove(); },1000); })(sp);
+      }
+    }catch(e){}
+  }
   function mk(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 
   /* ===== Word search (English LTR + Hebrew) ===== */
@@ -3138,15 +3187,17 @@ window.PLAY_PACKS={
       if(gridArr[nr][nc]==='#')return;
       pos=[nr,nc];stageSteps++;paintMe();
       if(gridArr[nr][nc]==='E'){
-        totalSteps+=stageSteps;stageSteps=0;
+        totalSteps+=stageSteps;var legSteps=stageSteps;stageSteps=0;
         if(stageIdx<cfg.stages.length-1){
-          els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' in '+stageSteps+' steps! One road done — the journey goes on.';
+          els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' in '+legSteps+' steps! One road done — the journey goes on.';
+          bolkChime([392,523.25,659.25]);
           nextBtn.classList.add('show');
         }else{
           done=true;
           var par=cfg.stages.reduce(function(a,s){return a+s.solutionLength-1;},0);
           var ratio=totalSteps/par;
           els.stars.textContent=gStars(ratio<=1.2?3:(ratio<=1.6?2:1));
+          bolkChime([523.25,659.25,783.99,1046.5]);bolkCelebrate(els.stars);
           els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' — '+(cfg.winNote||'Yosef is alive!')+' You walked the whole journey in '+totalSteps+' steps. ⭐ '+cfg.points+' points';
           if(!best||totalSteps<best){best=totalSteps;try{localStorage.setItem('bolk-mz2-best-'+cfg.engineId,String(best));}catch(e){}}
           els.again.classList.add('show');
@@ -3168,7 +3219,7 @@ window.PLAY_PACKS={
       var grid=mk('div','mz-grid');grid.style.gridTemplateColumns='repeat('+W+',1fr)';
       for(r=0;r<H;r++)for(c=0;c<W;c++){
         (function(r,c){
-          var cell=mk('div','mz-cell'+(gridArr[r][c]==='#'?' wall':'')+(gridArr[r][c]==='E'?' end':''));
+          var cell=mk('div','mz-cell'+(gridArr[r][c]==='#'?' wall':'')+(gridArr[r][c]==='E'?' end':'')+(gridArr[r][c]==='S'?' start':''));
           cell.dataset.r=r;cell.dataset.c=c;
           cell.addEventListener('click',function(){
             if(Date.now()<suppressTapUntil)return;
@@ -3182,7 +3233,7 @@ window.PLAY_PACKS={
       }
       var boardWrap=mk('div','mz-boardwrap');
       boardWrap.appendChild(grid);
-      markerEl=mk('div','mz-marker');boardWrap.appendChild(markerEl);
+      markerEl=mk('div','mz-marker');markerEl.innerHTML='<svg viewBox="0 0 48 36" aria-hidden="true"><line x1="3" y1="21" x2="45" y2="21" stroke="#6b4f26" stroke-width="2.4" stroke-linecap="round"/><rect x="11" y="13" width="26" height="6.5" rx="3" fill="#8a6a3b"/><path d="M11 14.5 Q24 3.5 37 14.5 L37 17 Q24 10.5 11 17 Z" fill="#b8860b"/><path d="M11 14.5 Q24 3.5 37 14.5" fill="none" stroke="#f7ecd2" stroke-width="1.6"/><rect x="12.5" y="8.6" width="6" height="4.6" rx="2" fill="#f7ecd2"/><line x1="16" y1="19.5" x2="16" y2="24" stroke="#6b4f26" stroke-width="2"/><line x1="32" y1="19.5" x2="32" y2="24" stroke="#6b4f26" stroke-width="2"/><circle cx="16" cy="27.5" r="4.6" fill="#3a280f" stroke="#b8860b" stroke-width="1.6"/><circle cx="32" cy="27.5" r="4.6" fill="#3a280f" stroke="#b8860b" stroke-width="1.6"/><circle cx="16" cy="27.5" r="1.5" fill="#f7ecd2"/><circle cx="32" cy="27.5" r="1.5" fill="#f7ecd2"/></svg>';boardWrap.appendChild(markerEl);
       els.mount.appendChild(boardWrap);
       /* Steering (Serg, 2026-12-28: the maze was 'very hard to control').
          Every input funnels into move(): drag/swipe on the board (a held
