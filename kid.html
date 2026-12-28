@@ -92,6 +92,8 @@
     body.cert-open .cert-modal-box{display:block!important}
     body.cert-open .cert-modal-bar{display:none!important}
     body.cert-open #certModal .bolk-cert{width:6.3in!important;max-width:100%!important;margin:0 auto!important;box-shadow:none!important;font-size:17px!important;page-break-inside:avoid}
+    body.cert-open.print-locked #certModal .bolk-cert{display:none!important}
+    body.cert-open.print-locked .kid-print-lock-note{display:block!important}
     .bolk-cert,.bc-band,.bc-seal,.bc-foot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     @page{size:letter;margin:.5in}
   }
@@ -334,6 +336,26 @@
       '</article>';
   }
   var kidCertModal = null, kidCertList = [];
+  /* Print gate (Serg, 2026-12-28): printing is a paying-member
+     privilege. The kid room holds no account session of its own, so
+     the server answers for this family: kid_can_print validates the
+     Golden Key grant and checks the parent account (owner, or a live
+     paid membership). Anything else — including any doubt — locks. */
+  function kidCanPrint() {
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem('bolkKid') || 'null'); } catch (e) {}
+    if (!saved || !saved.token || !saved.grant) return Promise.resolve(false);
+    return sb.rpc('kid_can_print', { p_token: saved.token, p_grant: saved.grant })
+      .then(function (r) { return !r.error && r.data === true; }, function () { return false; });
+  }
+  function kidPrintCert(m) {
+    kidCanPrint().then(function (ok) {
+      if (ok) { document.body.classList.remove('print-locked'); window.print(); return; }
+      document.body.classList.add('print-locked');
+      var n = m.querySelector('.kid-print-lock-note');
+      if (n) n.style.display = 'block';
+    });
+  }
   function kidEnsureCertModal() {
     if (kidCertModal) return kidCertModal;
     var m = document.createElement('div');
@@ -345,11 +367,12 @@
     m.setAttribute('aria-label', 'Letter certificate');
     m.innerHTML = '<div class="cert-modal-box"><div class="cert-modal-stage"></div>' +
       '<div class="cert-modal-bar"><button type="button" class="cm-print">🖨️ Print this certificate</button>' +
-      '<button type="button" class="cm-close">Close</button></div></div>';
+      '<button type="button" class="cm-close">Close</button></div>' +
+      '<p class="kid-print-lock-note" style="display:none;font-weight:800;text-align:center;padding:.5rem">Printing is for member families — ask a grown-up 💛</p></div>';
     document.body.appendChild(m);
     m.addEventListener('click', function (ev) { if (ev.target === m) kidCloseCert(); });
     m.querySelector('.cm-close').addEventListener('click', kidCloseCert);
-    m.querySelector('.cm-print').addEventListener('click', function () { window.print(); });
+    m.querySelector('.cm-print').addEventListener('click', function () { kidPrintCert(m); });
     kidCertModal = m;
     return m;
   }
@@ -358,11 +381,14 @@
     m.querySelector('.cert-modal-stage').innerHTML = kidCertHTML(c, name, dob, 'big');
     m.hidden = false;
     document.body.classList.add('cert-open');
+    /* Arm the Ctrl+P side of the print gate as the certificate opens. */
+    kidCanPrint().then(function (ok) { document.body.classList.toggle('print-locked', !ok); });
   }
   function kidCloseCert() {
     if (!kidCertModal) return;
     kidCertModal.hidden = true;
     document.body.classList.remove('cert-open');
+    document.body.classList.remove('print-locked');
   }
 
   function showGrowth(d) {

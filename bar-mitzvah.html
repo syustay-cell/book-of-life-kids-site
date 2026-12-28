@@ -144,7 +144,7 @@
   #scrollScrub input[type=range]{flex:1;accent-color:#e07b2a;cursor:pointer}
   #scrollScrub .scrub-verse{font-size:.85rem;color:#6b4f26;min-width:3.4rem;text-align:right}
   .print-bh{display:none}
-  .print-note{display:none;text-align:center;color:#6b4f26;margin-top:1.2rem}
+  .print-note{display:none;text-align:center;color:#6b4f26;margin-top:1.2rem}#scrollPrintNote.screen-show{display:block!important}
   .aliyah-mark{text-align:center;color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin:1.4rem 0 .6rem}
   .verse{margin-bottom:.95rem}
   .verse .ref{color:#8a6d3b;font-size:.8rem;letter-spacing:.05em}
@@ -157,7 +157,7 @@
      own Print button (or Ctrl+P inside the open overlay) adds
      body.printing-scroll. The weekend sheet uses body.printing-haftarah
      in haftarah-print.js, so neither sheet can leak into the other. */
-  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}}
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}body.printing-scroll.print-locked .verse{display:none!important}body.printing-scroll.print-locked .aliyah-mark{display:none!important}body.printing-scroll.print-locked .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
 </head>
@@ -1076,7 +1076,7 @@
     </div>
     <div id="scrollScrub"><span aria-hidden="true">🎵</span><input type="range" id="scrubRange" min="0" max="0" step="0.05" value="0" aria-label="Move through the reading"><span class="scrub-verse" id="scrubVerse"></span></div>
     <div id="scrollBody"></div>
-    <p class="print-note" id="scrollPrintNote">✦ This first page is free for everyone to print. Printing the whole scroll belongs to Member Plus — the families whose books come to their door, so they can print more copies at home. ✦</p>
+    <p class="print-note" id="scrollPrintNote">✦ Printing the scroll is for paying members — join as a Member (or any plan above) and the whole scroll is yours to print at home. ✦</p>
     <p class="center" id="scrollNote" style="margin-top:1.4rem;color:#6b4f26"></p>
   </div>
 </div>
@@ -1391,11 +1391,12 @@
   document.getElementById('scrollClose').addEventListener('click', auStop);
   overlay.addEventListener('click', function(e){ if (e.target === overlay) auStop(); });
   /* ===== Printing (Job F): B"H top-right on the printout (print-bh +
-     print CSS above); the full scroll prints only for Member Plus
-     (door-delivery subscribers - checked through bolk-auth's own
-     Supabase memberships row: status 'active' plus a Plus/door tier
-     marker); digital members and everyone else print the first page
-     (first 8 verses) + the note. */
+     print CSS above). THE PRINT LAW (Serg, 2026-12-28): printing is a
+     paying-member privilege — the owner, or any live paid membership
+     ($10 Member and every tier above), prints the WHOLE scroll;
+     everyone else prints nothing (the button shows the lock note and
+     the print CSS hides every verse behind it, so Ctrl+P meets the
+     same gate). Checked through bolk-auth's client at print time. */
   var bolkFull = null;
   function bolkCheckFullPrint(){
     if (bolkFull !== null) return Promise.resolve(bolkFull);
@@ -1412,9 +1413,10 @@
           if(pr&&pr.data&&pr.data.role==='owner'){bolkFull=true;return true;}
           return sb.from('memberships').select('*').eq('profile_id',user.id).maybeSingle().then(function(r){
           var row=r.data, full=false;
-          if(row&&(row.status==='active'||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
-            var tier=[row.plan,row.tier,row.kind,row.level,row.name,row.membership_type].filter(Boolean).join(' ').toLowerCase();
-            full=/plus|door|deliver/.test(tier);
+          /* The print law (Serg, 2026-12-28): ANY live paid membership
+             prints — $10 Member and every tier above. */
+          if(row&&((row.status==='active'&&(!row.current_period_end||new Date(row.current_period_end)>new Date()))||(row.status==='canceled'&&row.current_period_end&&new Date(row.current_period_end)>new Date()))){
+            full=true;
           }
             bolkFull=full; return full;
           });
@@ -1423,18 +1425,22 @@
     } catch(e){ bolkFull = false; return Promise.resolve(false); }
   }
   function prepPrint(){
-    var paid = (bolkFull === true), seen = 0, lastMark = null;
-    document.body.classList.toggle('print-first-page', !paid);
+    /* Print gate (Serg, 2026-12-28): a non-paying state prints the LOCK,
+       never the text — the print CSS hides every verse and mark,
+       leaving B"H and the note. */
+    var paid = (bolkFull === true);
+    document.body.classList.toggle('print-locked', !paid);
+    document.body.classList.remove('print-first-page');
     Array.prototype.forEach.call(sBody.children, function(el){
-      if (el.classList.contains('aliyah-mark')){ lastMark = el; el.classList.remove('print-page1'); }
-      else if (el.classList.contains('verse')){
-        seen++;
-        if (!paid && seen <= 8){ el.classList.add('print-page1'); if (lastMark) lastMark.classList.add('print-page1'); }
-        else el.classList.remove('print-page1');
-      }
+      if (el.classList.contains('aliyah-mark') || el.classList.contains('verse')) el.classList.remove('print-page1');
     });
   }
+  function showPrintLock(){
+    var n = document.getElementById('scrollPrintNote');
+    if (n){ n.classList.add('screen-show'); try{ n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} }
+  }
   function beginScrollPrint(){
+    if (bolkFull !== true){ showPrintLock(); return; }
     document.body.classList.add('printing-scroll');
     prepPrint();
     window.print();
@@ -1715,7 +1721,7 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="bolk-auth.js?v=20261227b"></script>
+<script src="bolk-auth.js?v=20261228a"></script>
 <script src="bolk-barmitzvah.js?v=20261224a"></script>
 <script src="bolk-recordings.js?v=20261224a"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
@@ -1747,5 +1753,34 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
 }catch(e){}})();
 </script>
 <link rel="stylesheet" href="bolk-modern.css?v=7">
+
+<script>
+/* Print gate AROUND the Haftarah weekend sheet (Serg, 2026-12-28):
+   printing is a paying-member privilege. haftarah-print.js is LOCKED
+   code and stays untouched — this page-level guard stands in front of
+   its button: a click from anyone who is not the owner or a paying
+   member never reaches the sheet builder; the note under the button
+   explains instead. The owner and paying members pass through to the
+   sheet exactly as before. */
+(function(){
+  var verified = false, checking = false;
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('#bm-print-btn') : null;
+    if (!t || verified) return;
+    e.stopPropagation(); e.preventDefault();
+    if (checking) return;
+    function lock(){
+      var note = document.getElementById('bm-print-note');
+      if (note) note.innerHTML = '⭐ Printing is for paying members — <a href="membership.html">Member families</a> print the weekend sheet at home. 💛';
+    }
+    if (!(window.BOLK && BOLK.canPrint)) { lock(); return; }
+    checking = true;
+    BOLK.canPrint().then(function(ok){
+      checking = false;
+      if (ok) { verified = true; t.click(); } else { lock(); }
+    }, function(){ checking = false; lock(); });
+  }, true);
+})();
+</script>
 </body>
 </html>

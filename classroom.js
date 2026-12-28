@@ -3371,11 +3371,27 @@ function syncClassroom() {
     m.setAttribute("aria-label", "Letter certificate");
     m.innerHTML = '<div class="cert-modal-box"><div class="cert-modal-stage"></div>' +
       '<div class="cert-modal-bar"><button type="button" class="btn cert-print-btn">🖨️ Print this certificate</button>' +
-      '<button type="button" class="btn ghost cert-close-btn">Close</button></div></div>';
+      '<button type="button" class="btn ghost cert-close-btn">Close</button></div>' +
+      '<p class="cert-print-lock-note" role="note">⭐ Printing is for paying members — <a href="membership.html">Member families</a> print certificates at home. 💛</p></div>';
     document.body.appendChild(m);
     m.addEventListener("click", function (ev) { if (ev.target === m) closeCert(); });
     m.querySelector(".cert-close-btn").addEventListener("click", closeCert);
-    m.querySelector(".cert-print-btn").addEventListener("click", function () { window.print(); });
+    m.querySelector(".cert-print-btn").addEventListener("click", function () {
+      /* Print gate (Serg, 2026-12-28): printing is a paying-member
+         privilege, checked at the moment of printing — the owner or a
+         live paid membership prints; everyone else sees the lock note,
+         and the print CSS (body.cert-print-locked) keeps Ctrl+P behind
+         the same gate. */
+      function lock() {
+        m.classList.add("cert-locked");
+        document.body.classList.add("cert-print-locked");
+      }
+      if (!(window.BOLK && BOLK.canPrint)) { lock(); return; }
+      BOLK.canPrint().then(function (ok) {
+        if (ok) { document.body.classList.remove("cert-print-locked"); window.print(); }
+        else { lock(); }
+      }, lock);
+    });
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape" && certModal && !certModal.hidden) closeCert();
     });
@@ -3387,6 +3403,16 @@ function syncClassroom() {
     m.querySelector(".cert-modal-stage").innerHTML = certHTML(c, "big");
     m.hidden = false;
     document.body.classList.add("cert-open");
+    /* Arm the Ctrl+P side of the print gate as the certificate opens. */
+    if (window.BOLK && BOLK.canPrint) {
+      BOLK.canPrint().then(function (ok) {
+        document.body.classList.toggle("cert-print-locked", !ok);
+        m.classList.toggle("cert-locked", !ok);
+      }, function () { document.body.classList.add("cert-print-locked"); m.classList.add("cert-locked"); });
+    } else {
+      document.body.classList.add("cert-print-locked");
+      m.classList.add("cert-locked");
+    }
     var b = m.querySelector(".cert-close-btn");
     if (b) b.focus();
   }
@@ -3394,6 +3420,7 @@ function syncClassroom() {
     if (!certModal) return;
     certModal.hidden = true;
     document.body.classList.remove("cert-open");
+    document.body.classList.remove("cert-print-locked");
   }
 
   /* The Growth Gallery on the classroom page: her certificates in
