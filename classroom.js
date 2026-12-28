@@ -2876,6 +2876,47 @@ function syncClassroom() {
           });
           if (covered) s2.dead = true;
         });
+        /* Twig prune (Afrayim re-verification, 2026-12-28): a short
+           fragment hanging off the MIDDLE of a long stroke — a side
+           twig, like Ayin's thorn under the left arm's head (2 dots;
+           root 28.2 from the nearest other dot, far dot 47.0, nearest
+           stroke end 127.8). End-joining cannot reach it and coverage
+           pruning misses its far dot. Test it against the parent
+           stroke's LINE: the fragment is short, every dot lies within
+           1.7 spacings of the line, and its root's projection is
+           INTERIOR — more than 1.2 spacings of arc from both of the
+           parent's ends. A fragment near a parent's END is a
+           continuation (Pey Sofit's foot, Shin's tip serif) and is
+           never pruned here. */
+        function segDist(px, py, ax, ay, bx, by) {
+          var dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, t = 0;
+          if (L2 > 0) t = ((px - ax) * dx + (py - ay) * dy) / L2;
+          t = Math.max(0, Math.min(1, t));
+          var ex = ax + t * dx - px, ey = ay + t * dy - py;
+          return { d: Math.sqrt(ex * ex + ey * ey), t: t };
+        }
+        sts.forEach(function (TS, tix) {
+          if (TS.dead || TS.mark || TS.list.length > 3) return;
+          var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+          TS.list.forEach(function (q) { mnx = Math.min(mnx, q.x); mxx = Math.max(mxx, q.x); mny = Math.min(mny, q.y); mxy = Math.max(mxy, q.y); });
+          if (Math.max(mxx - mnx, mxy - mny) > 1.7 * spacing) return;
+          sts.forEach(function (TP, tpx) {
+            if (TS.dead || tpx === tix || TP.dead || TP.mark || TP.list.length < 6) return;
+            var cum = [0];
+            for (var ci2 = 1; ci2 < TP.list.length; ci2++) cum.push(cum[ci2 - 1] + dist(TP.list[ci2 - 1], TP.list[ci2]));
+            var total = cum[cum.length - 1], okAll = true, rootArc = -1, rootD = 1e18;
+            for (var di2 = 0; di2 < TS.list.length && okAll; di2++) {
+              var q2 = TS.list[di2], bd = 1e18, ba = -1;
+              for (var si5 = 1; si5 < TP.list.length; si5++) {
+                var r = segDist(q2.x, q2.y, TP.list[si5 - 1].x, TP.list[si5 - 1].y, TP.list[si5].x, TP.list[si5].y);
+                if (r.d < bd) { bd = r.d; ba = cum[si5 - 1] + r.t * (cum[si5] - cum[si5 - 1]); }
+              }
+              if (bd > 1.7 * spacing) { okAll = false; break; }
+              if (bd < rootD) { rootD = bd; rootArc = ba; }
+            }
+            if (okAll && rootArc > 1.2 * spacing && (total - rootArc) > 1.2 * spacing) TS.dead = true;
+          });
+        });
         /* Merge: a small main-component fragment whose end nearly
            touches another main stroke's end continues it. */
         var joined = true, guard = 0;
