@@ -260,7 +260,9 @@
   /* maze */
   .mz-labels{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:#6b4f26;max-width:520px;margin:0 auto .45rem}
   .mz-meta{text-align:center;font-size:.95rem;color:#6b4f26;margin-bottom:.6rem}
-  .mz-grid{display:grid;gap:0;max-width:520px;margin:0 auto;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#fffdf4}
+  .mz-boardwrap{position:relative;max-width:520px;margin:0 auto;touch-action:none}
+  .mz-grid{display:grid;gap:0;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#fffdf4}
+  .mz-marker{position:absolute;left:0;top:0;aspect-ratio:1;border-radius:50%;background:var(--flame);box-shadow:inset 0 0 0 2px #fffdf4;z-index:2;pointer-events:none;transition:left .16s ease,top .16s ease}
   .mz-cell{aspect-ratio:1;background:#fffdf4;cursor:pointer}
   .mz-cell.wall{background:var(--ink);cursor:default}
   .mz-cell.end{background:#f3e3b3;box-shadow:inset 0 0 0 2px var(--gold)}
@@ -291,7 +293,7 @@
   @media(max-width:560px){.mm-board.b10{grid-template-columns:repeat(4,1fr)}}
   .mm-next{display:none;margin:.6rem auto 0;border:none;cursor:pointer;font-family:inherit}
   .mm-next.show{display:inline-block}
-  @media (prefers-reduced-motion: reduce){.mz-cell.me{transition:none}}
+  @media (prefers-reduced-motion: reduce){.mz-marker{transition:none}}
 </style>
 
 </head>
@@ -464,7 +466,7 @@
         <h3>Vayechi Maze — the First Road</h3>
       </div>
       <p class="goal">Guide the great procession home from Goshen to Me’arat HaMakhpelah, carrying Yaakov to rest with his fathers, just as he asked.</p>
-      <p class="howto">Walk the road with the arrow buttons — or tap the next square on the path. Shorter paths earn more stars. Your best step count is saved.</p>
+      <p class="howto">Drag your finger along the road to walk — or tap the next square, or use the arrow buttons. Shorter paths earn more stars. Your best step count is saved.</p>
       <div id="mz1-mount"></div>
       <p class="status" id="mz1-status" aria-live="polite"></p>
       <div class="stars" id="mz1-stars" aria-hidden="true"></div>
@@ -529,7 +531,7 @@
         <h3>Vayechi Maze Adventure — the Whole Journey</h3>
       </div>
       <p class="goal">Walk the whole journey home — three roads from Goshen to Makhpelah, as the great procession carried Yaakov to rest with his fathers.</p>
-      <p class="howto">Walk the road with the arrow buttons — or tap the next square on the path. Shorter paths earn more stars. Your best step count is saved.</p>
+      <p class="howto">Drag your finger along the road to walk — or tap the next square, or use the arrow buttons. Shorter paths earn more stars. Your best step count is saved.</p>
       <div id="mz2-mount"></div>
       <p class="status" id="mz2-status" aria-live="polite"></p>
       <div class="stars" id="mz2-stars" aria-hidden="true"></div>
@@ -3100,17 +3102,20 @@ window.PLAY_PACKS={
 
   /* ===== Maze adventure ===== */
   function buildMZ(cfg,els){
-    var stageIdx=0,totalSteps=0,stageSteps=0,done=false,pos=null,gridArr=null,nextBtn=null,metaEl=null,best=null;
+    var stageIdx=0,totalSteps=0,stageSteps=0,done=false,pos=null,gridArr=null,nextBtn=null,metaEl=null,best=null,suppressTapUntil=0;
     try{var sv=localStorage.getItem('bolk-mz2-best-'+cfg.engineId);if(sv)best=parseInt(sv,10);}catch(e){}
     function updateMeta(){
       if(!metaEl)return;
       metaEl.textContent=(cfg.stages.length>1?('Road '+(stageIdx+1)+' of '+cfg.stages.length+' · '):'')+'Steps: '+(totalSteps+stageSteps)+(best?(' · Best: '+best):'');
     }
     function cellEls(){return els.mount.querySelectorAll('.mz-cell');}
+    var markerEl=null;
     function paintMe(){
-      var W=gridArr[0].length,cells=cellEls();
-      for(var i=0;i<cells.length;i++)cells[i].classList.remove('me');
-      cells[pos[0]*W+pos[1]].classList.add('me');
+      if(!markerEl)return;
+      var H=gridArr.length,W=gridArr[0].length;
+      markerEl.style.width=(100/W)+'%';
+      markerEl.style.left=(pos[1]*100/W)+'%';
+      markerEl.style.top=(pos[0]*100/H)+'%';
     }
     function move(dr,dc){
       if(done||(nextBtn&&nextBtn.classList.contains('show')))return;
@@ -3119,7 +3124,7 @@ window.PLAY_PACKS={
       if(gridArr[nr][nc]==='#')return;
       pos=[nr,nc];stageSteps++;paintMe();
       if(gridArr[nr][nc]==='E'){
-        totalSteps+=stageSteps;
+        totalSteps+=stageSteps;stageSteps=0;
         if(stageIdx<cfg.stages.length-1){
           els.status.textContent='🎉 The '+(cfg.vehicle||'wagons')+' reached '+cfg.endLabel+' in '+stageSteps+' steps! One road done — the journey goes on.';
           nextBtn.classList.add('show');
@@ -3136,7 +3141,7 @@ window.PLAY_PACKS={
       updateMeta();
     }
     function loadStage(i){
-      stageIdx=i;stageSteps=0;
+      stageIdx=i;stageSteps=0;suppressTapUntil=0;
       gridArr=cfg.stages[i].grid.map(function(row){return row.split('');});
       var H=gridArr.length,W=gridArr[0].length,r,c;
       for(r=0;r<H;r++)for(c=0;c<W;c++)if(gridArr[r][c]==='S')pos=[r,c];
@@ -3152,21 +3157,70 @@ window.PLAY_PACKS={
           var cell=mk('div','mz-cell'+(gridArr[r][c]==='#'?' wall':'')+(gridArr[r][c]==='E'?' end':''));
           cell.dataset.r=r;cell.dataset.c=c;
           cell.addEventListener('click',function(){
+            if(Date.now()<suppressTapUntil)return;
             var dr=r-pos[0],dc=c-pos[1];
-            if(Math.abs(dr)+Math.abs(dc)===1)move(dr,dc);
+            if(dr===0&&dc===0)return;
+            if(Math.abs(dr)>=Math.abs(dc))move(0,dc>0?1:-1);
+            else move(dr>0?1:-1,0);
           });
           grid.appendChild(cell);
         })(r,c);
       }
-      els.mount.appendChild(grid);
+      var boardWrap=mk('div','mz-boardwrap');
+      boardWrap.appendChild(grid);
+      markerEl=mk('div','mz-marker');boardWrap.appendChild(markerEl);
+      els.mount.appendChild(boardWrap);
+      /* Steering (Serg, 2026-12-28: the maze was 'very hard to control').
+         Every input funnels into move(): drag/swipe on the board (a held
+         drag keeps walking, turning as the finger turns), a tap anywhere
+         steps one square toward the tap, the arrow pad steps on press and
+         keeps walking while held, and the keyboard steers on a computer.
+         One input, one step — no lag, no double-steps, no dead taps. */
+      (function(){
+        var dragging=false,anchorX=0,anchorY=0,stepped=false;
+        function cellPx(){ return boardWrap.clientWidth/gridArr[0].length; }
+        boardWrap.addEventListener('pointerdown',function(e){
+          dragging=true;stepped=false;anchorX=e.clientX;anchorY=e.clientY;
+          try{boardWrap.setPointerCapture(e.pointerId);}catch(err){}
+        });
+        boardWrap.addEventListener('pointermove',function(e){
+          if(!dragging)return;
+          var dx=e.clientX-anchorX,dy=e.clientY-anchorY,th=cellPx()*0.6;
+          if(Math.abs(dx)<th&&Math.abs(dy)<th)return;
+          if(Math.abs(dx)>=Math.abs(dy)){ move(0,dx>0?1:-1); anchorX+= (dx>0?1:-1)*th; }
+          else { move(dy>0?1:-1,0); anchorY+= (dy>0?1:-1)*th; }
+          stepped=true;
+          if(e.cancelable)e.preventDefault();
+        });
+        function endDrag(){ if(dragging&&stepped)suppressTapUntil=Date.now()+300; dragging=false; }
+        boardWrap.addEventListener('pointerup',endDrag);
+        boardWrap.addEventListener('pointercancel',endDrag);
+      })();
       var pad=mk('div','mz-pad');
       [['◀',0,-1],['▲',-1,0],['▼',1,0],['▶',0,1]].forEach(function(d){
         var b=mk('button',null,d[0]);b.type='button';
         b.setAttribute('aria-label','Move '+d[0]);
-        b.addEventListener('click',function(){move(d[1],d[2]);});
+        var holdT=null,repeatT=null,lastStep=0;
+        function step(){ lastStep=Date.now(); move(d[1],d[2]); }
+        b.addEventListener('pointerdown',function(e){
+          e.preventDefault(); step();
+          holdT=setTimeout(function(){ repeatT=setInterval(step,170); },380);
+        });
+        function endHold(){ if(holdT)clearTimeout(holdT); if(repeatT)clearInterval(repeatT); holdT=repeatT=null; }
+        b.addEventListener('pointerup',endHold);
+        b.addEventListener('pointerleave',endHold);
+        b.addEventListener('pointercancel',endHold);
+        b.addEventListener('click',function(){ if(Date.now()-lastStep>250) step(); });
         pad.appendChild(b);
       });
       els.mount.appendChild(pad);
+      document.addEventListener('keydown',function(e){
+        var body=document.getElementById('stage-body');
+        if(!body||!body.contains(els.mount))return;
+        var k=e.key;
+        var d=(k==='ArrowUp'||k==='w'||k==='W')?[-1,0]:(k==='ArrowDown'||k==='s'||k==='S')?[1,0]:(k==='ArrowLeft'||k==='a'||k==='A')?[0,-1]:(k==='ArrowRight'||k==='d'||k==='D')?[0,1]:null;
+        if(d){ move(d[0],d[1]); e.preventDefault(); }
+      });
       var nw=mk('div','next-wrap');
       nextBtn=mk('button','cta mz-next','Next road →');nextBtn.type='button';
       nextBtn.addEventListener('click',function(){els.status.textContent='';loadStage(stageIdx+1);});
