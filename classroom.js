@@ -1977,6 +1977,14 @@ function syncClassroom() {
        The sets escalate by connection tolerance (o.tol) and dot
        spacing, never by ink width. */
     var inkW = o.inkWidth || 5;
+    /* SOLID-LINE TRACE (Serg's design, 2026-12-28) supersedes the
+       thin-marker dress above: the guide is one solid faint line
+       and the traced part of that same line turns solid dark at
+       the SAME thickness (strokeW, measured per letter in build;
+       inkW remains only as the pre-build fallback). The dots,
+       the hit-testing and the connection model are untouched —
+       the feel the owner approved stands; only the dress is new. */
+    var strokeW = 0;
     var tolMult = o.tol || 1.2;
     /* Guide state: `path` is the identity walk over `dots` (the
        dots are stored IN connection order); each dot carries
@@ -2102,36 +2110,6 @@ function syncClassroom() {
       var bp = beadPos();
       if (bp < 0) return;
       var ph = motionOK ? Math.sin(now / 360) : 0;
-      /* Per-segment connection, for the chevron fade. */
-      var total = {}, hit = {}, i, d;
-      for (i = 0; i < path.length; i++) {
-        d = dots[path[i]];
-        total[d.seg] = (total[d.seg] || 0) + 1;
-        if (d.hit) hit[d.seg] = (hit[d.seg] || 0) + 1;
-      }
-      /* Direction chevrons — small and quiet (the classy-and-small
-         law), one every sixth dot along the path, pointing the way
-         the light travels; a finished segment's arrows rest. */
-      gtx.lineCap = "round"; gtx.lineJoin = "round";
-      for (i = 2; i < path.length; i += 6) {
-        if (i === bp) continue;
-        d = dots[path[i]];
-        var ang = null, nb;
-        if (i + 1 < path.length && dots[path[i + 1]].seg === d.seg) {
-          nb = dots[path[i + 1]]; ang = Math.atan2(nb.y - d.y, nb.x - d.x);
-        } else if (i > 0 && dots[path[i - 1]].seg === d.seg) {
-          nb = dots[path[i - 1]]; ang = Math.atan2(d.y - nb.y, d.x - nb.x);
-        }
-        if (ang === null) continue;
-        var s = spacing * 0.36, back = 2.6;
-        gtx.strokeStyle = hit[d.seg] === total[d.seg] ? "rgba(107,79,38,.13)" : "rgba(107,79,38,.42)";
-        gtx.lineWidth = Math.max(1.1 * k, spacing * 0.085);
-        gtx.beginPath();
-        gtx.moveTo(d.x + Math.cos(ang + back) * s, d.y + Math.sin(ang + back) * s);
-        gtx.lineTo(d.x + Math.cos(ang) * s * 0.6, d.y + Math.sin(ang) * s * 0.6);
-        gtx.lineTo(d.x + Math.cos(ang - back) * s, d.y + Math.sin(ang - back) * s);
-        gtx.stroke();
-      }
       /* The light itself. On the first dot of the stroke being
          led it wears the start marker — a gold ring with a green
          heart; everywhere else it is a soft green bead with a
@@ -2199,26 +2177,32 @@ function syncClassroom() {
         gtx.drawImage(ghostTint, 0, 0);
         gtx.restore();
       }
-      var dotR = spacing * 0.30;
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i];
+      /* The guide: ONE SOLID FAINT LINE per stroke (Serg's
+         design, 2026-12-28 — the dotted line is gone). The dark
+         ink on the canvas above covers it wherever the child has
+         traced, at the same thickness, so progress reads at a
+         glance: dark is done, faint is still to go. When the
+         letter stands complete, a soft lit halo rings the line
+         under the ink — the celebration the lit dots used to give. */
+      gtx.lineCap = "round"; gtx.lineJoin = "round";
+      for (var si = 0; si < strokes.length; si++) {
+        var st = strokes[si];
+        if (st.b - st.a < 1) continue;
+        var pts = [];
+        for (var n = st.a; n < st.b; n++) pts.push({ x: dots[n].x, y: dots[n].y });
+        var w = widthFor(st);
         if (ready) {
-          gtx.beginPath();
-          gtx.shadowColor = o.litColor; gtx.shadowBlur = 9 * k;
-          gtx.fillStyle = o.litColor;
-          gtx.arc(d.x, d.y, dotR, 0, 6.2832);
-          gtx.fill();
-        } else if (!d.hit) {
-          /* An unconnected dot waits, warm brown. A connected dot
-             is NOT redrawn: the marker line through it is its
-             mark (the line always runs exactly from dot to dot),
-             and the completion light-up above is the only time
-             dots change their dress. */
-          gtx.beginPath();
-          gtx.shadowBlur = 0;
-          gtx.fillStyle = "rgba(176,141,87,.75)";
-          gtx.arc(d.x, d.y, dotR, 0, 6.2832);
-          gtx.fill();
+          gtx.strokeStyle = o.litColor; gtx.globalAlpha = 0.35; gtx.lineWidth = w * 1.3;
+          if (pts.length < 2) { gtx.beginPath(); gtx.arc(pts[0].x, pts[0].y, w * 0.65, 0, 6.2832); gtx.stroke(); }
+          else { strokePath(gtx, pts); gtx.stroke(); }
+          gtx.globalAlpha = 1;
+        }
+        if (pts.length < 2) {
+          gtx.beginPath(); gtx.shadowBlur = 0; gtx.fillStyle = "rgba(158,124,72,.5)";
+          gtx.arc(pts[0].x, pts[0].y, w / 2, 0, 6.2832); gtx.fill();
+        } else {
+          gtx.strokeStyle = "rgba(158,124,72,.5)"; gtx.lineWidth = w;
+          strokePath(gtx, pts); gtx.stroke();
         }
       }
       gtx.shadowBlur = 0;
@@ -2258,22 +2242,48 @@ function syncClassroom() {
       drawDots();
       if (o.onReady) o.onReady(r);
     }
-    /* One drawn segment of marker: a round-capped polyline
-       through the given device-px points; a lone point becomes
-       a marker dot (the first dot of the letter wears one). */
-    function drawInkSeg(pts) {
+    /* The smoothed walk over a run of dots: one light Chaikin
+       pass takes the raster jitter out, quadratic joins keep the
+       line continuous. Render geometry only — the dots
+       themselves (and every hit-test) never move. */
+    function smoothPts(pts) {
+      if (pts.length < 3) return pts;
+      var out = [pts[0]];
+      for (var i = 0; i < pts.length - 1; i++) {
+        var a = pts[i], b = pts[i + 1];
+        out.push({ x: a.x * 0.75 + b.x * 0.25, y: a.y * 0.75 + b.y * 0.25 });
+        out.push({ x: a.x * 0.25 + b.x * 0.75, y: a.y * 0.25 + b.y * 0.75 });
+      }
+      out.push(pts[pts.length - 1]);
+      return out;
+    }
+    function strokePath(c2, pts) {
+      var p = smoothPts(pts);
+      c2.beginPath();
+      c2.moveTo(p[0].x, p[0].y);
+      if (p.length === 2) { c2.lineTo(p[1].x, p[1].y); return; }
+      for (var i = 1; i < p.length - 1; i++) {
+        var mx = (p[i].x + p[i + 1].x) / 2, my = (p[i].y + p[i + 1].y) / 2;
+        c2.quadraticCurveTo(p[i].x, p[i].y, mx, my);
+      }
+      c2.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+    }
+    function widthFor(st) { return (st && st.w) || strokeW || inkW * k; }
+    /* One connected run of a stroke, drawn as the solid dark
+       line at the stroke's own thickness; a lone dot wears a
+       filled circle of the same width (a stroke's first
+       connection, before its second lands). */
+    function drawInkRun(pts, w) {
       if (!pts.length) return;
       ctx.strokeStyle = o.color;
       ctx.fillStyle = o.color;
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       if (pts.length < 2) {
-        ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, inkW * k / 2, 0, 6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(pts[0].x, pts[0].y, w / 2, 0, 6.2832); ctx.fill();
         return;
       }
-      ctx.lineWidth = inkW * k;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.lineWidth = w;
+      strokePath(ctx, pts);
       ctx.stroke();
     }
     /* Connect dot ti (Round 7, Fix A, 2026-12-22): the ink for
@@ -2308,15 +2318,8 @@ function syncClassroom() {
        stroke the finger touched last.) */
     function connectDot(ti) {
       var d = dots[ti], st = strokes[d.stroke];
-      var pvA = st && ti > st.a && dots[ti - 1].hit ? dots[ti - 1] : null;
-      var pvB = st && ti < st.b - 1 && dots[ti + 1].hit ? dots[ti + 1] : null;
-      if (pvA && pvB) {
-        drawInkSeg([{ x: pvA.x, y: pvA.y }, { x: d.x, y: d.y }]);
-        drawInkSeg([{ x: d.x, y: d.y }, { x: pvB.x, y: pvB.y }]);
-      } else if (pvA) drawInkSeg([{ x: pvA.x, y: pvA.y }, { x: d.x, y: d.y }]);
-      else if (pvB) drawInkSeg([{ x: d.x, y: d.y }, { x: pvB.x, y: pvB.y }]);
-      else drawInkSeg([{ x: d.x, y: d.y }]);
       d.hit = true;
+      redrawInk();
       connNorm.push({ x: d.x / W, y: d.y / W });
       syncMemory();
       if (motionOK) spawnSparkles(d.x, d.y, 4);
@@ -2491,15 +2494,15 @@ function syncClassroom() {
        redraw is exact whichever end a stroke was started
        from.) */
     function redrawInk() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (var si = 0; si < strokes.length; si++) {
-        var st = strokes[si];
+        var st = strokes[si], run = [];
         for (var n = st.a; n < st.b; n++) {
-          if (!dots[n].hit) continue;
-          var pvHit = n > st.a && dots[n - 1].hit;
-          var nxHit = n < st.b - 1 && dots[n + 1].hit;
-          if (nxHit) drawInkSeg([{ x: dots[n].x, y: dots[n].y }, { x: dots[n + 1].x, y: dots[n + 1].y }]);
-          else if (!pvHit) drawInkSeg([{ x: dots[n].x, y: dots[n].y }]);
+          if (dots[n].hit) run.push({ x: dots[n].x, y: dots[n].y });
+          else if (run.length) { drawInkRun(run, widthFor(st)); run = []; }
         }
+        if (run.length) drawInkRun(run, widthFor(st));
       }
     }
     function build() {
@@ -2858,6 +2861,33 @@ function syncClassroom() {
       /* Stroke states ride through the rebuild on the hit
          flags alone — direction included (deriveStrokeStates
          reads it back out of the run pattern). */
+      /* The letter's own stroke thickness, measured from this
+         build's mask: opaque area over centreline length. The
+         faint guide line and the dark traced line share it —
+         the same thickness, as designed — clamped so a thin or
+         blobby glyph can never make the line silly. A stroke far
+         smaller than the letter (a dagesh or a shin/sin mark)
+         takes its own size instead, so the mark's guide is a
+         mark-sized line, not a letter-sized blob. */
+      var maskCells = 0;
+      for (var mi = 0; mi < bin.length; mi++) maskCells += bin[mi];
+      var pathLen = 0, si3, n3;
+      for (si3 = 0; si3 < strokes.length; si3++) {
+        for (n3 = strokes[si3].a + 1; n3 < strokes[si3].b; n3++) {
+          pathLen += Math.hypot(dots[n3].x - dots[n3 - 1].x, dots[n3].y - dots[n3 - 1].y);
+        }
+      }
+      if (maskCells > 0 && pathLen > 0) {
+        strokeW = Math.max(spacing * 0.85, Math.min(spacing * 2.1, maskCells * cell * cell / pathLen));
+        strokes.forEach(function (st) {
+          var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+          for (var n4 = st.a; n4 < st.b; n4++) {
+            if (dots[n4].x < mnx) mnx = dots[n4].x; if (dots[n4].x > mxx) mxx = dots[n4].x;
+            if (dots[n4].y < mny) mny = dots[n4].y; if (dots[n4].y > mxy) mxy = dots[n4].y;
+          }
+          st.w = Math.max(spacing * 0.45, Math.min(strokeW, Math.max(mxx - mnx, mxy - mny)));
+        });
+      }
       deriveStrokeStates();
       syncMemory();
       redrawInk();
@@ -2966,10 +2996,10 @@ function syncClassroom() {
     var cb = panel.querySelector("[data-complete]");
     var tracer = null;
     /* The lesson trace: spacing basis 16, connection tolerance
-       1.2 dot spacings. The INK is the owner's thin marker — 5
-       CSS px warm dark gray, here and in every worksheet
-       (Round 6 ruling, 2026-12-22). The light-up in the letter's
-       own color (litColor) is separate and stays. */
+       1.2 dot spacings. The INK is the solid dark line of Serg's
+       2026-12-28 design (see makeTracer's strokeW note), here
+       and in every worksheet. The light-up in the letter's own
+       color (litColor) is separate and stays. */
     tracer = makeTracer({
       wrap: wrap, canvas: canvas, ghost: wrap.querySelector(".trace-ghost"),
       glyph: L.glyph, width: 16, inkWidth: 5, color: "rgba(79,70,60,0.88)", tol: 1.2, litColor: L.color,
@@ -2982,8 +3012,8 @@ function syncClassroom() {
       },
       onProgress: function (f, left) {
         if (f > 0.45 && f < 1) {
-          hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") +
-            " still waiting — connect them all and " + L.name + " lights up.";
+          hint.textContent = "So close! A little more of the line is still light — " +
+            "cover it all and " + L.name + " lights up.";
         }
       }
     });
@@ -3601,7 +3631,7 @@ function syncClassroom() {
     var setsToShow = [1, 2, 3];
     if (remain <= 0) setsToShow.push(4);
     var h = '<div class="sheets"><div class="sheets-head"><h4>📚 Today\'s Worksheets — ' + L.name + '</h4>' +
-      '<p class="sheets-sub">Three sets of seven sheets, all in the same thin marker line — each set asks a little more of you. ' +
+      '<p class="sheets-sub">Three sets of seven sheets, all traced the same way — a soft line that turns dark as you cover it. Each set asks a little more of you. ' +
       (remain > 0
         ? '<strong>' + remain + ' more sheet' + (remain === 1 ? '' : 's') + '</strong> today.'
         : '<strong>All of today\'s sheets are done! 🎉</strong> More practice is waiting in the stack below.') +
@@ -3808,7 +3838,7 @@ function syncClassroom() {
     var isWord = spec.type === "traceWord";
     var what = isWord ? "the word " + spec.L.wordTranslit : spec.L.name + (spec.finalForm ? " Sofit" : "");
     stage.innerHTML = '<div class="panel sheet-panel"><p class="sheet-title">' + (isWord ? "Trace the word ✏️" : "Trace " + what + " ✏️") + '</p>' +
-      '<p class="sheets-sub">' + (spec.set <= 1 ? "Your marker line — follow the dots, nice and slow." : spec.set === 2 ? "Same thin marker — stay right on the dots." : "Same thin marker — follow the dots, slow and careful wins.") + '</p>' +
+      '<p class="sheets-sub">' + (spec.set <= 1 ? "Your line — trace right over it, nice and slow." : spec.set === 2 ? "Same line — stay right on it, all the way." : "Same line — trace it slow and careful, wins.") + '</p>' +
       '<div class="trace-wrap" id="sheetTraceWrap"><div class="trace-ghost hebrew' + (isWord ? ' sheet-ghost-word' : '') + '" lang="he" aria-hidden="true">' + spec.glyph + '</div>' +
       '<canvas data-draw id="sheetCanvas" role="img" aria-label="Tracing area for ' + what + '"></canvas></div>' +
       '<div class="trace-row"><p class="hint" id="sheetHint" role="status">Keep tracing over the whole ' + (isWord ? "word" : "letter") + '…</p>' +
@@ -3829,7 +3859,7 @@ function syncClassroom() {
       },
       onProgress: function (f, left) {
         if (f > 0.45 && f < 1) {
-          hint.textContent = "So close! " + left + (left === 1 ? " dot is" : " dots are") + " still waiting…";
+          hint.textContent = "So close! A little more of the line is still light…";
         }
       }
     });
