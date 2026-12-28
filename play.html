@@ -136,6 +136,7 @@
   .stage-panel{background:rgba(255,253,244,.94);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:2px solid rgba(239,227,200,.8);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.38);width:100%;max-width:920px;max-height:92dvh;overflow:auto;padding:1.05rem 1.15rem 1.25rem;animation:panelIn .3s cubic-bezier(.2,1.4,.4,1)}
   @keyframes panelIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
   .stage-panel:fullscreen{max-width:none;max-height:none;width:100%;height:100%;border-radius:0;background:#fffdf4}
+  .stage-panel.fake-fs{position:fixed;inset:0;width:100dvw;height:100dvh;max-width:none;max-height:none;border-radius:0;z-index:5}
   .stage-btns{display:flex;gap:.5rem;flex:0 0 auto}
   html.stage-open,body.stage-open{overflow:hidden}
   @media (prefers-reduced-motion: reduce){#stage,.stage-panel{animation:none}}
@@ -3283,10 +3284,25 @@ window.PLAY_PACKS={
         b.addEventListener('click',function(){flip(b);});
         board.appendChild(b);
       });
+      var loneTimer=null;
+      function clearLone(){ if(loneTimer){ clearTimeout(loneTimer); loneTimer=null; } }
       function flip(card){
         if(lock||card.classList.contains('up')||card.classList.contains('matched'))return;
         card.classList.add('up');
-        if(!first){first=card;return;}
+        if(!first){
+          first=card;
+          /* Serg-caught 2026-12-28: a lone flipped card sat open forever.
+             It now closes itself after a short beat when no second card is
+             picked — a flipped card stays open only as half of a pair. */
+          clearLone();
+          var loneCard=card;
+          loneTimer=setTimeout(function(){
+            loneTimer=null;
+            if(first===loneCard){ first=null; loneCard.classList.remove('up'); }
+          },4000);
+          return;
+        }
+        clearLone();
         flips++;flipsEl.textContent=String(flips);
         var f=first;first=null;
         if(f.dataset.pair===card.dataset.pair&&f.dataset.kind!==card.dataset.kind){
@@ -3580,17 +3596,10 @@ window.PLAY_PACKS={
   }
 })();
 </script>
-</body>, followed by:
       <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="bolk-audio.js?v=20261223k"></script>
 <script src="bolk-auth.js?v=20261227b"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
-  (If bolk-auth.js is in a subfolder, adjust the src path.)
-
-  Look (REDESIGN PREVIEW 2026-12-19 — NOT live): modern app style —
-  Nunito rounded sans, clean white card, big rounded corners, soft
-  shadow, minimal copy. Sun motif ☀️ kept. No candle imagery.
-  ========================================================================== -->
 <style>
   #bolk-auth-root{position:absolute;top:.55rem;left:.7rem;z-index:1000;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#3a2a18}
   #bolk-auth-root *{box-sizing:border-box}
@@ -3846,7 +3855,10 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
     document.documentElement.classList.toggle('stage-open',on);
     document.body.classList.toggle('stage-open',on);
   }
+  var savedScrollY=null;
   function closeStage(){
+    if(openCard&&savedScrollY!=null){ window.scrollTo({top:savedScrollY,behavior:'instant'}); }
+    if(typeof exitFakeFs==='function'&&fakeFs) exitFakeFs();
     if(document.fullscreenElement&&document.exitFullscreen){ document.exitFullscreen().catch(function(){}); }
     if(openCard){ vault.appendChild(openCard); openCard=null; }
     stage.hidden=true; stageTitle.textContent='';
@@ -3858,18 +3870,26 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
   /* Esc closes the panel (in full screen, Esc leaves full screen
      first — the browser's own rule — and the panel stays open). */
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&!stage.hidden&&!document.fullscreenElement) closeStage();
+    if(e.key!=='Escape'||stage.hidden) return;
+    if(typeof fakeFs!=='undefined'&&fakeFs){ exitFakeFs(); return; }
+    if(!document.fullscreenElement) closeStage();
   });
   /* Full screen is the player's choice (Serg, 2026-12-28). */
+  var fakeFs=false;
+  function syncFsLabel(){ if(fsBtn) fsBtn.textContent=(document.fullscreenElement||fakeFs)?'⛶ Exit full screen':'⛶ Full screen'; }
+  function enterFakeFs(){ fakeFs=true; if(panel)panel.classList.add('fake-fs'); syncFsLabel(); }
+  function exitFakeFs(){ fakeFs=false; if(panel)panel.classList.remove('fake-fs'); syncFsLabel(); }
   if(fsBtn&&panel){
     fsBtn.addEventListener('click',function(){
-      if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
-      else if(panel.requestFullscreen){ panel.requestFullscreen().catch(function(){}); }
-      else if(panel.webkitRequestFullscreen){ panel.webkitRequestFullscreen(); }
+      if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); return; }
+      if(fakeFs){ exitFakeFs(); return; }
+      var p=null;
+      try{ p=panel.requestFullscreen?panel.requestFullscreen():(panel.webkitRequestFullscreen?panel.webkitRequestFullscreen():null); }
+      catch(e){ p=null; }
+      if(p&&p.catch){ p.catch(function(){ enterFakeFs(); }); }
+      else if(!p){ enterFakeFs(); }
     });
-    document.addEventListener('fullscreenchange',function(){
-      fsBtn.textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen';
-    });
+    document.addEventListener('fullscreenchange',syncFsLabel);
   }
   /* What each game button shows BEFORE anyone presses it (Serg,
      2026-12-22): a big icon and a one-line hint of what the game is. */
@@ -3917,11 +3937,19 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
     door.querySelector('.dname').textContent=title;
     door.querySelector('.hint').textContent=meta[1];
     door.addEventListener('click',function(){
+      savedScrollY=window.scrollY;
       closeStage();
       openCard=card; stageBody.appendChild(card);
       stageTitle.textContent=title; stage.hidden=false;
       if(panel)panel.scrollTop=0;
       lockScroll(true);
+      /* A helper animation inside the game can try to scroll the opened
+         card into view, which drags the page behind the panel to the
+         card's parked position (Serg's exact-spot rule, 2026-12-28).
+         After those timers settle, put the page back where the reader
+         was — and closeStage guarantees the same spot on the way out. */
+      var y0=savedScrollY;
+      setTimeout(function(){ if(openCard&&savedScrollY===y0) window.scrollTo({top:y0,behavior:'instant'}); },600);
     });
     grid.appendChild(door);
     vault.appendChild(card);
