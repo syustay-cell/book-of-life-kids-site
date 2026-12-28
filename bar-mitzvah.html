@@ -137,6 +137,21 @@
   .scroll-tools{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
   .scroll-tools button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.4rem .95rem;font-family:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
   .scroll-tools button.on{background:var(--ink);color:var(--parchment)}
+  /* The Snooze Speaker (Serg, 2026-12-28): the scroll's Listen button
+     leaves the tools row and sits in the header, YELLOW on purpose —
+     different from every other control on the page — and ALIVE: it
+     breathes, and a soft ring keeps sounding off it, so a child's eye
+     finds the button that makes the Torah speak. One design on every
+     scroll. Tap starts the reading; tap again puts it to sleep (the
+     label becomes Pause). */
+  .snooze-speak{position:relative;background:linear-gradient(180deg,#ffe066,#ffc61a);color:#5a3d00;border:2px solid #b8860b;border-radius:999px;padding:.8rem 1.5rem;min-height:58px;font-family:inherit;font-size:1.12rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(184,134,11,.45);animation:ssBreathe 2.8s ease-in-out infinite}
+  .snooze-speak::after{content:'';position:absolute;inset:-2px;border-radius:inherit;border:2px solid rgba(255,198,26,.8);animation:ssRing 2.8s ease-out infinite;pointer-events:none}
+  @keyframes ssBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @keyframes ssRing{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.16);opacity:0}100%{transform:scale(1.16);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.snooze-speak{animation:none}.snooze-speak::after{animation:none;opacity:0}}
+  .nav-unit-listen{align-items:center;justify-content:center}
+  .scroll-listenrow{display:flex;justify-content:center;margin:.1rem 0 .9rem}
+
   .he .w{border-radius:.18em;padding:0 .04em;transition:background .12s,color .12s}
   .he .w.now{background:#e07b2a;color:#fff}
   .he .w.done{color:#8aa5cc}
@@ -157,7 +172,7 @@
      own Print button (or Ctrl+P inside the open overlay) adds
      body.printing-scroll. The weekend sheet uses body.printing-haftarah
      in haftarah-print.js, so neither sheet can leak into the other. */
-  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}body.printing-scroll.print-locked .verse{display:none!important}body.printing-scroll.print-locked .aliyah-mark{display:none!important}body.printing-scroll.print-locked .print-note{display:block!important}}
+  @media print{html,body{background:#fff!important}body::before,body::after{display:none!important;background:none!important}body.printing-scroll>*{display:none!important}body.printing-scroll>.scroll-overlay{position:static;display:block!important;background:none;padding:0}body.printing-scroll .scroll-overlay .scroll-sheet{box-shadow:none;animation:none}body.printing-scroll .scroll-tools,body.printing-scroll .scroll-listenrow,body.printing-scroll .scroll-close,body.printing-scroll #scrollScrub{display:none!important}body.printing-scroll .print-bh{display:block!important;text-align:right;font-size:1.05rem;font-weight:800;margin-bottom:.5rem}body.printing-scroll.print-first-page .verse{display:none}body.printing-scroll.print-first-page .verse.print-page1{display:block}body.printing-scroll.print-first-page .aliyah-mark{display:none}body.printing-scroll.print-first-page .aliyah-mark.print-page1{display:block}body.printing-scroll.print-first-page .print-note{display:block!important}body.printing-scroll.print-locked .verse{display:none!important}body.printing-scroll.print-locked .aliyah-mark{display:none!important}body.printing-scroll.print-locked .print-note{display:block!important}}
   @media (prefers-reduced-motion: reduce){.parsha-doorway{animation:none}.scroll-sheet{animation:none}}
 </style>
 </head>
@@ -1065,8 +1080,9 @@
       <div class="range" id="scrollRange"></div>
       <div class="range" id="scrollDate"></div>
     </div>
+    <div class="scroll-listenrow"><button type="button" id="scrollSpeak" class="snooze-speak" style="display:none">🔊 Listen to Moses read</button></div>
     <div class="scroll-tools">
-      <button type="button" id="scrollSpeak" style="display:none">🔊 Listen to Moses read</button>
+      
       <button type="button" data-mode="both" class="on">Hebrew + English</button>
       <button type="button" data-mode="he">Hebrew only</button>
       <button type="button" data-mode="en">English only</button>
