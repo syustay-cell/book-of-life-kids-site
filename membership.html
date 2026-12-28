@@ -211,11 +211,12 @@
       <h2>Build your family's membership</h2>
       <p class="lede">Tap the children who get a monthly box — the receipt builds itself, child by child. No boxes at all is fine too: the membership alone opens samples and previews of every book and movie.</p>
       <div class="card calc-card">
+        <div id="calc-current" style="display:none"></div>
         <div id="calc-kids"></div>
         <div class="calc-receipt" id="calc-receipt" aria-live="polite"></div>
         <p class="center" style="margin-top:1rem"><button class="cta" id="calc-start" type="button">Start — $10 a month</button></p>
         <p class="calc-msg" id="calc-msg" role="status"></p>
-        <p class="calc-note">Your card is entered on Stripe's own secure page, never on this site. The total on the button is the total that is charged.</p>
+        <p class="calc-note" id="calc-note">Your card is entered on Stripe's own secure page, never on this site. The total on the button is the total that is charged.</p>
       </div>
     </div>
 
@@ -522,6 +523,40 @@
   var kids = [];            // signed-in children (non-parent rows)
   var useStepper = true;    // signed-out (or no children yet): a count
   var stepCount = 0;
+  var planState = null;     // the caller's live plan (mode 'plan')
+
+  /* The member's plan today, stated plainly above the calculator:
+     what she already pays, and that changing it happens right here. */
+  function renderCurrentPlan() {
+    var host = $('calc-current');
+    if (!planState || !planState.has_plan) {
+      if (planState && planState.owner) {
+        host.style.display = '';
+        host.innerHTML = '<p class="calc-note" style="text-align:left">🔑 <strong>Owner account:</strong> you can walk every step of this flow — nothing is ever charged to you.</p>';
+      } else host.style.display = 'none';
+      return;
+    }
+    var labels = (planState.lines || []).map(function (L) { return esc(L.label); }).join(' · ');
+    host.style.display = '';
+    host.innerHTML = '<p class="calc-note" style="text-align:left">⭐ <strong>Your plan today: ' + dollars(planState.monthly_cents) +
+      ' a month</strong> — ' + labels + '. Change the boxes below and tap <strong>Update my plan</strong>: only the difference is charged to your card on file, or credited to your next bill.' +
+      (planState.owner ? ' 🔑 Owner account — your walk-throughs never charge you.' : '') + '</p>';
+    $('calc-note').textContent = 'Your plan changes right here, on the subscription you already have. No new subscription is ever created, and you are never charged twice.';
+  }
+
+  function loadPlan() {
+    if (!BOLK.planCheckout) return;
+    BOLK.planCheckout({ mode: 'plan' }).then(function (p) {
+      planState = p;
+      if (p && p.has_plan && !useStepper && p.box_child_names && p.box_child_names.length) {
+        document.querySelectorAll('#calc-kids input[data-box-for]').forEach(function (cb) {
+          cb.checked = p.box_child_names.indexOf(cb.getAttribute('data-box-for')) >= 0;
+        });
+      }
+      renderCurrentPlan();
+      renderCalc();
+    }, function () { /* the calculator still works without it */ });
+  }
 
   function selectedNames() {
     if (!useStepper) {
@@ -538,7 +573,8 @@
   function renderCalc() {
     var names = selectedNames();
     $('calc-receipt').innerHTML = receiptHTML(names.length, names);
-    $('calc-start').textContent = 'Start — ' + dollars(monthlyCents(names.length)) + ' a month';
+    $('calc-start').textContent = (planState && planState.has_plan ? 'Update my plan — ' : 'Start — ') +
+      dollars(monthlyCents(names.length)) + ' a month';
   }
   function renderCalcKids() {
     var box = $('calc-kids');
@@ -576,6 +612,34 @@
     }
     var btn = $('calc-start');
     btn.disabled = true;
+    /* A member (or the owner) never leaves for a second checkout: the
+       plan changes in place, and the answer says what she already
+       paid, what changed, and the new total. */
+    if (planState && (planState.has_plan || planState.owner) && BOLK.planCheckout) {
+      $('calc-msg').textContent = 'Updating your plan…';
+      BOLK.planCheckout({ mode: 'family', child_count: names.length, box_child_names: names })
+        .then(function (j) {
+          btn.disabled = false;
+          if (!j.changed) {
+            $('calc-msg').textContent = 'That\'s the plan you already have — nothing changed, and nothing was charged.';
+            return;
+          }
+          var msg = '✅ Your plan is updated. You were paying ' + dollars(j.old_monthly_cents) +
+            ' a month — now it\'s ' + dollars(j.new_monthly_cents) + ' a month. ';
+          if (j.due_now_cents > 0) msg += dollars(j.due_now_cents) + ' was charged today — just the difference for the rest of this month.';
+          else if (j.credit_cents > 0) msg += 'A ' + dollars(j.credit_cents) + ' credit is on your account and comes off your next bill.';
+          else msg += 'Nothing was due today.';
+          if (j.owner_test) msg += ' (Owner test — nothing was actually charged.)';
+          $('calc-msg').textContent = msg;
+          planState = { has_plan: true, owner: !!j.owner_test, monthly_cents: j.new_monthly_cents, lines: j.lines, box_child_names: names };
+          renderCurrentPlan();
+          renderCalc();
+        }, function (e) {
+          $('calc-msg').textContent = e.message || 'Your plan could not be updated just now — please try again.';
+          btn.disabled = false;
+        });
+      return;
+    }
     $('calc-msg').textContent = 'Opening your secure checkout…';
     BOLK.startCheckout({ mode: 'family', child_count: names.length, box_child_names: names })
       .catch(function (e) {
@@ -806,7 +870,8 @@
           kids = (r && r.data) || [];
           useStepper = !kids.length;
           renderCalcKids();
-        }, function () { renderCalcKids(); });
+          loadPlan();
+        }, function () { renderCalcKids(); loadPlan(); });
     } else {
       renderCalcKids();
     }

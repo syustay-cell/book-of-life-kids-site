@@ -2259,6 +2259,31 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     }).then(function (j) { window.location.href = j.url; });
   }
 
+  /* The same endpoint, for the answers that are NOT a redirect: the
+     read-only plan summary (mode 'plan') and an in-place plan change
+     or owner test walk (mode 'family' on an account that already has
+     a plan). Returns the parsed answer; throws the server's words. */
+  function planCheckout(payload) {
+    return sb.auth.getSession().then(function (s) {
+      var sess = s && s.data && s.data.session;
+      if (!sess) throw new Error('Please log in first.');
+      return fetch(SUPABASE_URL + '/functions/v1/create-checkout', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + sess.access_token,
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error((j && j.error) || 'That could not be done just now.');
+          return j;
+        });
+      });
+    });
+  }
+
   /* The signed-in parent's children (id, name, lane, birth_date) — the
      pickers that personalize an order (e.g. the one-time book) read
      this. Empty array when signed out. */
@@ -2925,6 +2950,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     /* The membership calculator + gift door (membership.html) ride
        the same checkout door as the dropdown's takeover button. */
     startCheckout: startCheckout,
+    planCheckout: planCheckout,
     myChildren: myChildren,
     getProfile: function () { return state.profile; },
     /* The token that came with a link on this device (for the membership page);
@@ -3308,27 +3334,20 @@ $('bolk-login-form').addEventListener('submit', function (e) {
 
    Shows at most ONCE per browser session (sessionStorage flag
    'bolkCoverBubble.v1' = '1', set the moment it appears), shared by
-   every trigger and across all pages. It shows ONLY at these learning
+   every trigger and across all pages. It shows ONLY at these entry
    moments, and never logged-out (a live account session or a Golden
    Key session is required):
-     1. Entering a letter lesson at its first step — classroom.js calls
+     1. Entering the Classroom (classroom.html) — a clean entry moment
+        in normal page flow at the top of the page, inside
+        #bolk-cover-entry, never floating over the steps overview.
+     2. Entering a letter lesson at its first step — classroom.js calls
         window.BOLK_showCoverBubble('learn') from openLesson().
-     2. Opening a Parsha book reader — the #scrollOverlay gaining the
+     3. Opening a Parsha book reader — the #scrollOverlay gaining the
         'open' class (books.html, vayechi.html), observed only.
-     3. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
+     4. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
         'open' signal on bar-mitzvah.html, observed only.
    Never on the overview/steps page as a floating pop-up, never while
    browsing logged-out, never mid-activity. No arrival timers.
-
-   WHY THERE IS NO CLASSROOM-ENTRY TRIGGER (Serg-caught, 2026-12-28):
-   the note once also fired on classroom.html page entry (inline, at
-   the top). But sign-in lands every family IN the Classroom, so the
-   entry note spent the session's single showing on page arrival —
-   before any learning began — and the Parsha scroll, the moment
-   Serg checks, never received it. Page arrival is not a learning
-   moment; the Classroom's qualifying moment is the lesson itself
-   (trigger 1). The #bolk-cover-entry mount remains in classroom.html,
-   unused by this block, in case Serg ever rules the entry back in.
 
    Teacher purity: the note IS the child's teacher, resolved from the
    same records the site already uses — the Golden Key session's teacher
@@ -3468,7 +3487,16 @@ $('bolk-login-form').addEventListener('submit', function (e) {
   }
 
   onReady(function () {
-    /* (1/2) The Parsha reader and the Bar Mitzvah practice scroll —
+    var page = pageName();
+    /* (1) Entering the Classroom — a clean entry moment in normal page
+       flow at the top of the page, never a floating pop-up. */
+    if (page === 'classroom.html') {
+      var entry = document.getElementById('bolk-cover-entry');
+      if (entry) showBubble('learn', { inline: true, container: entry });
+      return;
+    }
+
+    /* (2/3) The Parsha reader and the Bar Mitzvah practice scroll —
        observe-only. The scroll lives in an overlay (#scrollOverlay)
        that gains the class 'open'; watching the class never touches
        the scroll's own behaviour, and if the overlay is already open
