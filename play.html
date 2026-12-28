@@ -349,7 +349,7 @@
       <button type="button" class="filter-btn" data-filter="maze">🌀 Mazes</button>
       <button type="button" class="filter-btn" data-filter="crossword">✏️ Crosswords</button>
     </div>
-    <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games include a free taste — members get the whole game.</p>
+    <p class="shelf-sub">🎁 Free previews are open to everyone · ⭐ Members games: a free taste with a free account — members get the whole game.</p>
     <script>document.querySelector('.shelf-sub').classList.add('state-pending');var _ld=document.querySelector('#play .lede');if(_ld)_ld.classList.add('state-pending');</script>
     <div id="score-chip" hidden></div>
     <div id="period-row" hidden>
@@ -3638,36 +3638,40 @@ window.PLAY_PACKS={
     }
     els.mount.innerHTML='<p style="font-weight:800;padding:1rem .5rem">⭐ Members game — checking your account…</p>';
     var lockNote='<p style="font-weight:800;padding:1rem .5rem">⭐ This is a Members game. <a href="membership.html">Members play every game</a> — and a free crossword preview waits for you in the 12+ shelf. 💛</p>';
+    /* Serg's correction, 2026-12-28: the taste belongs to a signed-in
+       FREE ACCOUNT. A visitor who is NOT logged in never plays a
+       Members game — not even the taste: the game shows as a locked
+       teaser that leads to an account. If the account layer cannot be
+       reached at all, the safe side is the same lock. */
+    var visitorNote='<p style="font-weight:800;padding:1rem .5rem">⭐ This is a Members game. <a href="join.html">Create a free account</a> to taste it — <a href="membership.html">members</a> play the whole game. 💛</p>';
+    function showLock(note){ els.mount.innerHTML=note; if(els.again)els.again.style.display='none'; }
+    function showTaste(){
+      buildGame(previewCfg());
+      var d=document.createElement('p');
+      d.style.cssText='font-weight:800;padding:.8rem .5rem 0';
+      d.innerHTML='🍬 You are tasting this Members game — <a href="membership.html">members get the whole game</a>. 💛';
+      els.mount.parentNode.insertBefore(d,els.mount.nextSibling);
+    }
     var tries=0;
     var wait=setInterval(function(){
       tries++;
-      if(window.BOLK&&BOLK.hasFullAccess){
+      if(window.BOLK&&BOLK.hasFullAccess&&BOLK.client){
         clearInterval(wait);
-        BOLK.hasFullAccess().then(function(ok){
+        BOLK.client.auth.getSession().then(function(sess){
+          var user=sess&&sess.data&&sess.data.session&&sess.data.session.user;
           els.mount.innerHTML='';
-          if(ok){ buildGame(cfg); }
-          else if(cfg.kind==='crossword'){
-            els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
-          } else {
-            buildGame(previewCfg());
-            var d=document.createElement('p');
-            d.style.cssText='font-weight:800;padding:.8rem .5rem 0';
-            d.innerHTML='🍬 You are tasting this Members game — <a href="membership.html">members get the whole game</a>. 💛';
-            els.mount.parentNode.insertBefore(d,els.mount.nextSibling);
-          }
-        });
+          if(!user){ showLock(visitorNote); return; }
+          BOLK.hasFullAccess().then(function(ok){
+            els.mount.innerHTML='';
+            if(ok){ buildGame(cfg); }
+            else if(cfg.kind==='crossword'){ showLock(lockNote); }
+            else { showTaste(); }
+          }, function(){ showLock(lockNote); });
+        }, function(){ els.mount.innerHTML=''; showLock(visitorNote); });
       } else if(tries>60){
         clearInterval(wait);
         els.mount.innerHTML='';
-        if(cfg.kind==='crossword'){
-          els.mount.innerHTML=lockNote; if(els.again)els.again.style.display='none';
-        } else {
-          buildGame(previewCfg());
-          var d2=document.createElement('p');
-          d2.style.cssText='font-weight:800;padding:.8rem .5rem 0';
-          d2.innerHTML='🍬 You are tasting this Members game — <a href="membership.html">members get the whole game</a>. 💛';
-          els.mount.parentNode.insertBefore(d2,els.mount.nextSibling);
-        }
+        showLock(visitorNote);
       }
     },100);
   });
@@ -4050,8 +4054,8 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
       +'<span class="dic" aria-hidden="true">'+meta[0]+'</span>'
       +'<span class="dname"></span>'
       +'<span class="hint"></span>'
-      +(isMember?'<span class="taste">🍬 Free taste included</span>':'')
-      +'<span class="go">'+(isMember?'▶ Taste it free':'▶ Play')+'</span>';
+      +(isMember?'<span class="taste">🔒 Members game — taste with a free account</span>':'')
+      +'<span class="go">'+(isMember?'🔒 Locked':'▶ Play')+'</span>';
     if(ages)door.querySelector('.badge.ages').textContent=ages.textContent;
     door.querySelector('.dname').textContent=title;
     door.querySelector('.hint').textContent=meta[1];
@@ -4151,6 +4155,10 @@ if(el&&box){el.textContent=d.value.toLocaleString('en-US');box.style.display='';
             if(isMember&&full){
               var t=door.querySelector('.taste'); if(t)t.remove();
               var go=door.querySelector('.go'); if(go)go.textContent='▶ Play';
+            }
+            if(isMember&&!full){
+              var t2=door.querySelector('.taste'); if(t2)t2.textContent='🍬 Free taste included';
+              var go2=door.querySelector('.go'); if(go2)go2.textContent='▶ Taste it free';
             }
             if(!isMember){
               var pb=door.querySelector('.badge.preview');
