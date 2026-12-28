@@ -312,6 +312,7 @@
       <button type="button" data-mode="both" class="on">Hebrew + English</button>
       <button type="button" data-mode="he">Hebrew only</button>
       <button type="button" data-mode="en">English only</button>
+      <button type="button" data-mode="tr">Hebrew + Transliteration</button>
       <button type="button" id="scrollLetters"><span style="font-weight:900;color:#e07b2a">A+</span> Bigger letters</button>
       <button type="button" id="scrollPrint">🖨️ Print</button>
     </div>
@@ -345,7 +346,8 @@
         html+='<div class="verse"><span class="ref">'+v.ref+'</span>';
         if(mode!=='en')html+='<span class="he">'+heHtml(v,wk.id)+'</span>';
         if(mode!=='en'&&v.tr)html+='<span class="tr">'+v.tr+'</span>';
-        if(mode!=='he')html+='<span class="en">'+v.en+'</span>';
+        if(mode==='tr'){if(!v.tr)html+='<span class="en">'+v.en+'</span>';}
+        else if(mode!=='he')html+='<span class="en">'+v.en+'</span>';
         html+='</div>';
       });
     });
