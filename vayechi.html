@@ -419,7 +419,7 @@
     if(window.BOLK_AUDIO)BOLK_AUDIO.release('scroll');
     if(AU.audio)AU.audio.pause();
     cancelAnimationFrame(AU.raf);
-    speakBtn.textContent='♪ Listen to Moses read';
+    speakBtn.textContent='🔊 Listen to Moses read';
   }
   function auOnRender(pid){
     if(AU.loadedFor===pid)return;
@@ -469,7 +469,7 @@
       bolkCountListen();
       speakBtn.textContent='⏸️ Pause'; AU.raf=requestAnimationFrame(auTick);
       if(pr&&pr.catch)pr.catch(function(){ /* playback refused - reset the button, stay silent */
-        cancelAnimationFrame(AU.raf); speakBtn.textContent='♪ Listen to Moses read';
+        cancelAnimationFrame(AU.raf); speakBtn.textContent='🔊 Listen to Moses read';
       });
     }
     else{auStop();auPaint();}
