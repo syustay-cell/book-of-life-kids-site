@@ -249,7 +249,7 @@
   <section>
     <div class="card">
       <div class="kicker">About These Words</div>
-      <p style="margin-top:.5rem">The Hebrew follows <strong>Siddur Edot HaMizrach</strong> (the Shaliehsaboo Edition, released CC0 through Sefaria) and the English is the Sefaria Community Translation (CC0). The transliteration is our own, made for this room. Before this room opens to members, Rabbi Sacks reviews the wording and the nusach — nothing here is guessed.</p>
+      <p style="margin-top:.5rem">The Hebrew follows <strong>Siddur Edot HaMizrach</strong> (the Shaliehsaboo Edition, released CC0 through Sefaria) and the English is the Sefaria Community Translation (CC0). The transliteration is our own, made for this room.</p>
     </div>
   </section>
 </main>
@@ -262,7 +262,7 @@
   <div class="bless-sheet" style="max-width:560px;text-align:center">
     <div style="font-size:2.2rem" aria-hidden="true">💛</div>
     <h3 style="font-size:1.5rem;margin:.4rem 0">You've been reading with us a while</h3>
-    <p>The whole Blessings Room is <strong>free with a free membership</strong> — make one in a minute, and every blessing is yours: at the table, at bedtime, and on the road. No card, no charge — reading the Siddur is not a paid privilege here.</p>
+    <p>The whole Blessings Room is <strong>free with a free membership</strong> — make one in a minute, and every blessing is yours: at the table, at bedtime, and on the road. No card, no charge.</p>
     <p style="margin-top:.6rem;color:#6b4f26">Printing the blessings to take home is part of the $10 membership, whenever you're ready for it.</p>
     <p style="margin-top:1.1rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
       <button type="button" class="bless-open" id="blessAskJoin">📖 Make a free membership</button>
@@ -331,9 +331,9 @@
   function renderState() {
     var host = document.getElementById('bless-state');
     if (state === 'owner' && !B.open) {
-      host.innerHTML = '<div class="state-note">🔑 Owner staging: the room is fully open to you. Everyone else meets the review note until Rabbi Sacks has reviewed the nusach and you open the room — then guests get a two-blessing preview, and free members read it all.</div>';
+      host.innerHTML = '<div class="state-note">🔑 Owner view: the room is staged — only you can open the blessings until you open the room.</div>';
     } else if (!B.open) {
-      host.innerHTML = '<div class="state-note">🙏 This room is being prepared with care — Rabbi Sacks is reviewing the wording before it opens. When it opens, guests will be able to preview it, and every free member will read the whole Siddur — reading the blessings is not a paid privilege here.</div>';
+      host.innerHTML = '<div class="state-note">🙏 Our Blessings Room is being prepared with care — it opens very soon. Thank you for coming by.</div>';
     } else if (state === 'visitor') {
       host.innerHTML = '<div class="state-note">💛 You are visiting — open any two blessings on us. A <a href="join.html">free membership</a> opens the whole Siddur, and it takes a minute.</div>';
     } else host.innerHTML = '';
@@ -365,7 +365,7 @@
     function cardHtml(it, starred) {
       var trCount = it.segs.filter(function (s) { return s.tr; }).length;
       var meta = it.segs.length + ' parts · Hebrew' + (it.segs.some(function (s) { return s.en; }) ? ' · English' : '') + (trCount === it.segs.length ? ' · sounded out' : (trCount ? ' · transliteration in part' : ''));
-      var label = state === 'owner' ? '📖 Open' : (!B.open ? '🔒 In review' : (state === 'visitor' ? (canOpen(it.id) ? '📖 Preview' : '💛 Join to read') : '📖 Open'));
+      var label = state === 'owner' ? '📖 Open' : (!B.open ? '🔒 Coming soon' : (state === 'visitor' ? (canOpen(it.id) ? '📖 Preview' : '💛 Join to read') : '📖 Open'));
       return '<div class="card bless-card' + (starred ? ' starred' : '') + '">' + (starred ? '<div class="star-badge" aria-label="For the holiday">⭐</div>' : '') + '<div class="he-title" lang="he">' + esc(it.heTitle) + '</div><h3>' + esc(it.title) + '</h3><p class="meta">' + esc(meta) + '</p>' +
         '<button type="button" class="bless-open" data-open="' + esc(it.id) + '">' + label + '</button></div>';
     }
