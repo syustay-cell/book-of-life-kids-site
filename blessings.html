@@ -307,7 +307,7 @@
   </div>
 </div>
 
-<script src="blessings-data.js?v=20261228f"></script>
+<script src="blessings-data.js?v=20261228g"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bolk-auth.js?v=20261228f"></script>
 <script src="bolk-shabbat.js?v=20261227a"></script>
@@ -319,13 +319,14 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   /* Access, as corrected by Serg (2026-12-28): reading the Siddur is
-     NOT a $10 privilege. Once the room opens (B.open, after Rabbi
-     Sacks' review): guests get a real PREVIEW — any two blessings —
-     and then the room politely asks them to make a membership; a FREE
-     membership reads the whole Siddur, the same way it reads the
-     Parsha. Printing stays with the $10 tier (the print gate below).
-     During staging (B.open false) only the owner reads; everyone else
-     meets the review note. */
+     NOT a $10 privilege. The room OPENED on 2026-12-28 on Afrayim's
+     full interim pass, under Serg's direct order; Rabbi Sacks'
+     review still lies ahead and this opening does not claim it.
+     Guests get a real PREVIEW — any two blessings — and then the
+     room politely asks them to make a membership; a FREE membership
+     reads the whole Siddur, the same way it reads the Parsha.
+     Printing stays with the $10 tier (the print gate below).
+     (While staging lasted, B.open false, only the owner read.) */
   var PREVIEW_LIMIT = 2;
   function previewList() {
     try { return JSON.parse(sessionStorage.getItem('bolkBlessPreview') || '[]'); } catch (e) { return []; }
