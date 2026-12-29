@@ -572,16 +572,18 @@
           '<div style="margin-top:.5rem"><button type="button" class="bless-open" id="pr-mark">✓ I put on tefillin today — fill in today</button></div>';
       }
     }
+    html += '<div style="margin-top:.55rem"><button type="button" class="bless-open" id="pr-read">📖 Read the tefillin prayer</button></div>';
     html += '</div></div>';
     /* — Tikkun row (the same display, read from the Tikkun journey) — */
     html += '<div class="prac-row"><div class="prac-ic">📖</div><div class="prac-body">' +
       '<div class="prac-name">Tikkun HaKlali — the 40 days</div>';
     if (tk.profile && tk.journey) {
       if (tk.journey.completed_at || tk.marks.length >= 40) html += '<div class="prac-sub">🌟 The 40 days are complete — forty days, read and marked.</div>';
-      else html += '<div class="prac-sub">Day ' + tkDayNumber() + ' of 40 · ' + tk.marks.length + ' of 40 days read' + (tkMarkedToday() ? ' · ✓ today is marked' : ' — mark it in the reader below') + '.</div>';
+      else html += '<div class="prac-sub">Day ' + tkDayNumber() + ' of 40 · ' + tk.marks.length + ' of 40 days read' + (tkMarkedToday() ? ' · ✓ today is marked' : ' — mark today in the reader') + '.</div>';
     } else {
-      html += '<div class="prac-sub">The ten psalms, one sitting a day, for forty days — begin it in the Tikkun reader below.</div>';
+      html += '<div class="prac-sub">The ten psalms, one sitting a day, for forty days.</div>';
     }
+    html += '<div style="margin-top:.55rem"><button type="button" class="bless-open" id="tk-open">📖 Open the Tikkun reader</button></div>';
     html += '</div></div></div>';
     host.innerHTML = html;
     var b1 = document.getElementById('pr-begin');
@@ -596,6 +598,12 @@
         if (!r.error) { pr.marks.push(todayStr); renderPractices(); }
       });
     });
+    /* Every listed practice is a DOOR, not a signpost (Serg catch,
+       2026-12-29): the rows' own buttons open their readers. */
+    var b3 = document.getElementById('pr-read');
+    if (b3) b3.addEventListener('click', function () { openBlessing('tefillin'); });
+    var b4 = document.getElementById('tk-open');
+    if (b4) b4.addEventListener('click', function () { openBlessing('tikkun-haklali'); });
   }
 
   function renderTikkunStrip() {
@@ -714,6 +722,13 @@
 
   function closeBlessing() { stopSpeak(); document.getElementById('blessOverlay').classList.remove('open'); }
   document.getElementById('blessClose').addEventListener('click', closeBlessing);
+  /* The Tikkun strip is a door too: tapping the standing note opens
+     the reader where the day is marked. */
+  var tkStrip = document.getElementById('tikkun-state');
+  if (tkStrip) {
+    tkStrip.style.cursor = 'pointer';
+    tkStrip.addEventListener('click', function () { if (tk.journey) openBlessing('tikkun-haklali'); });
+  }
   document.getElementById('blessOverlay').addEventListener('click', function (e) { if (e.target === this) closeBlessing(); });
   document.querySelectorAll('.bless-tools [data-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
