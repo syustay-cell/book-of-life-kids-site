@@ -122,7 +122,9 @@
   .pages-line{color:#6b4f26;font-size:.95rem}
   /* ===== SHELF ROWS (2026-12-22, Serg's shape): one row per book; the
      editions sit in the same row, split only by name and the age band
-     at the bottom; one explanatory line per age. ===== */
+     at the TOP of each card (moved up 2026-12-30, Serg's shelf audit:
+     at the bottom the band read as the NEXT card's label, so every
+     cover looked like it wore the wrong band); one line per age. ===== */
   .shelf{display:grid;grid-template-columns:1fr;gap:1.2rem}
   .book-group h3{font-size:1.25rem;margin-bottom:.8rem}
   .editions{display:grid;grid-template-columns:1fr;gap:1rem}
@@ -344,7 +346,7 @@
     <div class="kicker">Ages 13+ · On the Way</div>
     <h2>Ages 13 and Up <span class="badge soon">On the way</span></h2>
     <div class="card">
-      <p>The full text and the real workbook — for teens who read and write. Each week's teen edition joins the shelf the week it is truly ready.</p>
+      <p>The full text and the real workbook — for teens who read and write. Shemot’s teen edition is ready now — it stands on the shelf above, with this week’s books. The teen editions of Vayigash, Vayechi, and Ha’azinu are still on the way; each one joins the shelf the week it is truly ready, and it will say so right here.</p>
     </div>
   </section>
 
@@ -404,7 +406,8 @@
     'shemot-0-5':{sample:'sample-pages-shemot-0-5',full:'book-shemot-0-5',total:50,print:'books/shemot-0-5-full.pdf'},
     'shemot-5-12':{sample:'sample-pages-shemot-5-12',full:'book-shemot-5-12',total:50,print:'books/shemot-5-12-full.pdf'},
     'shemot-13plus':{sample:'sample-pages-shemot-13plus',full:'book-shemot-13plus',total:50,print:'books/shemot-13plus-full.pdf'},
-    'haazinu-0-5':{sample:'sample-pages-haazinu-0-5',full:'book-haazinu-0-5',total:50,print:'books/haazinu-little-kids-book-APPROVED-2026-12-17.pdf'}
+    'haazinu-0-5':{sample:'sample-pages-haazinu-0-5',full:'book-haazinu-0-5',total:50,print:'books/haazinu-little-kids-book-APPROVED-2026-12-17.pdf'},
+    'haazinu-5-12':{sample:'sample-pages-haazinu-5-12',full:'book-haazinu-5-12',total:50,print:'books/haazinu-5-12-full.pdf'}
   };
   var v=document.getElementById('sampleViewer'),img=document.getElementById('vImg'),
       count=document.getElementById('vCount'),prev=document.getElementById('vPrev'),
@@ -525,19 +528,16 @@
   var BOLK_SHELF_WEEKS=[
     {parshaId:'haazinu',heading:"📖 Parasha Ha'azinu — Moshe Sings to Heaven and Earth",hebrewDate:'8 Tishrei 5787',shabbatEn:'Saturday, September 19, 2026',proofed:true,editions:[
       {book:'haazinu-0-5',cover:'book-haazinu-0-5/page-01.jpg',coverAlt:"Cover of Parasha Ha'azinu, little ones",status:'ready',age:'Newborn–5',line:'Big pictures to color first — then puzzles, counting, and games that grow with the child.',pages:'50 pages',look:true,listen:'haazinu-little.html',one:false},
-      {soonTitle:"Parasha Ha'azinu",status:'soon',age:'Ages 5–12',line:'Moshe\'s farewell song, like rain that helps us grow — the whole story in full, lots of coloring, word games, and a few workbook pages. It joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',actions:'<a class="cta" href="haazinu.html">🎧 Enter the listening room</a>',one:false},
-      {soonTitle:"Parasha Ha'azinu",status:'soon',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write. It joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',actions:'<a class="cta" href="haazinu.html">🎧 Enter the listening room</a>',one:false}
+      {book:'haazinu-5-12',cover:'book-haazinu-5-12/page-01.jpg',coverAlt:"Parasha Ha'azinu, ages 5–12",status:'ready',age:'Ages 5–12',line:'Moshe\'s farewell song, like rain that helps us grow — the whole story in full, lots of coloring, word games, and a few workbook pages.',pages:'50 pages',look:true,listen:'haazinu.html',one:false},
     ]},
     {parshaId:'miketz',heading:'📖 Parasha Miketz',hebrewDate:'2 Tevet 5787',shabbatEn:'Saturday, December 12, 2026',proofed:false,editions:[]},
     {parshaId:'vayigash',heading:'📖 Parasha Vayigash — Ani Yosef — I Am Yosef!',hebrewDate:'9 Tevet 5787',shabbatEn:'Saturday, December 19, 2026',proofed:true,editions:[
       {book:'vayigash-0-5',cover:'book-vayigash-0-5/page-01.jpg',coverAlt:'Parasha Vayigash, newborn–5',status:'ready',age:'Newborn–5',line:'Big pictures to color first — then first tracing, writing, and matching games as they grow.',pages:'50 pages',look:true,one:false},
       {book:'vayigash-5-12',cover:'book-vayigash-5-12/page-01.jpg',coverAlt:'Parasha Vayigash, ages 5–12',status:'ready',age:'Ages 5–12',line:'The whole story in full, lots of coloring, word games, and workbook pages to trace and write.',pages:'50 pages',look:true,one:false},
-      {soonTitle:'Parasha Vayigash',status:'soon',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write. It joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',one:false}
     ]},
     {parshaId:'vayechi',heading:'📖 Parasha Vayechi — Yaakov Blesses His Children',hebrewDate:'16 Tevet 5787',shabbatEn:'Saturday, December 26, 2026',proofed:true,teaser:"Yaakov blesses his children, crossing his hands to bless Ephraim and Menasheh first. The moment the blessings pass to the next generation.",editions:[
       {book:'vayechi-0-5',cover:'book-vayechi-0-5/page-01.jpg',coverAlt:'Parasha Vayechi, newborn–5',status:'ready',age:'Newborn–5',line:'Big pictures to color first — then first tracing, writing, and matching games as they grow.',pages:'50 pages',look:true,one:false},
       {book:'vayechi-5-12',cover:'book-vayechi-5-12/page-01.jpg',coverAlt:'Parasha Vayechi, ages 5–12',status:'ready',age:'Ages 5–12',line:'The whole story in full, lots of coloring, word games, and workbook pages to trace and write.',pages:'40 pages',look:true,listen:'vayechi.html',lookClass:'vayechi-look',one:false},
-      {soonTitle:'Parasha Vayechi',status:'soon',age:'Ages 13+',line:'The full text and the real workbook — for teens who read and write. It joins the shelf the week it is truly ready.',pages:'Page count announced when the book is final',actions:'<a class="cta" href="vayechi.html">🎧 Listen free</a>',one:false}
     ]},
     {parshaId:'shemot',heading:'📖 Parasha Shemot — Names — Moshe Is Born',hebrewDate:'23 Tevet 5787',shabbatEn:'Saturday, January 2, 2027',proofed:true,editions:[
       {book:'shemot-0-5',cover:'book-shemot-0-5/page-01.jpg',coverAlt:'Parasha Shemot, newborn–5',status:'ready',age:'Newborn–5',line:'Big pictures to color first — then first tracing, writing, and matching games as they grow.',pages:'50 pages',look:true,one:false},
@@ -564,7 +564,7 @@
       if(ed.listen)acts='<a class="cta" href="'+esc(ed.listen)+'">🎧 Listen free</a> '+acts;
       if(canBuy)acts+=' <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>';
     }
-    return '<div class="edition">'+cover+'<div class="ed-body"><p class="ed-status">'+badge+'</p>'+(ed.age==='Newborn–5'?'<p class="ed-series">The Weekly Parasha for Little Ones</p>':'')+'<p class="ed-line">'+esc(ed.line)+'</p><p class="pages-line"><strong>'+esc(ed.pages)+'</strong></p><p class="ed-actions">'+acts+'</p></div><div class="age-band">'+esc(ed.age)+'</div></div>';
+    return '<div class="edition"><div class="age-band">'+esc(ed.age)+'</div>'+cover+'<div class="ed-body"><p class="ed-status">'+badge+'</p>'+(ed.age==='Newborn–5'?'<p class="ed-series">The Weekly Parasha for Little Ones</p>':'')+'<p class="ed-line">'+esc(ed.line)+'</p><p class="pages-line"><strong>'+esc(ed.pages)+'</strong></p><p class="ed-actions">'+acts+'</p></div></div>';
   }
   function weekDates(wk){
     var P=window.PORTIONS||[],p=null,i;for(i=0;i<P.length;i++){if(P[i].id===wk.parshaId){p=P[i];break;}}
