@@ -10,7 +10,7 @@
      rabbi_issue_code()         — replace the code
      rabbi_revoke_code()        — revoke the code
      rabbi_respond_request()    — accept / decline a family's request
-     bm_confirm()               — confirm/change the reading Parsha + date
+     bm_confirm()               — confirm/change the reading Parasha + date
      bm_set_readiness()         — readiness mark
      rabbi_mark_aliyah()        — explicit passed / again mark (never auto)
      rabbi_mark_listened()      — heard only; listening never marks passed
@@ -214,20 +214,20 @@
       + (unheard > 0 ? '<span class="pill new">🔔 ' + unheard + ' new recording' + (unheard === 1 ? '' : 's') + '</span>' : '')
       + '</div>';
 
-    /* The track: reading Parsha + ceremony date, confirmed by the Rabbi */
+    /* The track: reading Parasha + ceremony date, confirmed by the Rabbi */
     h += '<div class="track">';
     if (confirmed && parsha) {
-      h += '<p class="note" style="margin:.2rem 0"><strong>Reading:</strong> Parashat ' + esc(parsha)
+      h += '<p class="note" style="margin:.2rem 0"><strong>Reading:</strong> Parasha ' + esc(parsha)
         + (date ? ' · <strong>Ceremony:</strong> ' + esc(date) + (countdown ? ' (' + esc(countdown) + ')' : '') : '')
         + ' · <span class="pill passed">confirmed by you ' + esc(fmtDate(s.confirmed_at)) + '</span></p>';
     } else if (parsha || date) {
-      h += '<p class="note" style="margin:.2rem 0">Reading (not yet confirmed by you): Parashat ' + esc(parsha || '—')
+      h += '<p class="note" style="margin:.2rem 0">Reading (not yet confirmed by you): Parasha ' + esc(parsha || '—')
         + (date ? ' · Ceremony: ' + esc(date) + (countdown ? ' (' + esc(countdown) + ')' : '') : '') + '</p>';
     } else {
       h += '<p class="note" style="margin:.2rem 0">No Bar Mitzvah reading confirmed yet.</p>';
     }
     if (sug) {
-      h += '<p class="note" style="margin:.2rem 0">Browser suggestion from the family (not a fact until you confirm): Parashat ' + esc(sug)
+      h += '<p class="note" style="margin:.2rem 0">Browser suggestion from the family (not a fact until you confirm): Parasha ' + esc(sug)
         + (sugDate ? ' · ' + esc(sugDate) : '') + '</p>';
     }
     h += '</div>';
@@ -235,7 +235,7 @@
     /* Confirm / change the track */
     h += '<details style="margin:.35rem 0"><summary style="cursor:pointer;font-weight:800;color:#6b4f26">✏️ Confirm or change the reading and date</summary>'
       + '<div class="row" style="align-items:flex-end;margin-top:.4rem">'
-      + '<div style="flex:1;min-width:170px"><label>Reading Parsha</label><input type="text" data-track-parsha="' + id + '" value="' + esc(parsha || sug) + '" placeholder="e.g. Vayechi"></div>'
+      + '<div style="flex:1;min-width:170px"><label>Reading Parasha</label><input type="text" data-track-parsha="' + id + '" value="' + esc(parsha || sug) + '" placeholder="e.g. Vayechi"></div>'
       + '<div style="min-width:170px"><label>Ceremony date</label><input type="date" data-track-date="' + id + '" value="' + esc(date || sugDate) + '"></div>'
       + '<button type="button" class="btn small" data-track-save="' + id + '">Confirm</button></div></details>';
 
@@ -332,7 +332,7 @@
       var dIn = document.querySelector('[data-track-date="' + cid + '"]');
       var pq = pIn ? pIn.value.trim() : '';
       var dq = dIn ? dIn.value : '';
-      if (!pq) { msg('rabbi-msg', 'Type the reading Parsha first.', 'err'); return; }
+      if (!pq) { msg('rabbi-msg', 'Type the reading Parasha first.', 'err'); return; }
       track.disabled = true;
       sb.rpc('bm_confirm', { p_child: cid, p_reading_parsha: pq, p_ceremony_date: dq || null }).then(function (r) {
         if (r.error) { msg('rabbi-msg', 'Could not save the reading just now.', 'err'); track.disabled = false; return; }

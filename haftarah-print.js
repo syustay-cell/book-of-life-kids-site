@@ -4,7 +4,7 @@
  * Serg's spec: a designed print copy — border, header, everything, the age
  * in the corner; press print and it comes out complete, nothing cut off,
  * nothing clipped. Print = the weekend sheet: this Shabbat's date, the
- * Parsha name, his portion — Friday he prints it, and everything he needs
+ * Parasha name, his portion — Friday he prints it, and everything he needs
  * is in his hands before the site goes to sleep.
  * Design A (the Classic Scroll), chosen by Serg 2026-12-24.
  *
@@ -58,7 +58,7 @@
   var CSS = [
     '#bm-print-wrap{text-align:center;margin:1rem auto 0;max-width:640px}',
     '#bm-print-btn{cursor:pointer;-webkit-appearance:none;appearance:none;background:#2e9e5b;color:#fff;border:none;border-radius:14px;padding:.85rem 1.4rem;font-family:inherit;font-size:1.05rem;font-weight:800;box-shadow:0 6px 20px rgba(46,158,91,.35);animation:haftprintpulse 3.4s ease-in-out infinite}',
-    /* Same calm breathing family as "See your Parsha": the two primary buttons call out together (Serg, 2026-12-24). On-palette green, never a strobe. */
+    /* Same calm breathing family as "See your Parasha": the two primary buttons call out together (Serg, 2026-12-24). On-palette green, never a strobe. */
     '@keyframes haftprintpulse{0%,100%{transform:scale(1);box-shadow:0 6px 20px rgba(46,158,91,.35),0 0 0 0 rgba(46,158,91,0)}50%{transform:scale(1.035);box-shadow:0 10px 34px rgba(46,158,91,.5),0 0 0 6px rgba(46,158,91,.16)}}',
     '@media (prefers-reduced-motion: reduce){#bm-print-btn{animation:none}}',
     '#bm-print-btn[disabled]{opacity:.6;cursor:wait;animation:none}',
@@ -204,7 +204,7 @@
       var html = '<div class="frame"></div><div class="frame-foot">Haftarah ' + esc(r.displayName) + ' · Book of Life Kids</div>' +
         '<div class="head"><div class="bh">בס״ד</div>' +
         (age !== '' ? '<div class="age"><div class="n">' + age + '</div><div class="t">YEARS OLD</div></div>' : '') +
-        '<div class="kicker">BOOK OF LIFE KIDS</div><h1>My Haftarah — Parshat ' + esc(r.displayName) + '</h1>' +
+        '<div class="kicker">BOOK OF LIFE KIDS</div><h1>My Haftarah — Parasha ' + esc(r.displayName) + '</h1>' +
         '<div class="sub">Shabbat, ' + esc(facts.hebrew ? facts.hebrew + ' · ' : '') + esc(r.shabbatDate) + '</div></div>' +
         '<div class="facts">' + f.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' +
         verses.map(function (v) { return '<p class="v"><span class="vn">' + (HE_NUM[v.n - 1] || v.n) + '</span> ' + esc(v.he) + '</p>'; }).join('') +
@@ -241,7 +241,7 @@
       session().then(function (sess) {
         if (settled) return; settled = true; clearTimeout(timer);
         if (!sess) { loggedOut(); return; }
-        if (!r) { note('Find his Parsha first, then the sheet can be prepared.'); return; }
+        if (!r) { note('Find his Parasha first, then the sheet can be prepared.'); return; }
         build(r, btn);
       });
       function loggedOut() {

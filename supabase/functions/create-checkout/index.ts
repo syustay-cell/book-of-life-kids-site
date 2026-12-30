@@ -128,8 +128,8 @@ function bookCents(): number {
 // Each package belongs to one lane; a book can only be bought for a
 // child in that lane.
 const BOOK_PACKAGES: Record<string, { title: string; lane: string }> = {
-  "vayechi-5-12": { title: "Parshas Vayechi", lane: "5-12" },
-  "vayigash-5-12": { title: "Parshas Vayigash", lane: "5-12" },
+  "vayechi-5-12": { title: "Parasha Vayechi", lane: "5-12" },
+  "vayigash-5-12": { title: "Parasha Vayigash", lane: "5-12" },
 };
 
 const BOX_CENTS = 3600;

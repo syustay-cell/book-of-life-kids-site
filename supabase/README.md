@@ -25,7 +25,7 @@ has already been applied to the live database; add a new dated file instead.
   `_rabbi_link_ok()` is the live gate (verified + current rabbi + accepted link
   + child not removed).
 - `20261224-02-bar-mitzvah-track.sql` — one Bar Mitzvah track per child
-  (confirmed reading Parsha/ceremony date by the Rabbi; browser suggestion
+  (confirmed reading Parasha/ceremony date by the Rabbi; browser suggestion
   kept separate; readiness mark). `birth_parsha` stays on `children`.
 - `20261224-03-aliyah-progress.sql` — per-aliyah step 0..4, child mark
   (Golden Key session sync) and Rabbi mark (explicit only; listening never

@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
-<meta name="description" content="Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parsha of your week. Find yours, free, in one warm reveal.">
+<meta name="description" content="Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parasha of your week. Find yours, free, in one warm reveal.">
 <link rel="canonical" href="https://bookoflifekids.com/birthday.html">
 <meta property="og:title" content="Your Jewish Birthday · Book of Life Kids">
-<meta property="og:description" content="Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parsha of your week. Find yours, free, in one warm reveal.">
+<meta property="og:description" content="Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parasha of your week. Find yours, free, in one warm reveal.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bookoflifekids.com/birthday.html">
 <meta property="og:image" content="https://bookoflifekids.com/images/haazinu-cover.jpg">
@@ -92,7 +92,7 @@
   <div class="flame" aria-hidden="true">☀️</div>
   <h1>Book of Life Kids</h1>
   <div class="hebrew-date"></div>
-  <p class="tagline">Listen • Learn • Grow • Remember — one Parsha at a time.</p>
+  <p class="tagline">Listen • Learn • Grow • Remember — one Parasha at a time.</p>
 </header>
 
 <nav aria-label="Sections">
@@ -113,7 +113,7 @@
   <section id="birthday">
     <div class="kicker">Your Jewish Birthday</div>
     <h2>🎂 You Have Two Birthdays</h2>
-    <p class="lede">Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parsha that was read in shul the week you arrived. It is free to find, and it is yours to keep. Tell us the day you were born, and watch.</p>
+    <p class="lede">Every child — and every grown-up — has a Jewish birthday: the Hebrew date you were born, and the Parasha that was read in shul the week you arrived. It is free to find, and it is yours to keep. Tell us the day you were born, and watch.</p>
 
     <form class="card bday-form" id="bday-form" novalidate>
       <label for="birth-date">When were you born? (regular calendar)</label>
@@ -164,19 +164,19 @@
     </div>
 
     <p class="fact" id="this-year"></p>
-    <p class="small-note">Birth Parsha by the Diaspora schedule.</p>
+    <p class="small-note">Birth Parasha by the Diaspora schedule.</p>
 
     <div class="teaching" id="teaching"></div>
 
     <div class="card hook center">
-      <h3>📖 Your Parsha, your book</h3>
-      <p>Imagine a Book of Life Kids book made for this very Parsha — with your name on the cover, at your level, telling the story of the week you were born. That is what our personalized books are.</p>
+      <h3>📖 Your Parasha, your book</h3>
+      <p>Imagine a Book of Life Kids book made for this very Parasha — with your name on the cover, at your level, telling the story of the week you were born. That is what our personalized books are.</p>
       <a class="cta" href="books.html">See the books</a>
     </div>
 
     <div class="card hook" id="reminder">
       <h3 class="center">🎂 Never miss your Jewish birthday</h3>
-      <p class="center">This part is completely optional — your birthday above is yours either way. If you'd like, join our <strong>birthday-reminder service</strong>: get a reminder before your Jewish birthday every year — with a birthday card showing your date and your Parsha.</p>
+      <p class="center">This part is completely optional — your birthday above is yours either way. If you'd like, join our <strong>birthday-reminder service</strong>: get a reminder before your Jewish birthday every year — with a birthday card showing your date and your Parasha.</p>
       <label for="reminder-email" style="display:block;font-weight:bold;margin:1rem 0 .45rem">Your email (optional)</label>
       <input type="email" id="reminder-email" placeholder="you@example.com" style="width:100%;font-size:1.1rem;padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink);font-family:inherit;min-height:56px">
       <div class="center"><a class="cta" id="remind-btn" href="#">✉️ Remind me</a></div>
@@ -415,7 +415,7 @@
       const t = T[n];
       if (!t) return '';
       const paras = t.split('\n\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
-      return (names.length > 1 ? '<h3 class="center" style="margin-top:1rem">Parashat ' + n + '</h3>' : '') + paras;
+      return (names.length > 1 ? '<h3 class="center" style="margin-top:1rem">Parasha ' + n + '</h3>' : '') + paras;
     }).join('');
   }
 
@@ -427,10 +427,10 @@
     const nice = r.thisYearGreg.toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
     document.getElementById('this-year').innerHTML = 'This year, your Jewish birthday falls on <strong>' + nice + '</strong>' +
       (r.daysUntil === 0 ? ' — <strong>that\'s today! 🎉</strong>' : ' — in <strong>' + r.daysUntil + ' day' + (r.daysUntil === 1 ? '' : 's') + '</strong>');
-    document.getElementById('birth-parsha').innerHTML = 'Your Birth Parsha: <strong>Parashat ' + r.parshaNames.join(' &amp; ') + '</strong>';
+    document.getElementById('birth-parsha').innerHTML = 'Your Birth Parasha: <strong>Parasha ' + r.parshaNames.join(' &amp; ') + '</strong>';
     document.getElementById('teaching').innerHTML = teachingHTML(r.parshaNames);
     // Reminder mailto: opens the visitor's own mail app, prefilled — works with no server.
-    // Written in the voice of the books, with a taste of the birth Parsha itself.
+    // Written in the voice of the books, with a taste of the birth Parasha itself.
     const subject = 'My Jewish birthday reminder — ' + r.hebrewEnglish;
     const T2 = window.BIRTHDAY_TEACHINGS || {};
     const taste = (T2[r.parshaNames[0]] || '').split('\n\n')[0].replace(/<[^>]*>/g, '').trim();
@@ -443,9 +443,9 @@
       '',
       '🎂 My Jewish birthday: ' + r.hebrewEnglish + ' (' + r.hebrewGematriya + ')',
       '📅 This year it falls on: ' + nice,
-      '📖 My Birth Parsha: Parashat ' + r.parshaNames.join(' & '),
+      '📖 My Birth Parasha: Parasha ' + r.parshaNames.join(' & '),
       '',
-      'A taste of my Parsha:',
+      'A taste of my Parasha:',
       taste,
       '',
       'My email: ' + (document.getElementById('reminder-email').value || '(the one I am sending from)'),
@@ -471,10 +471,10 @@
     const hd = new HDate(adj);
     const hebrewGematriya = hd.renderGematriya(true);
     const hebrewEnglish = hd.getDate() + ' ' + hd.getMonthName() + ' ' + hd.getFullYear();
-    // Birth Parsha: the first REGULAR weekly Parsha (a name that has a
+    // Birth Parasha: the first REGULAR weekly Parasha (a name that has a
     // teaching) read on or after the Shabbat of the birth week. Festival
     // weeks return a holiday reading instead (e.g. "Pesach VII"), so step
-    // forward a week at a time until a regular Parsha is found.
+    // forward a week at a time until a regular Parasha is found.
     const TEACHINGS_L = window.BIRTHDAY_TEACHINGS || {};
     function regularNames(lk){
       const names = (lk && lk.parsha) || [];

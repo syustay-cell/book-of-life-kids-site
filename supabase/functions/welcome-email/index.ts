@@ -48,7 +48,7 @@ function firstName(displayName: unknown): string {
   return displayName.trim().split(/\s+/)[0] || "";
 }
 
-// This week's Parsha name, when the manager has set one in
+// This week's Parasha name, when the manager has set one in
 // public.settings (key 'current_parsha_name'). Optional by design:
 // absent or unreadable, the copy falls back to words that stay true.
 async function currentParsha(): Promise<string> {
@@ -71,8 +71,8 @@ async function currentParsha(): Promise<string> {
 function emailHtml(name: string, parsha: string): string {
   const greeting = name ? `Shalom, ${name} — and welcome.` : "Shalom, and welcome.";
   const parshaLine = parsha
-    ? `This week's Parsha is <strong>${parsha}</strong>, and its book is waiting for your family in the Books room — the first pages are open to you right now.`
-    : `This week's Parsha book is waiting for your family in the Books room — the first pages are open to you right now.`;
+    ? `This week's Parasha is <strong>${parsha}</strong>, and its book is waiting for your family in the Books room — the first pages are open to you right now.`
+    : `This week's Parasha book is waiting for your family in the Books room — the first pages are open to you right now.`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
@@ -121,8 +121,8 @@ function emailHtml(name: string, parsha: string): string {
 function emailText(name: string, parsha: string): string {
   const greeting = name ? `Shalom, ${name} — and welcome.` : "Shalom, and welcome.";
   const parshaLine = parsha
-    ? `This week's Parsha is ${parsha}, and its book is waiting for your family in the Books room — the first pages are open to you right now.`
-    : `This week's Parsha book is waiting for your family in the Books room — the first pages are open to you right now.`;
+    ? `This week's Parasha is ${parsha}, and its book is waiting for your family in the Books room — the first pages are open to you right now.`
+    : `This week's Parasha book is waiting for your family in the Books room — the first pages are open to you right now.`;
   return [
     greeting,
     "",

@@ -1,4 +1,4 @@
-/* Yeshiva Loop — this week's Parsha (Shemot): learn inside the scroll, then
+/* Yeshiva Loop — this week's Parasha (Shemot): learn inside the scroll, then
    take the weekly test. Integrated from the staged Yeshiva Loop v1 prototype
    (hidden_files/yeshiva-loop-v1-2026-12-19/index.html) with the same content
    and rules — verses byte-exact from the site's content/portion-data.js,
@@ -13,7 +13,7 @@ const VERSES = [{"ref": "1:1", "he": "וְאֵ֗לֶּה שְׁמוֹת֙ בְּ
 
 /* ===== Words of the Week: the approved Shemot 5–12 package's workbook pages ===== */
 const WORDS = [
-  {he:"שמות", name:"Shemot", gloss:"Names — the name of this week's Parsha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
+  {he:"שמות", name:"Shemot", gloss:"Names — the name of this week's Parasha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
   {he:"משה", name:"Moshe", gloss:"Moshe — drawn out of the water", act:"From the workbook: Trace, then write the Hebrew word"},
   {he:"תבה", name:"Tevah", gloss:"Ark — the little ark on the river", act:"From the workbook: Matching — Hebrew word to picture and English"},
   {he:"סנה", name:"Sneh", gloss:"The burning bush", act:"From the workbook: Count, match, and trace — short phrase practice"},
@@ -21,7 +21,7 @@ const WORDS = [
 ];
 
 /* ===== Flagship test, ages 5–12: the package's own quiz + workbook + story,
-         plus exactly ONE review question from last week's Parsha, Vayechi ===== */
+         plus exactly ONE review question from last week's Parasha, Vayechi ===== */
 const KIDS_Q = [
   {skill:"The Story of Shemot",
    q:"Why did the new Pharaoh make the children of Israel into slaves?",
@@ -42,7 +42,7 @@ const KIDS_Q = [
    model:"Pharaoh's daughter found him. She had compassion on him, and she named him Moshe — “because I drew him out of the water” (Exodus 2:5–10).",
    hint:"Someone from Pharaoh's own house came down to the river to bathe."},
   {skill:"A New Book Begins",
-   q:"Shemot is the first Parsha of which book of the Torah?",
+   q:"Shemot is the first Parasha of which book of the Torah?",
    options:["Bereishit — Genesis, the first book","Shemot — Exodus, the second book","Vayikra — Leviticus, the third book"],
    answer:1,
    model:"Shemot — Exodus — the second book of the Torah. Its name means “Names.”",
@@ -317,7 +317,7 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
       "<h3>You showed what you know!</h3><p>Kol hakavod — what a learner you are!</p>" +
       "<button class='yv-btn' id='littleAgain' type='button'>Play again</button></div>" +
       "<details class='parentnotes'><summary>For grown-ups — today's showing</summary><div id='littleSummary'></div></details>";
-    const p = prof(); const names = {1:"Heard the word Tevah and found the basket", 2:"Said the word Esh out loud", 3:"Found the word Esh in the Parsha line"};
+    const p = prof(); const names = {1:"Heard the word Tevah and found the basket", 2:"Said the word Esh out loud", 3:"Found the word Esh in the Parasha line"};
     let s = "<ul style='margin:8px 0;padding-left:20px'>";
     [1,2,3].forEach(function(n){ s += "<li>" + names[n] + ": " + (p && p.little.heard[n] ? "Heard it ✓" : "Not yet — a good thing to practice together") + "</li>"; });
     s += "</ul><p style='font-size:14px'>Saved under the learning name above. Nothing here is a score — it is a note of what to celebrate and what to practice.</p>";

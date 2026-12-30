@@ -218,7 +218,7 @@
         there — named in the build report. The scroll door itself
         is not intercepted: it navigates to vayechi.html, where
         trigger 2 fires.
-     2. vayechi.html — the Parsha scroll room itself (PAGE_ROOM
+     2. vayechi.html — the Parasha scroll room itself (PAGE_ROOM
         'scroll'): on arrival, and when the in-page scroll overlay
         (#scrollOverlay) gains its 'open' class — the same
         observe-only watch bolk-auth.js uses, so the port stands
@@ -416,7 +416,7 @@
     return;
   }
 
-  /* (2) vayechi.html — the Parsha scroll room itself. Kid sessions
+  /* (2) vayechi.html — the Parasha scroll room itself. Kid sessions
      only, and only when her key holds the scroll room (otherwise the
      IIFE above is already bouncing her back to kid.html). */
   var sess = kidSession();
