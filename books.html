@@ -142,6 +142,7 @@
   .editions.one{max-width:540px;margin:0 auto;width:100%}
   @media(min-width:700px){.editions.one{grid-template-columns:1fr}}
   .edition .ed-status{margin-bottom:.15rem}
+  .edition .ed-series{color:var(--gold);font-weight:700;font-size:.86rem;letter-spacing:.03em;margin-bottom:.15rem}
   .week-section{margin-bottom:1.6rem}
   .week-head{margin:0}
   .week-toggle{background:none;border:none;font:inherit;color:inherit;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;text-align:left;padding:0}
@@ -563,7 +564,7 @@
       if(ed.listen)acts='<a class="cta" href="'+esc(ed.listen)+'">🎧 Listen free</a> '+acts;
       if(canBuy)acts+=' <a class="cta" href="shop.html#buy-monthly-box">🛍️ Get it in the Monthly Box</a>';
     }
-    return '<div class="edition">'+cover+'<div class="ed-body"><p class="ed-status">'+badge+'</p><p class="ed-line">'+esc(ed.line)+'</p><p class="pages-line"><strong>'+esc(ed.pages)+'</strong></p><p class="ed-actions">'+acts+'</p></div><div class="age-band">'+esc(ed.age)+'</div></div>';
+    return '<div class="edition">'+cover+'<div class="ed-body"><p class="ed-status">'+badge+'</p>'+(ed.age==='Newborn–5'?'<p class="ed-series">The Weekly Parsha for Little Ones</p>':'')+'<p class="ed-line">'+esc(ed.line)+'</p><p class="pages-line"><strong>'+esc(ed.pages)+'</strong></p><p class="ed-actions">'+acts+'</p></div><div class="age-band">'+esc(ed.age)+'</div></div>';
   }
   function weekDates(wk){
     var P=window.PORTIONS||[],p=null,i;for(i=0;i<P.length;i++){if(P[i].id===wk.parshaId){p=P[i];break;}}
