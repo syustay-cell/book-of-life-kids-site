@@ -3,7 +3,7 @@
    client/src/audio.ts + the server rules in server/src/actions.ts) to the
    static page, in the same patterns as classroom.js:
    - the Vayechi week catalog (words-data.js): 17 words grouped
-     Parsha / Prayer / Home, each with full nikkud, transliteration,
+     Parasha / Prayer / Home, each with full nikkud, transliteration,
      meaning, syllables and letter sequence
    - 5–12 lane: a 5-beat lesson per word (Meet / Hear / Build / Read / Play)
    - 0–5 lane: parent-led sets of 3 words (Meet / Hear / Tap-the-word,

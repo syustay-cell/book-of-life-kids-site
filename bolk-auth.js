@@ -1500,7 +1500,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
     if (!isSelf) {
       if (k.lane) body += '<span>Level: ' + esc(laneLabel(k.lane)) + '</span>';
       if (k.hebrew_date_text) body += '<span>Hebrew birthday: ' + esc(k.hebrew_date_text) + '</span>';
-      if (k.birth_parsha) body += '<span>Birth Parsha: ' + esc(k.birth_parsha) + '</span>';
+      if (k.birth_parsha) body += '<span>Birth Parasha: ' + esc(k.birth_parsha) + '</span>';
     }
     body += '<span>⭐ ' + prog.stars + ' stars' + (prog.mastered ? ' · ' + prog.mastered + (prog.mastered === 1 ? ' letter' : ' letters') + ' mastered' : '') + '</span>';
     if (gt) body += '<span>🏆 ' + gt.points + ' game points · ' + gt.games + (gt.games === 1 ? ' game' : ' games') + ' played</span>';
@@ -1709,7 +1709,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
   var KID_ROOMS = [
     ['classroom', '✏️ Classroom'], ['games', '🧩 Games'], ['coloring', '🎨 Coloring'],
     ['birthday', '🎂 Birthday door'], ['listen', '🎧 Listen & Watch'], ['books', '📚 Books'],
-    ['scroll', '📜 Parsha scroll'], ['growth', '🌟 My Stars'], ['barmitzvah', '🕎 Bar Mitzvah room']
+    ['scroll', '📜 Parasha scroll'], ['growth', '🌟 My Stars'], ['barmitzvah', '🕎 Bar Mitzvah room']
   ];
   function kidRoomsFor(lane) {
     return KID_ROOMS.filter(function (rm) { return rm[0] !== 'barmitzvah' || lane === '12+'; });
@@ -3411,7 +3411,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
    Key session is required):
      1. Entering a letter lesson at its first step — classroom.js calls
         window.BOLK_showCoverBubble('learn') from openLesson().
-     2. Opening a Parsha book reader — the #scrollOverlay gaining the
+     2. Opening a Parasha book reader — the #scrollOverlay gaining the
         'open' class (books.html, vayechi.html), observed only.
      3. Opening the Bar Mitzvah practice scroll — the same #scrollOverlay
         'open' signal on bar-mitzvah.html, observed only.
@@ -3426,7 +3426,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
    the note once also fired on classroom.html page entry (inline, at
    the top). But sign-in lands every family IN the Classroom, so the
    entry note spent the session's single showing on page arrival —
-   before any learning began — and the Parsha scroll, the moment
+   before any learning began — and the Parasha scroll, the moment
    Serg checks, never received it. Page arrival is not a learning
    moment; the Classroom's qualifying moment is the lesson itself
    (trigger 1). The #bolk-cover-entry mount remains in classroom.html,
@@ -3583,7 +3583,7 @@ $('bolk-login-form').addEventListener('submit', function (e) {
   }
 
   onReady(function () {
-    /* (2/3) The Parsha reader and the Bar Mitzvah practice scroll —
+    /* (2/3) The Parasha reader and the Bar Mitzvah practice scroll —
        observe-only. The scroll lives in an overlay (#scrollOverlay)
        that gains the class 'open'; watching the class never touches
        the scroll's own behaviour, and if the overlay is already open

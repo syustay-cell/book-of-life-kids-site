@@ -1,7 +1,7 @@
 /* Book of Life Kids — Words classroom catalog (staircase step 2) for the
    website classroom. Content ported exactly from the Classroom space's own
    catalog (client/src/words.ts): the week-structured Vayechi set — 17 words
-   grouped Parsha / Prayer / Home, each with full nikkud, transliteration,
+   grouped Parasha / Prayer / Home, each with full nikkud, transliteration,
    meaning, syllables and letter sequence — plus the Friday-test decode pool
    (never taught), the prior-week review words, the 5 beats and the 5 word
    badges. Letter refs are {order} / {order, sofit:true} into the Aleph-Bet
@@ -15,13 +15,13 @@ window.BOLK_WORDS_DATA = {
  "weeks": [
   {
    "weekSlug": "shemot",
-   "weekLabel": "This Week — Parshas Shemot",
+   "weekLabel": "This Week — Parasha Shemot",
    "words": [
     {
      "id": "shemot",
      "hebrew": "שְׁמוֹת",
      "translit": "Shemot",
-     "meaning": "Names — the name of our Parsha and our Book",
+     "meaning": "Names — the name of our Parasha and our Book",
      "spokenMeaning": "Names",
      "source": "parsha",
      "syllables": [
@@ -182,7 +182,7 @@ window.BOLK_WORDS_DATA = {
   },
   {
    "weekSlug": "vayechi",
-   "weekLabel": "This Week — Parshas Vayechi",
+   "weekLabel": "This Week — Parasha Vayechi",
    "words": [
     {
      "id": "berachah",
@@ -1027,7 +1027,7 @@ window.BOLK_WORDS_DATA = {
  },
  "sources": {
   "parsha": {
-   "label": "Parsha",
+   "label": "Parasha",
    "icon": "📜"
   },
   "prayer": {

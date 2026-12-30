@@ -133,7 +133,7 @@
       + '<p style="font-size:.9rem;color:#7c6a4d;margin:.2rem 0 .5rem">The browser worked this out. Save it so the Rabbi you link can confirm or change the reading and the date.</p>'
       + '<label style="font-weight:800;font-size:.9rem;display:block">Child<select class="bm-save-child" style="width:100%;font:inherit;padding:.5rem .6rem;border:2px solid #e7dcc0;border-radius:10px;margin-top:.2rem"></select></label>'
       + '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">'
-      + '<span style="flex:1;min-width:160px"><label style="font-weight:800;font-size:.9rem">Reading Parsha</label><input type="text" class="bm-save-parsha" value="' + esc(parsha) + '" style="width:100%;font:inherit;padding:.5rem .6rem;border:2px solid #e7dcc0;border-radius:10px;margin-top:.2rem"></span>'
+      + '<span style="flex:1;min-width:160px"><label style="font-weight:800;font-size:.9rem">Reading Parasha</label><input type="text" class="bm-save-parsha" value="' + esc(parsha) + '" style="width:100%;font:inherit;padding:.5rem .6rem;border:2px solid #e7dcc0;border-radius:10px;margin-top:.2rem"></span>'
       + '<span style="min-width:170px"><label style="font-weight:800;font-size:.9rem">Ceremony date</label><input type="date" class="bm-save-date" value="' + esc(iso) + '" style="width:100%;font:inherit;padding:.5rem .6rem;border:2px solid #e7dcc0;border-radius:10px;margin-top:.2rem"></span>'
       + '</div><p style="margin-top:.55rem"><button type="button" class="bolk-btn small bm-save-go" style="width:auto;display:inline-flex">Save suggestion</button> <span class="bolk-msg bm-save-msg" role="status"></span></p>';
     rev.appendChild(box);
@@ -164,7 +164,7 @@
       var pq = box.querySelector('.bm-save-parsha').value.trim();
       var dq = box.querySelector('.bm-save-date').value;
       if (!childId) { msgEl.textContent = 'Add a child in your account first.'; msgEl.style.color = '#c0392b'; return; }
-      if (!pq) { msgEl.textContent = 'Type the reading Parsha.'; msgEl.style.color = '#c0392b'; return; }
+      if (!pq) { msgEl.textContent = 'Type the reading Parasha.'; msgEl.style.color = '#c0392b'; return; }
       btn.disabled = true;
       msgEl.textContent = 'Saving…'; msgEl.style.color = '#7c6a4d';
       c.rpc('bm_save_suggestion', { p_child: childId, p_reading_parsha: pq, p_ceremony_date: dq || null }).then(function (r) {
