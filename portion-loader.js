@@ -33,13 +33,32 @@
     try { document.dispatchEvent(new CustomEvent('bolk:portions')); } catch (e) {}
   }
 
-  function fetchPortions(client) {
+  /* 2026-12-31 fix: a failed request used to abandon the load with the
+     state unset, so the scroll sat on "being prepared" forever (found by
+     a cold free-account walk: one errored portion_texts request — e.g.
+     an expired token — stranded the dialog with no retry and no honest
+     message). Now a failure retries twice (a fresh token usually lands
+     by then), and if it still fails the loader marks the error and
+     settles, so every page lands on a truthful message. */
+  function fetchPortions(client, attempt) {
+    attempt = attempt || 0;
     client.from('portion_texts').select('entry,ord').order('ord', { ascending: true })
       .then(function (res) {
-        if (res.error) return; // transient: leave state unset, a reload retries
+        if (res.error) { retry(client, attempt); return; }
+        window.BOLK_PORTIONS_ERROR = false;
         if (res.data && res.data.length) deliver(res.data);
         settle(); // answered — rows or none, open pages can settle honestly
-      });
+      })
+      .catch(function () { retry(client, attempt); });
+  }
+
+  function retry(client, attempt) {
+    if (attempt >= 2) {
+      window.BOLK_PORTIONS_ERROR = true;
+      settle(); // never leave a page spinning on "being prepared"
+      return;
+    }
+    setTimeout(function () { fetchPortions(client, attempt + 1); }, attempt === 0 ? 2500 : 6000);
   }
 
   function start() {
