@@ -28,9 +28,18 @@
     try { document.dispatchEvent(new CustomEvent('bolk:portions')); } catch (e) {}
   }
 
+  function settle() {
+    window.BOLK_PORTIONS_STATE = 'ready';
+    try { document.dispatchEvent(new CustomEvent('bolk:portions')); } catch (e) {}
+  }
+
   function fetchPortions(client) {
     client.from('portion_texts').select('entry,ord').order('ord', { ascending: true })
-      .then(function (res) { if (!res.error) deliver(res.data); });
+      .then(function (res) {
+        if (res.error) return; // transient: leave state unset, a reload retries
+        if (res.data && res.data.length) deliver(res.data);
+        settle(); // answered — rows or none, open pages can settle honestly
+      });
   }
 
   function start() {
@@ -39,11 +48,15 @@
     client.auth.getSession().then(function (res) {
       var session = res && res.data ? res.data.session : null;
       if (session) fetchPortions(client);
+      else settle(); // no session: no rows will come — say so
     });
     /* A family may sign in after the page loads (the corner login):
        fetch then, so the scroll opens without a reload. */
     client.auth.onAuthStateChange(function (event, session) {
-      if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) fetchPortions(client);
+      if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        window.BOLK_PORTIONS_STATE = 'loading';
+        fetchPortions(client);
+      }
     });
   }
 
