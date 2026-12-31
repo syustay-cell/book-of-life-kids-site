@@ -198,7 +198,7 @@
       <span class="pd-title" style="display:block;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:bold;color:#3a2a18;letter-spacing:.01em">📜 Listen to the Narration</span>
       <span class="pd-sub" style="display:block;margin-top:.35rem;color:#6b4f26;font-size:1.02rem;line-height:1.45">Open the scroll of Vayechi and hear the whole portion read aloud — every Hebrew word lights up as Moses reads it, with the sound-out line and English beneath. Genesis 47:28–50:26, all 85 verses.</span>
     </button>
-    <p id="scrollLoginNote" class="center" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.8rem 1rem;font-weight:700">📜 The scroll is free with a free account — log in or create one (the Log in button at the top corner) and the scroll opens right up. No membership needed.</p>
+    <p id="scrollLoginNote" class="center" style="display:none;margin-top:.8rem;background:#fff8e2;border:2px solid var(--gold);border-radius:14px;padding:.8rem 1rem;font-weight:700">📜 The weekly scroll is a member door — log in to open it. New here? A free account (no card needed) opens the Classroom, the Blessings Room, Listen &amp; Watch and the book samples — and membership opens the scroll.</p>
   </section>
 
   <div class="card">
@@ -350,7 +350,7 @@
       next=document.getElementById('scrollNext'),idx=-1,curIdx=-1,mode='both';
   function portions(){return (window.PORTIONS&&window.PORTIONS.length)?window.PORTIONS:null;}
   function render(){
-    var P=portions(); if(!P){body.innerHTML='<p class="center">The scroll is being prepared — the portion text is loaded from the portion engine, exactly as sourced.</p>';return;}
+    var P=portions(); if(!P){body.innerHTML=(window.BOLK_PORTIONS_STATE==='ready'?'<p class="center">📜 The weekly scroll rides with membership \u2014 this account doesn\'t carry it yet.</p>'+'<p class="center">A free account opens the Classroom, the Blessings Room, Listen &amp; Watch and the book samples. Membership opens the scroll, the whole shelf and printing.</p>'+'<p class="center"><a class="cta" href="membership.html">⭐ See how membership works</a></p>':'<p class="center">The scroll is being prepared \u2014 the portion text is loaded from the portion engine, exactly as sourced.</p>');return;}
     var wk=P[idx];
     title.textContent=wk.nameEn+' · '+wk.nameHe;
     range.textContent=wk.range; dateEl.textContent=wk.hebrewDate||'';
