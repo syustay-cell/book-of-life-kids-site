@@ -2,7 +2,7 @@
    take the weekly test. Integrated from the staged Yeshiva Loop v1 prototype
    (hidden_files/yeshiva-loop-v1-2026-12-19/index.html) with the same content
    and rules — verses byte-exact from the site's content/portion-data.js,
-   questions from the approved Shemot 5-12 package. Two changes from the
+   questions composed from the Va'era portion text (Exodus 6:2–9:35). Two changes from the
    prototype: (1) the learner name comes from the Classroom page's picker
    above (window.BOLK_setYeshivaProfile); progress still saves per name in
    localStorage. (2) Little Ones Game 1 speaks through the grown-up, not the
@@ -11,108 +11,108 @@
 /* ===== Scroll data: embedded byte-exact from the site's scroll text (Va'era, portion_texts; formerly content/portion-data.js) ===== */
 const VERSES = [{"ref": "6:2", "he": "וַיְדַבֵּ֥ר אֱלֹהִ֖ים אֶל־מֹשֶׁ֑ה וַיֹּ֥אמֶר אֵלָ֖יו אֲנִ֥י יְהֹוָֽה׃", "tr": "", "en": "And God spoke unto Moses, and said unto him: ‘I am the LORD;"}, {"ref": "6:3", "he": "וָאֵרָ֗א אֶל־אַבְרָהָ֛ם אֶל־יִצְחָ֥ק וְאֶֽל־יַעֲקֹ֖ב בְּאֵ֣ל שַׁדָּ֑י וּשְׁמִ֣י יְהֹוָ֔ה לֹ֥א נוֹדַ֖עְתִּי לָהֶֽם׃", "tr": "", "en": "and I appeared unto Abraham, unto Isaac, and unto Jacob, as God Almighty, but by My name יהוה I made Me not known to them."}, {"ref": "6:6", "he": "לָכֵ֞ן אֱמֹ֥ר לִבְנֵֽי־יִשְׂרָאֵל֮ אֲנִ֣י יְהֹוָה֒ וְהוֹצֵאתִ֣י אֶתְכֶ֗ם מִתַּ֙חַת֙ סִבְלֹ֣ת מִצְרַ֔יִם וְהִצַּלְתִּ֥י אֶתְכֶ֖ם מֵעֲבֹדָתָ֑ם וְגָאַלְתִּ֤י אֶתְכֶם֙ בִּזְר֣וֹעַ נְטוּיָ֔ה וּבִשְׁפָטִ֖ים גְּדֹלִֽים׃", "tr": "", "en": "Wherefore say unto the children of Israel: I am the LORD, and I will bring you out from under the burdens of the Egyptians, and I will deliver you from their bondage, and I will redeem you with an outstretched arm, and with great judgments;"}, {"ref": "6:7", "he": "וְלָקַחְתִּ֨י אֶתְכֶ֥ם לִי֙ לְעָ֔ם וְהָיִ֥יתִי לָכֶ֖ם לֵֽאלֹהִ֑ים וִֽידַעְתֶּ֗ם כִּ֣י אֲנִ֤י יְהֹוָה֙ אֱלֹ֣הֵיכֶ֔ם הַמּוֹצִ֣יא אֶתְכֶ֔ם מִתַּ֖חַת סִבְל֥וֹת מִצְרָֽיִם׃", "tr": "", "en": "and I will take you to Me for a people, and I will be to you a God; and ye shall know that I am the LORD your God, who brought you out from under the burdens of the Egyptians."}];
 
-/* ===== Words of the Week: the approved Shemot 5–12 package's workbook pages ===== */
+/* ===== Words of the Week: composed from the Va'era portion text (Exodus 6:2-9:35) ===== */
 const WORDS = [
-  {he:"שמות", name:"Shemot", gloss:"Names — the name of this week's Parasha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
-  {he:"משה", name:"Moshe", gloss:"Moshe — drawn out of the water", act:"From the workbook: Trace, then write the Hebrew word"},
-  {he:"תבה", name:"Tevah", gloss:"Ark — the little ark on the river", act:"From the workbook: Matching — Hebrew word to picture and English"},
-  {he:"סנה", name:"Sneh", gloss:"The burning bush", act:"From the workbook: Count, match, and trace — short phrase practice"},
-  {he:"אש", name:"Esh", gloss:"Fire", act:"From the workbook: Match and trace — the fire that did not burn up the bush"}
+  {he:"וארא", name:"Va'era", gloss:"Va'era — “And I appeared,” the name of this week's Parasha", act:"From the workbook: Match and trace — Hebrew word to picture and English"},
+  {he:"מטה", name:"Mateh", gloss:"Staff — Aharon's staff", act:"From the workbook: Trace, then write the Hebrew word"},
+  {he:"תנין", name:"Tanin", gloss:"Serpent — what the staff became before Pharaoh", act:"From the workbook: Matching — Hebrew word to picture and English"},
+  {he:"דם", name:"Dam", gloss:"Blood — the first plague", act:"From the workbook: Count, match, and trace — short phrase practice"},
+  {he:"צפרדע", name:"Tzefarde'a", gloss:"Frog — the second plague", act:"From the workbook: Match and trace — the frogs that came up over all of Egypt"}
 ];
 
-/* ===== Flagship test, ages 5–12: the package's own quiz + workbook + story,
-         plus exactly ONE review question from last week's Parasha, Vayechi ===== */
+/* ===== Flagship test, ages 5–12: story, words, and plagues from the Va'era
+         portion text, plus exactly ONE review question from last week's Parsha, Shemot ===== */
 const KIDS_Q = [
-  {skill:"The Story of Shemot",
-   q:"Why did the new Pharaoh make the children of Israel into slaves?",
-   options:["Because they had done something wrong","Because they had grown many, and he was afraid of them","Because they asked him for work"],
+  {skill:"The Story of Va'era",
+   q:"Which of these is one of the four big promises Hashem made to the children of Israel in Va'era?",
+   options:["I will give Pharaoh a brand-new palace","I will bring you out from under the burdens of Egypt","I will make the Egyptians your best friends"],
    answer:1,
-   model:"Pharaoh saw how many the children of Israel had grown, and he was afraid — so he made them slaves and worked them hard (Exodus 1:9–11).",
-   hint:"Pharaoh was not angry about something they did. He was afraid of how MANY they had become."},
-  {skill:"The Story of Shemot",
-   q:"What did baby Moshe's mother put him in, to keep him safe?",
-   options:["A wooden boat","A little teivah — an ark of reeds, sealed with pitch","A basket of gold"],
+   model:"“I will bring you out from under the burdens of the Egyptians, and I will deliver you from their bondage, and I will redeem you… and I will take you to Me for a people” (Exodus 6:6–7). Four promises!",
+   hint:"Hashem had heard the groaning of His people. The promises are all about bringing them OUT."},
+  {skill:"The Story of Va'era",
+   q:"What happened when Aharon threw down his staff before Pharaoh?",
+   options:["It turned into a tree","It stood up like a flag","It became a serpent"],
+   answer:2,
+   model:"Aharon cast down his staff before Pharaoh and before his servants, and it became a serpent (Exodus 7:10).",
+   hint:"Hashem had told Moshe: “cast it down before Pharaoh, that it become a serpent.”"},
+  {skill:"The Story of Va'era",
+   q:"Pharaoh's magicians threw down their staffs too, and theirs also became serpents. Then what happened?",
+   options:["Aharon's staff swallowed up their staffs","All the serpents ran away","Pharaoh said sorry and let the people go"],
+   answer:0,
+   model:"Aharon's staff swallowed up their staffs (Exodus 7:12) — but Pharaoh's heart was hardened, and he would not listen.",
+   hint:"One staff was stronger than all the others. What does a big serpent do to smaller ones?"},
+  {skill:"Counting the Plagues",
+   q:"How many plagues come in this week's Parsha, Va'era?",
+   options:["Three","Seven","Ten"],
    answer:1,
-   model:"A teivah — a little ark of bulrushes, daubed with slime and pitch, and laid in the reeds by the river (Exodus 2:3).",
-   hint:"It is one of this week's Hebrew words. His sister stood nearby to watch over it."},
-  {skill:"The Story of Shemot",
-   q:"Who found baby Moshe in the river?",
-   options:["Pharaoh himself","Pharaoh's daughter, who had come down to bathe","A fisherman"],
-   answer:1,
-   model:"Pharaoh's daughter found him. She had compassion on him, and she named him Moshe — “because I drew him out of the water” (Exodus 2:5–10).",
-   hint:"Someone from Pharaoh's own house came down to the river to bathe."},
-  {skill:"A New Book Begins",
-   q:"Shemot is the first Parasha of which book of the Torah?",
-   options:["Bereishit — Genesis, the first book","Shemot — Exodus, the second book","Vayikra — Leviticus, the third book"],
-   answer:1,
-   model:"Shemot — Exodus — the second book of the Torah. Its name means “Names.”",
-   hint:"Last week we finished the FIRST book and called out Khazak. This week a new book begins."},
-  {skill:"Hebrew Words of Shemot", bighe:"תבה",
+   model:"Seven plagues in Va'era: blood, frogs, lice, swarms, pestilence, boils, and hail. Three more come in next week's Parsha — ten in all.",
+   hint:"Count them in the story: the river, the frogs, the dust, the swarms, the cattle, the soot, the hail."},
+  {skill:"Hebrew Words of Va'era", bighe:"דם",
    q:"What does this Hebrew word mean?",
-   options:["Fire","Ark — the little basket-boat","Names"],
-   answer:1,
-   model:"Tevah means ark — the little ark that kept baby Moshe safe on the river.",
-   hint:"It is one of the Words of the Week — the thing Moshe's mother made for him."},
-  {skill:"Hebrew Words of Shemot", bighe:"סנה",
+   options:["Frog","Staff","Blood"],
+   answer:2,
+   model:"Dam means blood — the first plague, when all the waters in the river turned to blood (Exodus 7:20).",
+   hint:"It is one of the Words of the Week — the very first plague, in the river."},
+  {skill:"Hebrew Words of Va'era", bighe:"צפרדע",
    q:"What does this Hebrew word mean?",
-   options:["The burning bush","A shepherd's staff","A river"],
+   options:["Frog","Blood","Hail"],
    answer:0,
-   model:"Sneh means the bush — the burning bush that burned with fire but was not burned up.",
-   hint:"Moshe saw it in the desert, and its fire did not burn it up."},
-  {skill:"The Story of Shemot",
-   q:"What did Moshe see at the burning bush that was so wondrous?",
-   options:["The bush burned with fire, but the bush was not burned up","The bush turned into a tree of gold","The bush spoke with a lion's roar"],
+   model:"Tzefarde'a means frog — the second plague. The frogs came up and covered the land of Egypt (Exodus 8:2).",
+   hint:"It is one of the Words of the Week. This creature hopped into houses, beds, and even ovens!"},
+  {skill:"The Story of Va'era",
+   q:"When the great hail fell on Egypt, where was there NO hail at all?",
+   options:["In Pharaoh's palace","In the land of Goshen, where the children of Israel lived","On the river"],
+   answer:1,
+   model:"“Only in the land of Goshen, where the children of Israel were, was there no hail” (Exodus 9:26).",
+   hint:"Hashem kept His own people apart and safe, just as He had promised."},
+  {skill:"Last Week — Shemot",
+   q:"Last week, in Shemot, what wondrous thing did Moshe see in the desert?",
+   options:["A bush that burned with fire, but was not burned up","A river that turned to blood","A ladder reaching up to the sky"],
    answer:0,
-   model:"The bush burned with fire, and the bush was not consumed — and from the bush, Hashem called to Moshe (Exodus 3:2–4).",
-   hint:"The fire was real — but what did NOT happen to the bush?"},
-  {skill:"Last Week — Vayechi",
-   q:"Last week, in Vayechi, what did we call out when we finished the book of Bereishit?",
-   options:["“Khazak, khazak, v'nitkhazek — be strong!”","“Shabbat Shalom!”","“L'chaim!”"],
-   answer:0,
-   model:"“Khazak, khazak, v'nitkhazek — be strong!” We finished Bereishit strong — and now Shemot begins.",
-   hint:"It is the call-out that means: be strong, be strong, and let us grow stronger!"}
+   model:"In Shemot, Moshe saw the bush burning with fire, and the bush was not consumed — and Hashem called to him from the bush (Exodus 3:2).",
+   hint:"It was the wonder that made Moshe turn aside and look — the Sneh."}
 ];
 
-/* ===== Grown-ups' test: Shemot — scroll, vocabulary, understanding, reflection ===== */
+/* ===== Grown-ups' test: Va'era — scroll, vocabulary, understanding, reflection ===== */
 const ADULT_Q = [
   {skill:"Reading the Scroll",
-   q:"The scroll opens (Exodus 1:1) with “the names of the sons of Israel, who came into Egypt…” — with whom does the verse say they came?",
-   options:["With Moshe","With Yaakov — every man with his household","With Yosef alone"], answer:1,
-   model:"“Who came into Egypt with Jacob; every man came with his household” (Exodus 1:1)."},
+   q:"Va'era opens with Hashem telling Moshe how He appeared to the fathers (Exodus 6:3): “and I appeared unto Abraham, unto Isaac, and unto Jacob, as…” — as what?",
+   options:["God Almighty — El Shaddai","The God of the Mountain","The LORD, by the name Y-H-V-H"], answer:0,
+   model:"“As God Almighty, but by My name the LORD I made Me not known to them” (Exodus 6:3)."},
   {skill:"Reading the Scroll",
-   q:"In Exodus 2:10, Pharaoh's daughter names the child Moshe. What reason does she give?",
-   options:["“Because he will lead them out”","“Because I drew him out of the water”","“Because he was found among the reeds”"], answer:1,
-   model:"“Because I drew him out of the water” (Exodus 2:10) — from the root mashah, to draw out."},
-  {skill:"Shemot Vocabulary",
-   q:"What does the word תבה mean?",
-   options:["Ark — a little vessel that floats","A woven hat","A river reed"], answer:0,
-   model:"Tevah — ark. The same word names Noah's ark; here it is the little ark of bulrushes (Exodus 2:3)."},
-  {skill:"Shemot Vocabulary",
-   q:"What does the word סנה mean?",
-   options:["The bush — the burning bush","A burning lamp","A desert well"], answer:0,
-   model:"Sneh — the bush that burned with fire and was not consumed (Exodus 3:2)."},
-  {skill:"Shemot Vocabulary",
-   q:"The name שמות — Shemot — means…",
-   options:["Freedom","Names","Journeys"], answer:1,
-   model:"Shemot means “Names” — the book opens with the names of the sons of Israel."},
+   q:"Moshe spoke Hashem's promises to the children of Israel (Exodus 6:9), but “they hearkened not unto Moses.” Why not?",
+   options:["Because Pharaoh had forbidden them to listen","Because they had not yet seen a single sign","For impatience of spirit, and for cruel bondage"], answer:2,
+   model:"“But they hearkened not unto Moses for impatience of spirit, and for cruel bondage” (Exodus 6:9)."},
+  {skill:"Va'era Vocabulary",
+   q:"What does the word דם mean?",
+   options:["Blood","Dust","Frog"], answer:0,
+   model:"Dam — blood, the first plague: “all the waters that were in the river were turned to blood” (Exodus 7:20)."},
+  {skill:"Va'era Vocabulary",
+   q:"What does the word מטה mean?",
+   options:["A serpent","A staff","A sign"], answer:1,
+   model:"Mateh — the staff Aharon cast down before Pharaoh, which became a serpent (Exodus 7:10)."},
+  {skill:"Va'era Vocabulary",
+   q:"The name וָאֵרָא — Va'era — means…",
+   options:["Let My people go","I will redeem","And I appeared"], answer:2,
+   model:"Va'era — “and I appeared”: “and I appeared unto Abraham, unto Isaac, and unto Jacob” (Exodus 6:3)."},
   {skill:"Understanding the Story",
-   q:"Why did Moshe's mother hide him for three months, and then place him in the teivah on the river?",
-   options:["Because Pharaoh had commanded that Hebrew baby boys be cast into the river","Because there was no room in the house","Because she wanted Pharaoh's daughter to find him"], answer:0,
-   model:"Pharaoh had commanded: “Every son that is born ye shall cast into the river” (Exodus 1:22). The teivah was her answer — hiding him on the very river of the decree."},
+   q:"According to the family list in Exodus 6, who were the parents of Aharon and Moshe?",
+   options:["Kehat and Yokheved","Amram and Yokheved","Gershon and Yokheved"], answer:1,
+   model:"“And Amram took him Jochebed his father's sister to wife; and she bore him Aaron and Moses” (Exodus 6:20)."},
   {skill:"Understanding the Story",
-   q:"Who stood watch over the teivah, and what did she do when Pharaoh's daughter found the baby?",
-   options:["His mother; she ran and hid","His sister Miriam; she offered to find a Hebrew nurse — the baby's own mother","An Egyptian maid; she told Pharaoh"], answer:1,
-   model:"Miriam stood afar off, to know what would be done to him (Exodus 2:4) — then stepped forward with the offer that brought Moshe back to his own mother, to nurse him."},
+   q:"How old were Moshe and Aharon when they spoke to Pharaoh (Exodus 7:7)?",
+   options:["Moshe was 70, and Aharon 73","Moshe was 90, and Aharon 93","Moshe was 80, and Aharon 83"], answer:2,
+   model:"“And Moses was fourscore years old, and Aaron fourscore and three years old, when they spoke unto Pharaoh” (Exodus 7:7)."},
   {skill:"Understanding the Story",
-   q:"At the burning bush, what did Hashem tell Moshe to do before anything else?",
-   options:["Raise his staff","Remove his shoes, for the place was holy ground","Call Aaron to stand with him"], answer:1,
-   model:"“Put off thy shoes from off thy feet, for the place whereon thou standest is holy ground” (Exodus 3:5)."},
+   q:"At which plague could Pharaoh's magicians no longer copy what Hashem did — and what did they say to Pharaoh?",
+   options:["At the lice (gnats); “This is the finger of God”","At the blood; “This is the finger of God”","At the frogs; “This is the finger of God”"], answer:0,
+   model:"The magicians tried to bring forth gnats “but they could not” — and said, “This is the finger of God” (Exodus 8:14–15)."},
   {skill:"Understanding the Story",
-   q:"When Moshe asked what name he should tell the children of Israel, what name was he given?",
-   options:["Ehyeh Asher Ehyeh — “I Will Be What I Will Be”","El Shaddai","The God of the Mountain"], answer:0,
-   model:"“Ehyeh Asher Ehyeh” (Exodus 3:14) — “I Will Be What I Will Be”; and “Ehyeh hath sent me unto you.”"}
+   q:"After the hail, Pharaoh called Moshe and Aharon and said something he had never said before. What was it?",
+   options:["“Your God is stronger than my magicians”","“I have sinned this time; the LORD is righteous, and I and my people are wicked”","“I will never let the people go”"], answer:1,
+   model:"“I have sinned this time; the LORD is righteous, and I and my people are wicked” (Exodus 9:27) — yet when the hail ceased, his heart hardened again."}
 ];
-const ADULT_REFLECTION = "One question to sit with, from this week's book: Moshe turned aside to look at the burning bush. What wondrous thing might you be walking past — and what would it mean to stop, turn aside, and look?";
+const ADULT_REFLECTION = "One question to sit with, from this week's book: Hashem's promises came before a single plague — “I will bring you out… I will redeem you… I will take you to Me for a people.” What promise are you still waiting to see kept, and what helps you keep trusting it?";
 
 /* ===== Profile + mastery state (localStorage) ===== */
 const LS_KEY = "yeshivaLoopV1.v1";
@@ -277,11 +277,11 @@ function renderResults(bucket){
   if(f) f();
 }
 runTest({bodyId:"yvKidsBody", progId:"yvKidsProg", bucket:"kids", questions:KIDS_Q,
-  progLabel:"Question", doneLabel:"Test complete", doneTitle:"You finished the Shemot test! ⭐",
+  progLabel:"Question", doneLabel:"Test complete", doneTitle:"You finished the Va'era test! ⭐",
   doneText:"Every question you answered is a skill growing. A skill becomes <b>Mastered</b> when you show it cleanly on two different days — so come back another day and show it again!",
   againLabel:"Take the test again"});
 runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:ADULT_Q,
-  progLabel:"Question", doneLabel:"Assessment complete", doneTitle:"Your Shemot learning, by skill",
+  progLabel:"Question", doneLabel:"Assessment complete", doneTitle:"Your Va'era learning, by skill",
   doneText:"This is a mastery record, not a grade. Retake any time — a retake counts fully, and a skill is Mastered when it is shown cleanly on two different days.",
   againLabel:"Retake the assessment", reflection: ADULT_REFLECTION});
 
@@ -291,22 +291,22 @@ runTest({bodyId:"yvAdultBody", progId:"yvAdultProg", bucket:"adult", questions:A
   const ITEMS = [
     {type:"hear",
      title:"Game 1 · Hear the Word",
-     grown:"Grown-up: say the word out loud yourself: Tevah!",
-     word:"תבה", wordName:"Tevah",
-     prompt:"Which picture is the Tevah?",
-     options:[{pic:"🧺", cap:"Basket", right:true},{pic:"🐟", cap:"Fish", right:false},{pic:"🌙", cap:"Moon", right:false}],
-     yes:"Yes! The Tevah kept baby Moshe safe! 🧺"},
+     grown:"Grown-up: say the word out loud yourself: Tzefarde'a!",
+     word:"צפרדע", wordName:"Tzefarde'a",
+     prompt:"Which picture is the Tzefarde'a?",
+     options:[{pic:"🐸", cap:"Frog", right:true},{pic:"🐟", cap:"Fish", right:false},{pic:"🌙", cap:"Moon", right:false}],
+     yes:"Yes! The frogs came up all over Egypt! 🐸"},
     {type:"say",
      title:"Game 2 · Say the Word",
      grown:"Grown-up: this one is all voice. Your child says the word out loud — then you tap what you heard.",
-     bighe:"אש", bigcap:"Esh — Fire",
+     bighe:"דם", bigcap:"Dam — Blood",
      prompt:"Say this word out loud!"},
     {type:"picture",
      title:"Game 3 · Find the Word",
      grown:"Grown-up: read the line out loud, and let your child tap the right word.",
-     prompt:"The bush burned with fire, but it did not burn up. Tap the word that means fire.",
-     options:[{pic:"", cap:"אש", right:true},{pic:"", cap:"תבה", right:false},{pic:"", cap:"שמות", right:false}],
-     yes:"Yes! אש — Esh — fire! 🔥"}
+     prompt:"All the water in the river turned to blood. Tap the word that means blood.",
+     options:[{pic:"", cap:"דם", right:true},{pic:"", cap:"מטה", right:false},{pic:"", cap:"צפרדע", right:false}],
+     yes:"Yes! דם — Dam — blood!"}
   ];
   let step = 0;
   function heard(n, val){
