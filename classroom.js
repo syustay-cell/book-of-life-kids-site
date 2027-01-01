@@ -331,8 +331,12 @@
      tevah) exist today only as shared-set recordings; they resolve
      to the shared library for every teacher until the teachers'
      own recordings land in the voice program, when their names
-     come off this list. */
-  var SHARED_ONLY = { "word-esh.mp3": 1, "meaning-esh.mp3": 1, "word-moshe.mp3": 1, "meaning-moshe.mp3": 1, "word-shemot.mp3": 1, "meaning-shemot.mp3": 1, "word-sneh.mp3": 1, "meaning-sneh.mp3": 1, "word-tevah.mp3": 1, "meaning-tevah.mp3": 1 };
+     come off this list. Vaera's ten words (vaera, gealti, dam,
+     tzefardea, kinim, arov, dever, shekhin, barad, magefah) joined
+     the list 2026-12-31 on the same basis — shared-set recordings
+     only; those clips are staged, not yet ear-verified (flagged
+     for the Jan 2 ear pass). */
+  var SHARED_ONLY = { "word-esh.mp3": 1, "meaning-esh.mp3": 1, "word-moshe.mp3": 1, "meaning-moshe.mp3": 1, "word-shemot.mp3": 1, "meaning-shemot.mp3": 1, "word-sneh.mp3": 1, "meaning-sneh.mp3": 1, "word-tevah.mp3": 1, "meaning-tevah.mp3": 1, "word-vaera.mp3": 1, "meaning-vaera.mp3": 1, "word-gealti.mp3": 1, "meaning-gealti.mp3": 1, "word-dam.mp3": 1, "meaning-dam.mp3": 1, "word-tzefardea.mp3": 1, "meaning-tzefardea.mp3": 1, "word-kinim.mp3": 1, "meaning-kinim.mp3": 1, "word-arov.mp3": 1, "meaning-arov.mp3": 1, "word-dever.mp3": 1, "meaning-dever.mp3": 1, "word-shekhin.mp3": 1, "meaning-shekhin.mp3": 1, "word-barad.mp3": 1, "meaning-barad.mp3": 1, "word-magefah.mp3": 1, "meaning-magefah.mp3": 1 };
   function clipUrl(file) {
     var t = teacherKey();
     if (SHARED_ONLY[file] || !(t === "menachem" || t === "rebecca")) return "audio/classroom/" + file;
