@@ -14,373 +14,6 @@
 window.BOLK_WORDS_DATA = {
  "weeks": [
   {
-   "weekSlug": "vaera",
-   "weekLabel": "This Week — Parasha Va'era",
-   "words": [
-    {
-     "id": "vaera",
-     "hebrew": "וָאֵרָא",
-     "translit": "Va'era",
-     "meaning": "I appeared — the name of our Parasha",
-     "spokenMeaning": "I appeared",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "וָאֵ",
-       "translit": "Va'e",
-       "letters": [
-        {
-         "order": 6
-        },
-        {
-         "order": 1
-        }
-       ]
-      },
-      {
-       "hebrew": "רָא",
-       "translit": "ra",
-       "letters": [
-        {
-         "order": 20
-        },
-        {
-         "order": 1
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "gealti",
-     "hebrew": "וְגָאַלְתִּי",
-     "translit": "Ge'alti",
-     "meaning": "I will redeem — Hashem's promise to take us out of Egypt",
-     "spokenMeaning": "I will redeem",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "וְ",
-       "translit": "Ve",
-       "letters": [
-        {
-         "order": 6
-        }
-       ]
-      },
-      {
-       "hebrew": "גָ",
-       "translit": "ga",
-       "letters": [
-        {
-         "order": 3
-        }
-       ]
-      },
-      {
-       "hebrew": "אַלְ",
-       "translit": "al",
-       "letters": [
-        {
-         "order": 1
-        },
-        {
-         "order": 12
-        }
-       ]
-      },
-      {
-       "hebrew": "תִּי",
-       "translit": "ti",
-       "letters": [
-        {
-         "order": 22
-        },
-        {
-         "order": 10
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "dam",
-     "hebrew": "דָם",
-     "translit": "Dam",
-     "meaning": "Blood",
-     "spokenMeaning": "Blood",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "דָ",
-       "translit": "Da",
-       "letters": [
-        {
-         "order": 4
-        }
-       ]
-      },
-      {
-       "hebrew": "ם",
-       "translit": "m",
-       "letters": [
-        {
-         "order": 13,
-         "sofit": true
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "tzefardea",
-     "hebrew": "צְפַרְדֵּעַ",
-     "translit": "Tzefardea",
-     "meaning": "Frog",
-     "spokenMeaning": "Frog",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "צְ",
-       "translit": "Tze",
-       "letters": [
-        {
-         "order": 18
-        }
-       ]
-      },
-      {
-       "hebrew": "פַרְ",
-       "translit": "far",
-       "letters": [
-        {
-         "order": 17
-        },
-        {
-         "order": 20
-        }
-       ]
-      },
-      {
-       "hebrew": "דֵּעַ",
-       "translit": "de'a",
-       "letters": [
-        {
-         "order": 4
-        },
-        {
-         "order": 16
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "kinim",
-     "hebrew": "כִּנִּים",
-     "translit": "Kinim",
-     "meaning": "Lice",
-     "spokenMeaning": "Lice",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "כִּ",
-       "translit": "Ki",
-       "letters": [
-        {
-         "order": 11
-        }
-       ]
-      },
-      {
-       "hebrew": "נִּים",
-       "translit": "nim",
-       "letters": [
-        {
-         "order": 14
-        },
-        {
-         "order": 10
-        },
-        {
-         "order": 13,
-         "sofit": true
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "arov",
-     "hebrew": "עָרֹב",
-     "translit": "Arov",
-     "meaning": "Swarm — the wild beasts that filled Egypt",
-     "spokenMeaning": "Swarm",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "עָ",
-       "translit": "A",
-       "letters": [
-        {
-         "order": 16
-        }
-       ]
-      },
-      {
-       "hebrew": "רֹב",
-       "translit": "rov",
-       "letters": [
-        {
-         "order": 20
-        },
-        {
-         "order": 2
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "dever",
-     "hebrew": "דֶּבֶר",
-     "translit": "Dever",
-     "meaning": "Pestilence",
-     "spokenMeaning": "Pestilence",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "דֶּ",
-       "translit": "De",
-       "letters": [
-        {
-         "order": 4
-        }
-       ]
-      },
-      {
-       "hebrew": "בֶר",
-       "translit": "ver",
-       "letters": [
-        {
-         "order": 2
-        },
-        {
-         "order": 20
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "shekhin",
-     "hebrew": "שְׁחִין",
-     "translit": "Shekhin",
-     "meaning": "Boils",
-     "spokenMeaning": "Boils",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "שְׁ",
-       "translit": "She",
-       "letters": [
-        {
-         "order": 21
-        }
-       ]
-      },
-      {
-       "hebrew": "חִין",
-       "translit": "khin",
-       "letters": [
-        {
-         "order": 8
-        },
-        {
-         "order": 10
-        },
-        {
-         "order": 14,
-         "sofit": true
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "barad",
-     "hebrew": "בָּרָד",
-     "translit": "Barad",
-     "meaning": "Hail",
-     "spokenMeaning": "Hail",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "בָּ",
-       "translit": "Ba",
-       "letters": [
-        {
-         "order": 2
-        }
-       ]
-      },
-      {
-       "hebrew": "רָד",
-       "translit": "rad",
-       "letters": [
-        {
-         "order": 20
-        },
-        {
-         "order": 4
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "magefah",
-     "hebrew": "מַגֵּפָה",
-     "translit": "Magefah",
-     "meaning": "Plague",
-     "spokenMeaning": "Plague",
-     "source": "parsha",
-     "syllables": [
-      {
-       "hebrew": "מַ",
-       "translit": "Ma",
-       "letters": [
-        {
-         "order": 13
-        }
-       ]
-      },
-      {
-       "hebrew": "גֵּ",
-       "translit": "ge",
-       "letters": [
-        {
-         "order": 3
-        }
-       ]
-      },
-      {
-       "hebrew": "פָה",
-       "translit": "fah",
-       "letters": [
-        {
-         "order": 17
-        },
-        {
-         "order": 5
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
    "weekSlug": "shemot",
    "weekLabel": "This Week — Parasha Shemot",
    "words": [
@@ -1392,6 +1025,375 @@ window.BOLK_WORDS_DATA = {
    "blurb": "Finished all 17 Week 1 word lessons"
   }
  },
+ "stagedWeeks": [
+   {
+    "weekSlug": "vaera",
+    "weekLabel": "This Week — Parasha Va'era",
+    "words": [
+     {
+      "id": "vaera",
+      "hebrew": "וָאֵרָא",
+      "translit": "Va'era",
+      "meaning": "I appeared — the name of our Parasha",
+      "spokenMeaning": "I appeared",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "וָאֵ",
+        "translit": "Va'e",
+        "letters": [
+         {
+          "order": 6
+         },
+         {
+          "order": 1
+         }
+        ]
+       },
+       {
+        "hebrew": "רָא",
+        "translit": "ra",
+        "letters": [
+         {
+          "order": 20
+         },
+         {
+          "order": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "gealti",
+      "hebrew": "וְגָאַלְתִּי",
+      "translit": "Ge'alti",
+      "meaning": "I will redeem — Hashem's promise to take us out of Egypt",
+      "spokenMeaning": "I will redeem",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "וְ",
+        "translit": "Ve",
+        "letters": [
+         {
+          "order": 6
+         }
+        ]
+       },
+       {
+        "hebrew": "גָ",
+        "translit": "ga",
+        "letters": [
+         {
+          "order": 3
+         }
+        ]
+       },
+       {
+        "hebrew": "אַלְ",
+        "translit": "al",
+        "letters": [
+         {
+          "order": 1
+         },
+         {
+          "order": 12
+         }
+        ]
+       },
+       {
+        "hebrew": "תִּי",
+        "translit": "ti",
+        "letters": [
+         {
+          "order": 22
+         },
+         {
+          "order": 10
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dam",
+      "hebrew": "דָם",
+      "translit": "Dam",
+      "meaning": "Blood",
+      "spokenMeaning": "Blood",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "דָ",
+        "translit": "Da",
+        "letters": [
+         {
+          "order": 4
+         }
+        ]
+       },
+       {
+        "hebrew": "ם",
+        "translit": "m",
+        "letters": [
+         {
+          "order": 13,
+          "sofit": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "tzefardea",
+      "hebrew": "צְפַרְדֵּעַ",
+      "translit": "Tzefardea",
+      "meaning": "Frog",
+      "spokenMeaning": "Frog",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "צְ",
+        "translit": "Tze",
+        "letters": [
+         {
+          "order": 18
+         }
+        ]
+       },
+       {
+        "hebrew": "פַרְ",
+        "translit": "far",
+        "letters": [
+         {
+          "order": 17
+         },
+         {
+          "order": 20
+         }
+        ]
+       },
+       {
+        "hebrew": "דֵּעַ",
+        "translit": "de'a",
+        "letters": [
+         {
+          "order": 4
+         },
+         {
+          "order": 16
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "kinim",
+      "hebrew": "כִּנִּים",
+      "translit": "Kinim",
+      "meaning": "Lice",
+      "spokenMeaning": "Lice",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "כִּ",
+        "translit": "Ki",
+        "letters": [
+         {
+          "order": 11
+         }
+        ]
+       },
+       {
+        "hebrew": "נִּים",
+        "translit": "nim",
+        "letters": [
+         {
+          "order": 14
+         },
+         {
+          "order": 10
+         },
+         {
+          "order": 13,
+          "sofit": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "arov",
+      "hebrew": "עָרֹב",
+      "translit": "Arov",
+      "meaning": "Swarm — the wild beasts that filled Egypt",
+      "spokenMeaning": "Swarm",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "עָ",
+        "translit": "A",
+        "letters": [
+         {
+          "order": 16
+         }
+        ]
+       },
+       {
+        "hebrew": "רֹב",
+        "translit": "rov",
+        "letters": [
+         {
+          "order": 20
+         },
+         {
+          "order": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dever",
+      "hebrew": "דֶּבֶר",
+      "translit": "Dever",
+      "meaning": "Pestilence",
+      "spokenMeaning": "Pestilence",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "דֶּ",
+        "translit": "De",
+        "letters": [
+         {
+          "order": 4
+         }
+        ]
+       },
+       {
+        "hebrew": "בֶר",
+        "translit": "ver",
+        "letters": [
+         {
+          "order": 2
+         },
+         {
+          "order": 20
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "shekhin",
+      "hebrew": "שְׁחִין",
+      "translit": "Shekhin",
+      "meaning": "Boils",
+      "spokenMeaning": "Boils",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "שְׁ",
+        "translit": "She",
+        "letters": [
+         {
+          "order": 21
+         }
+        ]
+       },
+       {
+        "hebrew": "חִין",
+        "translit": "khin",
+        "letters": [
+         {
+          "order": 8
+         },
+         {
+          "order": 10
+         },
+         {
+          "order": 14,
+          "sofit": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "barad",
+      "hebrew": "בָּרָד",
+      "translit": "Barad",
+      "meaning": "Hail",
+      "spokenMeaning": "Hail",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "בָּ",
+        "translit": "Ba",
+        "letters": [
+         {
+          "order": 2
+         }
+        ]
+       },
+       {
+        "hebrew": "רָד",
+        "translit": "rad",
+        "letters": [
+         {
+          "order": 20
+         },
+         {
+          "order": 4
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "magefah",
+      "hebrew": "מַגֵּפָה",
+      "translit": "Magefah",
+      "meaning": "Plague",
+      "spokenMeaning": "Plague",
+      "source": "parsha",
+      "syllables": [
+       {
+        "hebrew": "מַ",
+        "translit": "Ma",
+        "letters": [
+         {
+          "order": 13
+         }
+        ]
+       },
+       {
+        "hebrew": "גֵּ",
+        "translit": "ge",
+        "letters": [
+         {
+          "order": 3
+         }
+        ]
+       },
+       {
+        "hebrew": "פָה",
+        "translit": "fah",
+        "letters": [
+         {
+          "order": 17
+         },
+         {
+          "order": 5
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+ ],
  "sources": {
   "parsha": {
    "label": "Parasha",
