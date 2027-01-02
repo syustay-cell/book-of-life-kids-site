@@ -157,11 +157,6 @@
       document.body.appendChild(veil);
     }
     var when = w ? new Date(w.end) : null;
-    var loc = '';
-    try {
-      loc = 'You are seeing this for <b>' + tz().replace(/_/g, ' ') + '</b> · your time now: <b id="bolk-shabbat-clock">' +
-        new Date().toLocaleString([], { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + '</b>';
-    } catch (e) {}
     veil.innerHTML =
       '<div><div class="moon" aria-hidden="true">🌙</div>' +
       '<h1>Shabbat Shalom</h1>' +
@@ -169,7 +164,7 @@
       '<p><b>I&rsquo;m sorry, this app can&rsquo;t be used at this time.</b></p>' +
       '<p>It is Shabbat, and Book of Life Kids is Shomer Shabbat — our app rests, just like we do. Reading, learning, and playing here pause until Shabbat ends. Families print their pages before Shabbat, and we&rsquo;ll see you right after.</p>' +
       (when ? '<p class="back">We&rsquo;ll be back at ' + fmtDayTime(when) + '.</p>' : '') +
-      '<p class="facts">' + loc + '</p></div>';
+      '</div>';
     document.title = 'Shabbat Shalom — Book of Life Kids is resting';
   }
   function hideVeil() {
@@ -296,10 +291,18 @@
       fetchWindows(lat, lon).then(function (w) { applyState(w, Date.now()); });
     }
     refresh(c.lat, c.lon);
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        refresh(pos.coords.latitude, pos.coords.longitude);
-      }, function () {}, { timeout: 8000, maximumAge: 3600000 });
+    /* Serg's ruling (2027-01-02): detection is SILENT and automatic —
+       the browser's own timezone signal, plus precise coords ONLY when
+       the visitor has already granted location on an earlier visit.
+       The site never prompts for location and never announces it. */
+    if (navigator.geolocation && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+        if (st.state === 'granted') {
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            refresh(pos.coords.latitude, pos.coords.longitude);
+          }, function () {}, { timeout: 8000, maximumAge: 3600000 });
+        }
+      }).catch(function () {});
     }
     setInterval(function () {
       var clock = document.getElementById('bolk-shabbat-clock');
